@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-30T17:05:00.000Z" agent="DagroBI HR Architecture Generator v3.4" version="24.7.0" type="device">
+
+  <!-- ================================================================================== -->
+  <!-- PÁGINA 1: ORGANIGRAMA EMPRESARIAL, GOBERNANZA SoD Y PLANEACIÓN DE PLANTA (4->9->18) -->
+  <!-- ================================================================================== -->
+  <diagram id="HR_Page_01_OrgChart" name="1. Organigrama y Gobernanza SoD">
+    <mxGraphModel dx="1450" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Banner Título -->
+        <mxCell id="p1_title" value="DAGROBI (StatsFirm Colombia · NIT 901.452.880-1) — ORGANIGRAMA EMPRESARIAL, SEGREGACIÓN DE FUNCIONES (SoD) Y EVOLUCIÓN DE PLANTA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0A2317;strokeColor=#5FC58A;strokeWidth=2;fontColor=#FAFAF7;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1520" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Junta Directiva y CEO -->
+        <mxCell id="p1_board" value="Asamblea de Socios / Junta Directiva&#xa;StatsFirm Colombia (NIT 901.452.880-1)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#114B27;strokeColor=#5FC58A;fontColor=#FAFAF7;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="620" y="90" width="360" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p1_ceo" value="DIR · Dirección General / CEO &amp; Managing Partner (HR-MOF-001)&#xa;Estrategia Corporativa, Gobierno ISO 9001 / ISO 42001, Representación Legal y Comité KPI-01..10" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#186436;strokeColor=#34D399;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="530" y="175" width="540" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p1_e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#186436;strokeWidth=2;" edge="1" parent="1" source="p1_board" target="p1_ceo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Unidades de Control Independiente y Soporte -->
+        <mxCell id="p1_ds" value="🛡️ DS · Product Owner de Datos / Chief Data Steward (HR-MOF-004)&#xa;AUDITORÍA INDEPENDIENTE DAMA-DMBOK 2 &amp; ISO/IEC 25012&#xa;• Autoridad de Veto en QG-1 (Permiso y Suficiencia) y QG-2 (Calidad Rubin 1976 / DIVIPOLA)&#xa;• Independencia Jerárquica: Nadie que construye aprueba su propio QG-2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=2;fontColor=#0F2218;fontStyle=1;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="510" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p1_hrfin" value="⚙️ HR-FIN · Coordinación Talento Humano, Finanzas, Legal y SG-SST (HR-MOF-008)&#xa;• Selección, Contratos CST/B2B, Nómina PILA, NDA ISO 27001 y Offboarding &lt; 2h&#xa;• Facturación Electrónica DIAN, Costeo FinOps por Encargo y SG-SST (Decreto 1072)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F4F1;strokeColor=#0F766E;strokeWidth=2;fontColor=#0F2218;fontStyle=1;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="280" width="510" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p1_e2" value="Reporte Directo Independiente" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#B45309;strokeWidth=2;fontStyle=1;" edge="1" parent="1" source="p1_ceo" target="p1_ds">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p1_e3" value="Soporte Corporativo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F766E;strokeWidth=2;" edge="1" parent="1" source="p1_ceo" target="p1_hrfin">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Las 5 Funciones Ejecutoras B2B -->
+        <mxCell id="p1_da" value="1. DA · Dirección Comercial &amp; Account Owner&#xa;(HR-MOF-002)&#xa;• Calificación B2B (/register)&#xa;• Demo 15 min y Combos prices/ (-12% a -35%)&#xa;• Gestión de Cambios y Cierre QG-5&#xa;• KPIs: Conversión &gt;25%, Renovación &gt;85%" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F2EA;strokeColor=#186436;strokeWidth=2;fontColor=#0F2218;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="430" width="285" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p1_pf" value="2. PF · Consultor Senior Procesos &amp; FinOps&#xa;(HR-MOF-003)&#xa;• Líder Servicios S1 (BPMN 2.0) y S5 (FinOps)&#xa;• Modelos AS-IS / TO-BE y Matrices RACI&#xa;• Auditoría de Compras vs. 1,33M Insumos ICA&#xa;• KPIs: Desviación &lt;10%, Ahorro Verificado" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F2EA;strokeColor=#186436;strokeWidth=2;fontColor=#0F2218;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="348" y="430" width="285" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p1_do" value="3. DO · Ingeniero Líder DataOps &amp; Lakehouse&#xa;(HR-MOF-005)&#xa;• Operación AgroStatsApp (FastAPI / Docker)&#xa;• Medallion Lakehouse (2.842.625 filas Gold)&#xa;• Sellado SHA-256, PBKDF2, JWT y Anti-Injection&#xa;• KPIs: Uptime DataOps &gt;99.5%, Latencia P95" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D5FA8;strokeWidth=2;fontColor=#0F2218;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="656" y="430" width="285" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p1_ci" value="4. CI · Científico de Datos &amp; Inv. Operaciones&#xa;(HR-MOF-006)&#xa;• Líder Servicio S2 y Agente DataMaster-AI&#xa;• Estadística Bifurcada SciPy (Kruskal/Mann-W)&#xa;• Torneo ML 5 Modelos (D8) y Simplex HiGHS&#xa;• KPIs: 0 Alucinaciones, Backtest MAPE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D5FA8;strokeWidth=2;fontColor=#0F2218;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="964" y="430" width="285" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p1_bi" value="5. BI · Especialista Analítica BI &amp; UX IHC&#xa;(HR-MOF-007)&#xa;• Líder Servicio S3, Suite D1-D8 y OLAP&#xa;• Sistema Perceptual OKLCH y Paleta Okabe-Ito&#xa;• Accesibilidad WCAG 2.2 AA y Pruebas UAT (QG-4)&#xa;• KPIs: Adopción &gt;=3 ses/sem, UAT &gt;92%" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D5FA8;strokeWidth=2;fontColor=#0F2218;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="1275" y="430" width="285" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p1_e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#186436;strokeWidth=1.5;" edge="1" parent="1" source="p1_ceo" target="p1_da"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="p1_e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#186436;strokeWidth=1.5;" edge="1" parent="1" source="p1_ceo" target="p1_pf"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="p1_e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#1D5FA8;strokeWidth=1.5;" edge="1" parent="1" source="p1_ceo" target="p1_do"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="p1_e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#1D5FA8;strokeWidth=1.5;" edge="1" parent="1" source="p1_ceo" target="p1_ci"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="p1_e8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#1D5FA8;strokeWidth=1.5;" edge="1" parent="1" source="p1_ceo" target="p1_bi"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Bloque de Segregación de Funciones (SoD) -->
+        <mxCell id="p1_sod" value="🔒 REGLAS DE SEGREGACIÓN DE FUNCIONES (SoD — ISO 9001 &amp; DAMA-DMBOK 2)&#xa;✅ COMBINACIONES ÁGILES PERMITIDAS: [PF + BI] en Procesos/Tableros · [CI + BI] en Ciencia de Datos/D8 · [DO + CI] en Pipeline/ML · [DA + PF] en Consultoría Gerencial.&#xa;❌ COMBINACIONES ESTRICTAMENTE PROHIBIDAS:&#xa;   1. El ejecutor de un entregable (DO/CI/BI/PF) NUNCA puede actuar como Data Steward aprobador (QG-2) de su propio trabajo.&#xa;   2. El autor de un código Python, modelo ML/Simplex o diagrama BPMN NUNCA puede ser su propio Par Revisor Independiente (QG-3).&#xa;   3. Comercial (DA) NUNCA puede aprobar la suficiencia de datos (QG-1) sin firma del Data Steward (DS)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE4E2;strokeColor=#B42318;strokeWidth=2;fontColor=#0F2218;fontSize=11;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="600" width="740" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- Bloque de Evolución de Planta (Headcount Evolution) -->
+        <mxCell id="p1_hc" value="📈 PLANEACIÓN ESTRATÉGICA DE PLANTA (HEADCOUNT EVOLUTION PLAN)&#xa;• ETAPA 1 · ARRANQUE RÁPIDO (~$26M/mes · 80 clientes SaaS + 12 paquetes/año): 4 Personas Core&#xa;  [1 DIR+DA] + [1 DO+DS cruzado] + [1 CI+DS cruzado] + [1 PF+BI] (+ Contabilidad/Legal externa).&#xa;• ETAPA 2 · TRACCIÓN NACIONAL (~$65,6M/mes · 220 clientes SaaS + 25 paquetes + 8 retainers): 9 Personas&#xa;  [1 CEO] + [2 DA] + [1 Chief Data Steward DS 100% dedicado] + [2 DO] + [1 CI] + [1 PF] + [1 BI].&#xa;• ETAPA 3 · ESTÁNDAR DEL SECTOR (~$151M/mes · 545 clientes SaaS + 45 paquetes + 18 retainers): 18 Personas&#xa;  [1 CEO] + [1 HR-FIN] + [3 DA] + [2 DS] + [3 DO] + [3 CI] + [3 PF] + [2 BI] en células por industria." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#6D3FA0;strokeWidth=2;fontColor=#0F2218;fontSize=11;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="810" y="600" width="750" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- Co-Gobernanza con los 3 Roles del Cliente -->
+        <mxCell id="p1_client" value="🤝 CO-GOBERNANZA CON LOS 3 ROLES DE LA EMPRESA CLIENTE (CL) EN CADA ENCARGO S1-S5:&#xa;1. PATROCINADOR EJECUTIVO (CL-SP): Autoriza contrato, presupuesto y firma aceptación final en QG-5 junto a DA.&#xa;2. DUEÑO DEL PROCESO / DATO (CL-DO): Autoriza legalmente el uso de datos en QG-1 y aprueba reglas semánticas junto a DS.&#xa;3. USUARIOS VALIDADORES (CL-UV): Ejecutan pruebas funcionales de aceptación (UAT) en QG-4 junto a BI, PF y CI." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAF7;strokeColor=#186436;strokeWidth=2;fontColor=#0F2218;fontSize=11;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="780" width="1520" height="95" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <!-- ================================================================================== -->
+  <!-- PÁGINA 2: MANUAL MAESTRO DE FUNCIONES (MOF) Y AUTORIDAD EN PUERTAS QG-1 A QG-5     -->
+  <!-- ================================================================================== -->
+  <diagram id="HR_Page_02_MOF" name="2. Manual de Funciones (MOF) y RACI">
+    <mxGraphModel dx="1450" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="p2_title" value="MANUAL MAESTRO DE FUNCIONES Y PERFILES DE CARGO (MOF: HR-MOF-001 A HR-MOF-008) + AUTORIDAD EN QUALITY GATES (QG-1 A QG-5)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0A2317;strokeColor=#5FC58A;strokeWidth=2;fontColor=#FAFAF7;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1520" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Fila 1 de Tarjetas MOF (Cargos 001 a 004) -->
+        <mxCell id="mof1" value="HR-MOF-001 · DIR (CEO &amp; Managing Partner)&#xa;────────────────────────────────────&#xa;• Propósito: Estrategia, gobierno ISO y sostenibilidad.&#xa;• Funciones: Presidir Comité KPI-01..10; proteger independencia de DS; firmar alianzas y contratos marco.&#xa;• Perfil: Ing. Industrial/Sistemas/Economía + Maestría/MBA + 8 años exp. B2B.&#xa;• Autoridad: Supervisión ejecutiva QG-1 a QG-5." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAF7;strokeColor=#186436;strokeWidth=2;fontColor=#0F2218;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="95" width="360" height="190" as="geometry" />
+        </mxCell>
+
+        <mxCell id="mof2" value="HR-MOF-002 · DA (Account Owner B2B)&#xa;────────────────────────────────────&#xa;• Propósito: Adquisición B2B, alcance y renovación.&#xa;• Funciones: Calificar leads (/register); Demos 15 min; cotizar combos prices/ (-12% a -35%); cerrar QG-5.&#xa;• Perfil: Ing. Industrial/Agrónomo/Economista con dominio de mercados SIPSA/ICA y venta consultiva.&#xa;• KPIs: Conversión &gt;25%, Renovación &gt;85%, Margen &gt;50%." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F2EA;strokeColor=#186436;strokeWidth=2;fontColor=#0F2218;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="425" y="95" width="360" height="190" as="geometry" />
+        </mxCell>
+
+        <mxCell id="mof3" value="HR-MOF-003 · PF (Consultor BPMN &amp; FinOps)&#xa;────────────────────────────────────&#xa;• Propósito: Líder de Servicios S1 (BPMN) y S5 (FinOps).&#xa;• Funciones: Modelar AS-IS/TO-BE en OMG BPMN 2.0.2 con BPMN-DI; matrices RACI; auditar compras vs. Lakehouse.&#xa;• Perfil: Ing. Industrial + Esp. Procesos/ISO 9001/Finanzas.&#xa;• KPIs: Desviación horas &lt;10%, First-Time-Right &gt;90%, Ahorro FinOps verificado." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F2EA;strokeColor=#186436;strokeWidth=2;fontColor=#0F2218;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="810" y="95" width="360" height="190" as="geometry" />
+        </mxCell>
+
+        <mxCell id="mof4" value="HR-MOF-004 · DS (Chief Data Steward)&#xa;────────────────────────────────────&#xa;• Propósito: Líder S4 y Guardián DAMA-DMBOK 2.&#xa;• Funciones: VETO en QG-1 (permiso/suficiencia) y QG-2 (calidad); auditar nulos Rubin 1976, DIVIPOLA y SHA-256.&#xa;• Perfil: Estadístico/Ing. Datos + DAMA CDMP + Ley 1581.&#xa;• KPIs: KPI-06 = 0 defectos post-publicación; control de varianza |Δσ/σ| &lt; 0.10." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=2;fontColor=#0F2218;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1195" y="95" width="365" height="190" as="geometry" />
+        </mxCell>
+
+        <!-- Fila 2 de Tarjetas MOF (Cargos 005 a 008) -->
+        <mxCell id="mof5" value="HR-MOF-005 · DO (Líder DataOps &amp; Lakehouse)&#xa;────────────────────────────────────&#xa;• Propósito: Operar AgroStatsApp y Databricks Gold.&#xa;• Funciones: Conectores SOAP/Socrata sin datos sintéticos; capas Bronze(SHA-256)-Silver-Gold; FastAPI, JWT, PBKDF2.&#xa;• Perfil: Ing. Sistemas/Software; Python 3.11+, FastAPI, PostgreSQL, Databricks SQL, Docker, Nginx, OWASP.&#xa;• KPIs: Disponibilidad &gt;99.5%, Latencia P95 &lt;150ms." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D5FA8;strokeWidth=2;fontColor=#0F2218;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="315" width="360" height="190" as="geometry" />
+        </mxCell>
+
+        <mxCell id="mof6" value="HR-MOF-006 · CI (Científico de Datos &amp; OR)&#xa;────────────────────────────────────&#xa;• Propósito: Líder Servicio S2 y Agente DataMaster-AI.&#xa;• Funciones: Motor bifurcado SciPy (Shapiro/Levene -> Kruskal/Mann-W); Torneo ML 5 modelos; Simplex HiGHS.&#xa;• Perfil: Maestría Estadística/Data Science/IO; Python científico, scikit-learn, SciPy, ReAct, CRISP-DM.&#xa;• KPIs: 0 alucinaciones numéricas, MAPE backtest." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D5FA8;strokeWidth=2;fontColor=#0F2218;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="425" y="315" width="360" height="190" as="geometry" />
+        </mxCell>
+
+        <mxCell id="mof7" value="HR-MOF-007 · BI (Especialista BI &amp; UX IHC)&#xa;────────────────────────────────────&#xa;• Propósito: Líder Servicio S3, Suite D1-D8 y QG-4.&#xa;• Funciones: Renderizadores Plotly.js OKLCH; paleta Okabe-Ito; explorador OLAP; Modelo Estrella Power BI.&#xa;• Perfil: Ing. Sistemas/BI/UX; JS ES6+, Plotly, CSS OKLCH, GeoJSON DIVIPOLA, WCAG 2.2 AA, DAX.&#xa;• KPIs: Adopción &gt;=3 ses/sem, Aprobación UAT QG-4." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D5FA8;strokeWidth=2;fontColor=#0F2218;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="810" y="315" width="360" height="190" as="geometry" />
+        </mxCell>
+
+        <mxCell id="mof8" value="HR-MOF-008 · HR-FIN (Talento, Finanzas &amp; SST)&#xa;────────────────────────────────────&#xa;• Propósito: Gestión humana, legal, nómina y SG-SST.&#xa;• Funciones: Reclutamiento, screening ISO 27001, NDA, nómina PILA, facturación DIAN, costeo FinOps y SG-SST.&#xa;• Perfil: Administrador/Psicólogo/Contador + Curso 50h SG-SST + Derecho laboral colombiano.&#xa;• KPIs: 100% NDAs firmados, 0 accidentes SST." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F4F1;strokeColor=#0F766E;strokeWidth=2;fontColor=#0F2218;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1195" y="315" width="365" height="190" as="geometry" />
+        </mxCell>
+
+        <!-- Flujo de Autoridad de los Cargos en las 5 Puertas de Calidad -->
+        <mxCell id="qg_banner" value="FLUJO DE AUTORIDAD DE LOS CARGOS EN LAS 5 PUERTAS DE CALIDAD CORPORATIVAS (QUALITY GATES QG-1 A QG-5)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#186436;strokeColor=#5FC58A;fontColor=#FFFFFF;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="40" y="540" width="1520" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="qg1" value="QG-1 · PERMISO Y SUFICIENCIA&#xa;Autoridad: DS (Data Steward)&#xa;Aprueba: Cliente (Dueño Dato)&#xa;Si falla -> Pausa o Limita Alcance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=2;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="605" width="275" height="95" as="geometry" />
+        </mxCell>
+
+        <mxCell id="qg2" value="QG-2 · CALIDAD DAMA-DMBOK 2&#xa;Autoridad: DS (Data Steward)&#xa;Ejecuta: DO (DataOps)&#xa;Verifica: SHA-256, Rubin, DIVIPOLA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=2;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="350" y="605" width="275" height="95" as="geometry" />
+        </mxCell>
+
+        <mxCell id="qg3" value="QG-3 · REVISIÓN TÉCNICA PAR&#xa;Autoridad: Par No Autor (CI/DO/PF)&#xa;Verifica: PEP 8, SOLID, Backtest ML,&#xa;Simplex HiGHS y XML BPMN 2.0" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D5FA8;strokeWidth=2;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="660" y="605" width="275" height="95" as="geometry" />
+        </mxCell>
+
+        <mxCell id="qg4" value="QG-4 · PRUEBA UAT USUARIOS&#xa;Lidera: BI (Especialista BI/UX)&#xa;Valida: Usuarios del Cliente&#xa;Verifica: OKLCH, WCAG 2.2 AA, 6 estados" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F2EA;strokeColor=#186436;strokeWidth=2;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="970" y="605" width="275" height="95" as="geometry" />
+        </mxCell>
+
+        <mxCell id="qg5" value="QG-5 · ACEPTACIÓN FORMAL&#xa;Lidera: DA (Account Owner)&#xa;Firma: Patrocinador del Cliente&#xa;Activa: Bono First-Time-Right (8%)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0A2317;strokeColor=#5FC58A;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1285" y="605" width="275" height="95" as="geometry" />
+        </mxCell>
+
+        <mxCell id="qge1" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#186436;strokeWidth=2;" edge="1" parent="1" source="qg1" target="qg2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="qge2" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#186436;strokeWidth=2;" edge="1" parent="1" source="qg2" target="qg3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="qge3" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#186436;strokeWidth=2;" edge="1" parent="1" source="qg3" target="qg4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="qge4" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#186436;strokeWidth=2;" edge="1" parent="1" source="qg4" target="qg5"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <!-- ================================================================================== -->
+  <!-- PÁGINA 3: RECLUTAMIENTO, RETOS TÉCNICOS, ONBOARDING 30-60-90 Y OFFBOARDING         -->
+  <!-- ================================================================================== -->
+  <diagram id="HR_Page_03_Recruitment_Onboarding" name="3. Selección y Onboarding 30-60-90">
+    <mxGraphModel dx="1450" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="p3_title" value="EMBUDO DE SELECCIÓN TÉCNICA BASADA EN EVIDENCIA, CONTROLES ISO/IEC 27001, ONBOARDING 30-60-90 Y OFFBOARDING SEGURO" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0A2317;strokeColor=#5FC58A;strokeWidth=2;fontColor=#FAFAF7;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1520" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 6 Etapas de Selección -->
+        <mxCell id="sel1" value="ETAPA 1&#xa;Requisición MOF&#xa;(Líder + HR-FIN)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F2EA;strokeColor=#186436;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="95" width="220" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="sel2" value="ETAPA 2&#xa;Screening ISO 27001&#xa;(Títulos y Referencias)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F2EA;strokeColor=#186436;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="95" width="220" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="sel3" value="ETAPA 3&#xa;Reto Técnico Práctico&#xa;DagroBI (48h)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=2;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="95" width="220" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="sel4" value="ETAPA 4&#xa;Defensa ante Par (QG-3)&#xa;y Data Steward (DS)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D5FA8;strokeWidth=2;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="820" y="95" width="220" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="sel5" value="ETAPA 5&#xa;Entrevista Ética Científica&#xa;(Cero Datos Ficticios)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#6D3FA0;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="95" width="220" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="sel6" value="ETAPA 6&#xa;Contrato + NDA + ARL&#xa;e Inicio Onboarding" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#186436;strokeColor=#5FC58A;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="95" width="220" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="se1" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;" edge="1" parent="1" source="sel1" target="sel2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="se2" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;" edge="1" parent="1" source="sel2" target="sel3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="se3" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;" edge="1" parent="1" source="sel3" target="sel4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="se4" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;" edge="1" parent="1" source="sel4" target="sel5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="se5" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;" edge="1" parent="1" source="sel5" target="sel6"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Banco de 6 Retos Técnicos -->
+        <mxCell id="retos_box" value="🧪 BANCO DE LOS 6 RETOS TÉCNICOS PRÁCTICOS DE SELECCIÓN (DOMINIO REAL DAGROBIAPP v3.0.0)&#xa;• Reto DO (DataOps): Conector Python 3.11+ con sellado SHA-256 en Bronze y manejo de caída externa sin fabricar datos sintéticos.&#xa;• Reto DS (Data Steward): Diagnóstico forense Rubin 1976 (MCAR/MAR/MNAR), homologación a 1.104 municipios DIVIPOLA y control |Δσ/σ| &lt; 0.10.&#xa;• Reto CI (Data Science): Contraste bifurcado SciPy (Shapiro-Wilk/Levene -> Kruskal-Wallis) + optimización de compra de 50 Ton con Simplex HiGHS.&#xa;• Reto BI (Analítica/IHC): Tablero Plotly.js con tokens OKLCH, paleta Okabe-Ito, WCAG 2.2 AA y manejo de los 6 estados de interfaz.&#xa;• Reto PF (Procesos/FinOps): Modelado AS-IS/TO-BE en XML BPMN 2.0.2 válido + auditoría de facturas de insumos frente a mediana regional.&#xa;• Reto DA (Account Owner): Role-play de Demo de 15 minutos + cotización de Combo de 3 Servicios aplicando rebaja del -20% de prices/." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAF7;strokeColor=#B45309;strokeWidth=2;fontColor=#0F2218;fontSize=11;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="1520" height="145" as="geometry" />
+        </mxCell>
+
+        <!-- Línea de Tiempo Onboarding 30-60-90 -->
+        <mxCell id="onb1" value="DÍAS 1 A 7 · INMERSIÓN TÉCNICA&#xa;• Lectura Manual Corporativo y SG-SST&#xa;• Docker Compose local AgroStatsApp&#xa;• Recorrido Lakehouse (2,84M filas)&#xa;• Certificación Cero Datos Ficticios" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F2EA;strokeColor=#186436;strokeWidth=2;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="380" width="360" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="onb2" value="DÍAS 8 A 30 · EJECUCIÓN ASISTIDA&#xa;• Co-ejecutor en su 1er Sprint Express&#xa;• Aprobar su 1ra puerta QG-3 sin fallos&#xa;• Conducir su 1ra Demo interna de 15 min" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F2EA;strokeColor=#186436;strokeWidth=2;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="425" y="380" width="360" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="onb3" value="DÍAS 31 A 60 · AUTONOMÍA RACI&#xa;• Dueño (R) de su 1er entregable completo&#xa;• Actuar como Par Revisor (QG-3)&#xa;• Cierre de período de prueba legal (60d)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D5FA8;strokeWidth=2;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="810" y="380" width="360" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="onb4" value="DÍAS 61 A 90 · CONSOLIDACIÓN&#xa;• Meta First-Time-Right (QG-5) = 100%&#xa;• Habilitación plena de bonos por encargo&#xa;• Definición de OKRs e inscripción Academy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0A2317;strokeColor=#5FC58A;strokeWidth=2;fontColor=#FFFFFF;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1195" y="380" width="365" height="125" as="geometry" />
+        </mxCell>
+
+        <!-- Protocolo Offboarding ISO 27001 -->
+        <mxCell id="off_box" value="🛡️ PROTOCOLO DE OFFBOARDING Y REVOCACIÓN SEGURA EN MENOS DE 2 HORAS (ISO/IEC 27001:2022 — CONTROL 6.5)&#xa;1. Revocación inmediata de DATABRICKS_TOKEN, PostgreSQL, Git, servidores Cloud y Meta Business Suite / WhatsApp Business (Rol DO).&#xa;2. Verificación de borrado y devolución de datasets privados de clientes (Ley 1581 de 2012) + Acta de Confidencialidad Post-Empleo (Rol DS).&#xa;3. Handover técnico de ramas de código y encargos activos + Liquidación laboral CST, examen de egreso y Paz y Salvo (Rol HR-FIN)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE4E2;strokeColor=#B42318;strokeWidth=2;fontColor=#0F2218;fontSize=11;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="540" width="1520" height="105" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <!-- ================================================================================== -->
+  <!-- PÁGINA 4: BANDAS SALARIALES L1-L4, EQUIVALENCIA FINOPS, BONOS Y PLAN DE CARRERA    -->
+  <!-- ================================================================================== -->
+  <diagram id="HR_Page_04_Compensation_Career" name="4. Salarios, FinOps y Plan de Carrera">
+    <mxGraphModel dx="1450" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="p4_title" value="ESCALAFÓN TÉCNICO (L1 A L4), BANDAS SALARIALES SINCRONIZADAS CON COSTOS FINOPS (prices/) Y ESQUEMA DE BONOS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0A2317;strokeColor=#5FC58A;strokeWidth=2;fontColor=#FAFAF7;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1520" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Escalera de 4 Niveles Salariales -->
+        <mxCell id="lvl1" value="NIVEL L1 · ASSOCIATE / JUNIOR&#xa;(0 a 2 años exp. · BI / PF / DO Jr)&#xa;──────────────────────────&#xa;• Salario Básico: $3.2M – $3.8M COP/mes&#xa;• Costo Empresa (1.52x): $4.86M – $5.77M&#xa;• Costo Hora Interno (180h): ~$27k–$32k/h&#xa;• Tarifa Comercial: $75.000 COP/h" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAF7;strokeColor=#186436;strokeWidth=2;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="350" height="160" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lvl2" value="NIVEL L2 · SPECIALIST / MIDDLE&#xa;(2 a 4 años exp. · PF / BI / HR-FIN)&#xa;──────────────────────────&#xa;• Salario Básico: $4.8M – $5.4M COP/mes&#xa;• Costo Empresa (1.52x): $7.29M – $8.20M&#xa;• Costo Hora FinOps: ~$42.000 COP/h&#xa;• Tarifa Comercial en prices/: $95.000 COP/h" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F2EA;strokeColor=#186436;strokeWidth=2;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="430" y="100" width="350" height="160" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lvl3" value="NIVEL L3 · SENIOR / DATA STEWARD&#xa;(4 a 7 años exp. · DS / DA Senior)&#xa;──────────────────────────&#xa;• Salario Básico: $5.8M – $6.4M COP/mes&#xa;• Costo Empresa (1.52x): $8.81M – $9.72M&#xa;• Costo Hora FinOps: ~$50.000 COP/h&#xa;• Tarifa Comercial en prices/: $115.000 COP/h" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=2;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="820" y="100" width="350" height="160" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lvl4" value="NIVEL L4 · LEAD / PRINCIPAL&#xa;(7+ años exp. · DO / CI / DIR)&#xa;──────────────────────────&#xa;• Salario Básico: $6.5M – $7.6M COP/mes&#xa;• Costo Empresa (1.52x): $9.88M – $11.55M&#xa;• Costo Hora FinOps: $55k – $60.000 COP/h&#xa;• Tarifa Comercial en prices/: $140.000 COP/h" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0A2317;strokeColor=#5FC58A;strokeWidth=2;fontColor=#FFFFFF;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="100" width="350" height="160" as="geometry" />
+        </mxCell>
+
+        <mxCell id="le1" value="12-18m + 6 Sprints" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;strokeColor=#186436;" edge="1" parent="1" source="lvl1" target="lvl2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="le2" value="18-24m + Certif." style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;strokeColor=#B45309;" edge="1" parent="1" source="lvl2" target="lvl3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="le3" value="24m+ &amp; Suites 360°" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;strokeColor=#0A2317;" edge="1" parent="1" source="lvl3" target="lvl4"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- 3 Motores de Incentivos Variables -->
+        <mxCell id="bono1" value="🏆 1. BONO TÉCNICO 'FIRST-TIME-RIGHT' (8% DEL ENCARGO)&#xa;Para roles ejecutores y auditores (PF, DS, DO, CI, BI):&#xa;• Se activa cuando el encargo aprueba QG-2, QG-3 y QG-4 a tiempo (desviación de horas KPI-04 &lt;= 10%) y es aceptado en QG-5 a la primera entrega sin defectos (KPI-05 = 100%, KPI-06 = 0)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F2EA;strokeColor=#186436;strokeWidth=2;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="300" width="490" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bono2" value="💼 2. COMISIONES COMERCIALES ACCOUNT OWNER (DA)&#xa;• Suscripciones SaaS / DataMaster-AI: 15% del 1er mes (o 10% en pago anual).&#xa;• Consultoría Individual (1 servicio S1-S5): 7% del valor neto recaudado.&#xa;• Combos Multi-Servicio (2 a 5 servicios de prices/): 9% del valor neto.&#xa;• Retainers Mensuales: 8% del 1er mes + 3% recurrente mientras renueve." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D5FA8;strokeWidth=2;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="555" y="300" width="490" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bono3" value="🛡️ 3. BONO TRIMESTRAL DE CONFIABILIDAD LAKEHOUSE (0,5 SALARIOS)&#xa;Para Chief Data Steward (DS) y Líder DataOps (DO):&#xa;• Se activa al cerrar el trimestre con KPI-06 = 0 defectos de datos post-publicación en agro_lakehouse.gold_star (2,84M registros) y KPI-07 &gt;= 99% en corridas del pipeline DataOps." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=2;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="300" width="490" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- Beneficios Extralegales -->
+        <mxCell id="benef_box" value="🌟 BENEFICIOS EXTRALEGALES Y SALARIO EMOCIONAL DAGROBI:&#xa;• Trabajo 100% Remote-First en Colombia (jornada de 42 horas/semana según Ley 2101 de 2021) + Auxilio de conectividad y dotación ergonómica.&#xa;• DagroBI Learning Wallet (100% financiación de certificaciones aprobadas: DAMA CDMP, Databricks Data Engineer/ML, OMG BPMN 2.0, ISO 9001, FinOps).&#xa;• Viernes de I+D (3 horas semanales dedicadas a investigación en SciPy, scikit-learn, optimización Simplex y visualización OKLCH)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#6D3FA0;strokeWidth=2;fontSize=11;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="475" width="1520" height="105" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <!-- ================================================================================== -->
+  <!-- PÁGINA 5: EVALUACIÓN DE DESEMPEÑO 360°, ÉTICA CIENTÍFICA Y SISTEMA SG-SST          -->
+  <!-- ================================================================================== -->
+  <diagram id="HR_Page_05_Eval_Ethics_SGSST" name="5. Evaluación 360, Ética y SG-SST">
+    <mxGraphModel dx="1450" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="p5_title" value="SISTEMA DE EVALUACIÓN 360° (70% KPIs QG + 30% CULTURA), CÓDIGO DE ÉTICA CIENTÍFICA Y SG-SST (DECRETO 1072 / RES. 0312)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0A2317;strokeColor=#5FC58A;strokeWidth=2;fontColor=#FAFAF7;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1520" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Ecuación de Evaluación 360 -->
+        <mxCell id="eval_70" value="📊 70% · EVIDENCIA OBJETIVA EN PUERTAS DE CALIDAD (QG-1 A QG-5)&#xa;──────────────────────────────────────────────────────────&#xa;• 35% Calidad a la Primera: KPI-05 (First-Time-Right en QG-5) y KPI-06 (0 Defectos).&#xa;• 20% Cumplimiento de Esfuerzo y SLA: KPI-04 (Desviación de horas &lt; 10%).&#xa;• 15% KPI Específico del Cargo:&#xa;  - DA: Conversión KPI-01 &gt;= 25% y Margen KPI-03 &gt;= 50%.&#xa;  - PF: Ahorro FinOps KPI-10 conciliado contablemente.&#xa;  - DS: 100% contratos semánticos y auditorías QG-1/QG-2 en &lt; 24h.&#xa;  - DO: Disponibilidad KPI-07 &gt;= 99.5% y Latencia P95 KPI-08.&#xa;  - CI: 0 alucinaciones en DataMaster-AI y MAPE en backtest.&#xa;  - BI: Aprobación UAT QG-4 &gt;= 92% y Adopción KPI-09." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F2EA;strokeColor=#186436;strokeWidth=2;fontSize=11;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="95" width="740" height="210" as="geometry" />
+        </mxCell>
+
+        <mxCell id="eval_30" value="🤝 30% · EVALUACIÓN 360°, COLABORACIÓN RACI Y ÉTICA CIENTÍFICA&#xa;──────────────────────────────────────────────────────────&#xa;• 15% Rigor en Revisión de Pares (QG-3) y Adhesión a Cero Datos Ficticios.&#xa;• 10% Colaboración en la Matriz RACI y calidad documental en Markdown.&#xa;• 5% Aprendizaje continuo en DagroBI Academy (Q1 a Q4).&#xa;&#xa;ESCALA DE CALIFICACIÓN TRIMESTRAL (1.0 A 5.0):&#xa;• 4.60 – 5.00 (Sobresaliente): 100% bonos + prioridad de ascenso L1-&gt;L4.&#xa;• 4.00 – 4.59 (Estándar DagroBI): Habilita bonos QG-5 y carrera normal.&#xa;• 3.20 – 3.99 (En Desarrollo): Plan de Mejora Individual (PIP) de 30 días.&#xa;• &lt; 3.20 o violación ética: Proceso disciplinario / terminación CST." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D5FA8;strokeWidth=2;fontSize=11;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="820" y="95" width="740" height="210" as="geometry" />
+        </mxCell>
+
+        <!-- Los 5 Mandatos del Código de Ética Científica -->
+        <mxCell id="ethics" value="⚖️ CÓDIGO DE ÉTICA CIENTÍFICA Y PROFESIONAL (5 MANDATOS INNEGOCIABLES DE DAGROBI)&#xa;1. CERO FABRICACIÓN DE DATOS: Prohibido inventar registros, rellenar caídas de fuentes con datos sintéticos o presentar históricos como datos del día.&#xa;2. NO P-HACKING: Prohibido omitir Shapiro-Wilk/Levene o manipular α para forzar significancia estadística en arbitraje (D4) o pronósticos (D8).&#xa;3. HONESTIDAD FINOPS: Prohibido publicar o prometer ahorros no verificados contra facturas y líneas base autorizadas por el cliente.&#xa;4. RESPETO AL VETO DEL DATA STEWARD (DS): Falta grave presionar a DS o al par revisor (QG-3) para saltar controles DAMA-DMBOK 2 o SOLID.&#xa;5. SOBERANÍA Y SECRETO B2B (LEY 1581 DE 2012): Aislamiento absoluto de los datasets privados de cada empresa cliente." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=2;fontSize=11;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="335" width="1520" height="135" as="geometry" />
+        </mxCell>
+
+        <!-- Matriz SG-SST (Decreto 1072 / Resolución 0312) -->
+        <mxCell id="sgsst" value="🏥 SISTEMA DE GESTIÓN DE SEGURIDAD Y SALUD EN EL TRABAJO (SG-SST · DECRETO 1072 DE 2015 Y RESOLUCIÓN 0312 DE 2019)&#xa;• RIESGO BIOMECÁNICO (Postura en programación/análisis): Dotación ergonómica + Pausas activas obligatorias de 10 min cada 2 horas.&#xa;• RIESGO VISUAL (Pantallas): Diseño con contraste perceptual OKLCH (WCAG 2.2 AA) + Regla visual 20-20-20.&#xa;• RIESGO PSICOSOCIAL (Carga cognitiva): Jornada máxima de 42 h/semana (Ley 2101), Derecho a Desconexión Laboral (Ley 2191) y Comité de Convivencia (Ley 1010).&#xa;• RIESGO LOCATIVO EN VISITAS B2B (Centrales mayoristas / Plantas): Reporte previo a ARL + Uso obligatorio de EPP (casco, botas, chaleco reflectivo)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F4F1;strokeColor=#0F766E;strokeWidth=2;fontSize=11;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="500" width="1520" height="125" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

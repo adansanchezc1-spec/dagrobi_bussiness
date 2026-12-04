@@ -1,0 +1,662 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0"
+  xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0"
+  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+  xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+  id="Definitions_AgroStats_HR_Camunda_v4"
+  targetNamespace="https://dagrobi.co/bpmn/human-resources/camunda/v4"
+  exporter="Camunda Modeler"
+  exporterVersion="5.25.0"
+  modeler:executionPlatform="Camunda Platform"
+  modeler:executionPlatformVersion="7.21.0">
+  <bpmn:collaboration id="Collaboration_HR_Master" name="1. Mapa Maestro de Funciones y Recursos Humanos · DagroBI">
+    <bpmn:participant id="Pool_Governance" name="POOL 1 · GOBIERNO, CONTROL INDEPENDIENTE Y SOPORTE (StatsFirm Colombia · NIT 901.452.880-1)" processRef="Process_Pool_Governance" />
+    <bpmn:participant id="Pool_Execution" name="POOL 2 · UNIDADES EJECUTORAS B2B COMBINABLES (Desarrollo de Funciones en Productos P1-P12 y Servicios S1-S5)" processRef="Process_Pool_Execution" />
+    <bpmn:participant id="Pool_External" name="POOL 3 · TALENTO EN FORMACIÓN Y CONTRAPARTE EMPRESA CLIENTE (Co-Gobernanza B2B)" processRef="Process_Pool_External" />
+    <bpmn:messageFlow id="MF_01_CandidateApply" name="Postulación y Reto 48h" sourceRef="EXT_ApplyChallenge" targetRef="GOV_HR_Screen" />
+    <bpmn:messageFlow id="MF_02_ContractSign" name="Contrato CST/B2B + NDA Ley 1581" sourceRef="GOV_HR_Contract" targetRef="EXT_Onboarding" />
+    <bpmn:messageFlow id="MF_03_DockerTrain" name="Entorno Docker + Lakehouse 2,84M" sourceRef="EXEC_DO_Setup" targetRef="EXT_Onboarding" />
+    <bpmn:messageFlow id="MF_04_ClientRequest" name="Solicitud Servicio S1-S5 / SaaS" sourceRef="EXT_CL_Request" targetRef="EXEC_DA_Qualify" />
+    <bpmn:messageFlow id="MF_05_DataAuth" name="Autorización Datos (Dueño Dato)" sourceRef="EXT_CL_AuthData" targetRef="GOV_DS_GateQG1" />
+    <bpmn:messageFlow id="MF_06_UATValidation" name="Pruebas UAT con Usuarios (QG-4)" sourceRef="EXEC_BI_DashUAT" targetRef="EXT_CL_UAT" />
+    <bpmn:messageFlow id="MF_07_FinalAccept" name="Firma Acta Aceptación (QG-5)" sourceRef="EXT_CL_AcceptQG5" targetRef="EXEC_DA_CloseQG5" />
+    <bpmn:textAnnotation id="Annot_SoD">
+      <bpmn:text>REGLA INNEGOCIABLE DE SEGREGACIÓN DE FUNCIONES (SoD - ISO 9001 &amp; DAMA-DMBOK 2):&#10;• Combinaciones Ágiles Permitidas: [PF+BI], [CI+BI], [DO+CI], [DA+PF].&#10;• PROHIBIDO: Quien construye un entregable (DO/CI/BI/PF) NUNCA aprueba su propio QG-2 (Data Steward DS) ni su propio QG-3 (Par Revisor).</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Annot_Salaries">
+      <bpmn:text>ESCALAFÓN SALARIAL (42h/sem) SINCRONIZADO CON COSTO HORA FINOPS (prices/):&#10;• L1 Associate ($3.2M-$3.8M | Costo ~$30k/h | Tarifa $75k/h) · L2 Specialist PF/BI/HR ($4.8M-$5.4M | Costo $42k/h | Tarifa $95k/h)&#10;• L3 Senior DS/DA ($5.8M-$6.4M | Costo $50k/h | Tarifa $115k/h) · L4 Principal DO/CI/DIR ($6.5M-$7.6M | Costo $60k/h | Tarifa $140k/h)</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Annot_Eval_SGSST">
+      <bpmn:text>EVALUACIÓN 360° Y SG-SST (DECRETO 1072 / RES. 0312):&#10;• Fórmula 360°: Puntaje (1.0-5.0) = 70% KPIs Puertas QG-1..5 + 30% Cultura RACI y Ética Científica (Cero Datos Ficticios y No p-Hacking).&#10;• Bonos: 8% First-Time-Right en QG-5 · Comisiones DA (15% SaaS / 7% 1 Serv / 9% Combos 2+) · 0.5 salarios DS+DO si KPI-06 = 0 defectos.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_SoD" sourceRef="GOV_DS_GateQG2" targetRef="Annot_SoD" />
+    <bpmn:association id="Assoc_Salaries" sourceRef="GOV_HR_Payroll" targetRef="Annot_Salaries" />
+    <bpmn:association id="Assoc_Eval" sourceRef="GOV_DS_Eval360" targetRef="Annot_Eval_SGSST" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Pool_Governance" name="Gobierno Corporativo, Talento Humano y Auditoría DAMA-DMBOK" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:laneSet id="LaneSet_Governance">
+      <bpmn:lane id="Lane_DIR" name="DIR · Director General / CEO (HR-MOF-001 · Estrategia y Gobierno ISO)">
+        <bpmn:flowNodeRef>GOV_Start_Plan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GOV_DIR_Headcount</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GOV_DIR_EthicsInterview</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GOV_DIR_ApprovePromo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GOV_End_Cycle</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_HRFIN" name="HR-FIN · Coord. Talento Humano, Finanzas, Legal y SG-SST (HR-MOF-008)">
+        <bpmn:flowNodeRef>GOV_HR_Screen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GOV_HR_Contract</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GOV_HR_SGSST</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GOV_HR_Payroll</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GOV_HR_Offboard</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GOV_End_Offboard</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_DS" name="DS · Chief Data Steward / Product Owner de Datos (HR-MOF-004 · Autoridad QG-1 y QG-2)">
+        <bpmn:flowNodeRef>GOV_DS_EvalChallenge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GOV_DS_GwChallenge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GOV_DS_CertifySoD</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GOV_DS_GateQG1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GOV_DS_GateQG2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GOV_DS_Eval360</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GOV_DS_GwEval</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="GOV_Start_Plan" name="Inicio Ciclo Anual / Vacante" />
+    <bpmn:userTask id="GOV_DIR_Headcount" name="Activar Plan de Planta (Etapa 1: 4 -> Etapa 2: 9 -> Etapa 3: 18)" camunda:candidateGroups="DIR" />
+    <bpmn:userTask id="GOV_HR_Screen" name="Screening ISO 27001 (6.1): Títulos, Referencias y Antecedentes" camunda:candidateGroups="HR-FIN" />
+    <bpmn:userTask id="GOV_DS_EvalChallenge" name="Evaluar Reto Técnico 48h con Par Revisor (QG-3)" camunda:candidateGroups="DS" />
+    <bpmn:exclusiveGateway id="GOV_DS_GwChallenge" name="¿Aprueba Reto?" />
+    <bpmn:userTask id="GOV_DIR_EthicsInterview" name="Entrevista Cultural y Código de Ética (Cero Datos Ficticios)" camunda:candidateGroups="DIR" />
+    <bpmn:userTask id="GOV_HR_Contract" name="Firmar Contrato CST/B2B, NDA Ley 1581 y Afiliar ARL/EPS/AFP" camunda:candidateGroups="HR-FIN" />
+    <bpmn:userTask id="GOV_DS_CertifySoD" name="Certificar en DAMA-DMBOK 2, Rubin 1976 y Segregación SoD" camunda:candidateGroups="DS" />
+    <bpmn:userTask id="GOV_HR_SGSST" name="Ejecutar Controles SG-SST (42h/sem, Pausas, OKLCH, EPP)" camunda:candidateGroups="HR-FIN" />
+    <bpmn:userTask id="GOV_DS_GateQG1" name="Auditar Puerta QG-1: Permiso Legal y Suficiencia de Datos" camunda:candidateGroups="DS" />
+    <bpmn:userTask id="GOV_DS_GateQG2" name="Auditar Puerta QG-2: SHA-256, DIVIPOLA y |Δσ/σ| &lt; 0.10" camunda:candidateGroups="DS" />
+    <bpmn:userTask id="GOV_DS_Eval360" name="Evaluación 360° Trimestral (70% KPIs QG + 30% Cultura)" camunda:candidateGroups="DS" />
+    <bpmn:exclusiveGateway id="GOV_DS_GwEval" name="¿Score >= 4.0?" />
+    <bpmn:userTask id="GOV_HR_Payroll" name="Liquidar Nómina L1-L4 + Bono First-Time-Right (8%) + Comisiones" camunda:candidateGroups="HR-FIN" />
+    <bpmn:userTask id="GOV_DIR_ApprovePromo" name="Aprobar Ascenso Escalafón (L1->L4) y Learning Wallet" camunda:candidateGroups="DIR" />
+    <bpmn:endEvent id="GOV_End_Cycle" name="Talento Promovido y Retenido" />
+    <bpmn:userTask id="GOV_HR_Offboard" name="Offboarding &lt; 2h: Revocar Accesos, Borrado Ley 1581 y Paz y Salvo" camunda:candidateGroups="HR-FIN" />
+    <bpmn:endEvent id="GOV_End_Offboard" name="Vínculo Cerrado Seguro (ISO 27001 6.5)" />
+    <bpmn:sequenceFlow id="GF_01" sourceRef="GOV_Start_Plan" targetRef="GOV_DIR_Headcount" />
+    <bpmn:sequenceFlow id="GF_02" sourceRef="GOV_DIR_Headcount" targetRef="GOV_HR_Screen" />
+    <bpmn:sequenceFlow id="GF_03" sourceRef="GOV_HR_Screen" targetRef="GOV_DS_EvalChallenge" />
+    <bpmn:sequenceFlow id="GF_04" sourceRef="GOV_DS_EvalChallenge" targetRef="GOV_DS_GwChallenge" />
+    <bpmn:sequenceFlow id="GF_05" sourceRef="GOV_DS_GwChallenge" targetRef="GOV_DIR_EthicsInterview" name="Sí" />
+    <bpmn:sequenceFlow id="GF_06" sourceRef="GOV_DS_GwChallenge" targetRef="GOV_End_Offboard" name="No" />
+    <bpmn:sequenceFlow id="GF_07" sourceRef="GOV_DIR_EthicsInterview" targetRef="GOV_HR_Contract" />
+    <bpmn:sequenceFlow id="GF_08" sourceRef="GOV_HR_Contract" targetRef="GOV_DS_CertifySoD" />
+    <bpmn:sequenceFlow id="GF_09" sourceRef="GOV_DS_CertifySoD" targetRef="GOV_HR_SGSST" />
+    <bpmn:sequenceFlow id="GF_10" sourceRef="GOV_HR_SGSST" targetRef="GOV_DS_GateQG1" />
+    <bpmn:sequenceFlow id="GF_11" sourceRef="GOV_DS_GateQG1" targetRef="GOV_DS_GateQG2" name="Viable" />
+    <bpmn:sequenceFlow id="GF_12" sourceRef="GOV_DS_GateQG2" targetRef="GOV_DS_Eval360" name="Aprobado QG-2" />
+    <bpmn:sequenceFlow id="GF_13" sourceRef="GOV_DS_Eval360" targetRef="GOV_DS_GwEval" />
+    <bpmn:sequenceFlow id="GF_14" sourceRef="GOV_DS_GwEval" targetRef="GOV_HR_Payroll" name="Sí (4.0-5.0)" />
+    <bpmn:sequenceFlow id="GF_15" sourceRef="GOV_DS_GwEval" targetRef="GOV_HR_Offboard" name="Retiro / &lt; 3.2" />
+    <bpmn:sequenceFlow id="GF_16" sourceRef="GOV_HR_Payroll" targetRef="GOV_DIR_ApprovePromo" />
+    <bpmn:sequenceFlow id="GF_17" sourceRef="GOV_DIR_ApprovePromo" targetRef="GOV_End_Cycle" />
+    <bpmn:sequenceFlow id="GF_18" sourceRef="GOV_HR_Offboard" targetRef="GOV_End_Offboard" />
+  </bpmn:process>
+  <bpmn:process id="Process_Pool_Execution" name="Desarrollo de Funciones de las 5 Unidades Ejecutoras B2B" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:laneSet id="LaneSet_Execution">
+      <bpmn:lane id="Lane_DA" name="DA · Dirección Comercial y Account Owner (HR-MOF-002 · Líder Cierre QG-5)">
+        <bpmn:flowNodeRef>EXEC_Start_B2B</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EXEC_DA_Qualify</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EXEC_DA_Proposal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EXEC_DA_CloseQG5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EXEC_End_B2B</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_PF" name="PF · Consultor Senior Procesos BPMN 2.0 y FinOps (HR-MOF-003 · Líder S1 y S5)">
+        <bpmn:flowNodeRef>EXEC_PF_S1_BPMN</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EXEC_PF_S5_FinOps</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EXEC_PF_PeerQG3</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_DO" name="DO · Ingeniero Líder DataOps, Lakehouse y Plataforma (HR-MOF-005 · DagroBIApp &amp; Databricks)">
+        <bpmn:flowNodeRef>EXEC_DO_Setup</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EXEC_DO_Medallion</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EXEC_DO_Security</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_CI" name="CI · Científico de Datos Senior e Inv. de Operaciones (HR-MOF-006 · Líder S2 y DataMaster-AI)">
+        <bpmn:flowNodeRef>EXEC_CI_StatsDual</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EXEC_CI_ML_Simplex</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_BI" name="BI · Especialista Senior Analítica BI y UX IHC (HR-MOF-007 · Líder S3, D1-D8 y QG-4)">
+        <bpmn:flowNodeRef>EXEC_BI_PlotlyOKLCH</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EXEC_BI_DashUAT</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="EXEC_Start_B2B" name="Operación B2B Activa" />
+    <bpmn:serviceTask id="EXEC_DO_Setup" name="Habilitar Entorno Docker Local, FastAPI y Databricks (2,84M filas)" camunda:candidateGroups="DO" />
+    <bpmn:userTask id="EXEC_DA_Qualify" name="Calificar Lead (/register por Ton/mes) y Conducir Demo 15 min" camunda:candidateGroups="DA" />
+    <bpmn:userTask id="EXEC_DA_Proposal" name="Estructurar Propuesta y Rebajas Multi-Servicio (-12% a -35%)" camunda:candidateGroups="DA" />
+    <bpmn:serviceTask id="EXEC_DO_Medallion" name="Ingestar Fuentes (SHA-256 Bronze -> Silver -> Gold) sin Ficticios" camunda:candidateGroups="DO" />
+    <bpmn:userTask id="EXEC_PF_S1_BPMN" name="Ejecutar S1: Modelar Procesos AS-IS / TO-BE en BPMN 2.0 y RACI" camunda:candidateGroups="PF" />
+    <bpmn:userTask id="EXEC_PF_S5_FinOps" name="Ejecutar S5: Auditar Compras vs. 1,33M Insumos ICA y 35+ Plazas" camunda:candidateGroups="PF" />
+    <bpmn:userTask id="EXEC_CI_StatsDual" name="Ejecutar Inferencia Bifurcada SciPy (Shapiro/Levene -> Kruskal/Mann-W)" camunda:candidateGroups="CI" />
+    <bpmn:userTask id="EXEC_CI_ML_Simplex" name="Ejecutar S2 y DataMaster-AI: Torneo 5 Modelos ML + Simplex HiGHS" camunda:candidateGroups="CI" />
+    <bpmn:userTask id="EXEC_PF_PeerQG3" name="Ejecutar Puerta QG-3: Revisión Técnica por Par No Autor (SOLID/Backtest)" camunda:candidateGroups="PF,CI,DO" />
+    <bpmn:serviceTask id="EXEC_DO_Security" name="Asegurar API REST (PBKDF2, JWT) y Exportación OLAP Anti-Injection" camunda:candidateGroups="DO" />
+    <bpmn:userTask id="EXEC_BI_PlotlyOKLCH" name="Ejecutar S3: Construir Tableros D1-D8 y OLAP en OKLCH / WCAG 2.2 AA" camunda:candidateGroups="BI" />
+    <bpmn:userTask id="EXEC_BI_DashUAT" name="Liderar Puerta QG-4: Pruebas UAT y Guía de Adopción Ejecutiva" camunda:candidateGroups="BI" />
+    <bpmn:userTask id="EXEC_DA_CloseQG5" name="Liderar Puerta QG-5: Entrega Reproducible, Acta y Renovación" camunda:candidateGroups="DA" />
+    <bpmn:endEvent id="EXEC_End_B2B" name="Encargo Entregado a la Primera (KPI-05)" />
+    <bpmn:sequenceFlow id="EF_01" sourceRef="EXEC_Start_B2B" targetRef="EXEC_DO_Setup" />
+    <bpmn:sequenceFlow id="EF_02" sourceRef="EXEC_DO_Setup" targetRef="EXEC_DA_Qualify" />
+    <bpmn:sequenceFlow id="EF_03" sourceRef="EXEC_DA_Qualify" targetRef="EXEC_DA_Proposal" />
+    <bpmn:sequenceFlow id="EF_04" sourceRef="EXEC_DA_Proposal" targetRef="EXEC_DO_Medallion" name="QG-1 Aprobado" />
+    <bpmn:sequenceFlow id="EF_05" sourceRef="EXEC_DO_Medallion" targetRef="EXEC_PF_S1_BPMN" />
+    <bpmn:sequenceFlow id="EF_06" sourceRef="EXEC_PF_S1_BPMN" targetRef="EXEC_PF_S5_FinOps" />
+    <bpmn:sequenceFlow id="EF_07" sourceRef="EXEC_PF_S5_FinOps" targetRef="EXEC_CI_StatsDual" />
+    <bpmn:sequenceFlow id="EF_08" sourceRef="EXEC_CI_StatsDual" targetRef="EXEC_CI_ML_Simplex" />
+    <bpmn:sequenceFlow id="EF_09" sourceRef="EXEC_CI_ML_Simplex" targetRef="EXEC_PF_PeerQG3" />
+    <bpmn:sequenceFlow id="EF_10" sourceRef="EXEC_PF_PeerQG3" targetRef="EXEC_DO_Security" name="QG-3 OK" />
+    <bpmn:sequenceFlow id="EF_11" sourceRef="EXEC_DO_Security" targetRef="EXEC_BI_PlotlyOKLCH" />
+    <bpmn:sequenceFlow id="EF_12" sourceRef="EXEC_BI_PlotlyOKLCH" targetRef="EXEC_BI_DashUAT" />
+    <bpmn:sequenceFlow id="EF_13" sourceRef="EXEC_BI_DashUAT" targetRef="EXEC_DA_CloseQG5" name="QG-4 OK" />
+    <bpmn:sequenceFlow id="EF_14" sourceRef="EXEC_DA_CloseQG5" targetRef="EXEC_End_B2B" />
+  </bpmn:process>
+  <bpmn:process id="Process_Pool_External" name="Interacción del Colaborador en Onboarding y de los 3 Roles del Cliente" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_External">
+      <bpmn:lane id="Lane_Candidate" name="Candidato / Colaborador DagroBI (Onboarding 30-60-90 y DagroBI Academy Q1-Q4)">
+        <bpmn:flowNodeRef>EXT_Start_Cand</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EXT_ApplyChallenge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EXT_Onboarding</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EXT_Academy</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EXT_End_Cand</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Client" name="Empresa Cliente (CL: 1. Patrocinador Ejecutivo · 2. Dueño del Proceso/Dato · 3. Usuarios Validadores)">
+        <bpmn:flowNodeRef>EXT_CL_Request</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EXT_CL_AuthData</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EXT_CL_UAT</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EXT_CL_AcceptQG5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EXT_End_CL</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="EXT_Start_Cand" name="Postulación / Inicio" />
+    <bpmn:userTask id="EXT_ApplyChallenge" name="Resolver Reto Práctico 48h (SHA-256 / Rubin / Simplex / OKLCH / BPMN)" />
+    <bpmn:userTask id="EXT_Onboarding" name="Completar Onboarding 30-60-90 (D1-7 Docker -> D30 1er Sprint -> D90 100%)" />
+    <bpmn:userTask id="EXT_CL_Request" name="Patrocinador Cliente: Solicitar Servicio S1-S5 o Suscripción SaaS" />
+    <bpmn:userTask id="EXT_CL_AuthData" name="Dueño del Dato Cliente: Autorizar Datos y Reglas en Puerta QG-1" />
+    <bpmn:userTask id="EXT_Academy" name="Cursar DagroBI Academy (Q1 DAMA · Q2 SciPy/Simplex · Q3 SOLID · Q4 BPMN)" />
+    <bpmn:userTask id="EXT_CL_UAT" name="Usuarios Validadores Cliente: Validar Tableros y Modelos en QG-4" />
+    <bpmn:userTask id="EXT_CL_AcceptQG5" name="Patrocinador Cliente: Firmar Acta de Aceptación Formal en QG-5" />
+    <bpmn:endEvent id="EXT_End_Cand" name="Especialista Certificado (L1->L4)" />
+    <bpmn:endEvent id="EXT_End_CL" name="Valor Operativo en Producción" />
+    <bpmn:sequenceFlow id="XF_01" sourceRef="EXT_Start_Cand" targetRef="EXT_ApplyChallenge" />
+    <bpmn:sequenceFlow id="XF_02" sourceRef="EXT_ApplyChallenge" targetRef="EXT_Onboarding" />
+    <bpmn:sequenceFlow id="XF_03" sourceRef="EXT_Onboarding" targetRef="EXT_Academy" />
+    <bpmn:sequenceFlow id="XF_04" sourceRef="EXT_Academy" targetRef="EXT_End_Cand" />
+    <bpmn:sequenceFlow id="XF_05" sourceRef="EXT_CL_Request" targetRef="EXT_CL_AuthData" />
+    <bpmn:sequenceFlow id="XF_06" sourceRef="EXT_CL_AuthData" targetRef="EXT_CL_UAT" />
+    <bpmn:sequenceFlow id="XF_07" sourceRef="EXT_CL_UAT" targetRef="EXT_CL_AcceptQG5" />
+    <bpmn:sequenceFlow id="XF_08" sourceRef="EXT_CL_AcceptQG5" targetRef="EXT_End_CL" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_HR_Master" name="1. Mapa Maestro de Funciones y Recursos Humanos (8 Cargos MOF)">
+    <bpmndi:BPMNPlane id="BPMNPlane_HR_Master" bpmnElement="Collaboration_HR_Master">
+      <bpmndi:BPMNShape id="Shape_Pool_Governance" bpmnElement="Pool_Governance" isHorizontal="true" bioc:stroke="#0A2317" bioc:fill="#FAFAF7">
+        <dc:Bounds x="40" y="120" width="2620" height="420" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_DIR" bpmnElement="Lane_DIR" isHorizontal="true" bioc:stroke="#186436" bioc:fill="#E6F2EA">
+        <dc:Bounds x="70" y="120" width="2590" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_HRFIN" bpmnElement="Lane_HRFIN" isHorizontal="true" bioc:stroke="#0F766E" bioc:fill="#E6F4F1">
+        <dc:Bounds x="70" y="260" width="2590" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_DS" bpmnElement="Lane_DS" isHorizontal="true" bioc:stroke="#B45309" bioc:fill="#FEF3C7">
+        <dc:Bounds x="70" y="400" width="2590" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Pool_Execution" bpmnElement="Pool_Execution" isHorizontal="true" bioc:stroke="#0A2317" bioc:fill="#FAFAF7">
+        <dc:Bounds x="40" y="580" width="2620" height="700" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_DA" bpmnElement="Lane_DA" isHorizontal="true" bioc:stroke="#186436" bioc:fill="#E6F2EA">
+        <dc:Bounds x="70" y="580" width="2590" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_PF" bpmnElement="Lane_PF" isHorizontal="true" bioc:stroke="#186436" bioc:fill="#E6F2EA">
+        <dc:Bounds x="70" y="720" width="2590" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_DO" bpmnElement="Lane_DO" isHorizontal="true" bioc:stroke="#1D5FA8" bioc:fill="#DBEAFE">
+        <dc:Bounds x="70" y="860" width="2590" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_CI" bpmnElement="Lane_CI" isHorizontal="true" bioc:stroke="#1D5FA8" bioc:fill="#DBEAFE">
+        <dc:Bounds x="70" y="1000" width="2590" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_BI" bpmnElement="Lane_BI" isHorizontal="true" bioc:stroke="#6D3FA0" bioc:fill="#F3E8FF">
+        <dc:Bounds x="70" y="1140" width="2590" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Pool_External" bpmnElement="Pool_External" isHorizontal="true" bioc:stroke="#0A2317" bioc:fill="#FAFAF7">
+        <dc:Bounds x="40" y="1320" width="2620" height="280" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Candidate" bpmnElement="Lane_Candidate" isHorizontal="true" bioc:stroke="#0F766E" bioc:fill="#E6F4F1">
+        <dc:Bounds x="70" y="1320" width="2590" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Client" bpmnElement="Lane_Client" isHorizontal="true" bioc:stroke="#B45309" bioc:fill="#FEF3C7">
+        <dc:Bounds x="70" y="1460" width="2590" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GOV_Start_Plan" bpmnElement="GOV_Start_Plan" bioc:stroke="#186436" bioc:fill="#5FC58A">
+        <dc:Bounds x="130" y="172" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GOV_DIR_Headcount" bpmnElement="GOV_DIR_Headcount" bioc:stroke="#186436" bioc:fill="#FFFFFF">
+        <dc:Bounds x="210" y="150" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GOV_HR_Screen" bpmnElement="GOV_HR_Screen" bioc:stroke="#0F766E" bioc:fill="#FFFFFF">
+        <dc:Bounds x="210" y="290" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GOV_DS_EvalChallenge" bpmnElement="GOV_DS_EvalChallenge" bioc:stroke="#B45309" bioc:fill="#FFFFFF">
+        <dc:Bounds x="400" y="430" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GOV_DS_GwChallenge" bpmnElement="GOV_DS_GwChallenge" isMarkerVisible="true" bioc:stroke="#B45309" bioc:fill="#FEF3C7">
+        <dc:Bounds x="585" y="445" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GOV_DIR_EthicsInterview" bpmnElement="GOV_DIR_EthicsInterview" bioc:stroke="#186436" bioc:fill="#FFFFFF">
+        <dc:Bounds x="560" y="150" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GOV_HR_Contract" bpmnElement="GOV_HR_Contract" bioc:stroke="#0F766E" bioc:fill="#FFFFFF">
+        <dc:Bounds x="750" y="290" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GOV_DS_CertifySoD" bpmnElement="GOV_DS_CertifySoD" bioc:stroke="#B45309" bioc:fill="#FFFFFF">
+        <dc:Bounds x="940" y="430" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GOV_HR_SGSST" bpmnElement="GOV_HR_SGSST" bioc:stroke="#0F766E" bioc:fill="#FFFFFF">
+        <dc:Bounds x="1130" y="290" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GOV_DS_GateQG1" bpmnElement="GOV_DS_GateQG1" bioc:stroke="#B45309" bioc:fill="#FFFFFF">
+        <dc:Bounds x="1320" y="430" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GOV_DS_GateQG2" bpmnElement="GOV_DS_GateQG2" bioc:stroke="#B45309" bioc:fill="#FFFFFF">
+        <dc:Bounds x="1510" y="430" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GOV_DS_Eval360" bpmnElement="GOV_DS_Eval360" bioc:stroke="#B45309" bioc:fill="#FFFFFF">
+        <dc:Bounds x="1890" y="430" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GOV_DS_GwEval" bpmnElement="GOV_DS_GwEval" isMarkerVisible="true" bioc:stroke="#B45309" bioc:fill="#FEF3C7">
+        <dc:Bounds x="2085" y="445" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GOV_HR_Payroll" bpmnElement="GOV_HR_Payroll" bioc:stroke="#0F766E" bioc:fill="#FFFFFF">
+        <dc:Bounds x="2060" y="290" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GOV_DIR_ApprovePromo" bpmnElement="GOV_DIR_ApprovePromo" bioc:stroke="#186436" bioc:fill="#FFFFFF">
+        <dc:Bounds x="2060" y="150" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GOV_End_Cycle" bpmnElement="GOV_End_Cycle" bioc:stroke="#186436" bioc:fill="#5FC58A">
+        <dc:Bounds x="2270" y="172" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GOV_HR_Offboard" bpmnElement="GOV_HR_Offboard" bioc:stroke="#B42318" bioc:fill="#FEE4E2">
+        <dc:Bounds x="2260" y="290" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GOV_End_Offboard" bpmnElement="GOV_End_Offboard" bioc:stroke="#B42318" bioc:fill="#FEE4E2">
+        <dc:Bounds x="2470" y="312" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXEC_Start_B2B" bpmnElement="EXEC_Start_B2B" bioc:stroke="#186436" bioc:fill="#5FC58A">
+        <dc:Bounds x="130" y="632" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXEC_DO_Setup" bpmnElement="EXEC_DO_Setup" bioc:stroke="#1D5FA8" bioc:fill="#FFFFFF">
+        <dc:Bounds x="750" y="890" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXEC_DA_Qualify" bpmnElement="EXEC_DA_Qualify" bioc:stroke="#186436" bioc:fill="#FFFFFF">
+        <dc:Bounds x="940" y="610" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXEC_DA_Proposal" bpmnElement="EXEC_DA_Proposal" bioc:stroke="#186436" bioc:fill="#FFFFFF">
+        <dc:Bounds x="1130" y="610" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXEC_DO_Medallion" bpmnElement="EXEC_DO_Medallion" bioc:stroke="#1D5FA8" bioc:fill="#FFFFFF">
+        <dc:Bounds x="1320" y="890" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXEC_PF_S1_BPMN" bpmnElement="EXEC_PF_S1_BPMN" bioc:stroke="#186436" bioc:fill="#FFFFFF">
+        <dc:Bounds x="1320" y="750" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXEC_PF_S5_FinOps" bpmnElement="EXEC_PF_S5_FinOps" bioc:stroke="#186436" bioc:fill="#FFFFFF">
+        <dc:Bounds x="1510" y="750" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXEC_CI_StatsDual" bpmnElement="EXEC_CI_StatsDual" bioc:stroke="#1D5FA8" bioc:fill="#FFFFFF">
+        <dc:Bounds x="1510" y="1030" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXEC_CI_ML_Simplex" bpmnElement="EXEC_CI_ML_Simplex" bioc:stroke="#1D5FA8" bioc:fill="#FFFFFF">
+        <dc:Bounds x="1700" y="1030" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXEC_PF_PeerQG3" bpmnElement="EXEC_PF_PeerQG3" bioc:stroke="#186436" bioc:fill="#FFFFFF">
+        <dc:Bounds x="1700" y="750" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXEC_DO_Security" bpmnElement="EXEC_DO_Security" bioc:stroke="#1D5FA8" bioc:fill="#FFFFFF">
+        <dc:Bounds x="1890" y="890" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXEC_BI_PlotlyOKLCH" bpmnElement="EXEC_BI_PlotlyOKLCH" bioc:stroke="#6D3FA0" bioc:fill="#FFFFFF">
+        <dc:Bounds x="1890" y="1170" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXEC_BI_DashUAT" bpmnElement="EXEC_BI_DashUAT" bioc:stroke="#6D3FA0" bioc:fill="#FFFFFF">
+        <dc:Bounds x="2080" y="1170" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXEC_DA_CloseQG5" bpmnElement="EXEC_DA_CloseQG5" bioc:stroke="#186436" bioc:fill="#FFFFFF">
+        <dc:Bounds x="2260" y="610" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXEC_End_B2B" bpmnElement="EXEC_End_B2B" bioc:stroke="#186436" bioc:fill="#5FC58A">
+        <dc:Bounds x="2470" y="632" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXT_Start_Cand" bpmnElement="EXT_Start_Cand" bioc:stroke="#0F766E" bioc:fill="#5FC58A">
+        <dc:Bounds x="130" y="1372" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXT_ApplyChallenge" bpmnElement="EXT_ApplyChallenge" bioc:stroke="#0F766E" bioc:fill="#FFFFFF">
+        <dc:Bounds x="210" y="1350" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXT_Onboarding" bpmnElement="EXT_Onboarding" bioc:stroke="#0F766E" bioc:fill="#FFFFFF">
+        <dc:Bounds x="750" y="1350" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXT_Academy" bpmnElement="EXT_Academy" bioc:stroke="#0F766E" bioc:fill="#FFFFFF">
+        <dc:Bounds x="1510" y="1350" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXT_End_Cand" bpmnElement="EXT_End_Cand" bioc:stroke="#0F766E" bioc:fill="#5FC58A">
+        <dc:Bounds x="2270" y="1372" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXT_CL_Request" bpmnElement="EXT_CL_Request" bioc:stroke="#B45309" bioc:fill="#FFFFFF">
+        <dc:Bounds x="940" y="1490" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXT_CL_AuthData" bpmnElement="EXT_CL_AuthData" bioc:stroke="#B45309" bioc:fill="#FFFFFF">
+        <dc:Bounds x="1320" y="1490" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXT_CL_UAT" bpmnElement="EXT_CL_UAT" bioc:stroke="#B45309" bioc:fill="#FFFFFF">
+        <dc:Bounds x="2080" y="1490" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXT_CL_AcceptQG5" bpmnElement="EXT_CL_AcceptQG5" bioc:stroke="#B45309" bioc:fill="#FFFFFF">
+        <dc:Bounds x="2260" y="1490" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EXT_End_CL" bpmnElement="EXT_End_CL" bioc:stroke="#B45309" bioc:fill="#5FC58A">
+        <dc:Bounds x="2470" y="1512" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annot_SoD" bpmnElement="Annot_SoD" bioc:stroke="#0A2317" bioc:fill="#E6F2EA">
+        <dc:Bounds x="40" y="20" width="820" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annot_Salaries" bpmnElement="Annot_Salaries" bioc:stroke="#0A2317" bioc:fill="#E6F2EA">
+        <dc:Bounds x="890" y="20" width="840" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annot_Eval_SGSST" bpmnElement="Annot_Eval_SGSST" bioc:stroke="#0A2317" bioc:fill="#E6F2EA">
+        <dc:Bounds x="1760" y="20" width="900" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_GF_01" bpmnElement="GF_01" bioc:stroke="#186436">
+        <di:waypoint x="166" y="190" />
+        <di:waypoint x="210" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_GF_02" bpmnElement="GF_02" bioc:stroke="#186436">
+        <di:waypoint x="285" y="230" />
+        <di:waypoint x="285" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_GF_03" bpmnElement="GF_03" bioc:stroke="#186436">
+        <di:waypoint x="360" y="330" />
+        <di:waypoint x="380" y="330" />
+        <di:waypoint x="380" y="470" />
+        <di:waypoint x="400" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_GF_04" bpmnElement="GF_04" bioc:stroke="#186436">
+        <di:waypoint x="550" y="470" />
+        <di:waypoint x="585" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_GF_05" bpmnElement="GF_05" bioc:stroke="#186436">
+        <di:waypoint x="635" y="470" />
+        <di:waypoint x="597" y="470" />
+        <di:waypoint x="597" y="190" />
+        <di:waypoint x="560" y="190" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="603" y="323" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_GF_06" bpmnElement="GF_06" bioc:stroke="#186436">
+        <di:waypoint x="635" y="470" />
+        <di:waypoint x="1552" y="470" />
+        <di:waypoint x="1552" y="330" />
+        <di:waypoint x="2470" y="330" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1558" y="393" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_GF_07" bpmnElement="GF_07" bioc:stroke="#186436">
+        <di:waypoint x="710" y="190" />
+        <di:waypoint x="730" y="190" />
+        <di:waypoint x="730" y="330" />
+        <di:waypoint x="750" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_GF_08" bpmnElement="GF_08" bioc:stroke="#186436">
+        <di:waypoint x="900" y="330" />
+        <di:waypoint x="920" y="330" />
+        <di:waypoint x="920" y="470" />
+        <di:waypoint x="940" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_GF_09" bpmnElement="GF_09" bioc:stroke="#186436">
+        <di:waypoint x="1090" y="470" />
+        <di:waypoint x="1110" y="470" />
+        <di:waypoint x="1110" y="330" />
+        <di:waypoint x="1130" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_GF_10" bpmnElement="GF_10" bioc:stroke="#186436">
+        <di:waypoint x="1280" y="330" />
+        <di:waypoint x="1300" y="330" />
+        <di:waypoint x="1300" y="470" />
+        <di:waypoint x="1320" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_GF_11" bpmnElement="GF_11" bioc:stroke="#186436">
+        <di:waypoint x="1470" y="470" />
+        <di:waypoint x="1510" y="470" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1465" y="452" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_GF_12" bpmnElement="GF_12" bioc:stroke="#186436">
+        <di:waypoint x="1660" y="470" />
+        <di:waypoint x="1890" y="470" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1750" y="452" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_GF_13" bpmnElement="GF_13" bioc:stroke="#186436">
+        <di:waypoint x="2040" y="470" />
+        <di:waypoint x="2085" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_GF_14" bpmnElement="GF_14" bioc:stroke="#186436">
+        <di:waypoint x="2135" y="470" />
+        <di:waypoint x="2097" y="470" />
+        <di:waypoint x="2097" y="330" />
+        <di:waypoint x="2060" y="330" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2103" y="393" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_GF_15" bpmnElement="GF_15" bioc:stroke="#186436">
+        <di:waypoint x="2135" y="470" />
+        <di:waypoint x="2197" y="470" />
+        <di:waypoint x="2197" y="330" />
+        <di:waypoint x="2260" y="330" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2203" y="393" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_GF_16" bpmnElement="GF_16" bioc:stroke="#186436">
+        <di:waypoint x="2135" y="290" />
+        <di:waypoint x="2135" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_GF_17" bpmnElement="GF_17" bioc:stroke="#186436">
+        <di:waypoint x="2210" y="190" />
+        <di:waypoint x="2270" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_GF_18" bpmnElement="GF_18" bioc:stroke="#186436">
+        <di:waypoint x="2410" y="330" />
+        <di:waypoint x="2470" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_EF_01" bpmnElement="EF_01" bioc:stroke="#1D5FA8">
+        <di:waypoint x="166" y="650" />
+        <di:waypoint x="458" y="650" />
+        <di:waypoint x="458" y="930" />
+        <di:waypoint x="750" y="930" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_EF_02" bpmnElement="EF_02" bioc:stroke="#1D5FA8">
+        <di:waypoint x="900" y="930" />
+        <di:waypoint x="920" y="930" />
+        <di:waypoint x="920" y="650" />
+        <di:waypoint x="940" y="650" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_EF_03" bpmnElement="EF_03" bioc:stroke="#1D5FA8">
+        <di:waypoint x="1090" y="650" />
+        <di:waypoint x="1130" y="650" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_EF_04" bpmnElement="EF_04" bioc:stroke="#1D5FA8">
+        <di:waypoint x="1280" y="650" />
+        <di:waypoint x="1300" y="650" />
+        <di:waypoint x="1300" y="930" />
+        <di:waypoint x="1320" y="930" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1306" y="783" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_EF_05" bpmnElement="EF_05" bioc:stroke="#1D5FA8">
+        <di:waypoint x="1395" y="890" />
+        <di:waypoint x="1395" y="830" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_EF_06" bpmnElement="EF_06" bioc:stroke="#1D5FA8">
+        <di:waypoint x="1470" y="790" />
+        <di:waypoint x="1510" y="790" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_EF_07" bpmnElement="EF_07" bioc:stroke="#1D5FA8">
+        <di:waypoint x="1585" y="830" />
+        <di:waypoint x="1585" y="1030" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_EF_08" bpmnElement="EF_08" bioc:stroke="#1D5FA8">
+        <di:waypoint x="1660" y="1070" />
+        <di:waypoint x="1700" y="1070" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_EF_09" bpmnElement="EF_09" bioc:stroke="#1D5FA8">
+        <di:waypoint x="1775" y="1030" />
+        <di:waypoint x="1775" y="830" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_EF_10" bpmnElement="EF_10" bioc:stroke="#1D5FA8">
+        <di:waypoint x="1850" y="790" />
+        <di:waypoint x="1870" y="790" />
+        <di:waypoint x="1870" y="930" />
+        <di:waypoint x="1890" y="930" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1876" y="853" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_EF_11" bpmnElement="EF_11" bioc:stroke="#1D5FA8">
+        <di:waypoint x="1965" y="970" />
+        <di:waypoint x="1965" y="1170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_EF_12" bpmnElement="EF_12" bioc:stroke="#1D5FA8">
+        <di:waypoint x="2040" y="1210" />
+        <di:waypoint x="2080" y="1210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_EF_13" bpmnElement="EF_13" bioc:stroke="#1D5FA8">
+        <di:waypoint x="2230" y="1210" />
+        <di:waypoint x="2245" y="1210" />
+        <di:waypoint x="2245" y="650" />
+        <di:waypoint x="2260" y="650" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2251" y="923" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_EF_14" bpmnElement="EF_14" bioc:stroke="#1D5FA8">
+        <di:waypoint x="2410" y="650" />
+        <di:waypoint x="2470" y="650" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_XF_01" bpmnElement="XF_01" bioc:stroke="#0F766E">
+        <di:waypoint x="166" y="1390" />
+        <di:waypoint x="210" y="1390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_XF_02" bpmnElement="XF_02" bioc:stroke="#0F766E">
+        <di:waypoint x="360" y="1390" />
+        <di:waypoint x="750" y="1390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_XF_03" bpmnElement="XF_03" bioc:stroke="#0F766E">
+        <di:waypoint x="900" y="1390" />
+        <di:waypoint x="1510" y="1390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_XF_04" bpmnElement="XF_04" bioc:stroke="#0F766E">
+        <di:waypoint x="1660" y="1390" />
+        <di:waypoint x="2270" y="1390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_XF_05" bpmnElement="XF_05" bioc:stroke="#0F766E">
+        <di:waypoint x="1090" y="1530" />
+        <di:waypoint x="1320" y="1530" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_XF_06" bpmnElement="XF_06" bioc:stroke="#0F766E">
+        <di:waypoint x="1470" y="1530" />
+        <di:waypoint x="2080" y="1530" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_XF_07" bpmnElement="XF_07" bioc:stroke="#0F766E">
+        <di:waypoint x="2230" y="1530" />
+        <di:waypoint x="2260" y="1530" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_XF_08" bpmnElement="XF_08" bioc:stroke="#0F766E">
+        <di:waypoint x="2410" y="1530" />
+        <di:waypoint x="2470" y="1530" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_01_CandidateApply" bpmnElement="MF_01_CandidateApply" bioc:stroke="#B45309">
+        <di:waypoint x="285" y="1350" />
+        <di:waypoint x="285" y="370" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="293" y="853" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_02_ContractSign" bpmnElement="MF_02_ContractSign" bioc:stroke="#B45309">
+        <di:waypoint x="825" y="370" />
+        <di:waypoint x="825" y="1350" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="833" y="853" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_03_DockerTrain" bpmnElement="MF_03_DockerTrain" bioc:stroke="#B45309">
+        <di:waypoint x="825" y="970" />
+        <di:waypoint x="825" y="1350" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="833" y="1153" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_04_ClientRequest" bpmnElement="MF_04_ClientRequest" bioc:stroke="#B45309">
+        <di:waypoint x="1015" y="1490" />
+        <di:waypoint x="1015" y="690" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1023" y="1083" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_05_DataAuth" bpmnElement="MF_05_DataAuth" bioc:stroke="#B45309">
+        <di:waypoint x="1395" y="1490" />
+        <di:waypoint x="1395" y="510" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1403" y="993" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_06_UATValidation" bpmnElement="MF_06_UATValidation" bioc:stroke="#B45309">
+        <di:waypoint x="2155" y="1250" />
+        <di:waypoint x="2155" y="1490" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2163" y="1363" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_07_FinalAccept" bpmnElement="MF_07_FinalAccept" bioc:stroke="#B45309">
+        <di:waypoint x="2335" y="1490" />
+        <di:waypoint x="2335" y="690" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2343" y="1083" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Assoc_SoD" bpmnElement="Assoc_SoD" bioc:stroke="#0A2317">
+        <di:waypoint x="1660" y="470" />
+        <di:waypoint x="850" y="470" />
+        <di:waypoint x="850" y="60" />
+        <di:waypoint x="40" y="60" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Assoc_Salaries" bpmnElement="Assoc_Salaries" bioc:stroke="#0A2317">
+        <di:waypoint x="2210" y="330" />
+        <di:waypoint x="1550" y="330" />
+        <di:waypoint x="1550" y="60" />
+        <di:waypoint x="890" y="60" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Assoc_Eval" bpmnElement="Assoc_Eval" bioc:stroke="#0A2317">
+        <di:waypoint x="2040" y="470" />
+        <di:waypoint x="1900" y="470" />
+        <di:waypoint x="1900" y="60" />
+        <di:waypoint x="1760" y="60" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
