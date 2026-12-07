@@ -1,0 +1,15 @@
+# robots.txt oficial de DagroBI (StatsFirm Colombia · https://dagrobi.com)
+# Nota SEO: /dashboard, /login y /verify NO se bloquean con Disallow para que Googlebot
+# pueda rastrear y obedecer X-Robots-Tag + <meta name="robots" content="noindex, nofollow">
+# y desindexar esas rutas privadas de forma definitiva.
+
+User-agent: *
+Allow: /
+Allow: /blogs/
+Allow: /register
+
+Disallow: /api/
+Disallow: /admin/
+Disallow: /data/
+
+Sitemap: https://dagrobi.com/sitemap.xml

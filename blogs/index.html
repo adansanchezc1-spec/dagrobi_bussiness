@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog Editorial DagroBI | Inteligencia de Mercado Mayorista y Datos Estratégicos</title>
+  <meta name="description" content="Centro de conocimiento técnico de DagroBI para la agroindustria colombiana: arbitraje SIPSA, abastecimiento Sankey, clima SPI-3, insumos ICA, Machine Learning, Simplex y DAMA-DMBOK 2.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://dagrobi.com/blogs/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600;1,9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  "name": "Blog Editorial DagroBI — Inteligencia de Mercado Mayorista",
+  "url": "https://dagrobi.com/blogs/",
+  "inLanguage": "es-CO",
+  "description": "Publicaciones técnicas de DagroBI sobre precios mayoristas SIPSA, abastecimiento Sankey, clima SPI-3, insumos ICA, Machine Learning, Simplex y DAMA-DMBOK 2.",
+  "publisher": {
+    "@type": "Organization",
+    "name": "DagroBI · StatsFirm Colombia"
+  }
+}</script>
+  <style>
+
+:root {
+  --bone: #F7F5EE;
+  --paper: #FAFAF7;
+  --surface: #FFFFFF;
+  --ink: #0F2218;
+  --muted: #354F41;
+  --faint: #5B7164;
+  --emerald: #186436;
+  --emerald-dark: #114B27;
+  --emerald-soft: #E6F2EA;
+  --mint: #34D399;
+  --mint-bright: #5FC58A;
+  --jade: #0F766E;
+  --jade-soft: #E6F4F1;
+  --line: #DFE6E1;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-tech: 'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, monospace;
+  --radius: 16px;
+  --shadow: 0 10px 28px -8px rgba(15, 34, 24, 0.08), 0 2px 6px rgba(15, 34, 24, 0.04);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--bone); color: var(--ink); }
+body {
+  margin: 0;
+  background-color: var(--bone);
+  background-image: radial-gradient(circle at 1px 1px, rgba(15, 34, 24, 0.06) 1px, transparent 0);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font: 16.5px/1.72 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+.skip-link {
+  position: absolute; left: -9999px; top: 10px; background: var(--emerald); color: #fff;
+  padding: 10px 16px; border-radius: 8px; z-index: 1000; font-family: var(--font-tech); font-weight: 600;
+}
+.skip-link:focus { left: 16px; }
+.progress-bar {
+  position: fixed; top: 0; left: 0; height: 3.5px; width: 0%;
+  background: linear-gradient(90deg, var(--emerald), var(--mint)); z-index: 999; transition: width 0.08s linear;
+}
+header.site-header {
+  position: sticky; top: 0; z-index: 90;
+  background: rgba(247, 245, 238, 0.92); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.header-inner {
+  max-width: 1180px; margin: 0 auto; padding: 14px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.brand-link { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); }
+.brand-word {
+  font-family: var(--font-display); font-style: italic; font-weight: 700; font-size: 25px; letter-spacing: -0.6px;
+}
+.brand-word span { color: var(--emerald); }
+.brand-sub { display: block; font-family: var(--font-tech); font-size: 10.5px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--faint); margin-top: -4px; }
+nav.top-nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+nav.top-nav a {
+  text-decoration: none; color: var(--muted); font-family: var(--font-tech); font-size: 13.5px; font-weight: 600;
+  transition: color 0.18s ease;
+}
+nav.top-nav a:hover { color: var(--emerald); }
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px;
+  background: var(--emerald); color: #FFFFFF !important; text-decoration: none;
+  font-family: var(--font-tech); font-size: 13.5px; font-weight: 600; border: 1px solid var(--emerald-dark);
+  transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+.btn-primary:hover { background: var(--emerald-dark); transform: translateY(-1px); box-shadow: 0 8px 18px -6px rgba(24,100,54,0.45); }
+.btn-outline {
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 10px;
+  background: var(--surface); color: var(--ink); text-decoration: none;
+  font-family: var(--font-tech); font-size: 13.5px; font-weight: 600; border: 1px solid var(--line); cursor: pointer;
+}
+.btn-outline:hover { border-color: var(--emerald); color: var(--emerald); }
+.breadcrumbs {
+  max-width: 1180px; margin: 20px auto 0; padding: 0 24px;
+  font-family: var(--font-tech); font-size: 12.5px; color: var(--faint);
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.breadcrumbs a { color: var(--muted); text-decoration: none; }
+.breadcrumbs a:hover { color: var(--emerald); text-decoration: underline; }
+.hero-article {
+  max-width: 1180px; margin: 18px auto 32px; padding: 0 24px;
+}
+.hero-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+  padding: 40px 44px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+}
+.hero-card::after {
+  content: ""; position: absolute; right: -80px; top: -80px; width: 320px; height: 320px;
+  background: radial-gradient(circle, rgba(52,211,153,0.16) 0%, rgba(15,118,110,0.04) 55%, transparent 72%);
+  pointer-events: none;
+}
+.kicker {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+  background: var(--emerald-soft); color: var(--emerald-dark); border: 1px solid rgba(24,100,54,0.18);
+  font-family: var(--font-tech); font-size: 11.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+}
+.kicker-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); display: inline-block; }
+h1 {
+  font-family: var(--font-display); font-size: clamp(29px, 3.6vw, 44px); line-height: 1.14;
+  margin: 16px 0 14px; color: var(--ink); letter-spacing: -0.6px; max-width: 24ch;
+}
+.hero-lead { font-size: 18px; line-height: 1.62; color: var(--muted); max-width: 72ch; margin: 0 0 22px; }
+.hairline { height: 2px; width: 100%; max-width: 520px; background: linear-gradient(90deg, var(--ink), var(--emerald), var(--mint)); border-radius: 99px; margin: 18px 0 22px; }
+.meta-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  font-family: var(--font-mono); font-size: 12px; color: var(--faint);
+}
+.meta-items { display: flex; gap: 16px; flex-wrap: wrap; }
+.layout {
+  max-width: 1180px; margin: 0 auto 64px; padding: 0 24px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 36px; align-items: start;
+}
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; order: -1; }
+  .hero-card { padding: 28px 22px; }
+}
+article.content {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+  padding: 38px 42px; box-shadow: var(--shadow);
+}
+@media (max-width: 640px) { article.content { padding: 24px 20px; } }
+article.content h2 {
+  font-family: var(--font-display); font-size: 26px; line-height: 1.24; color: var(--ink);
+  margin: 34px 0 12px; padding-top: 12px; border-top: 1px solid var(--line);
+}
+article.content h2:first-of-type { margin-top: 0; border-top: none; padding-top: 0; }
+article.content h3 { font-family: var(--font-tech); font-size: 18px; color: var(--emerald-dark); margin: 22px 0 8px; }
+article.content p { margin: 0 0 16px; color: #1B3125; }
+article.content ul, article.content ol { margin: 0 0 18px; padding-left: 22px; }
+article.content li { margin-bottom: 8px; color: #1B3125; }
+.callout {
+  background: var(--bone); border-left: 4px solid var(--emerald); border-radius: 0 12px 12px 0;
+  padding: 16px 20px; margin: 22px 0;
+}
+.callout strong { color: var(--emerald-dark); font-family: var(--font-tech); }
+.data-table-wrap { overflow-x: auto; margin: 22px 0; border-radius: 12px; border: 1px solid var(--line); }
+table.data-table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface); }
+table.data-table th {
+  text-align: left; padding: 12px 14px; background: var(--emerald-soft); color: var(--ink);
+  font-family: var(--font-tech); font-weight: 700; border-bottom: 1px solid var(--line);
+}
+table.data-table td { padding: 11px 14px; border-bottom: 1px solid var(--line); color: var(--muted); }
+table.data-table tr:last-child td { border-bottom: none; }
+table.data-table td.mono { font-family: var(--font-mono); color: var(--ink); font-weight: 600; }
+.interactive-widget {
+  background: linear-gradient(180deg, #FAFAF7 0%, #EFF6F1 100%);
+  border: 1.5px solid rgba(24, 100, 54, 0.28); border-radius: 16px; padding: 24px 26px; margin: 28px 0;
+}
+.widget-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.widget-badge {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 999px; background: var(--emerald); color: #fff; letter-spacing: 0.8px;
+}
+.widget-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 14px 0; }
+.widget-field label { display: block; font-family: var(--font-tech); font-size: 12.5px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.widget-field input, .widget-field select {
+  width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid #C6D5CB; background: #fff;
+  font-family: var(--font-mono); font-size: 13.5px; color: var(--ink);
+}
+.widget-output {
+  margin-top: 16px; padding: 16px 18px; border-radius: 12px; background: var(--surface);
+  border: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;
+}
+.metric-box small { display: block; font-family: var(--font-tech); font-size: 11.5px; color: var(--faint); text-transform: uppercase; }
+.metric-box strong { display: block; font-family: var(--font-mono); font-size: 20px; color: var(--emerald-dark); margin-top: 3px; }
+.widget-note { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+.faq-list { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.faq-item { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); overflow: hidden; }
+.faq-q {
+  width: 100%; text-align: left; background: none; border: none; padding: 15px 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-family: var(--font-tech); font-size: 15px; font-weight: 600; color: var(--ink);
+}
+.faq-q:hover { background: var(--emerald-soft); }
+.faq-a { display: none; padding: 0 18px 16px; color: var(--muted); font-size: 15px; }
+.faq-item.open .faq-a { display: block; }
+.faq-item.open .faq-icon { transform: rotate(45deg); }
+.faq-icon { font-family: var(--font-mono); font-size: 18px; color: var(--emerald); transition: transform 0.2s ease; }
+.sidebar { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 20px; }
+.side-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px;
+  box-shadow: var(--shadow);
+}
+.side-card h3 {
+  margin: 0 0 12px; font-family: var(--font-tech); font-size: 13px; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--emerald-dark);
+}
+.toc-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.toc-list a {
+  display: block; text-decoration: none; color: var(--muted); font-size: 13.5px; line-height: 1.4;
+  padding: 5px 10px; border-left: 2px solid transparent; border-radius: 0 6px 6px 0;
+}
+.toc-list a.active, .toc-list a:hover { color: var(--emerald-dark); border-left-color: var(--mint); background: var(--emerald-soft); font-weight: 600; }
+.cta-box {
+  background: linear-gradient(160deg, #0F2218 0%, #186436 100%); color: #FAFAF7;
+  border-radius: 16px; padding: 22px; border: 1px solid rgba(95,197,138,0.4);
+}
+.cta-box h3 { color: #A7F3D0; margin: 0 0 8px; font-family: var(--font-tech); font-size: 12.5px; letter-spacing: 1.2px; text-transform: uppercase; }
+.cta-box p { margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #E6F2EA; }
+.cta-box .btn-light {
+  display: inline-flex; width: 100%; justify-content: center; padding: 11px 14px; border-radius: 10px;
+  background: #FAFAF7; color: #0F2218; text-decoration: none; font-family: var(--font-tech); font-weight: 700; font-size: 13.5px;
+}
+.cta-box .btn-light:hover { background: #A7F3D0; }
+.related-section { max-width: 1180px; margin: 0 auto 60px; padding: 0 24px; }
+.related-section h2 { font-family: var(--font-display); font-size: 26px; margin: 0 0 18px; }
+.related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+.related-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px;
+  text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.related-card:hover { transform: translateY(-3px); border-color: var(--emerald); box-shadow: var(--shadow); }
+.related-card span.tag { font-family: var(--font-mono); font-size: 11px; color: var(--jade); font-weight: 700; text-transform: uppercase; }
+.related-card h3 { margin: 0; font-family: var(--font-display); font-size: 19px; line-height: 1.3; color: var(--ink); }
+.related-card p { margin: 0; font-size: 14px; color: var(--muted); }
+footer.site-footer {
+  border-top: 1px solid var(--line); background: var(--surface); padding: 34px 24px;
+}
+.footer-inner {
+  max-width: 1180px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;
+  gap: 20px; flex-wrap: wrap; font-size: 13.5px; color: var(--faint);
+}
+.footer-inner a { color: var(--emerald-dark); text-decoration: none; font-weight: 600; }
+.copy-toast {
+  position: fixed; bottom: 22px; right: 22px; background: var(--ink); color: #FAFAF7;
+  padding: 10px 16px; border-radius: 10px; font-family: var(--font-tech); font-size: 13px;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 999;
+}
+.copy-toast.show { opacity: 1; }
+
+.hub-controls {
+  max-width: 1180px; margin: 0 auto 28px; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.filter-group { display: flex; gap: 8px; flex-wrap: wrap; }
+.filter-btn {
+  border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+  padding: 8px 14px; border-radius: 999px; cursor: pointer; font-family: var(--font-tech); font-size: 13px; font-weight: 600;
+}
+.filter-btn.active, .filter-btn:hover { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+.search-input {
+  min-width: 260px; padding: 10px 14px; border-radius: 10px; border: 1px solid #C6D5CB;
+  background: var(--surface); font-family: var(--font-body); font-size: 14px; color: var(--ink);
+}
+.posts-grid {
+  max-width: 1180px; margin: 0 auto 72px; padding: 0 24px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 22px;
+}
+.post-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 26px;
+  text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 12px;
+  box-shadow: var(--shadow); transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.post-card:hover { transform: translateY(-4px); border-color: var(--emerald); }
+.card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.card-badge {
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--emerald-dark);
+  background: var(--emerald-soft); padding: 4px 10px; border-radius: 999px;
+}
+.card-num { font-family: var(--font-mono); font-size: 12px; color: var(--faint); font-weight: 700; }
+.post-card h2 { margin: 0; font-family: var(--font-display); font-size: 21px; line-height: 1.28; color: var(--ink); }
+.post-card p { margin: 0; font-size: 14.5px; line-height: 1.58; color: var(--muted); flex-grow: 1; }
+.card-foot {
+  display: flex; justify-content: space-between; align-items: center; padding-top: 12px;
+  border-top: 1px solid var(--line); font-family: var(--font-tech); font-size: 13px; color: var(--faint);
+}
+.read-more { color: var(--emerald); font-weight: 700; }
+.empty-msg { max-width: 1180px; margin: 0 auto 60px; padding: 0 24px; display: none; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="index.html">
+        <svg viewBox="0 0 220 235" width="34" height="36" fill="none" aria-hidden="true">
+  <path d="M104 226 L104 42" stroke="#0F2218" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M104 150 C64 120, 56 64, 104 16 C132 46, 144 80, 142 106" fill="#186436" fill-opacity="0.08" stroke="#186436" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M104 104 L80 80 M104 74 L84 54 M104 72 L124 52" stroke="#186436" stroke-width="4" stroke-linecap="round"/>
+  <path d="M104 182 C54 178, 18 138, 12 80 C58 82, 92 112, 104 156" fill="#186436" fill-opacity="0.06" stroke="#0F2218" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M104 166 C70 144, 42 116, 18 84" stroke="#186436" stroke-width="4" stroke-linecap="round"/>
+  <path d="M114 186 C170 186, 204 146, 208 82" stroke="#186436" stroke-width="6" stroke-linecap="round"/>
+  <rect x="120" y="128" width="18" height="54" rx="4" fill="#0F2218"/>
+  <rect x="148" y="100" width="18" height="82" rx="4" fill="#186436"/>
+  <rect x="176" y="70" width="18" height="108" rx="4" fill="#0F766E"/>
+  <path d="M104 178 C106 142, 124 132, 150 126 C172 120, 190 96, 208 58" stroke="#F7F5EE" stroke-width="12" stroke-linecap="round"/>
+  <path d="M104 178 C106 142, 124 132, 150 126 C172 120, 190 96, 208 58" stroke="#34D399" stroke-width="6.5" stroke-linecap="round"/>
+  <circle cx="208" cy="58" r="11" fill="#34D399"/>
+  <circle cx="208" cy="58" r="4.8" fill="#FFFFFF"/>
+</svg>
+        <span>
+          <span class="brand-word">Dagro<span>BI</span></span>
+          <span class="brand-sub">Centro de Conocimiento B2B</span>
+        </span>
+      </a>
+      <nav class="top-nav">
+        <a href="https://dagrobi.com/">Portal Principal</a>
+        <a href="https://dagrobi.comm/#soluciones">Suite D1–D8</a>
+        <a href="https://dagrobi.comm/#planes">DataMaster-AI</a>
+        <a class="btn-primary" href="https://dagrobi.com/register?utm_source=blog&utm_medium=hub">Crear cuenta</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero-article">
+    <div class="hero-card">
+      <span class="kicker"><span class="kicker-dot"></span>ANÁLISIS CUANTITATIVO · MERCADOS · IA</span>
+      <h1 style="max-width:26ch;">Inteligencia de Mercado Mayorista y Datos Estratégicos para la Agroindustria Nacional</h1>
+      <p class="hero-lead">Publicaciones técnicas, metodologías reproducibles y simuladores interactivos elaborados por el equipo de Ciencia de Datos e Ingeniería de <strong>DagroBI</strong> sobre fuentes oficiales de Colombia (UPRA EVA, DANE SIPSA, ICA e IDEAM).</p>
+      <div class="hairline"></div>
+      <div class="meta-row">
+        <div class="meta-items">
+          <span>20 Artículos Pilares SEO</span>
+          <span>• 2.842.625 Registros Certificados</span>
+          <span>• 1.104 Municipios DIVIPOLA</span>
+          <span>• 35+ Centrales Mayoristas</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hub-controls" aria-label="Filtros del blog">
+    <div class="filter-group">
+      <button class="filter-btn active" data-cluster="all" type="button">Todos (20)</button>
+      <button class="filter-btn" data-cluster="Ciencia de Datos &amp; IA" type="button">Ciencia de Datos &amp; IA</button>
+      <button class="filter-btn" data-cluster="Cultivos Estratégicos" type="button">Cultivos Estratégicos</button>
+      <button class="filter-btn" data-cluster="Gobierno &amp; Consultoría" type="button">Gobierno &amp; Consultoría</button>
+      <button class="filter-btn" data-cluster="Mercados Mayoristas" type="button">Mercados Mayoristas</button>
+      <button class="filter-btn" data-cluster="Territorio &amp; Clima" type="button">Territorio &amp; Clima</button>
+      <button class="filter-btn" data-cluster="Territorio &amp; Insumos" type="button">Territorio &amp; Insumos</button>
+      <button class="filter-btn" data-cluster="Territorio &amp; Oferta" type="button">Territorio &amp; Oferta</button>
+    </div>
+    <input class="search-input" id="blog-search" type="search" placeholder="Buscar por SIPSA, SPI-3, ICA, Simplex, BPMN..." aria-label="Buscar artículos">
+  </section>
+
+  <main class="posts-grid" id="posts-grid">
+      <a class="post-card" href="01-arbitraje-precios-mayoristas-colombia-sipsa.html" data-cluster="Mercados Mayoristas" data-search="arbitraje de precios mayoristas en colombia: cómo comparar 35+ centrales con rigor estadístico descubre cómo detectar diferenciales reales entre corabastos, cavasa, medellín y 35+ centrales mayoristas de colombia usando datos dane sipsa y pruebas kruskal-wallis. arbitraje precios mayoristas colombia precios sipsa corabastos vs cavasa kruskal wallis precios agricolas centrales mayoristas colombia">
+        <div class="card-top">
+          <span class="card-badge">SUITE D4 · ARBITRAJE INTERPLAZA</span>
+          <span class="card-num">#01</span>
+        </div>
+        <h2>Arbitraje de Precios Mayoristas en Colombia: Cómo Comparar 35+ Centrales con Rigor Estadístico</h2>
+        <p>Descubre cómo detectar diferenciales reales entre Corabastos, Cavasa, Medellín y 35+ centrales mayoristas de Colombia usando datos DANE SIPSA y pruebas Kruskal-Wallis.</p>
+        <div class="card-foot">
+          <span>7 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+      <a class="post-card" href="02-redes-abastecimiento-mayorista-sankey-corabastos-cavasa.html" data-cluster="Mercados Mayoristas" data-search="redes de abastecimiento mayorista en colombia: radiografía de 1.073.495 flujos origen-destino analiza cómo fluyen los alimentos desde los municipios productores hasta corabastos, cavasa y medellín mediante diagramas sankey sobre 1.073.495 registros oficiales. abastecimiento mayorista colombia sipsa diagrama sankey abastecimiento agricola origen destino corabastos flujos agroalimentarios colombia">
+        <div class="card-top">
+          <span class="card-badge">SUITE D3 · ABASTECIMIENTO SANKEY</span>
+          <span class="card-num">#02</span>
+        </div>
+        <h2>Redes de Abastecimiento Mayorista en Colombia: Radiografía de 1.073.495 Flujos Origen-Destino</h2>
+        <p>Analiza cómo fluyen los alimentos desde los municipios productores hasta Corabastos, Cavasa y Medellín mediante diagramas Sankey sobre 1.073.495 registros oficiales.</p>
+        <div class="card-foot">
+          <span>7 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+      <a class="post-card" href="03-pronosticos-machine-learning-precios-agricolas-torneo-modelos.html" data-cluster="Ciencia de Datos &amp; IA" data-search="torneo de 5 modelos de machine learning para pronosticar precios agrícolas a 12 meses conoce cómo funciona el torneo automático de 5 algoritmos de scikit-learn (ridge, lasso, random forest, gradient boosting y extra trees) con intervalos al 95% en dagrobi. pronostico precios agricolas machine learning scikit-learn series de tiempo backtesting agroindustria modelos predictivos precios mayoristas">
+        <div class="card-top">
+          <span class="card-badge">SUITE D8 · TORNEO MACHINE LEARNING</span>
+          <span class="card-num">#03</span>
+        </div>
+        <h2>Torneo de 5 Modelos de Machine Learning para Pronosticar Precios Agrícolas a 12 Meses</h2>
+        <p>Conoce cómo funciona el torneo automático de 5 algoritmos de scikit-learn (Ridge, Lasso, Random Forest, Gradient Boosting y Extra Trees) con intervalos al 95% en DagroBI.</p>
+        <div class="card-foot">
+          <span>8 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+      <a class="post-card" href="04-riesgo-climatico-spi3-ideam-abastecimiento-agroindustrial.html" data-cluster="Territorio &amp; Clima" data-search="riesgo hidroclimático en la agroindustria: cómo usar el índice spi-3 del ideam para anticipar choques de oferta aprende a interpretar el índice estandarizado de precipitación (spi-3) municipal cruzado con zonas productoras divipola para anticipar sequías y escasez en la agroindustria. indice spi-3 ideam agricultura colombia riesgo climatico agroindustria sequia abastecimiento agricola monitoreo hidroclimatico municipal">
+        <div class="card-top">
+          <span class="card-badge">SUITE D5 · RIESGO HIDROCLIMÁTICO</span>
+          <span class="card-num">#04</span>
+        </div>
+        <h2>Riesgo Hidroclimático en la Agroindustria: Cómo Usar el Índice SPI-3 del IDEAM para Anticipar Choques de Oferta</h2>
+        <p>Aprende a interpretar el Índice Estandarizado de Precipitación (SPI-3) municipal cruzado con zonas productoras DIVIPOLA para anticipar sequías y escasez en la agroindustria.</p>
+        <div class="card-foot">
+          <span>7 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+      <a class="post-card" href="05-insumos-agropecuarios-ica-terminos-de-intercambio-tot.html" data-cluster="Territorio &amp; Insumos" data-search="insumos agropecuarios y directorio ica (2.542 empresas): términos de intercambio (tot) por municipio descubre cómo cruzar 1.335.489 registros de insumos sipsa-i y el directorio de 2.542 empresas ica para medir términos de intercambio (tot) por municipio en colombia. precios insumos agropecuarios ica colombia directorio empresas insumos ica terminos de intercambio agricolas tot precios fertilizantes municipios colombia">
+        <div class="card-top">
+          <span class="card-badge">SUITE D6 · INSUMOS ICA &amp; TOT</span>
+          <span class="card-num">#05</span>
+        </div>
+        <h2>Insumos Agropecuarios y Directorio ICA (2.542 Empresas): Términos de Intercambio (TOT) por Municipio</h2>
+        <p>Descubre cómo cruzar 1.335.489 registros de insumos SIPSA-I y el directorio de 2.542 empresas ICA para medir Términos de Intercambio (TOT) por municipio en Colombia.</p>
+        <div class="card-foot">
+          <span>7 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+      <a class="post-card" href="06-concentracion-territorial-divipola-hhi-gini-upra-eva.html" data-cluster="Territorio &amp; Oferta" data-search="geografía productiva de colombia: índices hhi y gini sobre los 1.104 municipios divipola (upra eva) cómo medir la concentración territorial agrícola en los 1.104 municipios de colombia usando upra eva, codificación divipola mgn 2025 e índices herfindahl-hirschman (hhi). evaluaciones agropecuarias municipales upra eva indice hhi concentracion agricola codigos divipola 1104 municipios mapa produccion agricola colombia">
+        <div class="card-top">
+          <span class="card-badge">SUITE D1–D2 · OFERTA EVA &amp; DIVIPOLA</span>
+          <span class="card-num">#06</span>
+        </div>
+        <h2>Geografía Productiva de Colombia: Índices HHI y Gini sobre los 1.104 Municipios DIVIPOLA (UPRA EVA)</h2>
+        <p>Cómo medir la concentración territorial agrícola en los 1.104 municipios de Colombia usando UPRA EVA, codificación DIVIPOLA MGN 2025 e índices Herfindahl-Hirschman (HHI).</p>
+        <div class="card-foot">
+          <span>7 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+      <a class="post-card" href="07-agente-ia-datamaster-react-scipy-simplex-sin-alucinaciones.html" data-cluster="Ciencia de Datos &amp; IA" data-search="inteligencia artificial determinista para el agro: arquitectura react, scipy y optimización lineal simplex por qué los chatbots genéricos alucinan cifras y cómo datamaster-ai conecta consultas en español con databricks, inferencia estadística scipy y programación lineal simplex (highs). inteligencia artificial agroindustria colombia optimizacion lineal simplex agroindustria chatbot ia datos sin alucinaciones arquitectura react databricks">
+        <div class="card-top">
+          <span class="card-badge">DATAMASTER-AI · REACT + SIMPLEX</span>
+          <span class="card-num">#07</span>
+        </div>
+        <h2>Inteligencia Artificial Determinista para el Agro: Arquitectura ReAct, SciPy y Optimización Lineal Simplex</h2>
+        <p>Por qué los chatbots genéricos alucinan cifras y cómo DataMaster-AI conecta consultas en español con Databricks, inferencia estadística SciPy y programación lineal Simplex (HiGHS).</p>
+        <div class="card-foot">
+          <span>8 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+      <a class="post-card" href="08-curaduria-datos-dama-dmbok-rubin-1976-sector-agro.html" data-cluster="Gobierno &amp; Consultoría" data-search="curaduría y calidad de datos agroempresariales bajo dama-dmbok 2: taxonomía rubin (1976), divipola y sha-256 cómo auditar datos faltantes (mcar, mar, mnar), normalizar códigos divipola, preservar varianza y sellar datasets agroindustriales con sha-256 bajo dama-dmbok 2. calidad de datos agroindustria dama dmbok rubin 1976 mcar mar mnar limpieza bases de datos agricolas sellado sha-256 dataops">
+        <div class="card-top">
+          <span class="card-badge">SERVICIO S4 · CURADURÍA DAMA-DMBOK 2</span>
+          <span class="card-num">#08</span>
+        </div>
+        <h2>Curaduría y Calidad de Datos Agroempresariales bajo DAMA-DMBOK 2: Taxonomía Rubin (1976), DIVIPOLA y SHA-256</h2>
+        <p>Cómo auditar datos faltantes (MCAR, MAR, MNAR), normalizar códigos DIVIPOLA, preservar varianza y sellar datasets agroindustriales con SHA-256 bajo DAMA-DMBOK 2.</p>
+        <div class="card-foot">
+          <span>8 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+      <a class="post-card" href="09-ingenieria-procesos-bpmn-2-agroindustria-iso-9001.html" data-cluster="Gobierno &amp; Consultoría" data-search="ingeniería de procesos agroempresariales con omg bpmn 2.0.2 e iso 9001: estandarizando acopio y compras cómo estandarizar flujos de compras, acopio, comercialización mayorista y despacho en agroindustrias usando diagramas bpmn 2.0.2, matrices raci y estándares iso 9001. ingenieria de procesos bpmn agroindustria estandarizacion compras acopio iso 9001 matriz raci comercializadora agricola bpmn camunda agroindustria">
+        <div class="card-top">
+          <span class="card-badge">SERVICIO S1 · PROCESOS BPMN 2.0</span>
+          <span class="card-num">#09</span>
+        </div>
+        <h2>Ingeniería de Procesos Agroempresariales con OMG BPMN 2.0.2 e ISO 9001: Estandarizando Acopio y Compras</h2>
+        <p>Cómo estandarizar flujos de compras, acopio, comercialización mayorista y despacho en agroindustrias usando diagramas BPMN 2.0.2, matrices RACI y estándares ISO 9001.</p>
+        <div class="card-foot">
+          <span>7 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+      <a class="post-card" href="10-eficiencia-operativa-finops-agroindustria-datos-oficiales.html" data-cluster="Gobierno &amp; Consultoría" data-search="finops y eficiencia operativa en la agroindustria: cómo construir líneas base auditadas contra el mercado nacional cómo cruzar el histórico autorizado de compras, insumos y fletes de tu agroindustria contra 2,84 millones de datos oficiales para identificar fugas de margen verificables. eficiencia operativa finops agroindustria auditoria compras materia prima agricola linea base financiera agro indicadores bi compras mayoristas">
+        <div class="card-top">
+          <span class="card-badge">SERVICIO S5 · FINOPS Y EFICIENCIA</span>
+          <span class="card-num">#10</span>
+        </div>
+        <h2>FinOps y Eficiencia Operativa en la Agroindustria: Cómo Construir Líneas Base Auditadas contra el Mercado Nacional</h2>
+        <p>Cómo cruzar el histórico autorizado de compras, insumos y fletes de tu agroindustria contra 2,84 millones de datos oficiales para identificar fugas de margen verificables.</p>
+        <div class="card-foot">
+          <span>7 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+      <a class="post-card" href="11-precios-mayoristas-papa-colombia-corabastos-tunja-pasto.html" data-cluster="Cultivos Estratégicos" data-search="precios mayoristas de papa en colombia: estacionalidad y diferenciales entre corabastos, tunja, pasto y medellín analiza la estacionalidad de la papa criolla, r-12 y pastusa en las centrales mayoristas de colombia usando datos oficiales dane sipsa y pruebas estadísticas kruskal-wallis. precio mayorista papa colombia historico sipsa precio papa corabastos hoy historico abastecimiento papa boyaca cundinamarca narino arbitraje papa colombia">
+        <div class="card-top">
+          <span class="card-badge">COYUNTURA PAPA · D3 + D4</span>
+          <span class="card-num">#11</span>
+        </div>
+        <h2>Precios Mayoristas de Papa en Colombia: Estacionalidad y Diferenciales entre Corabastos, Tunja, Pasto y Medellín</h2>
+        <p>Analiza la estacionalidad de la papa criolla, R-12 y pastusa en las centrales mayoristas de Colombia usando datos oficiales DANE SIPSA y pruebas estadísticas Kruskal-Wallis.</p>
+        <div class="card-foot">
+          <span>7 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+      <a class="post-card" href="12-estacionalidad-precio-aguacate-hass-papelillo-sipsa.html" data-cluster="Cultivos Estratégicos" data-search="estacionalidad del aguacate hass y papelillo en centrales mayoristas: ventanas de acopio con datos sipsa analiza los ciclos de traviesa y cosecha principal de aguacate hass y papelillo en antioquia, eje cafetero, tolima y valle con datos oficiales upra eva y dane sipsa. estacionalidad precio aguacate colombia sipsa aguacate hass mercado mayorista colombia abastecimiento aguacate antioquia tolima inteligencia comercial frutas colombia">
+        <div class="card-top">
+          <span class="card-badge">COYUNTURA AGUACATE · D2 + D4</span>
+          <span class="card-num">#12</span>
+        </div>
+        <h2>Estacionalidad del Aguacate Hass y Papelillo en Centrales Mayoristas: Ventanas de Acopio con Datos SIPSA</h2>
+        <p>Analiza los ciclos de traviesa y cosecha principal de aguacate Hass y papelillo en Antioquia, Eje Cafetero, Tolima y Valle con datos oficiales UPRA EVA y DANE SIPSA.</p>
+        <div class="card-foot">
+          <span>6 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+      <a class="post-card" href="13-explorador-olap-exportacion-csv-segura-owasp-agroindustria.html" data-cluster="Gobierno &amp; Consultoría" data-search="explorador multidimensional olap y exportación csv segura (owasp asvs) para equipos agroindustriales ahorra decenas de horas limpiando archivos dispersos: cómo consultar 2,84 millones de registros en el explorador olap de dagrobi con protección owasp csv formula injection. exportacion olap agroindustria csv seguro csv formula injection owasp descargar datos sipsa limpios excel explorador multidimensional datos agro">
+        <div class="card-top">
+          <span class="card-badge">EXPLORADOR OLAP · OWASP ASVS</span>
+          <span class="card-num">#13</span>
+        </div>
+        <h2>Explorador Multidimensional OLAP y Exportación CSV Segura (OWASP ASVS) para Equipos Agroindustriales</h2>
+        <p>Ahorra decenas de horas limpiando archivos dispersos: cómo consultar 2,84 millones de registros en el Explorador OLAP de DagroBI con protección OWASP CSV Formula Injection.</p>
+        <div class="card-foot">
+          <span>6 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+      <a class="post-card" href="14-estadistica-dual-t-student-vs-mann-whitney-precios-agricolas.html" data-cluster="Ciencia de Datos &amp; IA" data-search="estadística dual en precios agrícolas: cuándo usar t-student vs. mann-whitney y cliff&#x27;s delta en scipy descubre por qué aplicar pruebas paramétricas sin verificar normalidad induce errores en el agro y cómo el motor bifurcado de dagrobi elige automáticamente el contraste correcto. mann whitney vs t student precios agricolas shapiro wilk levene agroindustria cliffs delta precios sipsa ciencia de datos agricola scipy">
+        <div class="card-top">
+          <span class="card-badge">MOTOR SCIPY · ESTADÍSTICA DUAL</span>
+          <span class="card-num">#14</span>
+        </div>
+        <h2>Estadística Dual en Precios Agrícolas: Cuándo Usar t-Student vs. Mann-Whitney y Cliff&#x27;s Delta en SciPy</h2>
+        <p>Descubre por qué aplicar pruebas paramétricas sin verificar normalidad induce errores en el agro y cómo el Motor Bifurcado de DagroBI elige automáticamente el contraste correcto.</p>
+        <div class="card-foot">
+          <span>7 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+      <a class="post-card" href="15-integracion-erp-power-bi-modelo-estrella-agroindustria.html" data-cluster="Gobierno &amp; Consultoría" data-search="cómo cruzar el erp o excel de tu agroindustria con upra eva y dane sipsa en un modelo estrella bi aprende cómo conectar las ventas y compras internas de tu agroindustria contra los 2,84 millones de registros oficiales de colombia mediante un modelo estrella en power bi o plotly. bi mercado agroindustrial erp power bi colombia modelo estrella power bi agro cruzar erp ventas con sipsa business intelligence agroindustria colombia">
+        <div class="card-top">
+          <span class="card-badge">SERVICIO S3 · BI &amp; MODELO ESTRELLA</span>
+          <span class="card-num">#15</span>
+        </div>
+        <h2>Cómo Cruzar el ERP o Excel de tu Agroindustria con UPRA EVA y DANE SIPSA en un Modelo Estrella BI</h2>
+        <p>Aprende cómo conectar las ventas y compras internas de tu agroindustria contra los 2,84 millones de registros oficiales de Colombia mediante un Modelo Estrella en Power BI o Plotly.</p>
+        <div class="card-foot">
+          <span>7 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+      <a class="post-card" href="16-evolucion-precios-fertilizantes-npk-urea-municipios-colombia.html" data-cluster="Territorio &amp; Insumos" data-search="mapa municipal de fertilizantes npk y urea en colombia: inteligencia de compras sobre 1,33m registros analiza la dispersión territorial de fertilizantes npk, urea y enmiendas en colombia mediante 1.334.701 registros municipales de dane sipsa-i y el tablero d6. evolucion precios fertilizantes colombia municipios precio urea colombia sipsa fertilizantes npk agroindustria compras insumos agricolas colombia">
+        <div class="card-top">
+          <span class="card-badge">INSUMOS SIPSA-I · 1,33M FILAS</span>
+          <span class="card-num">#16</span>
+        </div>
+        <h2>Mapa Municipal de Fertilizantes NPK y Urea en Colombia: Inteligencia de Compras sobre 1,33M Registros</h2>
+        <p>Analiza la dispersión territorial de fertilizantes NPK, urea y enmiendas en Colombia mediante 1.334.701 registros municipales de DANE SIPSA-I y el Tablero D6.</p>
+        <div class="card-foot">
+          <span>6 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+      <a class="post-card" href="17-impacto-fenomeno-el-nino-la-nina-abastecimiento-bogota-cali.html" data-cluster="Territorio &amp; Clima" data-search="impacto de el niño y la niña en el abastecimiento de bogotá, medellín y cali: protocolo preventivo protocolo basado en datos ideam spi-3 y dane sipsa para anticipar el efecto de el niño y la niña sobre el abastecimiento en corabastos, cavasa y mayorista de antioquia. impacto fenomeno el nino abastecimiento alimentos la nina precios alimentos colombia plan contingencia abastecimiento agroindustria corabastos cavasa clima">
+        <div class="card-top">
+          <span class="card-badge">ALERTA ENSO · D3 + D5</span>
+          <span class="card-num">#17</span>
+        </div>
+        <h2>Impacto de El Niño y La Niña en el Abastecimiento de Bogotá, Medellín y Cali: Protocolo Preventivo</h2>
+        <p>Protocolo basado en datos IDEAM SPI-3 y DANE SIPSA para anticipar el efecto de El Niño y La Niña sobre el abastecimiento en Corabastos, Cavasa y Mayorista de Antioquia.</p>
+        <div class="card-foot">
+          <span>7 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+      <a class="post-card" href="18-arquitectura-medallion-databricks-lakehouse-agroindustria.html" data-cluster="Gobierno &amp; Consultoría" data-search="arquitectura medallion (bronze, silver, gold) en databricks para datos agroindustriales a escala cómo diseñamos agro_lakehouse.gold_star (2.842.625 registros certificados en 12 tablas) combinando databricks unity catalog, postgresql, sha-256 y arquitectura hexagonal. arquitectura medallion lakehouse agroindustria databricks unity catalog agro dataops agricultura colombia ingenieria de datos bronze silver gold">
+        <div class="card-top">
+          <span class="card-badge">DATAOPS · LAKEHOUSE MEDALLION</span>
+          <span class="card-num">#18</span>
+        </div>
+        <h2>Arquitectura Medallion (Bronze, Silver, Gold) en Databricks para Datos Agroindustriales a Escala</h2>
+        <p>Cómo diseñamos agro_lakehouse.gold_star (2.842.625 registros certificados en 12 tablas) combinando Databricks Unity Catalog, PostgreSQL, SHA-256 y arquitectura hexagonal.</p>
+        <div class="card-foot">
+          <span>7 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+      <a class="post-card" href="19-politica-cero-datos-ficticios-iso-25012-analitica-b2b.html" data-cluster="Gobierno &amp; Consultoría" data-search="política de cero datos ficticios (iso/iec 25012): por qué nunca debes confiar en tableros que ocultan caídas por qué los estados transparentes (ready, partial, stale, empty, error) y la política de cero datos ficticios protegen a los directivos agroindustriales de malas decisiones. gobierno de datos iso 25012 agroindustria politica cero datos ficticios transparencia dashboards bi estados de interfaz ihc iso 9241">
+        <div class="card-top">
+          <span class="card-badge">ISO/IEC 25012 · CERO FICTICIOS</span>
+          <span class="card-num">#19</span>
+        </div>
+        <h2>Política de Cero Datos Ficticios (ISO/IEC 25012): Por Qué Nunca Debes Confiar en Tableros que Ocultan Caídas</h2>
+        <p>Por qué los estados transparentes (ready, partial, stale, empty, error) y la Política de Cero Datos Ficticios protegen a los directivos agroindustriales de malas decisiones.</p>
+        <div class="card-foot">
+          <span>6 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+      <a class="post-card" href="20-suficiencia-muestral-pronostico-demanda-abastecimiento-agro.html" data-cluster="Ciencia de Datos &amp; IA" data-search="suficiencia muestral en el agro: cuántos meses de historia necesitas antes de entrenar un modelo predictivo descubre los umbrales técnicos de historia mensual (puerta de calidad qg-1) para decidir entre análisis descriptivo, torneo machine learning exploratorio o modelos estacionales formales. suficiencia muestral pronostico demanda agricola cuantos datos para machine learning series tiempo puerta de calidad qg1 ciencia de datos pronostico compras agroindustria">
+        <div class="card-top">
+          <span class="card-badge">PUERTA QG-1 · SUFICIENCIA MUESTRAL</span>
+          <span class="card-num">#20</span>
+        </div>
+        <h2>Suficiencia Muestral en el Agro: Cuántos Meses de Historia Necesitas Antes de Entrenar un Modelo Predictivo</h2>
+        <p>Descubre los umbrales técnicos de historia mensual (Puerta de Calidad QG-1) para decidir entre análisis descriptivo, torneo Machine Learning exploratorio o modelos estacionales formales.</p>
+        <div class="card-foot">
+          <span>6 min lectura</span>
+          <span class="read-more">Leer artículo →</span>
+        </div>
+      </a>
+  </main>
+  <p class="empty-msg" id="empty-msg">No se encontraron artículos que coincidan con tu búsqueda.</p>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>DagroBI · StatsFirm Colombia</strong> — Inteligencia de Mercado Mayorista y Datos Estratégicos para la Agroindustria Nacional</div>
+      <div>Contacto corporativo: <a href="mailto:statsfirmco@gmail.com">statsfirmco@gmail.com</a></div>
+    </div>
+  </footer>
+
+  <script>
+  (function(){
+    const cards = Array.from(document.querySelectorAll('.post-card'));
+    const btns = Array.from(document.querySelectorAll('.filter-btn'));
+    const search = document.getElementById('blog-search');
+    const empty = document.getElementById('empty-msg');
+    let activeCluster = 'all';
+
+    function applyFilter(){
+      const q = (search.value || '').trim().toLowerCase();
+      let visible = 0;
+      cards.forEach(c => {
+        const matchC = activeCluster === 'all' || c.dataset.cluster === activeCluster;
+        const matchQ = !q || c.dataset.search.includes(q);
+        const show = matchC && matchQ;
+        c.style.display = show ? 'flex' : 'none';
+        if (show) visible++;
+      });
+      empty.style.display = visible === 0 ? 'block' : 'none';
+    }
+    btns.forEach(b => b.addEventListener('click', () => {
+      btns.forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      activeCluster = b.dataset.cluster;
+      applyFilter();
+    }));
+    search.addEventListener('input', applyFilter);
+  })();
+  </script>
+</body>
+</html>
