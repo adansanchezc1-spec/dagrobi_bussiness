@@ -1,0 +1,50 @@
+name: "CRM — Actividad / Seguimiento Comercial"
+description: "Registrar una llamada, demo, correo, reunión o compromiso de seguimiento."
+title: "[ACT] Tipo — Empresa / Deal"
+labels: ["crm:activity"]
+body:
+  - type: dropdown
+    id: activity_type
+    attributes:
+      label: "Tipo de Actividad"
+      options:
+        - "Llamada de Calificación"
+        - "Demo de Producto DagroBI"
+        - "Reunión de Diagnóstico"
+        - "Envío de Propuesta Económica"
+        - "Seguimiento por Correo / WhatsApp"
+        - "Reunión de Cierre / Negociación"
+    validations:
+      required: true
+
+  - type: input
+    id: related_deal
+    attributes:
+      label: "Deal / Cuenta Relacionada (#ID del Issue)"
+      placeholder: "Ej. #12"
+    validations:
+      required: true
+
+  - type: input
+    id: activity_date
+    attributes:
+      label: "Fecha de la Actividad (YYYY-MM-DD)"
+      placeholder: "2026-12-08"
+    validations:
+      required: true
+
+  - type: input
+    id: next_followup
+    attributes:
+      label: "Próxima Fecha de Seguimiento (YYYY-MM-DD)"
+      placeholder: "2026-12-12"
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: "Resumen de la Interacción y Acuerdos"
+      placeholder: "Puntos discutidos, objeciones, entregables prometidos y responsables."
+    validations:
+      required: true

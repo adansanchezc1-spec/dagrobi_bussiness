@@ -1,0 +1,49 @@
+name: "CRM — Stale Leads Follow-up Alert"
+
+on:
+  schedule:
+    # Lunes a Viernes a las 8:00 AM COT (13:00 UTC)
+    - cron: "0 13 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  check-stale-leads:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Flag leads without activity in >7 days
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const cutoffMs = Date.now() - 7 * 24 * 60 * 60 * 1000;
+            const issues = await github.paginate(github.rest.issues.listForRepo, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'crm:lead',
+              per_page: 100
+            });
+
+            for (const issue of issues) {
+              const labelNames = issue.labels.map(l => typeof l === 'string' ? l : l.name);
+              if (labelNames.includes('stage:won') || labelNames.includes('stage:lost')) continue;
+              if (labelNames.includes('crm:needs-followup')) continue;
+
+              const updatedAt = Date.parse(issue.updated_at);
+              if (updatedAt < cutoffMs) {
+                await github.rest.issues.addLabels({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issue.number,
+                  labels: ['crm:needs-followup']
+                });
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issue.number,
+                  body: '⏰ **Alerta SLA CRM:** Este lead lleva más de 7 días sin actualización. Por favor registra un seguimiento o actualiza su etapa en el tablero.'
+                });
+              }
+            }

@@ -2,11 +2,11 @@
   "project": "DagroBI Corporate & Product Documentation Suite (StatsFirm Colombia)",
   "source_platform_analyzed": "C:\\Users\\ADAN\\OneDrive\\Documentos\\AgroStatsApp",
   "source_platform_version": "3.2.0",
-  "version": "3.8.2",
+  "version": "3.9.0",
   "pdco_phase": "PLAN | DEVELOPMENT | CONTROL | OPERATIONS",
   "active_skill": "01-requirements | 02-architecture | 03-development | 04-testing | 05-maintenance",
-  "sdlc_stage": "dagrobi_avatar_video_scripts_and_seo_com_v3_8_2",
-  "last_updated": "2026-12-07",
+  "sdlc_stage": "github_projects_crm_and_jira_integration_v3_9_0",
+  "last_updated": "2026-12-08",
   "company_profile": {
     "brand_name": "DagroBI",
     "legal_firm": "DagroBI Colombia · StatsFirm Colombia",
@@ -116,6 +116,18 @@
     "strategy/04-google-search-console-analytics-and-kpis.md",
     "strategy/sitemap.xml",
     "strategy/robots.txt",
-    "visor-diagramas-mermaid.html"
+    "visor-diagramas-mermaid.html",
+    "docs/02-architecture/github-crm-jira-integration.md",
+    "../.github/ISSUE_TEMPLATE/config.yml",
+    "../.github/ISSUE_TEMPLATE/01-crm-account.yml",
+    "../.github/ISSUE_TEMPLATE/02-crm-deal.yml",
+    "../.github/ISSUE_TEMPLATE/03-crm-activity.yml",
+    "../.github/ISSUE_TEMPLATE/04-crm-support-ticket.yml",
+    "../.github/workflows/crm-project-sync.yml",
+    "../.github/workflows/crm-jira-sync.yml",
+    "../.github/workflows/crm-stale-followup.yml",
+    "../scripts/jira_sync.py",
+    "../scripts/setup_crm_github_project.ps1",
+    "../tests/test_jira_sync.py"
   ]
 }

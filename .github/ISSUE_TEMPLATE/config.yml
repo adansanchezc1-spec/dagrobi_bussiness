@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Tablero DagroBI CRM B2B (GitHub Projects)
+    url: https://github.com/adansanchezc1-spec/dagrobi_bussiness/projects
+    about: Abre el tablero Kanban, tabla de pipeline y roadmap comercial de DagroBI.
+  - name: Landing Comercial DagroBI
+    url: https://dagrobi.com
+    about: Portal web corporativo y captura de solicitudes B2B.

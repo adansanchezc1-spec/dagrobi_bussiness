@@ -1,0 +1,106 @@
+name: "CRM — Nuevo Lead / Oportunidad (Deal)"
+description: "Registrar un lead comercial u oportunidad de venta en el embudo de DagroBI."
+title: "[DEAL] Empresa — Servicio"
+labels: ["crm:lead", "stage:new"]
+body:
+  - type: markdown
+    attributes:
+      value: "### Oportunidad Comercial B2B — DagroBI Pipeline"
+
+  - type: input
+    id: company_name
+    attributes:
+      label: "Empresa / Cuenta (opcional: enlazar #ID de Account)"
+      placeholder: "Ej. Agroindustrias del Valle S.A.S. (#1)"
+    validations:
+      required: true
+
+  - type: input
+    id: contact_info
+    attributes:
+      label: "Contacto Principal (Nombre, Correo y WhatsApp)"
+      placeholder: "Ej. Carlos Ruiz · cruiz@empresa.com · +57 310..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: service_line
+    attributes:
+      label: "Línea de Servicio DagroBI"
+      options:
+        - "Suite DagroBI SaaS"
+        - "S1 Process Engineering (BPMN / ISO 9001)"
+        - "S2 Data Science & ML (Pronósticos / Optimización)"
+        - "S3 Analytics & BI (Dashboards / Lakehouse)"
+        - "S4 Data Curation DAMA (Calidad de Datos)"
+        - "S5 FinOps & Efficiency"
+        - "Multi-Service Bundle"
+    validations:
+      required: true
+
+  - type: input
+    id: deal_value_usd
+    attributes:
+      label: "Valor Estimado del Contrato (USD)"
+      placeholder: "Ej. 4500"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: probability
+    attributes:
+      label: "Probabilidad Inicial de Cierre"
+      options:
+        - "10% — Lead Nuevo"
+        - "25% — Calificado (MQL/SQL)"
+        - "50% — Demo / Diagnóstico Agendado"
+        - "75% — Propuesta Enviada"
+        - "90% — Negociación Final"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: channel
+    attributes:
+      label: "Canal de Adquisición"
+      options:
+        - "Landing dagrobi.com"
+        - "WhatsApp Business"
+        - "LinkedIn / Redes Sociales"
+        - "Referido"
+        - "Outbound / Prospección Fría"
+        - "Evento / Gremio"
+    validations:
+      required: true
+
+  - type: input
+    id: expected_close
+    attributes:
+      label: "Fecha Estimada de Cierre (YYYY-MM-DD)"
+      placeholder: "2026-12-30"
+    validations:
+      required: false
+
+  - type: input
+    id: jira_key
+    attributes:
+      label: "Clave Jira (opcional, se llena automáticamente al etiquetar sync:jira)"
+      placeholder: "Ej. AGRO-42"
+    validations:
+      required: false
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: "Dolor del Cliente, Alcance y Próximo Paso"
+      placeholder: "Describe el problema de negocio, datos disponibles, objeciones y fecha del próximo seguimiento."
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: jira_handoff
+    attributes:
+      label: "Integración con Jira"
+      options:
+        - label: "Requiere ticket técnico / preventa en Jira (añadir etiqueta `sync:jira` tras crear)"
+          required: false

@@ -1,0 +1,49 @@
+name: "CRM — Soporte Postventa / Onboarding (Integrable a Jira)"
+description: "Registrar un requerimiento de onboarding, implementación o incidente de cliente con pase a Jira."
+title: "[SUPPORT] Cliente — Resumen del Requerimiento"
+labels: ["crm:support", "sync:jira"]
+body:
+  - type: markdown
+    attributes:
+      value: "### Ticket de Customer Success / Postventa (Se sincroniza con Jira si está configurado)"
+
+  - type: input
+    id: client_account
+    attributes:
+      label: "Cliente / Cuenta (#ID)"
+      placeholder: "Ej. Agroindustrias del Valle (#1)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: "Prioridad / SLA"
+      options:
+        - "P1 Crítica (Bloqueo operativo — respuesta < 2h)"
+        - "P2 Alta (Impacto comercial — respuesta < 8h)"
+        - "P3 Media (Mejora / Onboarding — respuesta < 24h)"
+        - "P4 Baja (Consulta general — respuesta < 48h)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: "Categoría"
+      options:
+        - "Onboarding de Cliente Ganado"
+        - "Integración de Datos / ERP / Databricks"
+        - "Soporte Suite DagroBI (Bug / Acceso)"
+        - "Solicitud de Nuevo Módulo / Feature"
+        - "Facturación / Renovación"
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: "Descripción Detallada y Criterios de Aceptación"
+      placeholder: "Contexto, pasos reproducibles o entregables esperados para ingeniería en Jira."
+    validations:
+      required: true

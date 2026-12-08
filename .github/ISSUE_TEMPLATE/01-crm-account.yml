@@ -1,0 +1,87 @@
+name: "CRM — Nueva Cuenta B2B (Account)"
+description: "Registrar una empresa cliente o prospecto corporativo en el CRM de DagroBI."
+title: "[ACCOUNT] Nombre de la Empresa"
+labels: ["crm:account"]
+body:
+  - type: markdown
+    attributes:
+      value: "### Ficha de Cuenta B2B — DagroBI CRM"
+
+  - type: input
+    id: company_name
+    attributes:
+      label: "Razón Social / Nombre Comercial"
+      placeholder: "Ej. Agroindustrias del Valle S.A.S."
+    validations:
+      required: true
+
+  - type: input
+    id: tax_id
+    attributes:
+      label: "NIT / Identificación Tributaria"
+      placeholder: "Ej. 900.123.456-7"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: segment
+    attributes:
+      label: "Segmento Agroindustrial"
+      options:
+        - "Comercializador Mayorista / Central de Abastos"
+        - "Productor / Cooperativa Agrícola"
+        - "Agroindustria / Procesadora de Alimentos"
+        - "Retail / Supermercados / Horeca"
+        - "Distribuidor de Insumos Agropecuarios"
+        - "Exportador / Trading Internacional"
+        - "Entidad Pública / Gremio"
+    validations:
+      required: true
+
+  - type: input
+    id: location
+    attributes:
+      label: "Ciudad / Departamento / Mercado Principal"
+      placeholder: "Ej. Bogotá D.C. · Corabastos"
+    validations:
+      required: true
+
+  - type: input
+    id: monthly_volume
+    attributes:
+      label: "Volumen Operativo Mensual Estimado (Toneladas)"
+      placeholder: "Ej. 450"
+    validations:
+      required: false
+
+  - type: input
+    id: primary_contact
+    attributes:
+      label: "Contacto Decisor Principal (Nombre + Cargo)"
+      placeholder: "Ej. María Gómez — Directora de Compras"
+    validations:
+      required: true
+
+  - type: input
+    id: contact_email
+    attributes:
+      label: "Correo Corporativo del Contacto"
+      placeholder: "maria.gomez@empresa.com"
+    validations:
+      required: true
+
+  - type: input
+    id: contact_phone
+    attributes:
+      label: "Teléfono / WhatsApp Business"
+      placeholder: "+57 300 000 0000"
+    validations:
+      required: false
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: "Contexto de la Cuenta y Necesidades Detectadas"
+      placeholder: "ERP actual, dolores de abastecimiento/precios, fuentes de datos, presupuesto estimado..."
+    validations:
+      required: false

@@ -1,0 +1,98 @@
+name: "CRM — Auto-add to GitHub Project & Webhook Intake"
+
+on:
+  issues:
+    types: [opened, labeled]
+  repository_dispatch:
+    types: [dagrobi_lead_created]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  intake-from-landing:
+    if: github.event_name == 'repository_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create CRM Lead Issue from dagrobi.com webhook
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const p = context.payload.client_payload || {};
+            const company = p.company_name || 'Empresa sin especificar';
+            const service = p.service_code || 'Suite DagroBI SaaS';
+            const title = `[DEAL] ${company} — ${service}`;
+            const body = [
+              '### Lead entrante desde dagrobi.com (`POST /leads/request`)',
+              '',
+              `- **Empresa:** ${company}`,
+              `- **Contacto:** ${p.contact_name || 'N/A'}`,
+              `- **Correo:** ${p.email || 'N/A'}`,
+              `- **WhatsApp:** ${p.phone_whatsapp || 'N/A'}`,
+              `- **Servicio:** ${service}`,
+              `- **Volumen mensual (ton):** ${p.monthly_volume_tons || 'N/A'}`,
+              `- **Referencia:** ${p.reference_code || 'N/A'}`,
+              `- **Canal:** ${p.source_channel || 'Landing dagrobi.com'}`,
+              '',
+              '#### Mensaje del cliente',
+              p.message || '_Sin mensaje adicional._'
+            ].join('\n');
+
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title,
+              body,
+              labels: ['crm:lead', 'stage:new', 'channel:landing']
+            });
+
+  add-to-crm-project:
+    if: |
+      github.event_name == 'issues' && (
+        contains(github.event.issue.labels.*.name, 'crm:account') ||
+        contains(github.event.issue.labels.*.name, 'crm:lead') ||
+        contains(github.event.issue.labels.*.name, 'crm:activity') ||
+        contains(github.event.issue.labels.*.name, 'crm:support')
+      )
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check GitHub Project configuration
+        id: project_config
+        env:
+          CRM_PROJECT_URL: ${{ vars.CRM_PROJECT_URL }}
+          CRM_PROJECT_TOKEN: ${{ secrets.CRM_PROJECT_TOKEN }}
+        run: |
+          if [ -n "$CRM_PROJECT_URL" ] && [ -n "$CRM_PROJECT_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "INFO: Configura vars.CRM_PROJECT_URL y secrets.CRM_PROJECT_TOKEN para auto-añadir ítems al Project v2."
+          fi
+
+      - name: Add Issue to GitHub Project v2 (DagroBI CRM B2B)
+        if: steps.project_config.outputs.enabled == 'true'
+        uses: actions/add-to-project@v1.0.2
+        with:
+          project-url: ${{ vars.CRM_PROJECT_URL }}
+          github-token: ${{ secrets.CRM_PROJECT_TOKEN }}
+
+      - name: Post CRM Operational Checklist on new Deal
+        if: github.event.action == 'opened' && contains(github.event.issue.labels.*.name, 'crm:lead')
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = [
+              '### Checklist Operativo del Embudo — DagroBI CRM',
+              '- [ ] Validar datos de contacto y empresa (NIT / sector / volumen)',
+              '- [ ] Calificar necesidad (BANT: Presupuesto, Autoridad, Necesidad, Tiempo)',
+              '- [ ] Agendar demo / diagnóstico y registrar actividad (`CRM — Actividad`)',
+              '- [ ] Enviar propuesta económica desde correo `@dagrobi.com`',
+              '- [ ] Al cerrar como ganado (`stage:won`), etiquetar `sync:jira` para pase a ingeniería/onboarding'
+            ].join('\n');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body
+            });
