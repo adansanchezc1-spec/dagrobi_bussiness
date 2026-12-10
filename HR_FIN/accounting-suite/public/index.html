@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DagroBI · Suite Contable PUC y Facturación B2B</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- AUTH / BOOTSTRAP SCREEN -->
+  <main id="auth-screen" class="auth-screen">
+    <section class="auth-card">
+      <div class="brand-badge">DagroBI · StatsFirm Colombia · NIT 901.452.880-1</div>
+      <h1>Suite Contable &amp; Facturación B2B</h1>
+      <p class="muted">
+        Contabilidad colombiana por partida doble (PUC Decreto 2650 / NIIF PyMEs), motor de rebajas multi-servicio S1–S5, base de datos relacional SQLite 3 y autenticación PBKDF2-SHA256.
+      </p>
+
+      <div id="db-loading-banner" class="alert-info">
+        Inicializando motor relacional SQLite 3 (WASM + IndexedDB)...
+      </div>
+
+      <!-- First-time Admin Bootstrap -->
+      <form id="bootstrap-form" class="stack hidden">
+        <h2>Inicializar Administrador</h2>
+        <p class="small muted">Primer arranque detectado. Crea la cuenta <strong>ADMIN</strong> inicial (sin contraseñas predefinidas en código).</p>
+        <label>
+          Nombre completo
+          <input type="text" id="boot-name" required placeholder="Adán Sánchez" />
+        </label>
+        <label>
+          Correo corporativo
+          <input type="email" id="boot-email" required placeholder="admin@dagrobi.com" />
+        </label>
+        <label>
+          Contraseña (mínimo 8 caracteres)
+          <input type="password" id="boot-password" required minlength="8" placeholder="••••••••" />
+        </label>
+        <button type="submit" class="btn btn-primary">Crear Administrador y Entrar</button>
+      </form>
+
+      <!-- Standard Login -->
+      <form id="login-form" class="stack hidden">
+        <h2>Iniciar Sesión</h2>
+        <label>
+          Correo corporativo
+          <input type="email" id="login-email" required placeholder="admin@dagrobi.com" />
+        </label>
+        <label>
+          Contraseña
+          <input type="password" id="login-password" required placeholder="••••••••" />
+        </label>
+        <button type="submit" class="btn btn-primary">Ingresar al Sistema</button>
+      </form>
+
+      <div class="auth-footer small muted">
+        <span>Motor BD: <strong>SQLite 3 WASM + IndexedDB</strong></span>
+        <span>Seguridad: <strong>PBKDF2 200k + RBAC</strong></span>
+      </div>
+    </section>
+  </main>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar no-print">
+      <div class="sidebar-brand">
+        <div class="logo-dot"></div>
+        <div>
+          <strong>DagroBI Finance</strong>
+          <div class="small muted">PUC Colombia · NIIF</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu" id="nav-menu">
+        <button class="nav-item active" data-view="dashboard">Dashboard KPIs</button>
+        <button class="nav-item" data-view="invoicing">Facturación S1–S5</button>
+        <button class="nav-item" data-view="parties">Terceros (NIT DIAN)</button>
+        <button class="nav-item" data-view="expenses">Gastos y Egresos</button>
+        <button class="nav-item" data-view="journal">Libro Diario</button>
+        <button class="nav-item" data-view="reports">Estados Financieros</button>
+        <button class="nav-item" data-view="admin">BD SQLite, Usuarios y Nube</button>
+      </nav>
+
+      <div class="sidebar-user">
+        <div id="user-name-display" class="strong"></div>
+        <div id="user-role-badge" class="pill pill-emerald"></div>
+        <button id="logout-btn" class="btn btn-outline btn-sm">Cerrar Sesión</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- VIEW: DASHBOARD -->
+      <section id="view-dashboard" class="view">
+        <header class="view-header">
+          <div>
+            <h2>Dashboard Financiero Ejecutivo</h2>
+            <p class="muted">DagroBI · StatsFirm Colombia (`NIT 901.452.880-1`) — Datos en tiempo real desde SQLite 3</p>
+          </div>
+          <div class="header-actions">
+            <button id="seed-demo-btn" class="btn btn-outline">Cargar Escenario Demo DagroBI</button>
+            <button id="quick-new-invoice-btn" class="btn btn-primary">+ Nueva Factura</button>
+          </div>
+        </header>
+
+        <div id="kpi-grid" class="kpi-grid"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Últimas Facturas Emitidas</h3>
+            <div id="dash-recent-invoices"></div>
+          </div>
+          <div class="card">
+            <h3>Integridad Contable &amp; Estado del Motor</h3>
+            <div id="dash-integrity-panel"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: INVOICING -->
+      <section id="view-invoicing" class="view hidden">
+        <header class="view-header">
+          <div>
+            <h2>Facturación de Servicios DagroBI (`S1–S5` + SaaS)</h2>
+            <p class="muted">Aplica rebajas progresivas multi-servicio (-12%, -20%, -28%, -35%), IVA 19%, Retenciones y asiento PUC automático.</p>
+          </div>
+          <div class="header-actions">
+            <button id="export-invoices-csv" class="btn btn-outline">Exportar Facturas CSV</button>
+          </div>
+        </header>
+
+        <div class="card" id="invoice-builder-card">
+          <h3>Emitir Nueva Factura</h3>
+          <form id="invoice-form" class="stack">
+            <div class="grid-3">
+              <label>
+                Cliente B2B *
+                <select id="inv-customer" required></select>
+              </label>
+              <label>
+                Fecha de Emisión *
+                <input type="date" id="inv-date" required />
+              </label>
+              <label>
+                Fecha de Vencimiento *
+                <input type="date" id="inv-due-date" required />
+              </label>
+            </div>
+
+            <div class="line-builder-box">
+              <div class="flex-between">
+                <h4>Servicios y Conceptos</h4>
+                <div class="inline-controls">
+                  <select id="inv-service-picker"></select>
+                  <button type="button" id="inv-add-service-btn" class="btn btn-secondary btn-sm">+ Agregar Servicio</button>
+                </div>
+              </div>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Servicio / Descripción</th>
+                    <th>Cant.</th>
+                    <th>Precio Unit. (COP)</th>
+                    <th>PUC</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="inv-items-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="grid-4">
+              <label class="checkbox-label">
+                <input type="checkbox" id="inv-auto-bundle" checked />
+                Aplicar rebaja multi-servicio automática (-12% a -35%)
+              </label>
+              <label>
+                IVA (%)
+                <select id="inv-iva-rate">
+                  <option value="0.19" selected>19% (Tarifa General)</option>
+                  <option value="0.05">5% (Tarifa Reducida)</option>
+                  <option value="0">0% (Exento / Exterior)</option>
+                </select>
+              </label>
+              <label>
+                ReteFuente (%)
+                <select id="inv-retefuente-rate">
+                  <option value="0" selected>0% (Sin retención)</option>
+                  <option value="0.04">4% (Servicios declarantes)</option>
+                  <option value="0.06">6% (Servicios / Consultoría)</option>
+                  <option value="0.11">11% (Honorarios personas jurídicas)</option>
+                </select>
+              </label>
+              <label>
+                ReteICA (%)
+                <select id="inv-reteica-rate">
+                  <option value="0" selected>0%</option>
+                  <option value="0.00966">0.966% (Bogotá Servicios)</option>
+                  <option value="0.01104">1.104% (Consultoría)</option>
+                </select>
+              </label>
+            </div>
+
+            <label>
+              Observaciones / Condiciones de Pago
+              <input type="text" id="inv-notes" placeholder="Transferencia cuenta empresarial DagroBI · Pago a 30 días." />
+            </label>
+
+            <div id="inv-live-summary" class="summary-box"></div>
+
+            <div class="flex-end">
+              <button type="submit" class="btn btn-primary">Emitir Factura y Contabilizar en PUC</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Historial de Facturas</h3>
+          <div id="invoices-table-container"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: THIRD PARTIES -->
+      <section id="view-parties" class="view hidden">
+        <header class="view-header">
+          <div>
+            <h2>Terceros (Clientes B2B y Proveedores)</h2>
+            <p class="muted">Validación y cálculo automático de Dígito de Verificación (DV) bajo algoritmo DIAN Módulo-11.</p>
+          </div>
+        </header>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Registrar Tercero</h3>
+            <form id="party-form" class="stack">
+              <div class="grid-2">
+                <label>
+                  Tipo de Tercero
+                  <select id="party-type">
+                    <option value="CLIENTE">Cliente B2B</option>
+                    <option value="PROVEEDOR">Proveedor</option>
+                    <option value="AMBOS">Cliente y Proveedor</option>
+                  </select>
+                </label>
+                <label>
+                  Régimen Tributario
+                  <select id="party-regime">
+                    <option value="RESPONSABLE_IVA">Responsable de IVA</option>
+                    <option value="NO_RESPONSABLE_IVA">No Responsable de IVA</option>
+                    <option value="EXTERIOR">Cliente Exterior (Exportación 0%)</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                Razón Social / Nombre Legal *
+                <input type="text" id="party-name" required placeholder="Agroindustria del Valle S.A.S." />
+              </label>
+              <div class="grid-2">
+                <label>
+                  NIT (solo dígitos sin DV) *
+                  <input type="text" id="party-nit" required placeholder="900123456" />
+                </label>
+                <label>
+                  DV Calculado (DIAN Módulo-11)
+                  <input type="text" id="party-dv-preview" readonly placeholder="Automático" />
+                </label>
+              </div>
+              <div class="grid-3">
+                <label>
+                  Correo
+                  <input type="email" id="party-email" placeholder="contabilidad@cliente.co" />
+                </label>
+                <label>
+                  Teléfono / WhatsApp
+                  <input type="text" id="party-phone" placeholder="+57 310..." />
+                </label>
+                <label>
+                  Ciudad
+                  <input type="text" id="party-city" placeholder="Bogotá D.C." />
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary">Guardar Tercero</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Directorio de Terceros</h3>
+            <div id="parties-table-container"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: EXPENSES -->
+      <section id="view-expenses" class="view hidden">
+        <header class="view-header">
+          <div>
+            <h2>Gastos, Costos y Egresos Operativos</h2>
+            <p class="muted">Contabiliza automáticamente Cloud Run, Databricks, nómina, pauta y proveedores en el PUC.</p>
+          </div>
+        </header>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Registrar Gasto / Compra</h3>
+            <form id="expense-form" class="stack">
+              <div class="grid-2">
+                <label>
+                  Fecha *
+                  <input type="date" id="exp-date" required />
+                </label>
+                <label>
+                  Proveedor (opcional)
+                  <select id="exp-supplier"></select>
+                </label>
+              </div>
+              <label>
+                Concepto *
+                <input type="text" id="exp-concept" required placeholder="Facturación mensual Google Cloud Run / Databricks" />
+              </label>
+              <div class="grid-2">
+                <label>
+                  Cuenta de Gasto / Costo (PUC)
+                  <select id="exp-account"></select>
+                </label>
+                <label>
+                  Medio de Pago / Contrapartida
+                  <select id="exp-payment-account">
+                    <option value="111005">111005 — Bancos Moneda Nacional</option>
+                    <option value="110505">110505 — Caja General</option>
+                    <option value="220505">220505 — Proveedores Nacionales (Crédito)</option>
+                    <option value="233550">233550 — CxP Cloud y Telecomunicaciones</option>
+                  </select>
+                </label>
+              </div>
+              <div class="grid-3">
+                <label>
+                  Base (COP) *
+                  <input type="number" id="exp-base" required min="1" step="any" placeholder="1450000" />
+                </label>
+                <label>
+                  IVA Descontable (%)
+                  <select id="exp-iva-rate">
+                    <option value="0">0%</option>
+                    <option value="0.19" selected>19%</option>
+                  </select>
+                </label>
+                <label>
+                  ReteFuente Practicada (%)
+                  <select id="exp-rete-rate">
+                    <option value="0" selected>0%</option>
+                    <option value="0.025">2.5% (Compras)</option>
+                    <option value="0.04">4% (Servicios)</option>
+                    <option value="0.11">11% (Honorarios)</option>
+                  </select>
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary">Registrar Gasto y Contabilizar</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Historial de Egresos</h3>
+            <div id="expenses-table-container"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: JOURNAL -->
+      <section id="view-journal" class="view hidden">
+        <header class="view-header">
+          <div>
+            <h2>Libro Diario (Partida Doble PUC)</h2>
+            <p class="muted">Asientos automáticos de facturación/pagos/gastos y registro de comprobantes manuales balanceados.</p>
+          </div>
+          <div class="header-actions">
+            <button id="export-journal-csv" class="btn btn-outline">Exportar Libro Diario CSV</button>
+          </div>
+        </header>
+
+        <div class="card">
+          <h3>Nuevo Asiento Contable Manual</h3>
+          <form id="journal-form" class="stack">
+            <div class="grid-2">
+              <label>
+                Fecha del Asiento *
+                <input type="date" id="jrn-date" required />
+              </label>
+              <label>
+                Concepto / Glosa *
+                <input type="text" id="jrn-desc" required placeholder="Aporte capital / Ajuste contable / Depreciación" />
+              </label>
+            </div>
+
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Cuenta PUC</th>
+                  <th>Descripción Línea</th>
+                  <th>Débito (COP)</th>
+                  <th>Crédito (COP)</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="jrn-lines-tbody"></tbody>
+            </table>
+
+            <div class="flex-between">
+              <button type="button" id="jrn-add-line-btn" class="btn btn-secondary btn-sm">+ Agregar Línea</button>
+              <div id="jrn-balance-indicator" class="strong"></div>
+              <button type="submit" class="btn btn-primary">Contabilizar Asiento</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Asientos Registrados</h3>
+          <div id="journal-list-container"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: REPORTS -->
+      <section id="view-reports" class="view hidden">
+        <header class="view-header">
+          <div>
+            <h2>Estados Financieros Automáticos (NIIF PyMEs)</h2>
+            <p class="muted">Calculados directamente desde los movimientos del Libro Diario en SQLite.</p>
+          </div>
+          <div class="header-actions">
+            <button id="export-tb-csv" class="btn btn-outline">Exportar Balance de Prueba CSV</button>
+            <button onclick="window.print()" class="btn btn-primary">Imprimir / PDF</button>
+          </div>
+        </header>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Estado de Resultados (P&amp;G)</h3>
+            <div id="report-income-statement"></div>
+          </div>
+          <div class="card">
+            <h3>Balance General (Ecuación Patrimonial)</h3>
+            <div id="report-balance-sheet"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Balance de Prueba por Cuenta PUC</h3>
+          <div id="report-trial-balance"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: ADMIN / DB / CLOUD -->
+      <section id="view-admin" class="view hidden">
+        <header class="view-header">
+          <div>
+            <h2>Base de Datos SQLite, Usuarios RBAC y Nube</h2>
+            <p class="muted">Respaldos binarios `.sqlite`, gestión de accesos, consola SQL de auditoría y puente opcional a Supabase.</p>
+          </div>
+        </header>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Gestión de Usuarios (RBAC)</h3>
+            <form id="user-form" class="stack">
+              <div class="grid-2">
+                <label>
+                  Nombre Completo
+                  <input type="text" id="usr-name" required placeholder="Laura Contador" />
+                </label>
+                <label>
+                  Rol RBAC
+                  <select id="usr-role">
+                    <option value="CONTADOR">CONTADOR</option>
+                    <option value="FACTURADOR">FACTURADOR</option>
+                    <option value="AUDITOR">AUDITOR (Solo Lectura)</option>
+                    <option value="ADMIN">ADMIN</option>
+                  </select>
+                </label>
+              </div>
+              <div class="grid-2">
+                <label>
+                  Correo Corporativo
+                  <input type="email" id="usr-email" required placeholder="contador@dagrobi.com" />
+                </label>
+                <label>
+                  Contraseña (mín. 8 chars)
+                  <input type="password" id="usr-pass" required minlength="8" />
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary">Crear Usuario</button>
+            </form>
+            <div id="users-table-container" class="mt-1"></div>
+          </div>
+
+          <div class="card">
+            <h3>Respaldo SQLite 3 (.sqlite) &amp; Nube Supabase</h3>
+            <div class="stack">
+              <div class="inline-controls">
+                <button id="export-sqlite-btn" class="btn btn-primary">Descargar BD (.sqlite)</button>
+                <label class="btn btn-outline file-btn">
+                  Importar BD (.sqlite)
+                  <input type="file" id="import-sqlite-input" accept=".sqlite,.db" hidden />
+                </label>
+              </div>
+              <p class="small muted">El archivo <code>.sqlite</code> descargado es una base de datos SQLite 3 estándar compatible con DBeaver, Python y PostgreSQL.</p>
+
+              <hr />
+              <h4>Adaptador Cloud Opcional (Supabase PostgreSQL)</h4>
+              <form id="supabase-form" class="stack">
+                <label>
+                  SUPABASE_URL
+                  <input type="url" id="sb-url" placeholder="https://tu-proyecto.supabase.co" />
+                </label>
+                <label>
+                  SUPABASE_ANON_KEY
+                  <input type="password" id="sb-key" placeholder="eyJhbGciOi..." />
+                </label>
+                <div class="inline-controls">
+                  <button type="submit" class="btn btn-secondary btn-sm">Guardar Config</button>
+                  <button type="button" id="sb-test-btn" class="btn btn-outline btn-sm">Probar Conexión</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Consola SQL de Auditoría (Solo Lectura)</h3>
+          <div class="stack">
+            <textarea id="sql-console-input" rows="3">SELECT entry_number, entry_date, source_type, description FROM journal_entries ORDER BY id DESC LIMIT 10;</textarea>
+            <div class="flex-end">
+              <button id="sql-run-btn" class="btn btn-secondary">Ejecutar Consulta SELECT</button>
+            </div>
+            <div id="sql-console-output"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Bitácora de Auditoría (`audit_log`)</h3>
+          <div id="audit-log-container"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: INVOICE PRINT / PAYMENT -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header no-print">
+        <h3 id="modal-title">Detalle</h3>
+        <button id="modal-close-btn" class="btn btn-outline btn-sm">Cerrar</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/presentation/app.js"></script>
+</body>
+</html>

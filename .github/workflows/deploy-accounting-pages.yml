@@ -1,0 +1,37 @@
+name: "Accounting Suite — Quality Gate CI"
+
+# Nota de Arquitectura (ISO 27001):
+# Este repositorio corporativo (dagrobi_bussiness) permanece 100% PRIVADO.
+# El despliegue público de GitHub Pages se ejecuta desde el repositorio dedicado:
+#   https://github.com/adansanchezc1-spec/dagrobi-accounting
+# URL en producción:
+#   https://adansanchezc1-spec.github.io/dagrobi-accounting/
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "HR_FIN/accounting-suite/**"
+      - ".github/workflows/deploy-accounting-pages.yml"
+  pull_request:
+    paths:
+      - "HR_FIN/accounting-suite/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run Accounting & Tax Domain Unit Tests
+        run: node --test HR_FIN/accounting-suite/tests/*.test.mjs

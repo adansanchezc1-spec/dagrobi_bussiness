@@ -2,11 +2,11 @@
   "project": "DagroBI Corporate & Product Documentation Suite (StatsFirm Colombia)",
   "source_platform_analyzed": "C:\\Users\\ADAN\\OneDrive\\Documentos\\AgroStatsApp",
   "source_platform_version": "3.2.0",
-  "version": "3.9.0",
+  "version": "4.0.0",
   "pdco_phase": "PLAN | DEVELOPMENT | CONTROL | OPERATIONS",
   "active_skill": "01-requirements | 02-architecture | 03-development | 04-testing | 05-maintenance",
-  "sdlc_stage": "github_projects_crm_and_jira_integration_v3_9_0",
-  "last_updated": "2026-12-08",
+  "sdlc_stage": "github_pages_accounting_and_invoicing_suite_v4_0_0",
+  "last_updated": "2026-12-09",
   "company_profile": {
     "brand_name": "DagroBI",
     "legal_firm": "DagroBI Colombia · StatsFirm Colombia",
@@ -128,6 +128,13 @@
     "../.github/workflows/crm-stale-followup.yml",
     "../scripts/jira_sync.py",
     "../scripts/setup_crm_github_project.ps1",
-    "../tests/test_jira_sync.py"
+    "../tests/test_jira_sync.py",
+    "../.github/workflows/deploy-accounting-pages.yml",
+    "../HR_FIN/accounting-suite/README.md",
+    "../HR_FIN/accounting-suite/docs/01-requirements/requirements.md",
+    "../HR_FIN/accounting-suite/docs/02-architecture/architecture.md",
+    "../HR_FIN/accounting-suite/supabase/schema.sql",
+    "../HR_FIN/accounting-suite/public/index.html",
+    "../HR_FIN/accounting-suite/tests/domain.test.mjs"
   ]
 }
