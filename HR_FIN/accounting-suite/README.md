@@ -19,6 +19,8 @@ python -m http.server 8090 --directory HR_FIN/accounting-suite/public
 ```
 
 ## Desplegar en GitHub Pages
-1. Sube estos archivos a `main`.
-2. En GitHub ve a **Settings → Pages → Build and deployment → Source** y selecciona **GitHub Actions**.
-3. El workflow `.github/workflows/deploy-accounting-pages.yml` ejecutará las pruebas unitarias y desplegará automáticamente la app en `https://adansanchezc1-spec.github.io/dagrobi_bussiness/`.
+- **URL en producción (GitHub Pages):** `https://adansanchezc1-spec.github.io/dagrobi-accounting/`
+- **Repositorio público de despliegue:** `https://github.com/adansanchezc1-spec/dagrobi-accounting`
+- **Repositorio corporativo privado (fuente + Quality Gate CI):** `https://github.com/adansanchezc1-spec/dagrobi_bussiness` (carpeta local `Agrostatsbussiness`)
+
+El workflow `.github/workflows/deploy-accounting-pages.yml` ejecuta las pruebas unitarias (`node --test`) como Quality Gate en el repositorio privado, manteniendo la documentación corporativa 100% privada mientras la app estática corre públicamente en GitHub Pages.
