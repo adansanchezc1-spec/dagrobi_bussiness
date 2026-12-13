@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="bi-api-base" content="/api/v1" />
+  <title>Registrar empresa · BI Empresarial</title>
+  <link rel="stylesheet" href="/portal/portal.css" />
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <h1>Registrar empresa</h1>
+      <form id="company-register">
+        <label>Razón social<input type="text" name="legal_name" required minlength="2" /></label>
+        <label>Correo corporativo<input type="email" name="corporate_email" required /></label>
+        <label>Contraseña (mín. 12 caracteres)<input type="password" name="password" required minlength="12" /></label>
+        <label>Tipo de operación
+          <select name="operation_type">
+            <option value="comercializadora">Comercializadora</option>
+            <option value="procesadora">Procesadora</option>
+            <option value="agroindustria">Agroindustria</option>
+            <option value="otra">Otra</option>
+          </select>
+        </label>
+        <button class="btn" type="submit">Crear cuenta</button>
+      </form>
+      <p id="auth-status" class="status"></p>
+      <p id="auth-error" class="error" hidden></p>
+    </section>
+  </main>
+  <script src="/portal/portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    command: ["postgres", "-c", "max_connections=300", "-c", "shared_buffers=256MB"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-agrostats}
+      POSTGRES_USER: ${POSTGRES_USER:-agrostats}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-agrostats} -d ${POSTGRES_DB:-agrostats}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  mailpit:
+    image: ghcr.io/axllent/mailpit:v1.33.1
+    ports:
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-agrostats}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agrostats}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
+      JWT_TTL_MINUTES: ${JWT_TTL_MINUTES:-60}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_FROM: ${SMTP_FROM:-no-reply@dagrobi.co}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      GA4_MEASUREMENT_ID: ${GA4_MEASUREMENT_ID:-}
+      QUANTIX_WHATSAPP_NUMBER: ${QUANTIX_WHATSAPP_NUMBER:-}
+      DATABRICKS_SERVER_HOSTNAME: ${DATABRICKS_SERVER_HOSTNAME:-dbc-3f97d9a3-1cce.cloud.databricks.com}
+      DATABRICKS_PORT: ${DATABRICKS_PORT:-443}
+      DATABRICKS_HTTP_PATH: ${DATABRICKS_HTTP_PATH:-/sql/1.0/warehouses/34dd3bbc3113d516}
+      DATABRICKS_WAREHOUSE_ID: ${DATABRICKS_WAREHOUSE_ID:-34dd3bbc3113d516}
+      DATABRICKS_TOKEN: ${DATABRICKS_TOKEN:-}
+      DATABRICKS_CATALOG: ${DATABRICKS_CATALOG:-agro_lakehouse}
+      DATABRICKS_SCHEMA: ${DATABRICKS_SCHEMA:-gold_star}
+      UVICORN_WORKERS: ${UVICORN_WORKERS:-4}
+      API_THREADPOOL_TOKENS: ${API_THREADPOOL_TOKENS:-120}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-20}
+      DB_MAX_OVERFLOW: ${DB_MAX_OVERFLOW:-30}
+      DATABRICKS_CACHE_TTL_SECONDS: ${DATABRICKS_CACHE_TTL_SECONDS:-21600}
+      ANALYTICS_VIEW_CACHE_TTL_SECONDS: ${ANALYTICS_VIEW_CACHE_TTL_SECONDS:-21600}
+      ANALYTICS_FILTER_CACHE_TTL_SECONDS: ${ANALYTICS_FILTER_CACHE_TTL_SECONDS:-86400}
+      ANALYTICS_OLAP_CACHE_TTL_SECONDS: ${ANALYTICS_OLAP_CACHE_TTL_SECONDS:-3600}
+      AGENT_CHAT_CACHE_TTL_SECONDS: ${AGENT_CHAT_CACHE_TTL_SECONDS:-3600}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL_DEFAULT: ${GEMINI_MODEL_DEFAULT:-gemini-3.1-flash-lite}
+      GEMINI_MODEL_COMPLEX: ${GEMINI_MODEL_COMPLEX:-gemini-3.5-flash-lite}
+      GEMINI_MODEL_ADMIN: ${GEMINI_MODEL_ADMIN:-gemini-4-hydrogen}
+      GEMINI_BILLING_MODE: ${GEMINI_BILLING_MODE:-free_tier}
+      GEMINI_GLOBAL_DAILY_RPD_CAP: ${GEMINI_GLOBAL_DAILY_RPD_CAP:-900}
+      GEMINI_GLOBAL_RPM_CAP: ${GEMINI_GLOBAL_RPM_CAP:-18}
+      GEMINI_GLOBAL_MONTHLY_USD_CAP: ${GEMINI_GLOBAL_MONTHLY_USD_CAP:-5.00}
+      GEMINI_TIMEOUT_SECONDS: ${GEMINI_TIMEOUT_SECONDS:-25}
+      AGENT_FREE_DAILY_WEIGHTED_TOKENS: ${AGENT_FREE_DAILY_WEIGHTED_TOKENS:-10000}
+      AGENT_FREE_MONTHLY_WEIGHTED_TOKENS: ${AGENT_FREE_MONTHLY_WEIGHTED_TOKENS:-40000}
+      AGENT_FREE_MONTHLY_USD_CAP: ${AGENT_FREE_MONTHLY_USD_CAP:-0.015}
+      AGENT_MAX_INPUT_TOKENS: ${AGENT_MAX_INPUT_TOKENS:-2500}
+      AGENT_MAX_OUTPUT_TOKENS: ${AGENT_MAX_OUTPUT_TOKENS:-650}
+      AGENT_RATE_LIMIT_RPM: ${AGENT_RATE_LIMIT_RPM:-6}
+      AGENT_TOKEN_SAFETY_MARGIN: ${AGENT_TOKEN_SAFETY_MARGIN:-1.25}
+      OLAP_EXPORT_MAX_ROWS: ${OLAP_EXPORT_MAX_ROWS:-25000}
+      CACHE_L1_MAX_ENTRIES: ${CACHE_L1_MAX_ENTRIES:-256}
+      CACHE_L1_CAP_SECONDS: ${CACHE_L1_CAP_SECONDS:-300}
+      RUN_MIGRATIONS_ON_STARTUP: ${RUN_MIGRATIONS_ON_STARTUP:-true}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      mailpit: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  bi-studio:
+    build:
+      context: .
+      dockerfile: infra/docker/bi-studio.Dockerfile
+    environment:
+      PORT: "7860"
+      BI_STUDIO_ROOT_PATH: /bi/studio
+      DAGROBI_API_INTERNAL_URL: http://api:8000/api/v1
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7860/bi/studio/', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+  bi-dash:
+    build:
+      context: .
+      dockerfile: infra/docker/bi-dash.Dockerfile
+    environment:
+      PORT: "8501"
+      DAGROBI_API_INTERNAL_URL: http://api:8000/api/v1
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/bi/dash/_stcore/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      api: { condition: service_healthy }
+      bi-studio: { condition: service_healthy }
+      bi-dash: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

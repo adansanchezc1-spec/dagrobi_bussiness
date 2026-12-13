@@ -1,0 +1,59 @@
+# Override para Google Cloud Compute Engine + Cloud SQL. Usa ADC de la cuenta de servicio adjunta a la VM.
+# Uso desde la raíz del repositorio:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml -f infra/docker-compose.gcp.yml up -d --build --wait
+
+services:
+  # No iniciar la base local cuando la API usa Cloud SQL.
+  postgres:
+    profiles: ["local-db"]
+    environment:
+      PGPASSWORD: ${CLOUD_SQL_PASSWORD:?Define CLOUD_SQL_PASSWORD en .env}
+      PGUSER: ${CLOUD_SQL_USER:-dagrobi_app}
+      PGDATABASE: ${CLOUD_SQL_DB:-dagrobi_prod}
+
+  # Mailpit es solo para desarrollo. Producción debe configurar un proveedor SMTP.
+  mailpit:
+    profiles: ["dev"]
+
+  cloud-sql-proxy:
+    image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.28.2
+    command:
+      - "--address=0.0.0.0"
+      - "--port=5432"
+      - "--health-check"
+      - "--http-address=0.0.0.0"
+      - "--http-port=9090"
+      - "--structured-logs"
+      - "${CLOUD_SQL_CONNECTION_NAME:?Define CLOUD_SQL_CONNECTION_NAME en .env (ej. dagrobi:us-central1:dagrobi-pg-prod)}"
+    restart: unless-stopped
+    # Distroless proxy image: a separate BusyBox probe checks its HTTP readiness endpoint.
+  cloud-sql-proxy-probe:
+    image: busybox:1.37.0
+    command: ["sh", "-c", "while true; do sleep 3600; done"]
+    depends_on:
+      cloud-sql-proxy: { condition: service_started }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://cloud-sql-proxy:9090/readiness"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  api:
+    environment:
+      DATABASE_URL: postgresql+psycopg://${CLOUD_SQL_USER:-dagrobi_app}:${CLOUD_SQL_PASSWORD:?Define CLOUD_SQL_PASSWORD en .env}@cloud-sql-proxy:5432/${CLOUD_SQL_DB:-dagrobi_prod}
+      SMTP_HOST: ${SMTP_HOST:?Define SMTP_HOST para el proveedor de correo}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_FROM: ${SMTP_FROM:?Define SMTP_FROM para el proveedor de correo}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+    depends_on: !override
+      cloud-sql-proxy-probe: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped

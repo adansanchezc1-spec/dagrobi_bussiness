@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="bi-api-base" content="/api/v1" />
+  <title>BI Empresarial · Plataforma Adaptable</title>
+  <link rel="stylesheet" href="/portal/portal.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>BI Empresarial · Plataforma Adaptable</h1>
+    <p>Inteligencia de negocios multi-tenant en Finanzas, Contabilidad y Talento Humano.</p>
+    <div class="grid">
+      <section class="card">
+        <h2>Estudio de Configuración (Gradio)</h2>
+        <p>Define la ficha técnica del cliente, carga CSV/XLSX o BD de solo lectura, confirma el mapeo y revisa calidad.</p>
+        <a class="btn" href="/bi/studio/">Abrir Estudio</a>
+      </section>
+      <section class="card">
+        <h2>Tableros Ejecutivos (Streamlit)</h2>
+        <p>KPIs determinísticos, análisis estadístico, anomalías y proyecciones generadas desde DashboardSpec.</p>
+        <button id="launch-bi-session" class="btn" type="button">Abrir Tableros</button>
+      </section>
+      <section class="card">
+        <h2>Acceso Corporativo</h2>
+        <p>Autenticación multi-tenant con roles (owner, analyst, viewer) y aislamiento PostgreSQL RLS.</p>
+        <a class="btn btn-secondary" href="/login">Iniciar sesión</a>
+        <a class="btn btn-secondary" href="/register">Registrar empresa</a>
+      </section>
+    </div>
+  </main>
+  <script src="/portal/portal.js"></script>
+</body>
+</html>

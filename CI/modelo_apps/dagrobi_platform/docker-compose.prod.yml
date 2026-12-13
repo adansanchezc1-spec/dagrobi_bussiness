@@ -1,0 +1,88 @@
+# Override de Producción para Google Cloud Compute Engine (e2-standard-4 · 4 vCPU / 16 GB RAM)
+# Uso en la VM de producción:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --remove-orphans
+
+x-logging: &prod-logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
+services:
+  postgres:
+    command:
+      [
+        "postgres",
+        "-c", "max_connections=300",
+        "-c", "shared_buffers=1GB",
+        "-c", "effective_cache_size=3GB",
+        "-c", "work_mem=8MB",
+        "-c", "maintenance_work_mem=256MB",
+      ]
+    logging: *prod-logging
+
+  redis:
+    command: ["redis-server", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    logging: *prod-logging
+
+  # En producción se desactiva Mailpit; la API usa SMTP real definido en .env
+  mailpit:
+    profiles: ["dev"]
+
+  api:
+    depends_on: !override
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2048M
+    logging: *prod-logging
+
+  bi-studio:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
+    logging: *prod-logging
+
+  bi-dash:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
+    logging: *prod-logging
+
+  web:
+    ports: !reset []
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+    logging: *prod-logging
+
+  caddy:
+    image: caddy:2.9-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME:-:80}
+      CADDY_EMAIL: ${CADDY_EMAIL:-admin@dagrobi.co}
+    volumes:
+      - ./infra/docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web: { condition: service_started }
+    restart: unless-stopped
+    logging: *prod-logging
+
+volumes:
+  caddy_data:
+  caddy_config:

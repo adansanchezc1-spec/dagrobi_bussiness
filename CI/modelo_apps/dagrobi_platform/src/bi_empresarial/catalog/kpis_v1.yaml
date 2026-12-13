@@ -1,0 +1,288 @@
+version: "1.0.0"
+kpis:
+  # FINANZAS
+  - id: ingresos
+    name: Ingresos Operacionales
+    domain: finanzas
+    unit: COP
+    direction: higher_is_better
+    formula_human: "SUM(monto_cop donde tipo_movimiento = 'ingreso')"
+    required_fields: [monto_cop, tipo_movimiento]
+    profiles: [gerencia, finanzas, analista]
+    chart_type: line
+  - id: margen_bruto
+    name: Margen Bruto (%)
+    domain: finanzas
+    unit: "%"
+    direction: higher_is_better
+    formula_human: "((Ingresos - Costos) / Ingresos) * 100"
+    required_fields: [monto_cop, tipo_movimiento]
+    profiles: [gerencia, finanzas, analista]
+    chart_type: line
+  - id: margen_operativo
+    name: Margen Operativo (%)
+    domain: finanzas
+    unit: "%"
+    direction: higher_is_better
+    formula_human: "((Ingresos - Costos - Gastos Operativos) / Ingresos) * 100"
+    required_fields: [monto_cop, tipo_movimiento]
+    profiles: [gerencia, finanzas, analista]
+    chart_type: line
+  - id: margen_neto
+    name: Margen Neto (%)
+    domain: finanzas
+    unit: "%"
+    direction: higher_is_better
+    formula_human: "(Utilidad Neta / Ingresos) * 100"
+    required_fields: [monto_cop, tipo_movimiento]
+    profiles: [gerencia, finanzas, analista]
+    chart_type: line
+  - id: ebitda
+    name: EBITDA
+    domain: finanzas
+    unit: COP
+    direction: higher_is_better
+    formula_human: "Utilidad Operativa + Depreciación y Amortización"
+    required_fields: [monto_cop, tipo_movimiento]
+    profiles: [gerencia, finanzas, analista]
+    chart_type: bar
+  - id: flujo_caja
+    name: Flujo de Caja Neto
+    domain: finanzas
+    unit: COP
+    direction: higher_is_better
+    formula_human: "Entradas de efectivo - Salidas de efectivo del período"
+    required_fields: [monto_cop, tipo_movimiento]
+    profiles: [gerencia, finanzas, analista]
+    chart_type: bar
+  - id: capital_trabajo
+    name: Capital de Trabajo Neto
+    domain: finanzas
+    unit: COP
+    direction: higher_is_better
+    formula_human: "Activo Corriente - Pasivo Corriente"
+    required_fields: [naturaleza_cuenta, saldo_cop]
+    profiles: [gerencia, finanzas, analista]
+    chart_type: bar
+  - id: razon_corriente
+    name: Razón Corriente
+    domain: finanzas
+    unit: x
+    direction: higher_is_better
+    formula_human: "Activo Corriente / Pasivo Corriente"
+    required_fields: [naturaleza_cuenta, saldo_cop]
+    profiles: [gerencia, finanzas, analista]
+    chart_type: bar
+  - id: prueba_acida
+    name: Prueba Ácida
+    domain: finanzas
+    unit: x
+    direction: higher_is_better
+    formula_human: "(Activo Corriente - Inventarios) / Pasivo Corriente"
+    required_fields: [naturaleza_cuenta, saldo_cop]
+    profiles: [finanzas, analista]
+    chart_type: bar
+  - id: endeudamiento
+    name: Nivel de Endeudamiento (%)
+    domain: finanzas
+    unit: "%"
+    direction: lower_is_better
+    formula_human: "(Pasivo Total / Activo Total) * 100"
+    required_fields: [naturaleza_cuenta, saldo_cop]
+    profiles: [gerencia, finanzas, analista]
+    chart_type: bar
+  - id: roa
+    name: ROA (Retorno sobre Activos)
+    domain: finanzas
+    unit: "%"
+    direction: higher_is_better
+    formula_human: "(Utilidad Neta / Activo Total) * 100"
+    required_fields: [naturaleza_cuenta, saldo_cop]
+    profiles: [gerencia, finanzas, analista]
+    chart_type: bar
+  - id: roe
+    name: ROE (Retorno sobre Patrimonio)
+    domain: finanzas
+    unit: "%"
+    direction: higher_is_better
+    formula_human: "(Utilidad Neta / Patrimonio) * 100"
+    required_fields: [naturaleza_cuenta, saldo_cop]
+    profiles: [gerencia, finanzas, analista]
+    chart_type: bar
+  - id: dso
+    name: DSO (Días de Cartera)
+    domain: finanzas
+    unit: días
+    direction: lower_is_better
+    formula_human: "(Cuentas por Cobrar / Ingresos del período) * Días del período"
+    required_fields: [cuenta_puc, saldo_cop]
+    profiles: [gerencia, finanzas, analista]
+    chart_type: bar
+  - id: dpo
+    name: DPO (Días de Proveedores)
+    domain: finanzas
+    unit: días
+    direction: higher_is_better
+    formula_human: "(Cuentas por Pagar / Costos del período) * Días del período"
+    required_fields: [cuenta_puc, saldo_cop]
+    profiles: [finanzas, analista]
+    chart_type: bar
+  - id: ciclo_conversion
+    name: Ciclo de Conversión de Efectivo
+    domain: finanzas
+    unit: días
+    direction: lower_is_better
+    formula_human: "DIO + DSO - DPO"
+    required_fields: [cuenta_puc, saldo_cop]
+    profiles: [gerencia, finanzas, analista]
+    chart_type: bar
+  - id: punto_equilibrio
+    name: Punto de Equilibrio (Ventas)
+    domain: finanzas
+    unit: COP
+    direction: lower_is_better
+    formula_human: "Gastos Fijos / (1 - (Costos Variables / Ingresos))"
+    required_fields: [monto_cop, tipo_movimiento]
+    profiles: [gerencia, finanzas, analista]
+    chart_type: bar
+  - id: variacion_presupuesto
+    name: Variación vs Presupuesto (%)
+    domain: finanzas
+    unit: "%"
+    direction: neutral
+    formula_human: "((Ejecutado - Presupuestado) / Presupuestado) * 100"
+    required_fields: [monto_cop, presupuesto_cop]
+    profiles: [gerencia, finanzas, analista]
+    chart_type: bar
+
+  # CONTABILIDAD
+  - id: balance_prueba
+    name: Balance de Prueba
+    domain: contabilidad
+    unit: COP
+    direction: neutral
+    formula_human: "Suma por cuenta PUC: Débitos, Créditos y Saldo Neto"
+    required_fields: [cuenta_puc, debito_cop, credito_cop]
+    profiles: [finanzas, analista]
+    chart_type: table
+  - id: cuadre_contable
+    name: Cuadre Contable (Partida Doble)
+    domain: contabilidad
+    unit: COP
+    direction: neutral
+    formula_human: "SUM(debito_cop) - SUM(credito_cop) == 0"
+    required_fields: [debito_cop, credito_cop]
+    profiles: [gerencia, finanzas, analista]
+    chart_type: bar
+  - id: conciliaciones
+    name: Conciliación de Cuentas de Control
+    domain: contabilidad
+    unit: "%"
+    direction: higher_is_better
+    formula_human: "(Partidas conciliadas / Total partidas de control) * 100"
+    required_fields: [cuenta_puc, debito_cop, credito_cop]
+    profiles: [finanzas, analista]
+    chart_type: bar
+  - id: antiguedad_cartera
+    name: Antigüedad de Cartera (CxC)
+    domain: contabilidad
+    unit: COP
+    direction: lower_is_better
+    formula_human: "Distribución de saldo CxC (13xx) en tramos 0-30, 31-60, 61-90 y >90 días"
+    required_fields: [cuenta_puc, fecha, debito_cop, credito_cop]
+    profiles: [gerencia, finanzas, analista]
+    chart_type: bar
+  - id: antiguedad_proveedores
+    name: Antigüedad de Proveedores (CxP)
+    domain: contabilidad
+    unit: COP
+    direction: neutral
+    formula_human: "Distribución de saldo CxP (22xx) en tramos 0-30, 31-60, 61-90 y >90 días"
+    required_fields: [cuenta_puc, fecha, debito_cop, credito_cop]
+    profiles: [finanzas, analista]
+    chart_type: bar
+  - id: iva_retenciones_estimacion
+    name: Estimación de IVA y Retenciones
+    domain: contabilidad
+    unit: COP
+    direction: neutral
+    formula_human: "ESTIMACIÓN: IVA generado (240801) - IVA descontable (240802) y Retenciones (2365xx)"
+    required_fields: [cuenta_puc, debito_cop, credito_cop]
+    profiles: [gerencia, finanzas, analista]
+    is_tax_estimate: true
+    chart_type: bar
+
+  # TALENTO HUMANO
+  - id: headcount
+    name: Headcount Activo
+    domain: talento_humano
+    unit: personas
+    direction: neutral
+    formula_human: "COUNT(DISTINCT empleado_id donde estado_empleado = 'activo')"
+    required_fields: [empleado_id, estado_empleado]
+    profiles: [gerencia, rrhh, analista]
+    chart_type: bar
+  - id: rotacion_personal
+    name: Tasa de Rotación de Personal (%)
+    domain: talento_humano
+    unit: "%"
+    direction: lower_is_better
+    formula_human: "(Retiros totales / Headcount promedio) * 100 (desglose voluntaria/involuntaria)"
+    required_fields: [empleado_id, estado_empleado]
+    profiles: [gerencia, rrhh, analista]
+    chart_type: line
+  - id: ausentismo
+    name: Tasa de Ausentismo (%)
+    domain: talento_humano
+    unit: "%"
+    direction: lower_is_better
+    formula_human: "(SUM(dias_ausencia) / (Headcount * 22 días hábiles)) * 100"
+    required_fields: [empleado_id, dias_ausencia]
+    profiles: [gerencia, rrhh, analista]
+    chart_type: bar
+  - id: costo_nomina
+    name: Costo Total de Nómina y Carga Prestacional
+    domain: talento_humano
+    unit: COP
+    direction: neutral
+    formula_human: "Salarios base + ESTIMACIÓN carga prestacional, aportes y parafiscales"
+    required_fields: [salario_base_cop]
+    profiles: [gerencia, finanzas, rrhh, analista]
+    is_tax_estimate: true
+    chart_type: bar
+  - id: antiguedad_promedio
+    name: Antigüedad Promedio (Meses)
+    domain: talento_humano
+    unit: meses
+    direction: higher_is_better
+    formula_human: "AVG((fecha_corte - fecha_ingreso) / 30.4375)"
+    required_fields: [fecha_ingreso, fecha_corte]
+    profiles: [rrhh, analista]
+    chart_type: bar
+  - id: tiempo_contratacion
+    name: Tiempo de Contratación (Días)
+    domain: talento_humano
+    unit: días
+    direction: lower_is_better
+    formula_human: "AVG(fecha_ingreso - fecha_requisicion)"
+    required_fields: [fecha_ingreso]
+    profiles: [rrhh, analista]
+    chart_type: bar
+  - id: productividad_empleado
+    name: Productividad por Empleado (Ingresos / Headcount)
+    domain: talento_humano
+    unit: COP/persona
+    direction: higher_is_better
+    formula_human: "Ingresos Operacionales / Headcount Activo"
+    required_fields: [empleado_id, estado_empleado]
+    profiles: [gerencia, finanzas, rrhh, analista]
+    chart_type: bar
+  - id: distribucion_salarial
+    name: Distribución Salarial Agregada (n >= 5)
+    domain: talento_humano
+    unit: COP
+    direction: neutral
+    formula_human: "Media, Mediana, P25, P75 y Desviación Estándar por grupo (n >= 5)"
+    required_fields: [salario_base_cop, area]
+    profiles: [rrhh, analista]
+    chart_type: bar

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Verificar correo · BI Empresarial</title>
+  <link rel="stylesheet" href="/portal/portal.css" />
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <h1>Verificación de correo</h1>
+      <p id="verify-msg" class="status">Validando enlace...</p>
+      <a class="btn" href="/login">Ir a iniciar sesión</a>
+    </section>
+  </main>
+  <script>
+    (async () => {
+      const token = new URLSearchParams(window.location.search).get('token');
+      const el = document.querySelector('#verify-msg');
+      if (!token) { el.textContent = 'Token ausente.'; return; }
+      const r = await fetch('/api/v1/auth/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token }),
+      });
+      const data = await r.json().catch(() => ({}));
+      el.textContent = data.message || data.detail || 'Proceso finalizado.';
+    })();
+  </script>
+</body>
+</html>

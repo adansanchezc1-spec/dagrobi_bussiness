@@ -1,0 +1,67 @@
+# ==============================================================================
+# AGROSTATS APP — GITIGNORE OFICIAL
+# ==============================================================================
+
+# Entornos Virtuales y Dependencias Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# Datos Voluminosos y Archivos Binarios Estadísticos
+data/RAW/
+data/interim/
+*.sav
+*.dta
+*.sas7bdat
+
+# Archivos de Sistema y Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.bak
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Scratch y Temporales
+scratch/
+tmp/
+*.tmp
+
+# Secretos y base de autenticación local
+.env
+data/processed/agrostats_auth.sqlite3
+data/processed/agrostats_auth.sqlite3-wal
+data/processed/agrostats_auth.sqlite3-shm
+
+# v3.0 Medallion and local database artifacts
+data/database/
+data/bronze/
+data/silver/
+data/gold/
+data/lakehouse/
+data/processed/*.sqlite*
+data/processed/*.db
+data/processed/*.parquet
+.env.*
+!.env.example
+infra/gcp/secrets/
+*.sa.json
+*.pem
+*.key
+.ruff_cache/
+backups/

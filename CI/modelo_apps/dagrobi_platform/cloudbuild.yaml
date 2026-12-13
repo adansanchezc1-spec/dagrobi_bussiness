@@ -1,0 +1,27 @@
+steps:
+  - name: python:3.11-slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        pip install --no-cache-dir -e ".[dev,bi-core]"
+        ruff check src tests
+        pytest tests/unit -v --cov=src/bi_empresarial --cov-fail-under=85
+
+  - name: gcr.io/cloud-builders/docker
+    args: [build, --tag, "us-central1-docker.pkg.dev/$PROJECT_ID/dagrobi/api:$SHORT_SHA", --file, infra/docker/api.Dockerfile, .]
+  - name: gcr.io/cloud-builders/docker
+    args: [build, --tag, "us-central1-docker.pkg.dev/$PROJECT_ID/dagrobi/web:$SHORT_SHA", --file, infra/docker/web.Dockerfile, .]
+  - name: gcr.io/cloud-builders/docker
+    args: [build, --tag, "us-central1-docker.pkg.dev/$PROJECT_ID/dagrobi/bi-studio:$SHORT_SHA", --file, infra/docker/bi-studio.Dockerfile, .]
+  - name: gcr.io/cloud-builders/docker
+    args: [build, --tag, "us-central1-docker.pkg.dev/$PROJECT_ID/dagrobi/bi-dash:$SHORT_SHA", --file, infra/docker/bi-dash.Dockerfile, .]
+
+images:
+  - "us-central1-docker.pkg.dev/$PROJECT_ID/dagrobi/api:$SHORT_SHA"
+  - "us-central1-docker.pkg.dev/$PROJECT_ID/dagrobi/web:$SHORT_SHA"
+  - "us-central1-docker.pkg.dev/$PROJECT_ID/dagrobi/bi-studio:$SHORT_SHA"
+  - "us-central1-docker.pkg.dev/$PROJECT_ID/dagrobi/bi-dash:$SHORT_SHA"
+
+options:
+  logging: CLOUD_LOGGING_ONLY

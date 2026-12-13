@@ -1,0 +1,23 @@
+# Keep application and infra code only; local datasets are not build inputs.
+.git
+.venv
+__pycache__
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.coverage
+htmlcov
+notebooks
+CRISPDM
+scratch
+tmp
+data
+*.sqlite
+*.sqlite3
+*.db
+*.parquet
+*.sav
+*.dta
+*.sas7bdat
+.env
+infra/gcp/secrets
