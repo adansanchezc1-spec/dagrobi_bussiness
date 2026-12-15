@@ -12,6 +12,9 @@
   - Implementados 8 KPIs en `kpi_engine/talento_humano.py` (`headcount`, `rotacion_personal`, `ausentismo`, `costo_nomina` marcado como `ESTIMACIÓN`, `antiguedad_promedio`, `tiempo_contratacion`, `productividad_empleado`, `distribucion_salarial`) con supresión `n >= 5` y enmascaramiento por rol.
   - Endpoints protegidos `/api/v1/bi/hr/*` (`bi_hr_router.py`) con auditoría `BiAuditLog` obligatoria y bloqueo `403` sin rol `rrhh`/`owner`.
   - Modelo opcional `insights/turnover_model.py` apagado por defecto, activable únicamente con `base_legal_rrhh` + `autorizacion_cliente_rrhh=true`, validación temporal y calibración agregada por grupo sin atributos sensibles.
+- **Fase 5 — Reportes Ejecutivos PDF/HTML y Agente de Personalización NL (`ADR-013`)**:
+  - `ExecutiveReportRenderer` (`src/bi_empresarial/reporting/renderer.py`) con gráficos Matplotlib/Seaborn, escape XSS y exportación multipágina vía `/api/v1/bi/reports/export?format=html|pdf`.
+  - `DashboardCustomizationAgent` (`src/bi_empresarial/agents/customization.py`) con conversión determinista + respaldo LLM opcional a `SpecPatch` validado con Pydantic v2 (sin código ejecutable), defensa anti-inyección, aprobación humana obligatoria (`/api/v1/bi/dashboard/nl-patch`, `/api/v1/bi/dashboard/patch`) e integración en `bi-studio`.
 - **Fase 6 — Contenedores, CLI Multi-Tenant, Pruebas OWASP/E2E y Documentación**:
   - Añadido `infra/docker/bi-dash.Dockerfile`, salud y límites en `docker-compose.yml` / `docker-compose.prod.yml`, proxy `/bi/dash/` protegido con `auth_request` en Nginx y `cloudbuild.yaml`.
   - CLI `scripts/new_tenant.py` para aprovisionar un tenant completo desde manifiesto YAML en un comando, script `locustfile.py`, suite OWASP/aislamiento/E2E y documentación integral (`C4`, `BPMN`, guía de catálogo y `runbook.md`).

@@ -26,7 +26,12 @@ from src.bi_empresarial.adapters.db import apply_rls_context
 from src.bi_empresarial.adapters.llm_mapping import BiMappingLLMAdapter
 from src.bi_empresarial.adapters.secrets import FernetCipherAdapter, SecretConfigurationError
 from src.bi_empresarial.domain.canonical import CANONICAL_SCHEMAS
-from src.bi_empresarial.domain.client_spec import ClientSpecInput
+from src.bi_empresarial.domain.client_spec import (
+    BrandingConfig,
+    ClientSpecInput,
+    CustomModuleSpec,
+    PlatformStage,
+)
 from src.bi_empresarial.domain.mapping import MappingConfirmationRequest
 from src.bi_empresarial.domain.ports import DomainKind
 from src.bi_empresarial.domain.tenancy import TenantIsolationError
@@ -39,6 +44,19 @@ from src.bi_empresarial.ingestion.security import IngestionSecurityError, max_up
 from src.bi_empresarial.ingestion.service import BiOnboardingIngestionService
 
 router = APIRouter(prefix="/bi", tags=["bi-empresarial"])
+
+
+class BrandingControlDTO(BaseModel):
+    """Actualización declarativa de identidad visual, etapa y módulos del sistema."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    company_name: str | None = Field(default=None, min_length=2, max_length=180)
+    sector: str | None = Field(default=None, min_length=2, max_length=80)
+    platform_stage: PlatformStage | None = None
+    enabled_modules: list[str] | None = Field(default=None, max_length=20)
+    custom_modules: list[CustomModuleSpec] | None = Field(default=None, max_length=12)
+    branding: BrandingConfig
 
 
 class OnboardingChatDTO(BaseModel):
@@ -205,6 +223,75 @@ def create_client_spec(
     svc: Annotated[BiOnboardingIngestionService, _SVC_DEP],
 ) -> dict[str, Any]:
     saved = svc.save_client_spec(principal.tenant_id, principal.user_id, payload)
+    from src.api.routers.bi_analytics_router import invalidate_tenant_analytics_cache
+
+    invalidate_tenant_analytics_cache(principal.tenant_id)
+    return {
+        "spec": saved.model_dump(mode="json"),
+        "spec_hash": saved.compute_hash(),
+    }
+
+
+@router.post(
+    "/branding",
+    status_code=status.HTTP_200_OK,
+    summary="Configurar identidad visual, modo abstracto/BI/DS y módulos del cliente",
+)
+def update_client_branding(
+    payload: BrandingControlDTO,
+    principal: Annotated[Principal, _WRITER_DEP],
+    svc: Annotated[BiOnboardingIngestionService, _SVC_DEP],
+) -> dict[str, Any]:
+    current = svc.get_latest_client_spec(principal.tenant_id)
+    if current is None:
+        spec_input = ClientSpecInput(
+            company_name=payload.company_name
+            or payload.branding.app_title
+            or f"Workspace #{principal.tenant_id}",
+            sector=payload.sector or "general",
+            platform_stage=payload.platform_stage or "abstract",
+            enabled_modules=payload.enabled_modules
+            or ["identity", "data_studio", "bi_dashboards", "data_science_lab"],
+            custom_modules=payload.custom_modules or [],
+            areas=[],
+            branding=payload.branding,
+        )
+    else:
+        spec_input = ClientSpecInput(
+            tenant_slug=current.tenant_slug,
+            company_name=payload.company_name or current.company_name,
+            sector=payload.sector or current.sector,
+            company_size=current.company_size,
+            country=current.country,
+            platform_stage=payload.platform_stage or current.platform_stage,
+            enabled_modules=(
+                payload.enabled_modules
+                if payload.enabled_modules is not None
+                else current.enabled_modules
+            ),
+            custom_modules=(
+                payload.custom_modules
+                if payload.custom_modules is not None
+                else current.custom_modules
+            ),
+            areas=current.areas,
+            perfil=current.perfil,
+            objectives=current.objectives,
+            priority_kpis=current.priority_kpis,
+            periodicidad=current.periodicidad,
+            ano_fiscal_inicio=current.ano_fiscal_inicio,
+            data_sources=current.data_sources,
+            currency=current.currency,
+            llm_enabled=current.llm_enabled,
+            min_aggregation_n=current.min_aggregation_n,
+            privacidad=current.privacidad,
+            branding=payload.branding,
+            limites=current.limites,
+        )
+    saved = svc.save_client_spec(principal.tenant_id, principal.user_id, spec_input)
+    from src.api.routers.bi_analytics_router import invalidate_tenant_analytics_cache
+
+    invalidate_tenant_analytics_cache(principal.tenant_id)
     return {
         "spec": saved.model_dump(mode="json"),
         "spec_hash": saved.compute_hash(),

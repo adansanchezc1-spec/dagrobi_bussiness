@@ -13,10 +13,12 @@ from fastapi.responses import JSONResponse
 
 from src.api.routers.auth_router import router as auth_router
 from src.api.routers.bi_analytics_router import router as bi_analytics_router
+from src.api.routers.bi_ds_router import router as bi_ds_router
 from src.api.routers.bi_hr_router import router as bi_hr_router
 from src.api.routers.bi_ingestion_router import router as bi_ingestion_router
 from src.api.routers.bi_session_router import router as bi_session_router
 from src.api.routers.health_router import router as health_router
+from src.api.routers.solutions_router import router as solutions_router
 
 logger = logging.getLogger(__name__)
 
@@ -64,4 +66,6 @@ app.include_router(auth_router, prefix="/api/v1")
 app.include_router(bi_session_router, prefix="/api/v1")
 app.include_router(bi_ingestion_router, prefix="/api/v1")
 app.include_router(bi_analytics_router, prefix="/api/v1")
+app.include_router(bi_ds_router, prefix="/api/v1")
 app.include_router(bi_hr_router, prefix="/api/v1")
+app.include_router(solutions_router, prefix="/api/v1")

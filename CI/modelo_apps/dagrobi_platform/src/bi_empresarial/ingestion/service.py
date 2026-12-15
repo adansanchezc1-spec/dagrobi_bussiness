@@ -55,16 +55,27 @@ class BiOnboardingIngestionService:
         """Valida, versiona y audita la ficha técnica del cliente."""
         spec = ClientSpec(
             tenant_id=tenant_id,
+            tenant_slug=payload.tenant_slug,
             company_name=payload.company_name,
             sector=payload.sector,
             company_size=payload.company_size,
+            country=payload.country,
+            platform_stage=payload.platform_stage,
+            enabled_modules=payload.enabled_modules,
+            custom_modules=payload.custom_modules,
             areas=payload.areas,
+            perfil=payload.perfil,
             objectives=payload.objectives,
             priority_kpis=payload.priority_kpis,
+            periodicidad=payload.periodicidad,
+            ano_fiscal_inicio=payload.ano_fiscal_inicio,
             data_sources=payload.data_sources,
             currency=payload.currency,
             llm_enabled=payload.llm_enabled,
             min_aggregation_n=payload.min_aggregation_n,
+            privacidad=payload.privacidad,
+            branding=payload.branding,
+            limites=payload.limites,
         )
         saved = self._repo.save_client_spec(tenant_id, user_id, spec)
         self._repo.add_audit_log(

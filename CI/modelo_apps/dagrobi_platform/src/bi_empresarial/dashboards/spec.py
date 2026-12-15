@@ -7,7 +7,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from src.bi_empresarial.domain.client_spec import BrandingConfig
+from src.bi_empresarial.domain.client_spec import BrandingConfig, PlatformStage
 from src.bi_empresarial.domain.ports import MANAGEMENT_DISCLAIMER, DomainKind, ProfileKind
 
 
@@ -89,12 +89,15 @@ class DashboardSpec(BaseModel):
     tenant_id: int = Field(gt=0)
     tenant_slug: str | None = None
     company_name: str
+    platform_stage: PlatformStage = "abstract"
     perfil: ProfileKind = "gerencia"
     period: str = "acumulado"
     available_periods: list[str] = Field(default_factory=lambda: ["acumulado"])
     branding: BrandingConfig = Field(default_factory=BrandingConfig)
+    custom_modules: list[dict[str, Any]] = Field(default_factory=list)
     pages: list[DashboardPageSpec] = Field(default_factory=list)
     insights: list[dict[str, Any]] = Field(default_factory=list)
+    data_science_experiments: list[dict[str, Any]] = Field(default_factory=list)
     disclaimer: str = MANAGEMENT_DISCLAIMER
 
 

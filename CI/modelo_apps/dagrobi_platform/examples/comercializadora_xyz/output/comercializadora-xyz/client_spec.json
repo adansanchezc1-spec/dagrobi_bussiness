@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "tenant_id": 101,
+  "tenant_slug": "comercializadora-xyz",
+  "company_name": "Comercializadora XYZ",
+  "sector": "comercio_agro",
+  "company_size": "pyme",
+  "country": "CO",
+  "platform_stage": "bi",
+  "enabled_modules": [
+    "identity",
+    "data_studio",
+    "bi_dashboards",
+    "data_science_lab"
+  ],
+  "custom_modules": [],
+  "areas": [
+    "finanzas",
+    "contabilidad",
+    "talento_humano"
+  ],
+  "perfil": "gerencia",
+  "objectives": [
+    "Controlar capital de trabajo y cartera",
+    "Entender el costo de nómina frente a las ventas"
+  ],
+  "priority_kpis": [
+    "margen_bruto",
+    "ebitda",
+    "dso",
+    "rotacion_personal"
+  ],
+  "periodicidad": "mensual",
+  "ano_fiscal_inicio": 1,
+  "data_sources": [
+    {
+      "name": "finanzas.csv",
+      "source_type": "csv",
+      "domain": "finanzas",
+      "description": "",
+      "archivo": "finanzas.csv"
+    },
+    {
+      "name": "contabilidad.csv",
+      "source_type": "csv",
+      "domain": "contabilidad",
+      "description": "",
+      "archivo": "contabilidad.csv"
+    },
+    {
+      "name": "empleados.csv",
+      "source_type": "csv",
+      "domain": "talento_humano",
+      "description": "",
+      "archivo": "empleados.csv"
+    }
+  ],
+  "currency": "COP",
+  "llm_enabled": true,
+  "min_aggregation_n": 5,
+  "privacidad": {
+    "rrhh_agregado_minimo_n": 5,
+    "modelos_predictivos_rrhh": false,
+    "base_legal_rrhh": null,
+    "autorizacion_cliente_rrhh": false
+  },
+  "branding": {
+    "app_title": null,
+    "tagline": null,
+    "logo": "logos/xyz.svg",
+    "logo_data_uri": null,
+    "color_principal": "#0B6B4F",
+    "color_secundario": "#0F172A",
+    "color_fondo": "#F8FAFC",
+    "theme_mode": "light"
+  },
+  "limites": {
+    "usuarios": 5,
+    "consultas_agente_mes": 300
+  }
+}

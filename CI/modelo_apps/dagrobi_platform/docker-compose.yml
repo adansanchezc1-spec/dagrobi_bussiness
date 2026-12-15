@@ -86,6 +86,9 @@ services:
       CACHE_L1_MAX_ENTRIES: ${CACHE_L1_MAX_ENTRIES:-256}
       CACHE_L1_CAP_SECONDS: ${CACHE_L1_CAP_SECONDS:-300}
       RUN_MIGRATIONS_ON_STARTUP: ${RUN_MIGRATIONS_ON_STARTUP:-true}
+      BI_COOKIE_SECURE: ${BI_COOKIE_SECURE:-false}
+      BI_SECRETS_KEY: ${BI_SECRETS_KEY:-}
+      BI_PII_HMAC_KEY: ${BI_PII_HMAC_KEY:-}
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }

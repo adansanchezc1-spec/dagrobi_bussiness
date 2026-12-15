@@ -1,0 +1,1254 @@
+{
+  "spec_version": "1.0.0",
+  "tenant_id": 101,
+  "tenant_slug": "comercializadora-xyz",
+  "company_name": "Comercializadora XYZ",
+  "platform_stage": "bi",
+  "perfil": "gerencia",
+  "period": "acumulado",
+  "available_periods": [
+    "acumulado"
+  ],
+  "branding": {
+    "app_title": null,
+    "tagline": null,
+    "logo": "logos/xyz.svg",
+    "logo_data_uri": null,
+    "color_principal": "#0B6B4F",
+    "color_secundario": "#0F172A",
+    "color_fondo": "#F8FAFC",
+    "theme_mode": "light"
+  },
+  "custom_modules": [],
+  "pages": [
+    {
+      "id": "page_finanzas",
+      "title": "Finanzas",
+      "domain": "finanzas",
+      "cards": [
+        {
+          "kpi_id": "margen_bruto",
+          "title": "Margen Bruto (%)",
+          "domain": "finanzas",
+          "value": 60.0,
+          "formatted_value": "60.00 %",
+          "unit": "%",
+          "direction": "higher_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "((Ingresos - Costos) / Ingresos) * 100",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 12
+        },
+        {
+          "kpi_id": "ebitda",
+          "title": "EBITDA",
+          "domain": "finanzas",
+          "value": 127200000.0,
+          "formatted_value": "$ 127,200,000.00 COP",
+          "unit": "COP",
+          "direction": "higher_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "Utilidad Operativa + Depreciación y Amortización",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 12
+        },
+        {
+          "kpi_id": "dso",
+          "title": "DSO (Días de Cartera)",
+          "domain": "finanzas",
+          "value": 4.39,
+          "formatted_value": "4.39 días",
+          "unit": "días",
+          "direction": "lower_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "(Cuentas por Cobrar / Ingresos) * 30 días",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 8
+        },
+        {
+          "kpi_id": "ingresos",
+          "title": "Ingresos Operacionales",
+          "domain": "finanzas",
+          "value": 287000000.0,
+          "formatted_value": "$ 287,000,000.00 COP",
+          "unit": "COP",
+          "direction": "higher_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "SUM(monto_cop donde tipo_movimiento = 'ingreso')",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 12
+        },
+        {
+          "kpi_id": "margen_operativo",
+          "title": "Margen Operativo (%)",
+          "domain": "finanzas",
+          "value": 42.58,
+          "formatted_value": "42.58 %",
+          "unit": "%",
+          "direction": "higher_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "((Ingresos - Costos - Gastos Operativos) / Ingresos) * 100",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 12
+        },
+        {
+          "kpi_id": "margen_neto",
+          "title": "Margen Neto (%)",
+          "domain": "finanzas",
+          "value": 41.18,
+          "formatted_value": "41.18 %",
+          "unit": "%",
+          "direction": "higher_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "(Utilidad Neta / Ingresos) * 100",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 12
+        },
+        {
+          "kpi_id": "flujo_caja",
+          "title": "Flujo de Caja Neto",
+          "domain": "finanzas",
+          "value": 123200000.0,
+          "formatted_value": "$ 123,200,000.00 COP",
+          "unit": "COP",
+          "direction": "higher_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "Entradas operacionales - Salidas operacionales y financieras",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 12
+        },
+        {
+          "kpi_id": "capital_trabajo",
+          "title": "Capital de Trabajo Neto",
+          "domain": "finanzas",
+          "value": 85000000.0,
+          "formatted_value": "$ 85,000,000.00 COP",
+          "unit": "COP",
+          "direction": "higher_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "Activo Corriente (11-14xx) - Pasivo Corriente (21-26xx)",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 8
+        },
+        {
+          "kpi_id": "razon_corriente",
+          "title": "Razón Corriente",
+          "domain": "finanzas",
+          "value": 2.7,
+          "formatted_value": "2.70x",
+          "unit": "x",
+          "direction": "higher_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "Activo Corriente / Pasivo Corriente",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 8
+        },
+        {
+          "kpi_id": "endeudamiento",
+          "title": "Nivel de Endeudamiento (%)",
+          "domain": "finanzas",
+          "value": 37.04,
+          "formatted_value": "37.04 %",
+          "unit": "%",
+          "direction": "lower_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "(Pasivo Total / Activo Total) * 100",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 8
+        },
+        {
+          "kpi_id": "roa",
+          "title": "ROA (Retorno sobre Activos)",
+          "domain": "finanzas",
+          "value": 87.56,
+          "formatted_value": "87.56 %",
+          "unit": "%",
+          "direction": "higher_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "(Utilidad Neta / Activo Total) * 100",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 8
+        },
+        {
+          "kpi_id": "roe",
+          "title": "ROE (Retorno sobre Patrimonio)",
+          "domain": "finanzas",
+          "value": 139.06,
+          "formatted_value": "139.06 %",
+          "unit": "%",
+          "direction": "higher_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "(Utilidad Neta / Patrimonio) * 100",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 8
+        },
+        {
+          "kpi_id": "ciclo_conversion",
+          "title": "Ciclo de Conversión de Efectivo",
+          "domain": "finanzas",
+          "value": 1.78,
+          "formatted_value": "1.78 días",
+          "unit": "días",
+          "direction": "lower_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "DIO + DSO - DPO (base 30 días)",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 8
+        },
+        {
+          "kpi_id": "punto_equilibrio",
+          "title": "Punto de Equilibrio (Ventas)",
+          "domain": "finanzas",
+          "value": 83333333.33,
+          "formatted_value": "$ 83,333,333.33 COP",
+          "unit": "COP",
+          "direction": "lower_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "Gastos Operativos / (1 - (Costos / Ingresos))",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 12
+        },
+        {
+          "kpi_id": "variacion_presupuesto",
+          "title": "Variación vs Presupuesto (%)",
+          "domain": "finanzas",
+          "value": 5.88,
+          "formatted_value": "5.88 %",
+          "unit": "%",
+          "direction": "neutral",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "((Ejecutado - Presupuestado) / Presupuestado) * 100",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 12
+        },
+        {
+          "kpi_id": "prueba_acida",
+          "title": "Prueba Ácida",
+          "domain": "finanzas",
+          "value": 2.14,
+          "formatted_value": "2.14x",
+          "unit": "x",
+          "direction": "higher_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "(Activo Corriente - Inventarios) / Pasivo Corriente",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 8
+        },
+        {
+          "kpi_id": "dpo",
+          "title": "DPO (Días de Proveedores)",
+          "domain": "finanzas",
+          "value": 9.93,
+          "formatted_value": "9.93 días",
+          "unit": "días",
+          "direction": "higher_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "(Cuentas por Pagar / Costos) * 30 días",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 8
+        }
+      ],
+      "charts": [
+        {
+          "id": "chart_margen_bruto",
+          "title": "Margen Bruto (%)",
+          "domain": "finanzas",
+          "chart_type": "line",
+          "x_label": "Período / Grupo",
+          "y_label": "%",
+          "data": [
+            {
+              "period": "2026-09",
+              "value": 60.0
+            },
+            {
+              "period": "2026-10",
+              "value": 60.0
+            },
+            {
+              "period": "2026-11",
+              "value": 60.0
+            }
+          ],
+          "formula": "((Ingresos - Costos) / Ingresos) * 100",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0
+        },
+        {
+          "id": "chart_ebitda",
+          "title": "EBITDA",
+          "domain": "finanzas",
+          "chart_type": "bar",
+          "x_label": "Período / Grupo",
+          "y_label": "COP",
+          "data": [
+            {
+              "period": "2026-09",
+              "value": 37000000.0
+            },
+            {
+              "period": "2026-10",
+              "value": 37700000.0
+            },
+            {
+              "period": "2026-11",
+              "value": 43500000.0
+            }
+          ],
+          "formula": "Utilidad Operativa + Depreciación y Amortización",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0
+        },
+        {
+          "id": "chart_ingresos",
+          "title": "Ingresos Operacionales",
+          "domain": "finanzas",
+          "chart_type": "line",
+          "x_label": "Período / Grupo",
+          "y_label": "COP",
+          "data": [
+            {
+              "period": "2026-09",
+              "value": 85000000.0
+            },
+            {
+              "period": "2026-10",
+              "value": 92000000.0
+            },
+            {
+              "period": "2026-11",
+              "value": 110000000.0
+            }
+          ],
+          "formula": "SUM(monto_cop donde tipo_movimiento = 'ingreso')",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0
+        },
+        {
+          "id": "chart_flujo_caja",
+          "title": "Flujo de Caja Neto",
+          "domain": "finanzas",
+          "chart_type": "bar",
+          "x_label": "Período / Grupo",
+          "y_label": "COP",
+          "data": [
+            {
+              "period": "2026-09",
+              "value": 37000000.0
+            },
+            {
+              "period": "2026-10",
+              "value": 37700000.0
+            },
+            {
+              "period": "2026-11",
+              "value": 43500000.0
+            }
+          ],
+          "formula": "Entradas operacionales - Salidas operacionales y financieras",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0
+        }
+      ],
+      "tables": [
+        {
+          "id": "tbl_ciclo_conversion",
+          "title": "Detalle · Ciclo de Conversión de Efectivo",
+          "domain": "finanzas",
+          "columns": [
+            "componente",
+            "dias"
+          ],
+          "rows": [
+            {
+              "componente": "DIO (Inventario)",
+              "dias": 7.32
+            },
+            {
+              "componente": "DSO (Cartera)",
+              "dias": 4.39
+            },
+            {
+              "componente": "DPO (Proveedores)",
+              "dias": 9.93
+            }
+          ],
+          "formula": "DIO + DSO - DPO (base 30 días)",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0
+        },
+        {
+          "id": "tbl_variacion_presupuesto",
+          "title": "Detalle · Variación vs Presupuesto (%)",
+          "domain": "finanzas",
+          "columns": [
+            "concepto",
+            "monto_cop"
+          ],
+          "rows": [
+            {
+              "concepto": "Ejecutado",
+              "monto_cop": 455800000.0
+            },
+            {
+              "concepto": "Presupuestado",
+              "monto_cop": 430500000.0
+            }
+          ],
+          "formula": "((Ejecutado - Presupuestado) / Presupuestado) * 100",
+          "source": "finanzas.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0
+        }
+      ]
+    },
+    {
+      "id": "page_contabilidad",
+      "title": "Contabilidad",
+      "domain": "contabilidad",
+      "cards": [
+        {
+          "kpi_id": "cuadre_contable",
+          "title": "Cuadre Contable (Partida Doble)",
+          "domain": "contabilidad",
+          "value": 0.0,
+          "formatted_value": "$ 0.00 COP",
+          "unit": "COP",
+          "direction": "neutral",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "SUM(debito_cop) - SUM(credito_cop) == 0 y Activo == Pasivo + Patrimonio",
+          "source": "contabilidad.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 8
+        },
+        {
+          "kpi_id": "antiguedad_cartera",
+          "title": "Antigüedad de Cartera (CxC)",
+          "domain": "contabilidad",
+          "value": 42000000.0,
+          "formatted_value": "$ 42,000,000.00 COP",
+          "unit": "COP",
+          "direction": "lower_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "Saldo neto cuentas 13xx por tramos 0-30, 31-60, 61-90 y >90 días",
+          "source": "contabilidad.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 1
+        },
+        {
+          "kpi_id": "iva_retenciones_estimacion",
+          "title": "Estimación de IVA y Retenciones (No asesoría tributaria)",
+          "domain": "contabilidad",
+          "value": 12000000.0,
+          "formatted_value": "$ 12,000,000.00 COP (ESTIMACIÓN)",
+          "unit": "COP",
+          "direction": "neutral",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": true,
+          "formula": "ESTIMACIÓN: Saldo neto IVA (2408xx) + Retenciones por pagar (2365xx)",
+          "source": "contabilidad.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 3
+        },
+        {
+          "kpi_id": "balance_prueba",
+          "title": "Balance de Prueba",
+          "domain": "contabilidad",
+          "value": 139000000.0,
+          "formatted_value": "$ 139,000,000.00 COP",
+          "unit": "COP",
+          "direction": "neutral",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "SUM(debito_cop), SUM(credito_cop) y saldo neto agrupado por cuenta_puc",
+          "source": "contabilidad.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 8
+        },
+        {
+          "kpi_id": "conciliaciones",
+          "title": "Conciliación de Cuentas de Control",
+          "domain": "contabilidad",
+          "value": 100.0,
+          "formatted_value": "100.00 %",
+          "unit": "%",
+          "direction": "higher_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "(Asientos en cuentas de control 11/13/22 con contrapartida balanceada / Total) * 100",
+          "source": "contabilidad.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 3
+        },
+        {
+          "kpi_id": "antiguedad_proveedores",
+          "title": "Antigüedad de Proveedores (CxP)",
+          "domain": "contabilidad",
+          "value": 38000000.0,
+          "formatted_value": "$ 38,000,000.00 COP",
+          "unit": "COP",
+          "direction": "neutral",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "Saldo neto cuentas 22xx por tramos 0-30, 31-60, 61-90 y >90 días",
+          "source": "contabilidad.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 1
+        }
+      ],
+      "charts": [
+        {
+          "id": "chart_antiguedad_cartera",
+          "title": "Antigüedad de Cartera (CxC)",
+          "domain": "contabilidad",
+          "chart_type": "bar",
+          "x_label": "Período / Grupo",
+          "y_label": "COP",
+          "data": [
+            {
+              "period": "0-30 días",
+              "value": 42000000.0
+            },
+            {
+              "period": "31-60 días",
+              "value": 0.0
+            },
+            {
+              "period": "61-90 días",
+              "value": 0.0
+            },
+            {
+              "period": ">90 días",
+              "value": 0.0
+            }
+          ],
+          "formula": "Saldo neto cuentas 13xx por tramos 0-30, 31-60, 61-90 y >90 días",
+          "source": "contabilidad.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0
+        },
+        {
+          "id": "chart_antiguedad_proveedores",
+          "title": "Antigüedad de Proveedores (CxP)",
+          "domain": "contabilidad",
+          "chart_type": "bar",
+          "x_label": "Período / Grupo",
+          "y_label": "COP",
+          "data": [
+            {
+              "period": "0-30 días",
+              "value": 38000000.0
+            },
+            {
+              "period": "31-60 días",
+              "value": 0.0
+            },
+            {
+              "period": "61-90 días",
+              "value": 0.0
+            },
+            {
+              "period": ">90 días",
+              "value": 0.0
+            }
+          ],
+          "formula": "Saldo neto cuentas 22xx por tramos 0-30, 31-60, 61-90 y >90 días",
+          "source": "contabilidad.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0
+        }
+      ],
+      "tables": [
+        {
+          "id": "tbl_cuadre_contable",
+          "title": "Detalle · Cuadre Contable (Partida Doble)",
+          "domain": "contabilidad",
+          "columns": [
+            "concepto",
+            "valor_cop"
+          ],
+          "rows": [
+            {
+              "concepto": "Total Débitos",
+              "valor_cop": 139000000.0
+            },
+            {
+              "concepto": "Total Créditos",
+              "valor_cop": 139000000.0
+            },
+            {
+              "concepto": "Diferencia Partida Doble",
+              "valor_cop": 0.0
+            },
+            {
+              "concepto": "Cuadrado",
+              "valor_cop": 1
+            },
+            {
+              "concepto": "Diferencia Ecuación Patrimonial",
+              "valor_cop": 0.0
+            },
+            {
+              "concepto": "Ecuación Cuadrada",
+              "valor_cop": 1
+            }
+          ],
+          "formula": "SUM(debito_cop) - SUM(credito_cop) == 0 y Activo == Pasivo + Patrimonio",
+          "source": "contabilidad.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0
+        },
+        {
+          "id": "tbl_antiguedad_cartera",
+          "title": "Detalle · Antigüedad de Cartera (CxC)",
+          "domain": "contabilidad",
+          "columns": [
+            "tramo",
+            "saldo_cop"
+          ],
+          "rows": [
+            {
+              "tramo": "0-30 días",
+              "saldo_cop": 42000000.0
+            },
+            {
+              "tramo": "31-60 días",
+              "saldo_cop": 0.0
+            },
+            {
+              "tramo": "61-90 días",
+              "saldo_cop": 0.0
+            },
+            {
+              "tramo": ">90 días",
+              "saldo_cop": 0.0
+            }
+          ],
+          "formula": "Saldo neto cuentas 13xx por tramos 0-30, 31-60, 61-90 y >90 días",
+          "source": "contabilidad.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0
+        },
+        {
+          "id": "tbl_iva_retenciones_estimacion",
+          "title": "Detalle · Estimación de IVA y Retenciones (No asesoría tributaria)",
+          "domain": "contabilidad",
+          "columns": [
+            "concepto",
+            "monto_cop"
+          ],
+          "rows": [
+            {
+              "concepto": "IVA neto estimado (2408xx)",
+              "monto_cop": 8000000.0
+            },
+            {
+              "concepto": "Retenciones por pagar estimadas (2365xx)",
+              "monto_cop": 4000000.0
+            },
+            {
+              "concepto": "Anticipo retenciones (1355xx)",
+              "monto_cop": 0.0
+            }
+          ],
+          "formula": "ESTIMACIÓN: Saldo neto IVA (2408xx) + Retenciones por pagar (2365xx)",
+          "source": "contabilidad.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0
+        },
+        {
+          "id": "tbl_balance_prueba",
+          "title": "Detalle · Balance de Prueba",
+          "domain": "contabilidad",
+          "columns": [
+            "cuenta_puc",
+            "debito_cop",
+            "credito_cop",
+            "saldo_neto_cop"
+          ],
+          "rows": [
+            {
+              "cuenta_puc": "111005",
+              "debito_cop": 65000000.0,
+              "credito_cop": 0.0,
+              "saldo_neto_cop": 65000000.0
+            },
+            {
+              "cuenta_puc": "130505",
+              "debito_cop": 42000000.0,
+              "credito_cop": 0.0,
+              "saldo_neto_cop": 42000000.0
+            },
+            {
+              "cuenta_puc": "143505",
+              "debito_cop": 28000000.0,
+              "credito_cop": 0.0,
+              "saldo_neto_cop": 28000000.0
+            },
+            {
+              "cuenta_puc": "220505",
+              "debito_cop": 0.0,
+              "credito_cop": 38000000.0,
+              "saldo_neto_cop": -38000000.0
+            },
+            {
+              "cuenta_puc": "236540",
+              "debito_cop": 0.0,
+              "credito_cop": 4000000.0,
+              "saldo_neto_cop": -4000000.0
+            },
+            {
+              "cuenta_puc": "240801",
+              "debito_cop": 0.0,
+              "credito_cop": 12000000.0,
+              "saldo_neto_cop": -12000000.0
+            },
+            {
+              "cuenta_puc": "240802",
+              "debito_cop": 4000000.0,
+              "credito_cop": 0.0,
+              "saldo_neto_cop": 4000000.0
+            },
+            {
+              "cuenta_puc": "310505",
+              "debito_cop": 0.0,
+              "credito_cop": 85000000.0,
+              "saldo_neto_cop": -85000000.0
+            }
+          ],
+          "formula": "SUM(debito_cop), SUM(credito_cop) y saldo neto agrupado por cuenta_puc",
+          "source": "contabilidad.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0
+        },
+        {
+          "id": "tbl_conciliaciones",
+          "title": "Detalle · Conciliación de Cuentas de Control",
+          "domain": "contabilidad",
+          "columns": [
+            "concepto",
+            "cantidad"
+          ],
+          "rows": [
+            {
+              "concepto": "Partidas de control conciliadas",
+              "cantidad": 3
+            },
+            {
+              "concepto": "Total partidas de control",
+              "cantidad": 3
+            }
+          ],
+          "formula": "(Asientos en cuentas de control 11/13/22 con contrapartida balanceada / Total) * 100",
+          "source": "contabilidad.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0
+        },
+        {
+          "id": "tbl_antiguedad_proveedores",
+          "title": "Detalle · Antigüedad de Proveedores (CxP)",
+          "domain": "contabilidad",
+          "columns": [
+            "tramo",
+            "saldo_cop"
+          ],
+          "rows": [
+            {
+              "tramo": "0-30 días",
+              "saldo_cop": 38000000.0
+            },
+            {
+              "tramo": "31-60 días",
+              "saldo_cop": 0.0
+            },
+            {
+              "tramo": "61-90 días",
+              "saldo_cop": 0.0
+            },
+            {
+              "tramo": ">90 días",
+              "saldo_cop": 0.0
+            }
+          ],
+          "formula": "Saldo neto cuentas 22xx por tramos 0-30, 31-60, 61-90 y >90 días",
+          "source": "contabilidad.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0
+        }
+      ]
+    },
+    {
+      "id": "page_talento_humano",
+      "title": "Talento Humano",
+      "domain": "talento_humano",
+      "cards": [
+        {
+          "kpi_id": "rotacion_personal",
+          "title": "Tasa de Rotación de Personal (%)",
+          "domain": "talento_humano",
+          "value": 18.18,
+          "formatted_value": "18.18 %",
+          "unit": "%",
+          "direction": "lower_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "(Retiros totales / Headcount promedio) * 100 (desglose voluntaria/involuntaria)",
+          "source": "empleados.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 12
+        },
+        {
+          "kpi_id": "headcount",
+          "title": "Headcount Activo",
+          "domain": "talento_humano",
+          "value": 10.0,
+          "formatted_value": "10 personas",
+          "unit": "personas",
+          "direction": "neutral",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "COUNT(DISTINCT empleado_id donde estado_empleado = 'activo')",
+          "source": "empleados.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 12
+        },
+        {
+          "kpi_id": "ausentismo",
+          "title": "Tasa de Ausentismo (%)",
+          "domain": "talento_humano",
+          "value": 5.68,
+          "formatted_value": "5.68 %",
+          "unit": "%",
+          "direction": "lower_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "(SUM(dias_ausencia) / (Headcount * 22 días hábiles * períodos)) * 100",
+          "source": "empleados.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 12
+        },
+        {
+          "kpi_id": "costo_nomina",
+          "title": "Costo Total de Nómina y Carga Prestacional (ESTIMACIÓN)",
+          "domain": "talento_humano",
+          "value": 48592000.0,
+          "formatted_value": "$ 48,592,000.00 COP (ESTIMACIÓN)",
+          "unit": "COP",
+          "direction": "neutral",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": true,
+          "formula": "ESTIMACIÓN: SUM(salario_base_cop) * (1 + 21.83% prestaciones + 21.02% aportes SS + 9.00% parafiscales)",
+          "source": "empleados.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 10
+        },
+        {
+          "kpi_id": "productividad_empleado",
+          "title": "Productividad por Empleado (Ingresos / Headcount)",
+          "domain": "talento_humano",
+          "value": 28700000.0,
+          "formatted_value": "$ 28,700,000.00 COP/persona",
+          "unit": "COP/persona",
+          "direction": "higher_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "Ingresos Operacionales / Headcount Activo",
+          "source": "empleados.csv + empleados.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 12
+        },
+        {
+          "kpi_id": "antiguedad_promedio",
+          "title": "Antigüedad Promedio (Meses)",
+          "domain": "talento_humano",
+          "value": 20.76,
+          "formatted_value": "20.76 meses",
+          "unit": "meses",
+          "direction": "higher_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "AVG((fecha_corte - fecha_ingreso) / 30.4375)",
+          "source": "empleados.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 10
+        },
+        {
+          "kpi_id": "tiempo_contratacion",
+          "title": "Tiempo de Contratación (Días)",
+          "domain": "talento_humano",
+          "value": 14.58,
+          "formatted_value": "14.58 días",
+          "unit": "días",
+          "direction": "lower_is_better",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "AVG(fecha_ingreso - fecha_requisicion)",
+          "source": "empleados.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 12
+        },
+        {
+          "kpi_id": "distribucion_salarial",
+          "title": "Distribución Salarial Agregada (n >= 5)",
+          "domain": "talento_humano",
+          "value": 3275000.0,
+          "formatted_value": "$ 3,275,000.00 COP",
+          "unit": "COP",
+          "direction": "neutral",
+          "status": "calculable",
+          "non_calculable_reason": null,
+          "is_estimate": false,
+          "formula": "Media, Mediana, P25, P75 y Desviación Estándar salarial agregada (n >= 5)",
+          "source": "empleados.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0,
+          "n": 10
+        }
+      ],
+      "charts": [],
+      "tables": [
+        {
+          "id": "tbl_rotacion_personal",
+          "title": "Detalle · Tasa de Rotación de Personal (%)",
+          "domain": "talento_humano",
+          "columns": [
+            "tipo",
+            "valor"
+          ],
+          "rows": [
+            {
+              "tipo": "Rotación Voluntaria (%)",
+              "valor": 0.0
+            },
+            {
+              "tipo": "Rotación Involuntaria (%)",
+              "valor": 0.0
+            },
+            {
+              "area": "Comercial",
+              "n": 6,
+              "rotacion_pct": 18.18,
+              "retiros": 1
+            },
+            {
+              "area": "Operaciones",
+              "n": 6,
+              "rotacion_pct": 18.18,
+              "retiros": 1
+            }
+          ],
+          "formula": "(Retiros totales / Headcount promedio) * 100 (desglose voluntaria/involuntaria)",
+          "source": "empleados.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0
+        },
+        {
+          "id": "tbl_headcount",
+          "title": "Detalle · Headcount Activo",
+          "domain": "talento_humano",
+          "columns": [
+            "area",
+            "n",
+            "headcount"
+          ],
+          "rows": [
+            {
+              "area": "Comercial",
+              "n": 5,
+              "headcount": 5
+            },
+            {
+              "area": "Operaciones",
+              "n": 5,
+              "headcount": 5
+            }
+          ],
+          "formula": "COUNT(DISTINCT empleado_id donde estado_empleado = 'activo')",
+          "source": "empleados.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0
+        },
+        {
+          "id": "tbl_ausentismo",
+          "title": "Detalle · Tasa de Ausentismo (%)",
+          "domain": "talento_humano",
+          "columns": [
+            "area",
+            "n",
+            "ausentismo_pct",
+            "dias_ausencia"
+          ],
+          "rows": [
+            {
+              "area": "Comercial",
+              "n": 6,
+              "ausentismo_pct": 6.06,
+              "dias_ausencia": 8.0
+            },
+            {
+              "area": "Operaciones",
+              "n": 6,
+              "ausentismo_pct": 5.3,
+              "dias_ausencia": 7.0
+            }
+          ],
+          "formula": "(SUM(dias_ausencia) / (Headcount * 22 días hábiles * períodos)) * 100",
+          "source": "empleados.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0
+        },
+        {
+          "id": "tbl_costo_nomina",
+          "title": "Detalle · Costo Total de Nómina y Carga Prestacional (ESTIMACIÓN)",
+          "domain": "talento_humano",
+          "columns": [
+            "concepto",
+            "monto_cop"
+          ],
+          "rows": [
+            {
+              "concepto": "Salarios base",
+              "monto_cop": 32000000.0
+            },
+            {
+              "concepto": "Prestaciones sociales (ESTIMACIÓN 21.83%)",
+              "monto_cop": 6985600.0
+            },
+            {
+              "concepto": "Aportes seguridad social (ESTIMACIÓN 21.02%)",
+              "monto_cop": 6726400.0
+            },
+            {
+              "concepto": "Parafiscales (ESTIMACIÓN 9.00%)",
+              "monto_cop": 2880000.0
+            },
+            {
+              "area": "Comercial",
+              "n": 5,
+              "costo_estimado_cop": 27712625.0
+            },
+            {
+              "area": "Operaciones",
+              "n": 5,
+              "costo_estimado_cop": 20879375.0
+            }
+          ],
+          "formula": "ESTIMACIÓN: SUM(salario_base_cop) * (1 + 21.83% prestaciones + 21.02% aportes SS + 9.00% parafiscales)",
+          "source": "empleados.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0
+        },
+        {
+          "id": "tbl_distribucion_salarial",
+          "title": "Detalle · Distribución Salarial Agregada (n >= 5)",
+          "domain": "talento_humano",
+          "columns": [
+            "estadistico",
+            "valor_cop"
+          ],
+          "rows": [
+            {
+              "estadistico": "Media",
+              "valor_cop": 3200000.0
+            },
+            {
+              "estadistico": "Mediana (P50)",
+              "valor_cop": 3275000.0
+            },
+            {
+              "estadistico": "Percentil 25 (P25)",
+              "valor_cop": 2625000.0
+            },
+            {
+              "estadistico": "Percentil 75 (P75)",
+              "valor_cop": 3475000.0
+            },
+            {
+              "estadistico": "Desviación Estándar",
+              "valor_cop": 857969.18
+            },
+            {
+              "area": "Comercial",
+              "n": 5,
+              "media_cop": 3650000.0,
+              "mediana_cop": 3400000.0,
+              "p25_cop": 3300000.0,
+              "p75_cop": 3500000.0
+            },
+            {
+              "area": "Operaciones",
+              "n": 5,
+              "media_cop": 2750000.0,
+              "mediana_cop": 2600000.0,
+              "p25_cop": 2150000.0,
+              "p75_cop": 2700000.0
+            }
+          ],
+          "formula": "Media, Mediana, P25, P75 y Desviación Estándar salarial agregada (n >= 5)",
+          "source": "empleados.csv",
+          "period": "acumulado",
+          "coverage_pct": 100.0
+        }
+      ]
+    }
+  ],
+  "insights": [
+    {
+      "id": "anom_antiguedad_cartera",
+      "kind": "anomaly",
+      "metric": "antiguedad_cartera",
+      "title": "Detección de anomalías · antiguedad_cartera",
+      "summary": "Se detectaron 1 anomalía(s) en antiguedad_cartera: 0-30 días (42,000,000.00)",
+      "confidence_level": "media",
+      "evidence": {
+        "n": 4,
+        "iqr_bounds": [
+          -15750000.0,
+          26250000.0
+        ],
+        "median": 0.0,
+        "anomalies": [
+          {
+            "period": "0-30 días",
+            "value": 42000000.0,
+            "robust_z": 0.0,
+            "iqr_outlier": true,
+            "isolation_forest": false
+          }
+        ]
+      },
+      "method_assumptions": "Regla IQR (1.5×IQR) + Z-score robusto (MAD > 3.0).",
+      "disclaimer": "Los indicadores y reportes de BI Empresarial son herramientas de gestión interna y no constituyen asesoría contable, legal ni tributaria. Los cálculos tributarios son estimaciones."
+    },
+    {
+      "id": "anom_antiguedad_proveedores",
+      "kind": "anomaly",
+      "metric": "antiguedad_proveedores",
+      "title": "Detección de anomalías · antiguedad_proveedores",
+      "summary": "Se detectaron 1 anomalía(s) en antiguedad_proveedores: 0-30 días (38,000,000.00)",
+      "confidence_level": "media",
+      "evidence": {
+        "n": 4,
+        "iqr_bounds": [
+          -14250000.0,
+          23750000.0
+        ],
+        "median": 0.0,
+        "anomalies": [
+          {
+            "period": "0-30 días",
+            "value": 38000000.0,
+            "robust_z": 0.0,
+            "iqr_outlier": true,
+            "isolation_forest": false
+          }
+        ]
+      },
+      "method_assumptions": "Regla IQR (1.5×IQR) + Z-score robusto (MAD > 3.0).",
+      "disclaimer": "Los indicadores y reportes de BI Empresarial son herramientas de gestión interna y no constituyen asesoría contable, legal ni tributaria. Los cálculos tributarios son estimaciones."
+    }
+  ],
+  "data_science_experiments": [],
+  "disclaimer": "Los indicadores y reportes de BI Empresarial son herramientas de gestión interna y no constituyen asesoría contable, legal ni tributaria. Los cálculos tributarios son estimaciones."
+}

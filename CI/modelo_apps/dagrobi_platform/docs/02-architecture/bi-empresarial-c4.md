@@ -49,4 +49,6 @@ flowchart TB
 | **KPI Engine** | `kpi_engine/` | Cálculos determinísticos puros (`finanzas.py`, `contabilidad.py`, `talento_humano.py`) + `KPIEngine`. |
 | **Insights** | `insights/` | Contrastes estadísticos (`SciPy`), anomalías (`IQR/MAD/IsolationForest`), proyecciones (`Ridge`) y modelo opcional de rotación calibrado por grupo (`turnover_model.py`). |
 | **Dashboards** | `dashboards/` | `DashboardSpec`, `SpecPatch` declarativo y `DashboardGenerator`. |
+| **Agents** | `agents/` | `DashboardCustomizationAgent` (parches declarativos desde lenguaje natural sin código ejecutable y con confirmación humana). |
+| **Reporting** | `reporting/` | `ExecutiveReportRenderer` (reportes ejecutivos HTML/PDF con Matplotlib, Seaborn y trazabilidad). |
 | **Adapters** | `adapters/` | Repositorios PostgreSQL RLS/InMemory, caché por tenant, cifrado Fernet y proveedor Gemini. |

@@ -1,0 +1,7 @@
+{
+  "tenant": "comercializadora-xyz",
+  "company_name": "Comercializadora XYZ",
+  "color_principal": "#0B6B4F",
+  "logo_path": "/portal/tenants/comercializadora-xyz/assets/xyz.svg",
+  "logo_installed": true
+}

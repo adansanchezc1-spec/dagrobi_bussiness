@@ -33,6 +33,7 @@ class DashboardGenerator:
         insights: list[InsightItem] | None = None,
         period: str = "acumulado",
         available_periods: list[str] | None = None,
+        data_science_experiments: list[dict[str, object]] | None = None,
     ) -> DashboardSpec:
         catalog = load_kpi_catalog()
         priority_order = {kid: idx for idx, kid in enumerate(spec.priority_kpis)}
@@ -127,10 +128,15 @@ class DashboardGenerator:
             tenant_id=spec.tenant_id,
             tenant_slug=spec.tenant_slug,
             company_name=spec.company_name,
+            platform_stage=spec.platform_stage,
             perfil=spec.perfil,
             period=period,
             available_periods=available_periods or ["acumulado"],
             branding=spec.branding,
+            custom_modules=[
+                m.model_dump(mode="json") for m in spec.custom_modules if m.enabled
+            ],
             pages=pages,
             insights=[item.model_dump(mode="json") for item in (insights or [])],
+            data_science_experiments=list(data_science_experiments or []),
         )

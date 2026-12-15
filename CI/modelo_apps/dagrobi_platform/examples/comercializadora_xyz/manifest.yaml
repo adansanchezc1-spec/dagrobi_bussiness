@@ -1,0 +1,29 @@
+version: 1
+tenant: comercializadora-xyz
+empresa:
+  nombre: Comercializadora XYZ
+  sector: comercio_agro
+  tamano: pyme
+  moneda: COP
+  pais: CO
+areas: [finanzas, contabilidad, talento_humano]
+perfil: gerencia
+objetivos:
+  - "Controlar capital de trabajo y cartera"
+  - "Entender el costo de nómina frente a las ventas"
+kpis_prioritarios: [margen_bruto, ebitda, dso, rotacion_personal]
+periodicidad: mensual
+ano_fiscal_inicio: 1
+fuentes:
+  - {tipo: csv, dominio: finanzas, archivo: finanzas.csv}
+  - {tipo: csv, dominio: contabilidad, archivo: contabilidad.csv}
+  - {tipo: csv, dominio: talento_humano, archivo: empleados.csv}
+privacidad:
+  rrhh_agregado_minimo_n: 5
+  modelos_predictivos_rrhh: false
+branding:
+  logo: logos/xyz.svg
+  color_principal: "#0B6B4F"
+limites:
+  usuarios: 5
+  consultas_agente_mes: 300

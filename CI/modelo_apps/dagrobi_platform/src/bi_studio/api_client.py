@@ -85,6 +85,98 @@ class BiStudioApiClient:
             resp = client.post("/bi/specs", json=payload, **auth.request_kwargs())
             return self._parse_response(resp)
 
+    def save_branding(self, auth: StudioAuthContext, payload: dict[str, Any]) -> dict[str, Any]:
+        with self._client() as client:
+            resp = client.post("/bi/branding", json=payload, **auth.request_kwargs())
+            return self._parse_response(resp)
+
+    def run_ds_eda(
+        self,
+        auth: StudioAuthContext,
+        *,
+        filename: str,
+        content: bytes,
+    ) -> dict[str, Any]:
+        with self._client() as client:
+            resp = client.post(
+                "/bi/ds/eda",
+                json={
+                    "filename": filename,
+                    "content_base64": base64.b64encode(content).decode("ascii"),
+                },
+                **auth.request_kwargs(),
+            )
+            return self._parse_response(resp)
+
+    def run_ds_experiment(
+        self,
+        auth: StudioAuthContext,
+        *,
+        filename: str,
+        content: bytes,
+        task: str,
+        target_column: str | None = None,
+        feature_columns: list[str] | None = None,
+        time_column: str | None = None,
+        n_clusters: int = 3,
+        forecast_horizon: int = 3,
+        promote_to_dashboard: bool = True,
+    ) -> dict[str, Any]:
+        with self._client() as client:
+            resp = client.post(
+                "/bi/ds/experiment",
+                json={
+                    "filename": filename,
+                    "content_base64": base64.b64encode(content).decode("ascii"),
+                    "task": task,
+                    "target_column": target_column or None,
+                    "feature_columns": list(feature_columns or []),
+                    "time_column": time_column or None,
+                    "n_clusters": int(n_clusters),
+                    "forecast_horizon": int(forecast_horizon),
+                    "promote_to_dashboard": bool(promote_to_dashboard),
+                },
+                **auth.request_kwargs(),
+            )
+            return self._parse_response(resp)
+
+    def list_ds_experiments(self, auth: StudioAuthContext) -> dict[str, Any]:
+        with self._client() as client:
+            resp = client.get("/bi/ds/experiments", **auth.request_kwargs())
+            return self._parse_response(resp)
+
+    def get_solutions_catalog(self, auth: StudioAuthContext) -> dict[str, Any]:
+        with self._client() as client:
+            resp = client.get("/solutions/catalog", **auth.request_kwargs())
+            return self._parse_response(resp)
+
+    def recommend_solutions(
+        self, auth: StudioAuthContext, *, need_text: str
+    ) -> dict[str, Any]:
+        with self._client() as client:
+            resp = client.post(
+                "/solutions/recommend",
+                json={"need_text": need_text},
+                **auth.request_kwargs(),
+            )
+            return self._parse_response(resp)
+
+    def get_client_workspace(self, auth: StudioAuthContext) -> dict[str, Any]:
+        with self._client() as client:
+            resp = client.get("/solutions/workspace", **auth.request_kwargs())
+            return self._parse_response(resp)
+
+    def save_client_workspace(
+        self, auth: StudioAuthContext, payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        with self._client() as client:
+            resp = client.post(
+                "/solutions/workspace",
+                json=payload,
+                **auth.request_kwargs(),
+            )
+            return self._parse_response(resp)
+
     def get_latest_spec(self, auth: StudioAuthContext) -> dict[str, Any]:
         with self._client() as client:
             resp = client.get("/bi/specs/latest", **auth.request_kwargs())
@@ -190,3 +282,58 @@ class BiStudioApiClient:
         with self._client() as client:
             resp = client.get(f"/bi/quality/{source_id}", **auth.request_kwargs())
             return self._parse_response(resp)
+
+    def propose_nl_patch(
+        self,
+        auth: StudioAuthContext,
+        *,
+        instruction: str,
+        period: str = "acumulado",
+        perfil: str | None = None,
+    ) -> dict[str, Any]:
+        with self._client() as client:
+            resp = client.post(
+                "/bi/dashboard/nl-patch",
+                json={"instruction": instruction, "period": period, "perfil": perfil},
+                **auth.request_kwargs(),
+            )
+            return self._parse_response(resp)
+
+    def apply_dashboard_patch(
+        self,
+        auth: StudioAuthContext,
+        *,
+        patch: dict[str, Any],
+        approved_by_human: bool = True,
+        period: str = "acumulado",
+        perfil: str | None = None,
+    ) -> dict[str, Any]:
+        with self._client() as client:
+            resp = client.post(
+                "/bi/dashboard/patch",
+                json={
+                    "patch": patch,
+                    "approved_by_human": approved_by_human,
+                    "period": period,
+                    "perfil": perfil,
+                },
+                **auth.request_kwargs(),
+            )
+            return self._parse_response(resp)
+
+    def export_report(
+        self,
+        auth: StudioAuthContext,
+        *,
+        report_format: str = "html",
+        period: str = "acumulado",
+        perfil: str | None = None,
+    ) -> bytes:
+        params: dict[str, str] = {"format": report_format, "period": period}
+        if perfil:
+            params["perfil"] = perfil
+        with self._client() as client:
+            resp = client.get("/bi/reports/export", params=params, **auth.request_kwargs())
+            if resp.status_code >= 400:
+                self._parse_response(resp)
+            return resp.content

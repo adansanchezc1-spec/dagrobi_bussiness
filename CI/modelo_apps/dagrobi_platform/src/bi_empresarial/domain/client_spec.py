@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import hashlib
 import json
 import re
@@ -15,8 +17,48 @@ from src.bi_empresarial.domain.ports import DomainKind, ProfileKind
 CompanySize = Literal["micro", "pequena", "pyme", "mediana", "grande"]
 SourceKind = Literal["csv", "xlsx", "postgres", "mysql"]
 PeriodicityKind = Literal["mensual", "trimestral", "anual"]
+PlatformStage = Literal["abstract", "bi", "data_science", "full"]
+ThemeMode = Literal["light", "dark", "auto"]
 _HEX_COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 _SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$")
+_MODULE_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,47}$")
+_DATA_URI_RE = re.compile(
+    r"^data:image/(png|jpeg|jpg|webp|svg\+xml);base64,([A-Za-z0-9+/=]+)$"
+)
+_SVG_DANGEROUS_RE = re.compile(
+    r"<script|javascript:|onload=|onerror=|<!ENTITY", re.IGNORECASE
+)
+_SAFE_LOGO_MIME: dict[str, str] = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".svg": "image/svg+xml",
+}
+_MAX_INLINE_LOGO_BYTES = 250 * 1024
+
+
+def encode_safe_logo_data_uri(filename: str, raw_bytes: bytes) -> str:
+    """Valida y codifica un logo subido por el cliente en un data URI seguro (anti-XSS)."""
+    lower = filename.strip().lower()
+    ext = ""
+    for candidate in _SAFE_LOGO_MIME:
+        if lower.endswith(candidate):
+            ext = candidate
+            break
+    if not ext:
+        raise ValueError("Formato de logo no soportado. Usa PNG, JPG, WEBP o SVG.")
+    if not raw_bytes:
+        raise ValueError("El archivo de logo está vacío.")
+    if len(raw_bytes) > _MAX_INLINE_LOGO_BYTES:
+        raise ValueError("El logo supera el límite permitido de 250 KiB.")
+    if ext == ".svg":
+        decoded_svg = raw_bytes.decode("utf-8", errors="replace")
+        if _SVG_DANGEROUS_RE.search(decoded_svg):
+            raise ValueError("SVG rechazado por contener script o entidad peligrosa.")
+    mime = _SAFE_LOGO_MIME[ext]
+    b64 = base64.b64encode(raw_bytes).decode("ascii")
+    return f"data:{mime};base64,{b64}"
 
 
 def _normalize_domain_alias(raw: str) -> DomainKind:
@@ -29,19 +71,67 @@ def _normalize_domain_alias(raw: str) -> DomainKind:
 
 
 class BrandingConfig(BaseModel):
-    """Identidad visual adaptable por cliente (logo y color principal)."""
+    """Identidad visual adaptable por cliente (nombre de app, eslogan, logo y paleta)."""
 
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
+    app_title: str | None = Field(default=None, max_length=120)
+    tagline: str | None = Field(default=None, max_length=200)
     logo: str | None = Field(default=None, max_length=240)
+    logo_data_uri: str | None = Field(default=None, max_length=350_000)
     color_principal: str = "#0B6B4F"
+    color_secundario: str = "#0F172A"
+    color_fondo: str = "#F8FAFC"
+    theme_mode: ThemeMode = "light"
 
-    @field_validator("color_principal")
+    @field_validator("color_principal", "color_secundario", "color_fondo")
     @classmethod
     def _validate_hex_color(cls, value: str) -> str:
         if not _HEX_COLOR_RE.match(value):
-            raise ValueError("color_principal debe tener formato hexadecimal #RRGGBB.")
+            raise ValueError("Los colores de identidad deben tener formato hexadecimal #RRGGBB.")
         return value.upper()
+
+    @field_validator("logo_data_uri")
+    @classmethod
+    def _validate_logo_data_uri(cls, value: str | None) -> str | None:
+        if value is None or value == "":
+            return None
+        match = _DATA_URI_RE.match(value)
+        if not match:
+            raise ValueError(
+                "logo_data_uri debe ser un data URI base64 válido (png, jpeg, webp o svg+xml)."
+            )
+        img_type, b64_payload = match.group(1), match.group(2)
+        try:
+            raw = base64.b64decode(b64_payload, validate=True)
+        except (binascii.Error, ValueError) as err:
+            raise ValueError("logo_data_uri contiene base64 inválido.") from err
+        if len(raw) > _MAX_INLINE_LOGO_BYTES:
+            raise ValueError("logo_data_uri excede el límite de 250 KiB.")
+        if img_type == "svg+xml":
+            svg_txt = raw.decode("utf-8", errors="replace")
+            if _SVG_DANGEROUS_RE.search(svg_txt):
+                raise ValueError("SVG en logo_data_uri rechazado por contenido peligroso.")
+        return value
+
+
+class CustomModuleSpec(BaseModel):
+    """Módulo libre definido por el usuario para arrancar como app abstracta."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    slug: str = Field(min_length=2, max_length=48)
+    title: str = Field(min_length=2, max_length=80)
+    description: str = Field(default="", max_length=240)
+    enabled: bool = True
+
+    @field_validator("slug")
+    @classmethod
+    def _validate_module_slug(cls, value: str) -> str:
+        cleaned = value.strip().lower()
+        if not _MODULE_SLUG_RE.match(cleaned):
+            raise ValueError("slug de módulo debe contener solo a-z, 0-9, '-' o '_'.")
+        return cleaned
 
 
 class PrivacyConfig(BaseModel):
@@ -101,7 +191,13 @@ class ClientSpec(BaseModel):
     sector: str = Field(min_length=2, max_length=80)
     company_size: CompanySize = "mediana"
     country: str = Field(default="CO", min_length=2, max_length=4)
-    areas: list[DomainKind] = Field(min_length=1, max_length=3)
+    platform_stage: PlatformStage = "abstract"
+    enabled_modules: list[str] = Field(
+        default_factory=lambda: ["identity", "data_studio", "bi_dashboards", "data_science_lab"],
+        max_length=20,
+    )
+    custom_modules: list[CustomModuleSpec] = Field(default_factory=list, max_length=12)
+    areas: list[DomainKind] = Field(default_factory=list, max_length=3)
     perfil: ProfileKind = "gerencia"
     objectives: list[str] = Field(default_factory=list, max_length=15)
     priority_kpis: list[str] = Field(default_factory=list, max_length=25)
@@ -159,7 +255,13 @@ class ClientSpecInput(BaseModel):
     sector: str = Field(min_length=2, max_length=80)
     company_size: CompanySize = "mediana"
     country: str = Field(default="CO", min_length=2, max_length=4)
-    areas: list[DomainKind] = Field(min_length=1, max_length=3)
+    platform_stage: PlatformStage = "abstract"
+    enabled_modules: list[str] = Field(
+        default_factory=lambda: ["identity", "data_studio", "bi_dashboards", "data_science_lab"],
+        max_length=20,
+    )
+    custom_modules: list[CustomModuleSpec] = Field(default_factory=list, max_length=12)
+    areas: list[DomainKind] = Field(default_factory=list, max_length=3)
     perfil: ProfileKind = "gerencia"
     objectives: list[str] = Field(default_factory=list, max_length=15)
     priority_kpis: list[str] = Field(default_factory=list, max_length=25)
@@ -201,7 +303,13 @@ class TenantManifest(BaseModel):
     version: int = Field(default=1, ge=1)
     tenant: str = Field(min_length=3, max_length=64)
     empresa: _EmpresaYaml
-    areas: list[str] = Field(min_length=1, max_length=3)
+    platform_stage: PlatformStage = "bi"
+    enabled_modules: list[str] = Field(
+        default_factory=lambda: ["identity", "data_studio", "bi_dashboards", "data_science_lab"],
+        max_length=20,
+    )
+    custom_modules: list[CustomModuleSpec] = Field(default_factory=list, max_length=12)
+    areas: list[str] = Field(default_factory=list, max_length=3)
     perfil: ProfileKind = "gerencia"
     objetivos: list[str] = Field(default_factory=list, max_length=15)
     kpis_prioritarios: list[str] = Field(default_factory=list, max_length=25)
@@ -241,6 +349,9 @@ class TenantManifest(BaseModel):
             sector=self.empresa.sector,
             company_size=self.empresa.tamano,
             country=self.empresa.pais,
+            platform_stage=self.platform_stage,
+            enabled_modules=self.enabled_modules,
+            custom_modules=self.custom_modules,
             areas=normalized_areas,
             perfil=self.perfil,
             objectives=self.objetivos,

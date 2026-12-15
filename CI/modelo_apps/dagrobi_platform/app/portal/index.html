@@ -4,29 +4,75 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="bi-api-base" content="/api/v1" />
-  <title>BI Empresarial · Plataforma Adaptable</title>
+  <title>Plataforma Modelo · BI y Ciencia de Datos</title>
   <link rel="stylesheet" href="/portal/portal.css" />
 </head>
 <body>
-  <main class="container">
-    <h1>BI Empresarial · Plataforma Adaptable</h1>
-    <p>Inteligencia de negocios multi-tenant en Finanzas, Contabilidad y Talento Humano.</p>
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <a class="brand-mark" href="/">
+        <span class="brand-badge" aria-hidden="true">BI</span>
+        <span>Plataforma Modelo · BI &amp; Ciencia de Datos</span>
+      </a>
+      <nav class="nav-links" aria-label="Acceso rápido">
+        <a class="btn btn-secondary" href="/login">Iniciar sesión</a>
+        <a class="btn" href="/register">Crear cuenta</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" role="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <span class="step-pill">Arquitectura Blanca Multi-Tenant · IHC + SOLID</span>
+      <h1 id="hero-title">De aplicación abstracta a sistema de BI y Ciencia de Datos</h1>
+      <p>
+        Configura la identidad visual de cualquier cliente, carga tus datos con validación
+        DAMA-BOK, entrena modelos deterministas y publica tableros ejecutivos aislados por tenant.
+      </p>
+    </section>
+
     <div class="grid">
       <section class="card">
-        <h2>Estudio de Configuración (Gradio)</h2>
-        <p>Define la ficha técnica del cliente, carga CSV/XLSX o BD de solo lectura, confirma el mapeo y revisa calidad.</p>
-        <a class="btn" href="/bi/studio/">Abrir Estudio</a>
+        <div>
+          <span class="step-pill">Paso 1 · Acceso</span>
+          <h2>Acceso Corporativo</h2>
+          <p>
+            Registra tu empresa o inicia sesión para activar una sesión segura aislada por
+            <code>tenant_id</code> con PostgreSQL RLS.
+          </p>
+        </div>
+        <div class="actions-row">
+          <a class="btn" href="/login">Iniciar sesión</a>
+          <a class="btn btn-secondary" href="/register">Registrar empresa</a>
+        </div>
       </section>
+
       <section class="card">
-        <h2>Tableros Ejecutivos (Streamlit)</h2>
-        <p>KPIs determinísticos, análisis estadístico, anomalías y proyecciones generadas desde DashboardSpec.</p>
-        <button id="launch-bi-session" class="btn" type="button">Abrir Tableros</button>
+        <div>
+          <span class="step-pill">Paso 2 · Control (Gradio)</span>
+          <h2>Centro de Control y Laboratorio</h2>
+          <p>
+            Define marca, logo y colores, activa áreas BI, valida calidad de datos o entrena
+            modelos de Ciencia de Datos sobre cualquier CSV o Excel.
+          </p>
+        </div>
+        <div class="actions-row">
+          <a class="btn" href="/bi/studio/">Abrir Estudio Gradio</a>
+        </div>
       </section>
+
       <section class="card">
-        <h2>Acceso Corporativo</h2>
-        <p>Autenticación multi-tenant con roles (owner, analyst, viewer) y aislamiento PostgreSQL RLS.</p>
-        <a class="btn btn-secondary" href="/login">Iniciar sesión</a>
-        <a class="btn btn-secondary" href="/register">Registrar empresa</a>
+        <div>
+          <span class="step-pill">Paso 3 · Decisión (Streamlit)</span>
+          <h2>Tableros Ejecutivos</h2>
+          <p>
+            Explora KPIs con trazabilidad (fórmula, fuente y cobertura), gráficas Plotly,
+            módulos propios y resultados promovidos del Laboratorio DS.
+          </p>
+        </div>
+        <div class="actions-row">
+          <button id="launch-bi-session" class="btn" type="button">Abrir Tableros Streamlit</button>
+        </div>
       </section>
     </div>
   </main>

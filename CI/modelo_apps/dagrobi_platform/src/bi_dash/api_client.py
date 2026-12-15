@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import os
 from dataclasses import dataclass
 from typing import Any
@@ -75,6 +76,34 @@ class BiDashApiClient:
             params["perfil"] = perfil
         with self._client() as client:
             resp = client.get("/bi/dashboard/spec", params=params, **auth.request_kwargs())
+        if resp.status_code >= 400:
+            raise BiDashApiError(resp.status_code, resp.text)
+        return resp.json()
+
+    def fetch_client_workspace(self, auth: DashAuthContext) -> dict[str, Any]:
+        with self._client() as client:
+            resp = client.get("/solutions/workspace", **auth.request_kwargs())
+        if resp.status_code >= 400:
+            raise BiDashApiError(resp.status_code, resp.text)
+        return resp.json()
+
+    def execute_recipe(
+        self,
+        auth: DashAuthContext,
+        *,
+        recipe_id: str,
+        filename: str | None = None,
+        content: bytes | None = None,
+        params: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        body: dict[str, Any] = {
+            "recipe_id": recipe_id,
+            "filename": filename,
+            "content_base64": base64.b64encode(content).decode("ascii") if content else None,
+            "params": dict(params or {}),
+        }
+        with self._client() as client:
+            resp = client.post("/solutions/execute", json=body, **auth.request_kwargs())
         if resp.status_code >= 400:
             raise BiDashApiError(resp.status_code, resp.text)
         return resp.json()
