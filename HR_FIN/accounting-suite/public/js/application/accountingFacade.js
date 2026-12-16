@@ -13,6 +13,7 @@ import {
 import { mulRateCents, toCents } from "../domain/money.js";
 import { computeDianNitDv, sanitizeNitDigits } from "../domain/nitValidator.js";
 import { priceInvoiceItems } from "../domain/pricingEngine.js";
+import { findServiceByCode } from "../domain/serviceCatalog.js";
 import { resolveTaxStrategy } from "../domain/taxEngine.js";
 
 export class AccountingFacade {
@@ -596,30 +597,24 @@ export class AccountingFacade {
     });
 
     // 3. Factura multi-servicio (2 servicios S2 + S3 -> -12% automático + IVA 19% + ReteFuente 6%)
+    const demoServices = ["S2-STD", "S3-STD"].map((code) => {
+      const svc = findServiceByCode(code);
+      return {
+        serviceCode: svc.code,
+        family: svc.family,
+        description: svc.name,
+        quantity: 1,
+        unitPriceCop: svc.priceCop,
+        pucRevenueCode: svc.pucRevenueCode,
+        bundleEligible: svc.bundleEligible,
+      };
+    });
+
     const inv = await this.createInvoice({
       customerId: client1.id,
       issueDate: new Date().toISOString().slice(0, 10),
       dueDate: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
-      items: [
-        {
-          serviceCode: "S2-STD",
-          family: "S2",
-          description: "S2 · Ciencia de Datos ML & Simplex (Estándar)",
-          quantity: 1,
-          unitPriceCop: 5900000,
-          pucRevenueCode: "415505",
-          bundleEligible: true,
-        },
-        {
-          serviceCode: "S3-STD",
-          family: "S3",
-          description: "S3 · Analítica y BI Mercado Nacional (Estándar)",
-          quantity: 1,
-          unitPriceCop: 4200000,
-          pucRevenueCode: "415505",
-          bundleEligible: true,
-        },
-      ],
+      items: demoServices,
       autoBundleDiscount: true,
       ivaRate: 0.19,
       retefuenteRate: 0.06,

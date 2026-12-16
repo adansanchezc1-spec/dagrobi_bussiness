@@ -23,14 +23,14 @@ test("DIAN Modulo-11 NIT verification digit matches Colombian official algorithm
   assert.throws(() => computeDianNitDv(""));
 });
 
-test("Progressive multi-service bundle discount matches Base/prices/README.md exact COP totals", () => {
+test("Progressive multi-service bundle discount matches -50% adjusted DagroBI catalog COP totals", () => {
   assert.equal(getBundleDiscountRate(1), 0);
   assert.equal(getBundleDiscountRate(2), 0.12);
   assert.equal(getBundleDiscountRate(3), 0.2);
   assert.equal(getBundleDiscountRate(4), 0.28);
   assert.equal(getBundleDiscountRate(5), 0.35);
 
-  // All 5 Standard services S1-S5: Gross = 24,600,000 COP -> -35% = 15,990,000 COP
+  // All 5 Standard services S1-S5 (-50%): Gross = 12,300,000 COP -> -35% = 7,995,000 COP
   const fiveStandard = ["S1-STD", "S2-STD", "S3-STD", "S4-STD", "S5-STD"].map((code) => {
     const svc = DAGROBI_SERVICES.find((s) => s.code === code);
     return {
@@ -47,9 +47,9 @@ test("Progressive multi-service bundle discount matches Base/prices/README.md ex
   const result = priceInvoiceItems(fiveStandard, true);
   assert.equal(result.eligibleServiceCount, 5);
   assert.equal(result.bundleDiscountRate, 0.35);
-  assert.equal(result.grossCents, toCents(24600000));
-  assert.equal(result.discountCents, toCents(8610000));
-  assert.equal(result.subtotalCents, toCents(15990000));
+  assert.equal(result.grossCents, toCents(12300000));
+  assert.equal(result.discountCents, toCents(4305000));
+  assert.equal(result.subtotalCents, toCents(7995000));
 });
 
 test("Colombian tax strategies compute IVA 19%, ReteFuente, ReteICA and Exempt regimes cleanly", () => {
