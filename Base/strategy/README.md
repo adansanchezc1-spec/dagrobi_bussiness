@@ -1,6 +1,6 @@
 # Estrategia SEO y Posicionamiento Orgánico en Google · DagroBI
 
-**Empresa**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Posicionamiento**: *"Inteligencia de Mercado Mayorista y Datos Estratégicos para la Agroindustria Nacional"*  
 **Marco Metodológico**: **PDCO** (`PLAN → DEVELOPMENT → CONTROL → OPERATIONS`) + **Google E-E-A-T** + **DAMA-DMBOK 2**  
 **Fecha**: `2026-12-07`

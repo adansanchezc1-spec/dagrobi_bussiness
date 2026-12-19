@@ -1,6 +1,6 @@
 # Manual Maestro de Funciones, Competencias y Perfiles de Cargo (MOF) · DagroBI
 
-**Empresa**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Plataforma Tecnológica Base**: [`C:\Users\ADAN\OneDrive\Documentos\AgroStatsApp`](file:///C:/Users/ADAN/OneDrive/Documentos/AgroStatsApp) (`AgroStatsApp v3.0.0`)  
 **Estándares de Referencia**: ISO 9001:2015 (Cláusula 7.2 Competencia) · DAMA-DMBOK 2 · SWEBOK v4 · Código Sustantivo del Trabajo (Colombia)  
 **Fase PDCO**: `PLAN → DEVELOPMENT → CONTROL`  
@@ -36,7 +36,7 @@ Este Manual de Organización y Funciones (**MOF**) establece las responsabilidad
   1. Presidir el Comité Mensual de Gobierno basándose en los 10 indicadores corporativos (`KPI-01` a `KPI-10`).
   2. Garantizar la independencia presupuestal y jerárquica del `Chief Data Steward (DS)` para que ninguna presión comercial comprometa las puertas `QG-1` y `QG-2`.
   3. Aprobar alianzas estratégicas con gremios agropecuarios, centrales mayoristas, universidades y proveedores cloud (Databricks).
-  4. Representar legalmente a la sociedad (`NIT 901.452.880-1`) y firmar contratos marco corporativos.
+  4. Representar legalmente a la sociedad (`NIT 1019606600-1`) y firmar contratos marco corporativos.
 - **Perfil Requerido**:
   - **Educación**: Profesional en Ingeniería Industrial, Ingeniería de Sistemas, Economía, Estadística o Administración, con Posgrado/Maestría en Ciencia de Datos, Ingeniería de Software, Finanzas o MBA.
   - **Experiencia**: Mínimo 8 años liderando proyectos tecnológicos, analíticos o de consultoría B2B en el sector agroindustrial o empresarial.
@@ -150,3 +150,24 @@ Este Manual de Organización y Funciones (**MOF**) establece las responsabilidad
 - **Entregables Normativos**: Expedientes laborales y NDAs firmados, Planilla PILA y nómina, Facturación electrónica DIAN, Reportes de ejecución FinOps por proyecto y Matriz anual del SG-SST.
 - **Perfil Requerido**:
   - **Educación**: Profesional en Administración de Empresas, Psicología Organizacional, Ingeniería Industrial o Contaduría Pública, con licencia o curso de 50 horas en **SG-SST** y conocimientos en derecho laboral colombiano.
+
+---
+
+## 3. Catálogo Tecnológico por Rol para Servicios Adaptables
+
+Este catálogo complementa los stacks técnicos de las fichas anteriores y mantiene una asignación explícita para los ocho cargos. Las recetas compatibles son módulos reutilizables de la fábrica de soluciones; su activación para cada cliente depende del alcance contratado y de la autorización correspondiente.
+
+**Herramientas de diseño frontend comunes**: Figma y ChatGPT se usan para idear, diseñar y especificar interfaces. No son dependencias de ejecución. ChatGPT no debe recibir filas de datos de clientes, PII, datos de nómina ni información contable identificable.
+
+| Cargo | Frontend y diseño | Backend / plataforma | Datos, analítica y herramientas de negocio | Módulos de servicio relacionados |
+|---|---|---|---|---|
+| `DIR` | Figma, ChatGPT, portal ejecutivo | CRM y flujos de aprobación | Power BI, Excel, KPIs, gobierno PDCO | BI ejecutivo, suite BI, hub de entregas |
+| `DA` | Figma, ChatGPT, portal B2B, WhatsApp Business | CRM, oportunidades y propuestas | Power BI, Excel, SQL de consulta, venta consultiva | BI, pronóstico, segmentación, hub de entregas |
+| `PF` | Figma, ChatGPT, Bizagi/Camunda Modeler | SQL, BPMN 2.0.2, XML BPMN-DI | Excel, Power BI, análisis ABC, FinOps | Salud de datos, BI, pronóstico, factores clave, requerimientos |
+| `DS` | Figma, ChatGPT, catálogo de datos | Python, SQL, SHA-256 | pandas, SciPy, scikit-learn, PostgreSQL, Unity Catalog, DAMA-DMBOK | Salud de datos, diccionario de datos |
+| `DO` | Figma, ChatGPT, HTML5, CSS3, JavaScript | Python 3.11+, FastAPI, SQLAlchemy, Alembic, PostgreSQL | Databricks SQL, Unity Catalog, Delta Lake, Docker, Nginx, CI/CD | Salud y diccionario de datos, estudio de requerimientos, hub de entregas |
+| `CI` | Figma, ChatGPT, Jupyter | Python, SQL analítico, agente ReAct/NLU | NumPy, pandas, SciPy, scikit-learn, statsmodels, HiGHS, CRISP-DM | Pronóstico, segmentación, factores clave |
+| `BI` | Figma, ChatGPT, HTML5, CSS3, JavaScript, Plotly.js | Contratos REST JSON, Streamlit, Gradio | Power BI, DAX, GeoJSON DIVIPOLA, WCAG 2.2 AA | Tablero ejecutivo, suite BI, estudio de requerimientos |
+| `HR-FIN` | Figma, ChatGPT, portal interno | Suite contable/nómina y flujos documentales | Excel, Power BI agregado, DIAN, PILA, SG-SST | Suite BI corporativa |
+
+El registro técnico del catálogo se mantiene en `CI/modelo_apps/dagrobi_platform/src/solutions/core/role_stacks.py`; las recetas concretas y su activación por tenant siguen gobernadas por la fábrica de soluciones y el manifiesto de cada cliente.

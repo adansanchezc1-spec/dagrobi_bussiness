@@ -1,6 +1,6 @@
 # Organigrama Empresarial, Arquitectura Funcional, Segregación de Funciones (SoD) y Planeación de Planta · DagroBI
 
-**Empresa**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Plataforma Tecnológica Base**: [`C:\Users\ADAN\OneDrive\Documentos\AgroStatsApp`](file:///C:/Users/ADAN/OneDrive/Documentos/AgroStatsApp) (`AgroStatsApp v3.0.0`)  
 **Estándares de Referencia**: ISO 9001:2015 (Cláusula 5.3 Roles, Responsabilidades y Autoridades) · ISO 30414:2018 (Capital Humano) · DAMA-DMBOK 2 (Gobierno de Datos) · SWEBOK v4  
 **Fase PDCO**: `PLAN → OPERATIONS`  
@@ -22,7 +22,7 @@ DagroBI es una compañía B2B de tecnología y consultoría especializada en int
 
 ```mermaid
 flowchart TD
-    BOARD["Asamblea de Socios / Junta Directiva<br/>StatsFirm Colombia (NIT 901.452.880-1)"]
+    BOARD["Asamblea de Socios / Junta Directiva<br/>StatsFirm Colombia (NIT 1019606600-1)"]
     CEO["Dirección General / CEO & Managing Partner (DIR)<br/>Estrategia, Gobierno ISO 9001/42001 y Representación Legal"]
 
     BOARD --> CEO

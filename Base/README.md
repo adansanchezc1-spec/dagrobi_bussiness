@@ -1,6 +1,6 @@
 # Portal Corporativo, Normativo y de Arquitectura Empresarial · DagroBI (StatsFirm Colombia)
 
-**Empresa**: DagroBI Colombia · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com` · `no-reply@dagrobi.co`)  
+**Empresa**: DagroBI Colombia · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com` · `no-reply@dagrobi.co`)  
 **Plataforma Tecnológica Auditada**: `DagroBI · AgroStatsApp v3.2.0` (`dagrobi-app`, [`C:\Users\ADAN\OneDrive\Documentos\AgroStatsApp`](file:///C:/Users/ADAN/OneDrive/Documentos/AgroStatsApp))  
 **Repositorio de Gobierno Empresarial**: [`c:\Users\ADAN\OneDrive\Documentos\Agrostatsbussiness`](file:///c:/Users/ADAN/OneDrive/Documentos/Agrostatsbussiness)  
 **Marco Metodológico**: **PDCO** (*Plan · Development · Control · Operations*) + **CRISP-DM 1.0**  

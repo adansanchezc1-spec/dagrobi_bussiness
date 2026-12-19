@@ -1,6 +1,6 @@
 # Política Salarial, Bandas de Compensación, Incentivos y Plan de Carrera · DagroBI
 
-**Empresa**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Plataforma Tecnológica Base**: [`C:\Users\ADAN\OneDrive\Documentos\AgroStatsApp`](file:///C:/Users/ADAN/OneDrive/Documentos/AgroStatsApp) (`AgroStatsApp v3.0.0`)  
 **Alineación Financiera**: Sincronizado con la línea base FinOps de [`prices/`](file:///c:/Users/ADAN/OneDrive/Documentos/Agrostatsbussiness/prices/README.md)  
 **Marco Legal**: Código Sustantivo del Trabajo (Colombia) · Ley 2101 de 2021 (Jornada 42 h/semana) · ISO 30414:2018  

@@ -13,7 +13,7 @@
   <!-- AUTH / BOOTSTRAP SCREEN -->
   <main id="auth-screen" class="auth-screen">
     <section class="auth-card">
-      <div class="brand-badge">DagroBI · StatsFirm Colombia · NIT 901.452.880-1</div>
+      <div class="brand-badge">DagroBI &amp; StatsFirmCo · NIT 1019606600-1</div>
       <h1>Suite Contable &amp; Facturación B2B</h1>
       <p class="muted">
         Contabilidad colombiana por partida doble (PUC Decreto 2650 / NIIF PyMEs), motor de rebajas multi-servicio S1–S5, base de datos relacional SQLite 3 y autenticación PBKDF2-SHA256.
@@ -76,7 +76,7 @@
 
       <nav class="nav-menu" id="nav-menu">
         <button class="nav-item active" data-view="dashboard">Dashboard KPIs</button>
-        <button class="nav-item" data-view="invoicing">Facturación S1–S5</button>
+        <button class="nav-item" data-view="invoicing">Facturación S1–S6</button>
         <button class="nav-item" data-view="parties">Terceros (NIT DIAN)</button>
         <button class="nav-item" data-view="expenses">Gastos y Egresos</button>
         <button class="nav-item" data-view="journal">Libro Diario</button>
@@ -97,7 +97,7 @@
         <header class="view-header">
           <div>
             <h2>Dashboard Financiero Ejecutivo</h2>
-            <p class="muted">DagroBI · StatsFirm Colombia (`NIT 901.452.880-1`) — Datos en tiempo real desde SQLite 3</p>
+            <p class="muted">DagroBI · StatsFirm Colombia (`NIT 1019606600-1`) — Datos en tiempo real desde SQLite 3</p>
           </div>
           <div class="header-actions">
             <button id="seed-demo-btn" class="btn btn-outline">Cargar Escenario Demo DagroBI</button>
@@ -123,8 +123,8 @@
       <section id="view-invoicing" class="view hidden">
         <header class="view-header">
           <div>
-            <h2>Facturación de Servicios DagroBI (`S1–S5` + SaaS)</h2>
-            <p class="muted">Aplica rebajas progresivas multi-servicio (-12%, -20%, -28%, -35%), IVA 19%, Retenciones y asiento PUC automático.</p>
+            <h2>Facturación de Servicios DagroBI &amp; StatsFirmCo (`S1–S6` + Personalizados)</h2>
+            <p class="muted">Distingue servicios por prefijo <strong>[DAGROBI]</strong> y <strong>[STATSFIRMCO]</strong>, aplica rebajas multi-servicio (-12% a -35%), IVA 19% y asiento PUC automático.</p>
           </div>
           <div class="header-actions">
             <button id="export-invoices-csv" class="btn btn-outline">Exportar Facturas CSV</button>
@@ -153,6 +153,11 @@
               <div class="flex-between">
                 <h4>Servicios y Conceptos</h4>
                 <div class="inline-controls">
+                  <select id="inv-brand-filter" title="Filtrar por unidad de negocio">
+                    <option value="ALL">Todas las unidades</option>
+                    <option value="DAGROBI">[DAGROBI]</option>
+                    <option value="STATSFIRMCO">[STATSFIRMCO]</option>
+                  </select>
                   <select id="inv-service-picker"></select>
                   <button type="button" id="inv-add-service-btn" class="btn btn-secondary btn-sm">+ Agregar Servicio</button>
                 </div>
@@ -213,6 +218,51 @@
 
             <div class="flex-end">
               <button type="submit" class="btn btn-primary">Emitir Factura y Contabilizar en PUC</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" id="custom-service-card">
+          <h3>Crear Nuevo Servicio Facturable ([DAGROBI] / [STATSFIRMCO])</h3>
+          <p class="small muted">El sistema antepone automáticamente la palabra clave <code>[DAGROBI]</code> o <code>[STATSFIRMCO]</code> y guarda el servicio en SQLite para facturarlo cuando quieras.</p>
+          <form id="custom-service-form" class="stack">
+            <div class="grid-4">
+              <label>
+                Unidad / Subempresa *
+                <select id="csvc-brand" required>
+                  <option value="DAGROBI">[DAGROBI] Plataforma &amp; Analítica Agro</option>
+                  <option value="STATSFIRMCO">[STATSFIRMCO] Consultoría, Datos &amp; Software</option>
+                </select>
+              </label>
+              <label>
+                Código corto *
+                <input type="text" id="csvc-code" required placeholder="Ej. S7-STD o SOPORTE-M" />
+              </label>
+              <label>
+                Plan / Tier
+                <input type="text" id="csvc-tier" value="Estándar" placeholder="Express / Estándar / Corporativo" />
+              </label>
+              <label>
+                Precio Unitario (COP) *
+                <input type="number" id="csvc-price" required min="1" step="1000" placeholder="2500000" />
+              </label>
+            </div>
+            <div class="grid-3">
+              <label>
+                Nombre del Servicio *
+                <input type="text" id="csvc-name" required placeholder="Ej. Auditoría de Arquitectura Cloud" />
+              </label>
+              <label>
+                Cuenta PUC de Ingreso
+                <select id="csvc-puc">
+                  <option value="415505">415505 — Consultoría, Datos y Software</option>
+                  <option value="413505">413505 — Suscripciones SaaS DagroBI</option>
+                  <option value="415510">415510 — Licenciamiento Agente IA</option>
+                </select>
+              </label>
+              <div class="flex-end" style="align-items:flex-end">
+                <button type="submit" class="btn btn-secondary">+ Guardar Servicio en Catálogo</button>
+              </div>
             </div>
           </form>
         </div>

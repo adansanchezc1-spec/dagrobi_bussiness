@@ -1,5 +1,14 @@
 # Changelog — DagroBI Accounting & Invoicing Suite
 
+## [1.2.0] - 2026-12-19
+**Fase PDCO:** `DEVELOPMENT → CONTROL`
+
+### Cambios
+- **Nuevo servicio S6 · Ingeniería de Software** en `serviceCatalog.js`: Express \$2.000.000, Estándar \$4.000.000, Corporativo \$10.000.000 (precios nuevos, sin el -50%).
+- **Rebajas por combinar servicios:** S6 cuenta como una familia más (`pricingEngine.js` ahora acepta `S1–S6`). Con 6 servicios el descuento se mantiene en el tope de -35%.
+- **NIT corporativo actualizado a `1019606600-1`** en el catálogo, la interfaz y la documentación. Dígito de verificación comprobado con el algoritmo DIAN Módulo-11.
+- **Pruebas:** 8/8 aprobadas (2 nuevas: S6 y NIT).
+
 ## [1.1.0] - 2026-12-16
 **Fase PDCO:** `OPERATIONS → CONTROL` (`Skill 05 — Mantenimiento y Refactorización`)
 

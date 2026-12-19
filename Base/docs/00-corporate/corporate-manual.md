@@ -1,7 +1,7 @@
 # Manual Corporativo, Estratégico y Modelo Operativo · DagroBI (StatsFirm Colombia)
 
 **Razón Social / Marca Operativa**: DagroBI Colombia · StatsFirm Colombia (`AgroData Intelligence Platform`)  
-**NIT Referencial de Administración**: `901.452.880-1`  
+**NIT Referencial de Administración**: `1019606600-1`  
 **Contacto Corporativo**: `statsfirmco@gmail.com` · `no-reply@dagrobi.co`  
 **Versión Documental**: `3.2.0`  
 **Fecha de Emisión**: `2026-12-02`  

@@ -1,6 +1,6 @@
 # Estrategia Go-To-Market (GTM), Embudo de Alto Volumen y Playbook de Ventas Disruptivas · DagroBI
 
-**Empresa**: DagroBI (StatsFirm Colombia · NIT `901.452.880-1`)  
+**Empresa**: DagroBI (StatsFirm Colombia · NIT `1019606600-1`)  
 **Estrategia Comercial**: **Dominio de Mercado por Precio Imbatible (*No-Brainer Offer / High-Velocity B2B Sales*)**  
 **Versión**: `3.1.0`  
 **Fecha**: `2026-11-25`  

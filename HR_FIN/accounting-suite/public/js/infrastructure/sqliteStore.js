@@ -150,6 +150,20 @@ CREATE TABLE IF NOT EXISTS expenses (
   created_by_email TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS custom_services (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  code TEXT NOT NULL UNIQUE,
+  brand TEXT NOT NULL CHECK (brand IN ('DAGROBI','STATSFIRMCO')),
+  family TEXT NOT NULL,
+  tier TEXT NOT NULL,
+  name TEXT NOT NULL,
+  price_cop REAL NOT NULL CHECK (price_cop >= 0),
+  puc_revenue_code TEXT NOT NULL REFERENCES puc_accounts(code),
+  bundle_eligible INTEGER NOT NULL DEFAULT 0,
+  created_by_email TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
 `;
 
 function openIdb() {

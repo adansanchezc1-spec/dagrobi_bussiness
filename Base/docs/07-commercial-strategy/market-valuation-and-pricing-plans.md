@@ -1,6 +1,6 @@
 # Estudio de Valoración de Mercado, Piso de Costos FinOps y Precios de Penetración Ultra-Competitivos · DagroBI
 
-**Empresa**: DagroBI Colombia · StatsFirm Colombia (`NIT 901.452.880-1`)  
+**Empresa**: DagroBI Colombia · StatsFirm Colombia (`NIT 1019606600-1`)  
 **Plataforma Valorada**: `DagroBI · AgroStatsApp v3.2.0` + Lakehouse `agro_lakehouse.gold_star` (`2.842.625` registros) + Caché `Redis 7 L2` (400 usuarios concurrentes) + Agente `DataMaster-AI`  
 **Estrategia de Pricing**: **Penetración Agresiva de Mercado (*Category Killer / Low-Price Market Leadership*)**  
 **Versión**: `3.2.0`  

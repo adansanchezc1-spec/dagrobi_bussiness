@@ -1,6 +1,6 @@
 # Planes de Costos · Servicio 02 (`S2`): Ciencia de Datos Agroempresarial (Machine Learning, SciPy & Simplex)
 
-**Empresa**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Código de Servicio**: `S2` (`02 · Ciencia de Datos Agroempresarial`)  
 **Líder de Entrega (`RACI`)**: Ciencia de Datos y Econometría (`CI`)  
 **Colaboradores**: Ingeniería DataOps (`DO`), Data Steward (`DS`), Especialista BI (`BI`), Patrocinador del Cliente (`CL`)  

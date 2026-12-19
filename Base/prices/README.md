@@ -1,9 +1,9 @@
-# Catálogo Maestro de Costos por Servicio y Motor de Rebajas Multi-Servicio · DagroBI
+# Catálogo Maestro de Costos por Servicio y Motor de Rebajas Multi-Servicio · DagroBI & StatsFirmCo
 
-**Empresa**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
-**Plataforma Tecnológica Base**: [`C:\Users\ADAN\OneDrive\Documentos\AgroStatsApp`](file:///C:/Users/ADAN/OneDrive/Documentos/AgroStatsApp) (`AgroStatsApp v3.0.0`)  
+**Empresa y Subempresa**: DagroBI & StatsFirmCo (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
+**Plataforma Tecnológica Base**: [`C:\Users\ADAN\OneDrive\Documentos\AgroStatsApp`](file:///C:/Users/ADAN/OneDrive/Documentos/AgroStatsApp) (`AgroStatsApp v3.2.0`)  
 **Marco Metodológico**: **PDCO** (*Plan · Development · Control · Operations*) + **Gobierno FinOps** + **5 Puertas de Calidad (`QG-1..QG-5`)**  
-**Fecha de Actualización**: `2026-11-30`  
+**Fecha de Actualización**: `2026-12-19` *(Tarifas S1–S5 alineadas al -50% + nuevo servicio S6 Ingeniería de Software)*
 
 ---
 
@@ -11,31 +11,36 @@
 
 ```mermaid
 flowchart TD
-    subgraph PRICES ["CARPETA: prices/ (Planes de Costos por Servicio y Rebajas Multi-Servicio)"]
-        S1["01-s1-process-engineering-pricing.md<br/>Servicio 01: Ingenieria de Procesos (BPMN 2.0)<br/>Express $1.9M · Estandar $4.5M · Corporativo $8.9M"]
-        S2["02-s2-data-science-pricing.md<br/>Servicio 02: Ciencia de Datos (ML & Simplex)<br/>Express $2.9M · Estandar $5.9M · Corporativo $12.5M"]
-        S3["03-s3-analytics-and-bi-pricing.md<br/>Servicio 03: Analitica y BI Nacional<br/>Express $1.9M · Estandar $4.2M · Corporativo $8.5M"]
-        S4["04-s4-data-curation-dama-pricing.md<br/>Servicio 04: Curaduria DAMA-DMBOK 2<br/>Express $2.2M · Estandar $4.8M · Corporativo $9.5M"]
-        S5["05-s5-finops-and-efficiency-pricing.md<br/>Servicio 05: FinOps y Eficiencia Operativa<br/>Express $2.4M · Estandar $5.2M · Corporativo $9.9M"]
+    subgraph PRICES ["CARPETA: prices/ (Planes de Costos por Servicio — Tarifas Vigentes)"]
+        S1["[STATSFIRMCO] S1: Ingenieria de Procesos (BPMN 2.0)<br/>Express $950K · Estandar $2.25M · Corporativo $4.45M"]
+        S2["[STATSFIRMCO] S2: Ciencia de Datos (ML & Simplex)<br/>Express $1.45M · Estandar $2.95M · Corporativo $6.25M"]
+        S3["[DAGROBI] S3: Analitica y BI Nacional<br/>Express $950K · Estandar $2.10M · Corporativo $4.25M"]
+        S4["[STATSFIRMCO] S4: Curaduria DAMA-DMBOK 2<br/>Express $1.10M · Estandar $2.40M · Corporativo $4.75M"]
+        S5["[STATSFIRMCO] S5: FinOps y Eficiencia Operativa<br/>Express $1.20M · Estandar $2.60M · Corporativo $4.95M"]
+        S6["[STATSFIRMCO] S6: Ingenieria de Software<br/>Express $2.00M · Estandar $4.00M · Corporativo $10.00M"]
 
-        BUNDLES["06-multi-service-bundles-and-discount-matrix.md<br/>MOTOR MAESTRO DE REBAJAS PROGRESIVAS<br/>2 Servicios: -12% · 3 Servicios: -20%<br/>4 Servicios: -28% · 5 Servicios: -35% + SaaS Gratis"]
+        BUNDLES["06-multi-service-bundles-and-discount-matrix.md<br/>MOTOR MAESTRO DE REBAJAS PROGRESIVAS<br/>2 Servicios: -12% · 3 Servicios: -20%<br/>4 Servicios: -28% · 5 o 6 Servicios: -35% (tope)"]
     end
 
-    S1 & S2 & S3 & S4 & S5 -->|"Al combinar 2 o mas servicios"| BUNDLES
+    S1 & S2 & S3 & S4 & S5 & S6 -->|"Al combinar 2 o mas servicios"| BUNDLES
 ```
 
 ---
 
-## 2. Resumen Ejecutivo de Costos Individuales y Rebajas por Acumulación de Servicios
+## 2. Resumen Ejecutivo de Costos Vigentes (Alineado al Facturador)
 
-| Código | Servicio Profesional B2B | Documento de Costos | Plan Express *(1 Servicio)* | Plan Estándar *(1 Servicio)* | Plan Corporativo *(1 Servicio)* | **Con Rebaja 2 Serv. (`-12%`)** *(Estándar)* | **Con Rebaja 3 Serv. (`-20%`)** *(Estándar)* | **Con Rebaja 4 Serv. (`-28%`)** *(Estándar)* | **Con Rebaja 5 Serv. (`-35%`)** *(Estándar)* |
-|:---:|---|---|---:|---:|---:|---:|---:|---:|---:|
-| **`S1`** | **01 · Ingeniería de Procesos (BPMN 2.0)** | [`01-s1-process-engineering-pricing.md`](01-s1-process-engineering-pricing.md) | `$1.900.000` | `$4.500.000` | `$8.900.000` | **`$3.960.000`** | **`$3.600.000`** | **`$3.240.000`** | **`$2.925.000`** |
-| **`S2`** | **02 · Ciencia de Datos (ML & Simplex)** | [`02-s2-data-science-pricing.md`](02-s2-data-science-pricing.md) | `$2.900.000` | `$5.900.000` | `$12.500.000` | **`$5.192.000`** | **`$4.720.000`** | **`$4.248.000`** | **`$3.835.000`** |
-| **`S3`** | **03 · Analítica y BI de Mercado Nacional** | [`03-s3-analytics-and-bi-pricing.md`](03-s3-analytics-and-bi-pricing.md) | `$1.900.000` | `$4.200.000` | `$8.500.000` | **`$3.696.000`** | **`$3.360.000`** | **`$3.024.000`** | **`$2.730.000`** |
-| **`S4`** | **04 · Curaduría y Calidad DAMA-DMBOK 2** | [`04-s4-data-curation-dama-pricing.md`](04-s4-data-curation-dama-pricing.md) | `$2.200.000` | `$4.800.000` | `$9.500.000` | **`$4.224.000`** | **`$3.840.000`** | **`$3.456.000`** | **`$3.120.000`** |
-| **`S5`** | **05 · FinOps y Eficiencia Operativa** | [`05-s5-finops-and-efficiency-pricing.md`](05-s5-finops-and-efficiency-pricing.md) | `$2.400.000` | `$5.200.000` | `$9.900.000` | **`$4.576.000`** | **`$4.160.000`** | **`$3.744.000`** | **`$3.380.000`** |
-| **ALL** | **Suite Completa de los 5 Servicios (`S1–S5`)** | [`06-multi-service-bundles-and-discount-matrix.md`](06-multi-service-bundles-and-discount-matrix.md) | ~~`$11.300.000`~~<br/>**`$7.345.000`** | ~~`$24.600.000`~~<br/>**`$15.990.000`** | ~~`$49.300.000`~~<br/>**`$32.045.000`** | — | — | — | **Ahorra `$8.610.000` en Estándar y `$17.255.000` en Corp.** |
+| Código | Unidad | Servicio Profesional B2B | Plan Express *(1 Serv.)* | Plan Estándar *(1 Serv.)* | Plan Corporativo *(1 Serv.)* | **2 Serv. (`-12%`)** *(Estándar)* | **3 Serv. (`-20%`)** *(Estándar)* | **4 Serv. (`-28%`)** *(Estándar)* | **5–6 Serv. (`-35%`)** *(Estándar)* |
+|:---:|:---:|---|---:|---:|---:|---:|---:|---:|---:|
+| **`S1`** | `[STATSFIRMCO]` | **01 · Ingeniería de Procesos (BPMN 2.0)** | `$950.000` | `$2.250.000` | `$4.450.000` | **`$1.980.000`** | **`$1.800.000`** | **`$1.620.000`** | **`$1.462.500`** |
+| **`S2`** | `[STATSFIRMCO]` | **02 · Ciencia de Datos (ML & Simplex)** | `$1.450.000` | `$2.950.000` | `$6.250.000` | **`$2.596.000`** | **`$2.360.000`** | **`$2.124.000`** | **`$1.917.500`** |
+| **`S3`** | `[DAGROBI]` | **03 · Analítica y BI de Mercado Nacional** | `$950.000` | `$2.100.000` | `$4.250.000` | **`$1.848.000`** | **`$1.680.000`** | **`$1.512.000`** | **`$1.365.000`** |
+| **`S4`** | `[STATSFIRMCO]` | **04 · Curaduría y Calidad DAMA-DMBOK 2** | `$1.100.000` | `$2.400.000` | `$4.750.000` | **`$2.112.000`** | **`$1.920.000`** | **`$1.728.000`** | **`$1.560.000`** |
+| **`S5`** | `[STATSFIRMCO]` | **05 · FinOps y Eficiencia Operativa** | `$1.200.000` | `$2.600.000` | `$4.950.000` | **`$2.288.000`** | **`$2.080.000`** | **`$1.872.000`** | **`$1.690.000`** |
+| **`S6`** | `[STATSFIRMCO]` | **06 · Ingeniería de Software** | `$2.000.000` | `$4.000.000` | `$10.000.000` | **`$3.520.000`** | **`$3.200.000`** | **`$2.880.000`** | **`$2.600.000`** |
+| **`SAAS`** | `[DAGROBI]` | **Suite Analítica DagroBI SaaS (Mensual)** | `$600.000` | — | `$1.400.000` | — | — | — | — |
+| **`AI`** | `[DAGROBI]` | **Licenciamiento Agente DataMaster-AI (Mensual)** | `$475.000` | — | — | — | — | — | — |
+| **ALL 5** | Ambos | **Suite `S1–S5` (`-35%`)** | **`$3.672.500`** | **`$7.995.000`** | **`$16.022.500`** | — | — | — | Tope `-35%` |
+| **ALL 6** | Ambos | **Suite Completa `S1–S6` (`-35%`)** | **`$4.972.500`** | **`$10.595.000`** | **`$22.522.500`** | — | — | — | Tope `-35%` |
 
 ---
 

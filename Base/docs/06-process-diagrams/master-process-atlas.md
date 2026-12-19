@@ -1,6 +1,6 @@
 # Atlas Maestro de Diagramas de Procesos Empresariales y de Productos · DagroBI
 
-**Empresa**: DagroBI Colombia · StatsFirm Colombia (`NIT 901.452.880-1`)  
+**Empresa**: DagroBI Colombia · StatsFirm Colombia (`NIT 1019606600-1`)  
 **Plataforma**: `DagroBI · AgroStatsApp v3.2.0` (`dagrobi-app`, `C:\Users\ADAN\OneDrive\Documentos\AgroStatsApp`)  
 **Versión**: `3.2.0`  
 **Fecha**: `2026-12-02`  
@@ -274,7 +274,7 @@ flowchart TD
     CheckStatus --> ExtractEmail["Extrae claims(email) y claims(sub)"]
     ExtractEmail --> IsAdmin{"email in ADMIN_EMAILS? (statsfirmco@gmail.com)"}
     
-    IsAdmin -->|"Si (Cuenta Administradora)"| GrantAdmin["Asigna ADMIN_DEFAULT_LICENSE: transaction_id ADMIN-FULL-ACCESS, NIT 901.452.880-1, amount_cop 0, status active"]
+    IsAdmin -->|"Si (Cuenta Administradora)"| GrantAdmin["Asigna ADMIN_DEFAULT_LICENSE: transaction_id ADMIN-FULL-ACCESS, NIT 1019606600-1, amount_cop 0, status active"]
     
     IsAdmin -->|"No (Empresa Cliente B2B)"| HasLic{"company_key existe en _ACTIVE_LICENSES?"}
     

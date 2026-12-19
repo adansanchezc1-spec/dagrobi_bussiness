@@ -1,6 +1,6 @@
 # Plan Maestro de Posicionamiento SEO y Visibilidad en Google · DagroBI
 
-**Empresa**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Posicionamiento Central**: *"Inteligencia de Mercado Mayorista y Datos Estratégicos para la Agroindustria Nacional"*  
 **Dominio Objetivo**: `https://dagrobi.com` (Plataforma técnica base: `AgroStatsApp v3.0.0`)  
 **Fase PDCO**: `PLAN → DEVELOPMENT → CONTROL → OPERATIONS`  

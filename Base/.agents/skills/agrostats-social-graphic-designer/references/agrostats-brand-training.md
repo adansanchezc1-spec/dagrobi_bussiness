@@ -1,7 +1,7 @@
 # Dossier de Entrenamiento de Marca y Producto · DagroBI (`AgroStatsApp v3.0.0`)
 
 **Fuente Auditada**: `C:\Users\ADAN\OneDrive\Documentos\AgroStatsApp`  
-**Firma Legal**: StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Firma Legal**: StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Propósito**: Base de conocimiento de entrenamiento para el agente experto en diseño gráfico para redes sociales (`AgroDesign-AI`).
 
 ---

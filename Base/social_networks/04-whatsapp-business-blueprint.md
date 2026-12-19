@@ -2,7 +2,7 @@
 
 **Canal**: WhatsApp Business App / WhatsApp Business Cloud API  
 **Nombre de Perfil Verificado**: `DagroBI · Inteligencia Agroindustrial & IA`  
-**Entidad Legal**: `StatsFirm Colombia · NIT 901.452.880-1` (`statsfirmco@gmail.com`)  
+**Entidad Legal**: `StatsFirm Colombia · NIT 1019606600-1` (`statsfirmco@gmail.com`)  
 **Proyecto Base**: [`C:\Users\ADAN\OneDrive\Documentos\AgroStatsApp`](file:///C:/Users/ADAN/OneDrive/Documentos/AgroStatsApp) (`AgroStatsApp v3.0.0`)  
 **Fase PDCO**: `DEVELOPMENT → OPERATIONS`  
 
@@ -55,7 +55,7 @@ Así ven los comercializadores mayoristas, gerentes de agroindustria, empresas d
 | **Nombre de la Empresa** | `DagroBI · Inteligencia Agroindustrial & IA` |
 | **Imagen de Perfil (`1080×1080 px`)** | Logo oficial [`agrostats-logo.svg`](file:///C:/Users/ADAN/OneDrive/Documentos/AgroStatsApp/app/landing/assets/img/agrostats-logo.svg) sobre fondo Bosque Profundo `#0A2317` con margen de seguridad circular del 15%. |
 | **Categoría Principal** | `Empresa de software` / `Servicios profesionales y consultoría` |
-| **Descripción (`Máx. 256 caracteres`)** | `📊 2,84M registros oficiales del agro colombiano (SIPSA, EVA, ICA, IDEAM) en 1.104 municipios y 35+ plazas. 🤖 Agente IA DataMaster-AI (SciPy + ML + Simplex). 🛠️ Servicios B2B 01 a 05 (BPMN, Ciencia de Datos, BI, Curaduría DAMA-BOK). NIT 901.452.880-1.` |
+| **Descripción (`Máx. 256 caracteres`)** | `📊 2,84M registros oficiales del agro colombiano (SIPSA, EVA, ICA, IDEAM) en 1.104 municipios y 35+ plazas. 🤖 Agente IA DataMaster-AI (SciPy + ML + Simplex). 🛠️ Servicios B2B 01 a 05 (BPMN, Ciencia de Datos, BI, Curaduría DAMA-BOK). NIT 1019606600-1.` |
 | **Estado / Info (`About` — 132 car.)** | `🟢 Registra tu empresa en dagrobi.co/register o solicita una demostración de la Suite D1-D8 y DataMaster-AI.` |
 | **Correo Electrónico** | `statsfirmco@gmail.com` |
 | **Sitio Web 1 (Principal)** | `https://dagrobi.co/register?utm_source=whatsapp&utm_medium=profile` |
@@ -111,7 +111,7 @@ flowchart TD
 
 ### 5.1 Mensaje de Bienvenida Automático (Se envía al primer contacto)
 ```text
-¡Hola! 👋 Bienvenido a *DagroBI Colombia (StatsFirm · NIT 901.452.880-1)*.
+¡Hola! 👋 Bienvenido a *DagroBI Colombia (StatsFirm · NIT 1019606600-1)*.
 
 Somos la plataforma B2B de inteligencia de mercado mayorista, insumos ICA, riesgo climático e Inteligencia Artificial (*DataMaster-AI*) respaldada por *2.842.625 registros oficiales* (UPRA, DANE SIPSA, ICA e IDEAM).
 
@@ -160,7 +160,7 @@ Déjanos escrito el *nombre de tu empresa*, el *cultivo o insumo* que manejas y 
 | **`/fuentes`** | Fuentes Oficiales y Cobertura | *"🗂️ Nuestro Lakehouse (`agro_lakehouse.gold_star`) integra *2.842.625 registros certificados* provenientes de fuentes oficiales de Colombia (*UPRA EVA, DANE SIPSA, ICA e IDEAM*), normalizados geográficamente para los *33 departamentos y 1.104 municipios (DIVIPOLA MGN 2025)*."* |
 | **`/veracidad`** | Política de Cero Datos Ficticios e ISO | *"🛡️ *Garantía Normativa DagroBI*: Operamos bajo una estricta *Política de Cero Datos Ficticios* alineada con *ISO/IEC 25012, ISO 9001, ISO/IEC 42001 y DAMA-DMBOK 2*.\n\nCada visualización de la suite `D1–D8` conserva fuente oficial, período observado, unidad, cobertura y estado de revisión. Si una fuente presenta rezago o falla externa, el pipeline conserva la última carga sellada con *SHA-256* y nunca genera datos ficticios."* |
 | **`/alcance`** | Clarificación de Frontera del Producto | *"📌 *Nota de alcance*: DagroBI se dirige a comercializadores mayoristas, agroindustrias y gremios agroempresariales para inteligencia de mercado, precios, abastecimiento, insumos ICA, clima y ciencia de datos. Excluye operación interna de fincas, control de cuadrillas, sensores de campo e inventarios pecuarios."* |
-| **`/contacto`** | Canales Corporativos Oficiales | *"✉️ Puedes comunicarte con nuestra dirección comercial y técnica en cualquier momento a través de:\n• *Correo oficial*: `statsfirmco@gmail.com`\n• *Portal de Registro B2B*: https://dagrobi.co/register\n• *Suite Analítica*: https://dagrobi.co/dashboard\n• *Razón Social*: StatsFirm Colombia · NIT `901.452.880-1`"* |
+| **`/contacto`** | Canales Corporativos Oficiales | *"✉️ Puedes comunicarte con nuestra dirección comercial y técnica en cualquier momento a través de:\n• *Correo oficial*: `statsfirmco@gmail.com`\n• *Portal de Registro B2B*: https://dagrobi.co/register\n• *Suite Analítica*: https://dagrobi.co/dashboard\n• *Razón Social*: StatsFirm Colombia · NIT `1019606600-1`"* |
 
 ---
 

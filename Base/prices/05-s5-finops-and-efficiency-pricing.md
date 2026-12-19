@@ -1,6 +1,6 @@
 # Planes de Costos · Servicio 05 (`S5`): FinOps y Eficiencia Operativa
 
-**Empresa**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Código de Servicio**: `S5` (`05 · FinOps y Eficiencia Operativa`)  
 **Líder de Entrega (`RACI`)**: Consultoría de Procesos y FinOps (`PF`)  
 **Colaboradores**: Data Steward (`DS`), Ingeniería DataOps (`DO`), Dirección Financiera y de Operaciones del Cliente (`CL`)  

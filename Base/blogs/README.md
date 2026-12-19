@@ -1,6 +1,6 @@
 # Hub Editorial SEO (`blogs/`) · 20 Páginas HTML5 Autocontenidas de DagroBI
 
-**Empresa**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Posicionamiento**: *"Inteligencia de Mercado Mayorista y Datos Estratégicos para la Agroindustria Nacional"*  
 **Arquitectura**: HTML5 Semántico + CSS OKLCH/Hueso (`#F7F5EE`) + JavaScript Interactivo Vanilla + SVG Inline + Schema.org JSON-LD (`Article`, `FAQPage`, `BreadcrumbList`, `Organization`)  
 **Estrategia Asociada**: [`strategy/README.md`](../strategy/README.md)  

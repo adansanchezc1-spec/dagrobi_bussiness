@@ -10,7 +10,11 @@ import {
 import { toCents } from "../public/js/domain/money.js";
 import { computeDianNitDv, validateNitWithDv } from "../public/js/domain/nitValidator.js";
 import { getBundleDiscountRate, priceInvoiceItems } from "../public/js/domain/pricingEngine.js";
-import { DAGROBI_SERVICES } from "../public/js/domain/serviceCatalog.js";
+import {
+  DAGROBI_SERVICES,
+  findServiceByCode,
+  formatServiceNameWithBrand,
+} from "../public/js/domain/serviceCatalog.js";
 import { resolveTaxStrategy } from "../public/js/domain/taxEngine.js";
 import { hashPassword, verifyPassword } from "../public/js/infrastructure/authCrypto.js";
 import { sanitizeCsvCell } from "../public/js/infrastructure/csvExporter.js";
@@ -32,7 +36,7 @@ test("Progressive multi-service bundle discount matches -50% adjusted DagroBI ca
 
   // All 5 Standard services S1-S5 (-50%): Gross = 12,300,000 COP -> -35% = 7,995,000 COP
   const fiveStandard = ["S1-STD", "S2-STD", "S3-STD", "S4-STD", "S5-STD"].map((code) => {
-    const svc = DAGROBI_SERVICES.find((s) => s.code === code);
+    const svc = findServiceByCode(code);
     return {
       serviceCode: svc.code,
       family: svc.family,
@@ -50,6 +54,52 @@ test("Progressive multi-service bundle discount matches -50% adjusted DagroBI ca
   assert.equal(result.grossCents, toCents(12300000));
   assert.equal(result.discountCents, toCents(4305000));
   assert.equal(result.subtotalCents, toCents(7995000));
+});
+
+test("S6 Ingenieria de Software suma como servicio y mantiene el tope de -35%", () => {
+  const s6 = DAGROBI_SERVICES.filter((s) => s.family === "S6");
+  assert.deepEqual(
+    s6.map((s) => [s.code, s.priceCop]),
+    [["SF-S6-EXP", 2000000], ["SF-S6-STD", 4000000], ["SF-S6-CRP", 10000000]]
+  );
+
+  const sixStandard = ["S1-STD", "S2-STD", "S3-STD", "S4-STD", "S5-STD", "S6-STD"].map((code) => {
+    const svc = findServiceByCode(code);
+    return {
+      serviceCode: svc.code,
+      family: svc.family,
+      description: svc.name,
+      quantity: 1,
+      unitPriceCop: svc.priceCop,
+      pucRevenueCode: svc.pucRevenueCode,
+      bundleEligible: svc.bundleEligible,
+    };
+  });
+  const result = priceInvoiceItems(sixStandard, true);
+  assert.equal(result.eligibleServiceCount, 6);
+  assert.equal(result.bundleDiscountRate, 0.35);
+  assert.equal(result.grossCents, toCents(16300000));
+  assert.equal(result.subtotalCents, toCents(10595000));
+
+  const twoServices = priceInvoiceItems([sixStandard[0], sixStandard[5]], true);
+  assert.equal(twoServices.bundleDiscountRate, 0.12);
+});
+
+test("Catalogo distingue prefijos [DAGROBI] y [STATSFIRMCO] en servicios base y personalizados", () => {
+  assert.ok(DAGROBI_SERVICES.every((s) => s.name.startsWith(`[${s.brand}] `)));
+  assert.equal(
+    formatServiceNameWithBrand("DAGROBI", "Dashboard Especializado"),
+    "[DAGROBI] Dashboard Especializado"
+  );
+  assert.equal(
+    formatServiceNameWithBrand("STATSFIRMCO", "[STATSFIRMCO] Consultoria ERP"),
+    "[STATSFIRMCO] Consultoria ERP"
+  );
+});
+
+test("NIT corporativo 1019606600 tiene digito de verificacion 1 (DIAN Modulo-11)", () => {
+  assert.equal(computeDianNitDv("1019606600"), "1");
+  assert.equal(validateNitWithDv("1019606600", "1"), true);
 });
 
 test("Colombian tax strategies compute IVA 19%, ReteFuente, ReteICA and Exempt regimes cleanly", () => {

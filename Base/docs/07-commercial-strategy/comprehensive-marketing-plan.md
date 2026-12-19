@@ -1,6 +1,6 @@
 # Plan Maestro de Mercadeo B2B Omnicanal · Los 12 Productos y 5 Servicios de DagroBI
 
-**Empresa**: DagroBI (StatsFirm Colombia · NIT `901.452.880-1`)  
+**Empresa**: DagroBI (StatsFirm Colombia · NIT `1019606600-1`)  
 **Alcance del Plan**: Estrategia de Mercadeo para los **12 Productos Tecnológicos (`P1–P12`)** y los **5 Servicios de Consultoría (`S1–S5`)**  
 **Posicionamiento Central**: *"La Plataforma de Inteligencia Agroindustrial, Machine Learning e IA más Completa de Colombia, desde `\$3.300 COP al día`"*  
 **Versión**: `3.1.0`  

@@ -1,6 +1,6 @@
 # Especificación de Requerimientos (SRS) — DagroBI Accounting & Invoicing Suite
 
-**Empresa:** DagroBI · StatsFirm Colombia (`NIT 901.452.880-1`)  
+**Empresa:** DagroBI · StatsFirm Colombia (`NIT 1019606600-1`)  
 **Ubicación:** `HR_FIN/accounting-suite/`  
 **Versión:** 1.0.0  
 **Fecha:** 2026-12-09  

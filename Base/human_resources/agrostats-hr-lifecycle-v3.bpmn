@@ -15,7 +15,7 @@
   modeler:executionPlatform="Camunda Platform"
   modeler:executionPlatformVersion="7.21.0">
   <bpmn:collaboration id="Collaboration_HR_Master" name="1. Mapa Maestro de Funciones y Recursos Humanos · DagroBI">
-    <bpmn:participant id="Pool_Governance" name="POOL 1 · GOBIERNO, CONTROL INDEPENDIENTE Y SOPORTE (StatsFirm Colombia · NIT 901.452.880-1)" processRef="Process_Pool_Governance" />
+    <bpmn:participant id="Pool_Governance" name="POOL 1 · GOBIERNO, CONTROL INDEPENDIENTE Y SOPORTE (StatsFirm Colombia · NIT 1019606600-1)" processRef="Process_Pool_Governance" />
     <bpmn:participant id="Pool_Execution" name="POOL 2 · UNIDADES EJECUTORAS B2B COMBINABLES (Desarrollo de Funciones en Productos P1-P12 y Servicios S1-S5)" processRef="Process_Pool_Execution" />
     <bpmn:participant id="Pool_External" name="POOL 3 · TALENTO EN FORMACIÓN Y CONTRAPARTE EMPRESA CLIENTE (Co-Gobernanza B2B)" processRef="Process_Pool_External" />
     <bpmn:messageFlow id="MF_01_CandidateApply" name="Postulación y Reto 48h" sourceRef="EXT_ApplyChallenge" targetRef="GOV_HR_Screen" />

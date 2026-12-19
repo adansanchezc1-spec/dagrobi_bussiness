@@ -105,8 +105,16 @@
 </head>
 <body>
     <aside>
-        <div class="brand-title">DagroBI v3.2.0 · Atlas Mermaid</div>
-        <div class="brand-sub">DagroBI Colombia · StatsFirm · NIT 901.452.880-1</div>
+        <div class="brand-title">DagroBI &amp; StatsFirmCo · Atlas Mermaid</div>
+        <div class="brand-sub">NIT 1019606600-1 · Gerencia Técnica</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:0.85rem;">
+            <a class="nav-link" style="background:#126B38;color:#fff;font-weight:700;padding:0.3rem 0.55rem;" href="../portal/index.html">← Portal Interno</a>
+            <a class="nav-link" style="background:#103322;padding:0.3rem 0.5rem;" href="https://dagrobi.com" target="_blank" rel="noopener">dagrobi.com</a>
+            <a class="nav-link" style="background:#103322;padding:0.3rem 0.5rem;" href="https://dagrobi.com/statsfirmco" target="_blank" rel="noopener">/statsfirmco</a>
+            <a class="nav-link" style="background:#103322;padding:0.3rem 0.5rem;" href="https://github.com/adansanchezc1-spec/dagrobi_bussiness/issues" target="_blank" rel="noopener">CRM</a>
+            <a class="nav-link" style="background:#103322;padding:0.3rem 0.5rem;" href="https://dagrobi.atlassian.net" target="_blank" rel="noopener">Jira</a>
+            <a class="nav-link" style="background:#103322;padding:0.3rem 0.5rem;" href="https://adansanchezc1-spec.github.io/dagrobi-accounting/" target="_blank" rel="noopener">Contabilidad</a>
+        </div>
         <input type="search" id="searchInput" class="search-box" placeholder="Filtrar por archivo, título o tipo..." oninput="filterDiagrams(this.value)" />
         <div class="status-banner" id="renderStatus">Cargando motor Mermaid.js...</div>
         <nav id="sidebarNav">
@@ -914,7 +922,7 @@
         string role &quot;administrator o demo_user&quot;
         string product &quot;Agente Analitico Autonomo DataMaster-AI&quot;
         string company_name &quot;DagroBI Administrador o empresa&quot;
-        string company_nit &quot;NIT empresarial (901.452.880-1)&quot;
+        string company_nit &quot;NIT empresarial (1019606600-1)&quot;
         string billing_email &quot;Correo corporativo&quot;
         string activated_at &quot;Marca temporal UTC de activacion&quot;
     }
@@ -989,7 +997,7 @@
         string role &quot;administrator o demo_user&quot;
         string product &quot;Agente Analitico Autonomo DataMaster-AI&quot;
         string company_name &quot;DagroBI Administrador o empresa&quot;
-        string company_nit &quot;NIT empresarial (901.452.880-1)&quot;
+        string company_nit &quot;NIT empresarial (1019606600-1)&quot;
         string billing_email &quot;Correo corporativo&quot;
         string activated_at &quot;Marca temporal UTC de activacion&quot;
     }
@@ -3207,7 +3215,7 @@
     CheckStatus --&gt; ExtractEmail[&quot;Extrae claims(email) y claims(sub)&quot;]
     ExtractEmail --&gt; IsAdmin{&quot;email in ADMIN_EMAILS? (statsfirmco@gmail.com)&quot;}
     
-    IsAdmin --&gt;|&quot;Si (Cuenta Administradora)&quot;| GrantAdmin[&quot;Asigna ADMIN_DEFAULT_LICENSE: transaction_id ADMIN-FULL-ACCESS, NIT 901.452.880-1, amount_cop 0, status active&quot;]
+    IsAdmin --&gt;|&quot;Si (Cuenta Administradora)&quot;| GrantAdmin[&quot;Asigna ADMIN_DEFAULT_LICENSE: transaction_id ADMIN-FULL-ACCESS, NIT 1019606600-1, amount_cop 0, status active&quot;]
     
     IsAdmin --&gt;|&quot;No (Empresa Cliente B2B)&quot;| HasLic{&quot;company_key existe en _ACTIVE_LICENSES?&quot;}
     
@@ -3230,7 +3238,7 @@
     CheckStatus --&gt; ExtractEmail[&quot;Extrae claims(email) y claims(sub)&quot;]
     ExtractEmail --&gt; IsAdmin{&quot;email in ADMIN_EMAILS? (statsfirmco@gmail.com)&quot;}
     
-    IsAdmin --&gt;|&quot;Si (Cuenta Administradora)&quot;| GrantAdmin[&quot;Asigna ADMIN_DEFAULT_LICENSE: transaction_id ADMIN-FULL-ACCESS, NIT 901.452.880-1, amount_cop 0, status active&quot;]
+    IsAdmin --&gt;|&quot;Si (Cuenta Administradora)&quot;| GrantAdmin[&quot;Asigna ADMIN_DEFAULT_LICENSE: transaction_id ADMIN-FULL-ACCESS, NIT 1019606600-1, amount_cop 0, status active&quot;]
     
     IsAdmin --&gt;|&quot;No (Empresa Cliente B2B)&quot;| HasLic{&quot;company_key existe en _ACTIVE_LICENSES?&quot;}
     

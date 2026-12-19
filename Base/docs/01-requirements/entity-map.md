@@ -58,7 +58,7 @@ erDiagram
         string role "administrator o demo_user"
         string product "Agente Analitico Autonomo DataMaster-AI"
         string company_name "DagroBI Administrador o empresa"
-        string company_nit "NIT empresarial (901.452.880-1)"
+        string company_nit "NIT empresarial (1019606600-1)"
         string billing_email "Correo corporativo"
         string activated_at "Marca temporal UTC de activacion"
     }

@@ -1,7 +1,7 @@
 # Plan Maestro de Redes Sociales B2B Omnicanal · DagroBI (`Facebook`, `Instagram` & `WhatsApp Business`)
 
 **Elaborado por**: Agente de Mercadeo `AgroGrowth-AI` ([`00-marketing-agent.md`](00-marketing-agent.md))  
-**Empresa**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Proyecto Base**: [`C:\Users\ADAN\OneDrive\Documentos\AgroStatsApp`](file:///C:/Users/ADAN/OneDrive/Documentos/AgroStatsApp) (`AgroStatsApp v3.0.0`)  
 **Fase PDCO**: `PLAN → DEVELOPMENT → CONTROL → OPERATIONS`  
 **Skill Activa**: `01-requirements` & `02-architecture` & `05-maintenance`  

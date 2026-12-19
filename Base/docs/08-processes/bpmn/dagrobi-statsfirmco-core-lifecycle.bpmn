@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_DagroBI_StatsFirmCo_Core"
+                  targetNamespace="https://dagrobi.com/bpmn/core-lifecycle">
+
+  <bpmn:collaboration id="Collab_DagroBI_StatsFirmCo">
+    <bpmn:participant id="Participant_Empresa" name="DagroBI &amp; StatsFirmCo (NIT 1019606600-1) — Ciclo Comercial, Entrega y Facturación" processRef="Process_Core_B2B" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Core_B2B" name="Ciclo Integral CRM -> Jira -> Contabilidad" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Core">
+      <bpmn:lane id="Lane_Comercial" name="DA — Comercial (GitHub CRM)">
+        <bpmn:flowNodeRef>StartEvent_Lead</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RegistrarCRM</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CalificarCotizar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Ganado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Perdido</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Ingenieria" name="DO / CI / PF / DS / BI — Entrega Técnica (Jira CRM)">
+        <bpmn:flowNodeRef>Task_SyncJira</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EjecutarServicio</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_QualityGate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ActaEntrega</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Finanzas" name="HR-FIN / DIR — Facturación y Contabilidad PUC">
+        <bpmn:flowNodeRef>Task_EmitirFactura</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RegistrarRecaudo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Cerrado</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_Lead" name="Lead B2B ([DAGROBI] / [STATSFIRMCO])">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:task id="Task_RegistrarCRM" name="Crear Issue [DEAL] en GitHub CRM (&lt;4h SLA)">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_CalificarCotizar" name="Calificar BANT, Demo y Cotizar (S1-S6 / Rebajas)">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="Gateway_Ganado" name="¿Negocio Ganado?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Lost</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Won</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:endEvent id="EndEvent_Perdido" name="Cerrado Perdido (stage:lost)">
+      <bpmn:incoming>Flow_Lost</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:task id="Task_SyncJira" name="Etiquetar stage:won + sync:jira -> Ticket CRM-XX">
+      <bpmn:incoming>Flow_Won</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_EjecutarServicio" name="Ejecutar Servicio S1-S6 bajo PDCO / SOLID / DAMA">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:incoming>Flow_Rework</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="Gateway_QualityGate" name="¿Pasa Quality Gate y Tests?">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_Rework</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Approved</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_ActaEntrega" name="Firmar Acta de Entrega y Cerrar Ticket Jira">
+      <bpmn:incoming>Flow_Approved</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_EmitirFactura" name="Emitir Factura FE-XXXX (NIT 1019606600-1) y Asiento PUC">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_RegistrarRecaudo" name="Registrar Recaudo Bancario (111005 vs 130505) y Backup .sqlite">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:endEvent id="EndEvent_Cerrado" name="Ciclo Facturado y Contabilizado">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_Lead" targetRef="Task_RegistrarCRM" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_RegistrarCRM" targetRef="Task_CalificarCotizar" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_CalificarCotizar" targetRef="Gateway_Ganado" />
+    <bpmn:sequenceFlow id="Flow_Lost" name="No" sourceRef="Gateway_Ganado" targetRef="EndEvent_Perdido" />
+    <bpmn:sequenceFlow id="Flow_Won" name="Sí" sourceRef="Gateway_Ganado" targetRef="Task_SyncJira" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_SyncJira" targetRef="Task_EjecutarServicio" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_EjecutarServicio" targetRef="Gateway_QualityGate" />
+    <bpmn:sequenceFlow id="Flow_Rework" name="No" sourceRef="Gateway_QualityGate" targetRef="Task_EjecutarServicio" />
+    <bpmn:sequenceFlow id="Flow_Approved" name="Sí" sourceRef="Gateway_QualityGate" targetRef="Task_ActaEntrega" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_ActaEntrega" targetRef="Task_EmitirFactura" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_EmitirFactura" targetRef="Task_RegistrarRecaudo" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_RegistrarRecaudo" targetRef="EndEvent_Cerrado" />
+  </bpmn:process>
+</bpmn:definitions>

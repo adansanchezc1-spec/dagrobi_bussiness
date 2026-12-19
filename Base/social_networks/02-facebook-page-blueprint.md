@@ -52,7 +52,7 @@ Esta maqueta muestra exactamente cómo se ve la Fanpage oficial de **DagroBI** a
 | **Horario de Atención** | **Plataforma SaaS y `DataMaster-AI`**: `Disponible 24 horas (Autoservicio Web)` · **Mesa Comercial y Consultoría**: `Lunes a Sábado 6:00 AM – 6:00 PM COT` |
 
 ### 2.1 Texto para la Sección "Historia / Descripción Detallada de la Empresa"
-> **DagroBI (StatsFirm Colombia · NIT 901.452.880-1)** es la plataforma B2B de inteligencia de mercado agroempresarial, Machine Learning e Inteligencia Artificial para la agroindustria colombiana (`AgroStatsApp v3.0.0`).
+> **DagroBI (StatsFirm Colombia · NIT 1019606600-1)** es la plataforma B2B de inteligencia de mercado agroempresarial, Machine Learning e Inteligencia Artificial para la agroindustria colombiana (`AgroStatsApp v3.0.0`).
 >
 > Integramos y curamos bajo estándar internacional **DAMA-DMBOK 2** e **ISO/IEC 25012** más de **2.842.625 registros oficiales** (UPRA EVA, DANE SIPSA, ICA e IDEAM) cubriendo los **33 departamentos, 1.104 municipios (DIVIPOLA MGN 2025), +50 cultivos, 35+ centrales mayoristas y 2.542 empresas de insumos agropecuarios**.
 >

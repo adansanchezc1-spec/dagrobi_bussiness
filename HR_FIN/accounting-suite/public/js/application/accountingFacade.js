@@ -13,7 +13,11 @@ import {
 import { mulRateCents, toCents } from "../domain/money.js";
 import { computeDianNitDv, sanitizeNitDigits } from "../domain/nitValidator.js";
 import { priceInvoiceItems } from "../domain/pricingEngine.js";
-import { findServiceByCode } from "../domain/serviceCatalog.js";
+import {
+  DAGROBI_SERVICES,
+  findServiceByCode,
+  formatServiceNameWithBrand,
+} from "../domain/serviceCatalog.js";
 import { resolveTaxStrategy } from "../domain/taxEngine.js";
 
 export class AccountingFacade {
@@ -57,6 +61,81 @@ export class AccountingFacade {
       );
     }
     return { entryId, entryNumber };
+  }
+
+  // -------------------- CUSTOM SERVICES (DAGROBI / STATSFIRMCO) --------------------
+  listCustomServices() {
+    const rows = this.store.queryAll("SELECT * FROM custom_services ORDER BY id DESC");
+    return rows.map((r) => ({
+      id: r.id,
+      code: r.code,
+      brand: r.brand,
+      family: r.family,
+      tier: r.tier,
+      name: r.name,
+      priceCop: Number(r.price_cop),
+      pucRevenueCode: r.puc_revenue_code,
+      bundleEligible: Number(r.bundle_eligible) === 1,
+      isCustom: true,
+    }));
+  }
+
+  listAllServices(brandFilter = "ALL") {
+    const all = [...DAGROBI_SERVICES, ...this.listCustomServices()];
+    if (!brandFilter || brandFilter === "ALL") return all;
+    return all.filter((s) => s.brand === brandFilter);
+  }
+
+  async createCustomService({
+    brand,
+    code,
+    name,
+    tier = "Personalizado",
+    priceCop,
+    pucRevenueCode = "415505",
+    bundleEligible = false,
+  }) {
+    this.auth.assertPermission("create_invoice");
+    const cleanBrand = String(brand || "").toUpperCase();
+    if (cleanBrand !== "DAGROBI" && cleanBrand !== "STATSFIRMCO") {
+      throw new Error("La unidad de negocio debe ser DAGROBI o STATSFIRMCO.");
+    }
+    const prefixCode = cleanBrand === "DAGROBI" ? "DG" : "SF";
+    const rawCode = String(code || "")
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9-]/g, "");
+    if (!rawCode) {
+      throw new Error("Ingresa un código corto válido para el servicio (ej. API-PRO).");
+    }
+    const finalCode = rawCode.startsWith(`${prefixCode}-`) ? rawCode : `${prefixCode}-${rawCode}`;
+    const finalName = formatServiceNameWithBrand(cleanBrand, name);
+    const numericPrice = Number(priceCop);
+    if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
+      throw new Error("El precio en COP debe ser mayor a cero.");
+    }
+    const now = new Date().toISOString();
+
+    return this.store.transaction(() => {
+      const id = this.store.run(
+        `INSERT INTO custom_services (
+          code, brand, family, tier, name, price_cop, puc_revenue_code, bundle_eligible, created_by_email, created_at
+        ) VALUES (?, ?, 'CUSTOM', ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          finalCode,
+          cleanBrand,
+          String(tier || "Personalizado").trim(),
+          finalName,
+          numericPrice,
+          pucRevenueCode,
+          bundleEligible ? 1 : 0,
+          this.auth.currentUser.email,
+          now,
+        ]
+      );
+      this._audit("CREATE_SERVICE", "custom_services", finalCode, `${finalName} · $${numericPrice} COP`);
+      return { id, code: finalCode, name: finalName, brand: cleanBrand };
+    });
   }
 
   // -------------------- THIRD PARTIES --------------------

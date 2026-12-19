@@ -1,6 +1,6 @@
 # Manual de Reclutamiento, Selección Técnica Basada en Evidencia y Onboarding / Offboarding Seguro · DagroBI
 
-**Empresa**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Plataforma Tecnológica Base**: [`C:\Users\ADAN\OneDrive\Documentos\AgroStatsApp`](file:///C:/Users/ADAN/OneDrive/Documentos/AgroStatsApp) (`AgroStatsApp v3.0.0`)  
 **Estándares de Referencia**: ISO 9001:2015 (Cláusula 7.2) · ISO/IEC 27001:2022 (Controles 6.1 a 6.5 Seguridad en Recursos Humanos) · Código Sustantivo del Trabajo (Colombia)  
 **Fase PDCO**: `PLAN → DEVELOPMENT → CONTROL → OPERATIONS`  
@@ -47,7 +47,7 @@ Antes de otorgar acceso a cualquier repositorio, servidor o base de datos de cli
 2. **Firma Obligatoria del Acuerdo de Confidencialidad y No Divulgación (`NDA` — *Control 6.6*)**:
    - Protege el código fuente de `AgroStatsApp v3.0.0`, las credenciales de `agro_lakehouse.gold_star`, las metodologías de `DataMaster-AI` y, especialmente, los **datos privados suministrados por las empresas clientes** bajo la Ley 1581 de 2012.
 3. **Cláusula de Propiedad Intelectual y Ética Científica**:
-   - Cesión patrimonial de desarrollos, scripts, modelos y diagramas BPMN producidos durante el contrato a favor de **StatsFirm Colombia (`NIT 901.452.880-1`)**, y adhesión firmada a la **Política de Cero Datos Ficticios**.
+   - Cesión patrimonial de desarrollos, scripts, modelos y diagramas BPMN producidos durante el contrato a favor de **StatsFirm Colombia (`NIT 1019606600-1`)**, y adhesión firmada a la **Política de Cero Datos Ficticios**.
 4. **Afiliación Integral a Seguridad Social (Colombia)**:
    - Afiliación previa al primer día laboral a **ARL (Riesgo I para trabajo remoto/oficina o Riesgo II/III para visitas a plantas/centrales mayoristas)**, **EPS**, **Fondo de Pensiones (AFP)** y **Caja de Compensación Familiar**.
 

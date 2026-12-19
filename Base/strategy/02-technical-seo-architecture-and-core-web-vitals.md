@@ -1,6 +1,6 @@
 # Arquitectura SEO Técnica, Datos Estructurados (JSON-LD) y Core Web Vitals · DagroBI
 
-**Empresa**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1`)  
+**Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1`)  
 **Infraestructura Objetivo**: `Nginx + FastAPI + HTML5 Estático Autocontenido` (`AgroStatsApp v3.0.0`)  
 **Fase PDCO**: `DEVELOPMENT → CONTROL`  
 **Skill Activa (`/swe-datascientist`)**: `02-architecture` & `03-development` & `04-testing`  

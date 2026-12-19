@@ -1,6 +1,6 @@
 # Esquemas Arquitectónicos, Funcionales y Comerciales del Portafolio Extendido de Productos (`P6` a `P12`) · DagroBI
 
-**Empresa**: DagroBI (StatsFirm Colombia · NIT `901.452.880-1`)  
+**Empresa**: DagroBI (StatsFirm Colombia · NIT `1019606600-1`)  
 **Plataforma Fuente**: `AgroStatsApp v3.0.0` (`C:\Users\ADAN\OneDrive\Documentos\AgroStatsApp`)  
 **Versión**: `3.1.0`  
 **Fecha**: `2026-11-25`  

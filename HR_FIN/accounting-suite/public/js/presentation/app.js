@@ -104,16 +104,24 @@ function enterWorkspace(user) {
 
   populateStaticPickers();
   if (state.invoiceDraftItems.length === 0) {
-    addServiceToDraft("S3-STD");
+    addServiceToDraft("DG-S3-STD");
   }
   switchView("dashboard");
 }
 
-function populateStaticPickers() {
+function refreshServicePicker() {
+  const brandFilter = document.getElementById("inv-brand-filter")?.value || "ALL";
+  const services = facade.listAllServices(brandFilter);
   const svcPicker = document.getElementById("inv-service-picker");
-  svcPicker.innerHTML = DAGROBI_SERVICES.map(
-    (s) => `<option value="${esc(s.code)}">${esc(s.code)} · ${esc(s.name)} (${formatCOP(s.priceCop * 100)})</option>`
-  ).join("");
+  svcPicker.innerHTML = services
+    .map(
+      (s) => `<option value="${esc(s.code)}">${esc(s.code)} · ${esc(s.name)} (${formatCOP(s.priceCop * 100)})</option>`
+    )
+    .join("");
+}
+
+function populateStaticPickers() {
+  refreshServicePicker();
 
   const expAccountSelect = document.getElementById("exp-account");
   const expenseAccounts = facade
@@ -200,7 +208,7 @@ function statusPill(status) {
 
 // -------------------- INVOICING --------------------
 function addServiceToDraft(serviceCode) {
-  const svc = findServiceByCode(serviceCode);
+  const svc = findServiceByCode(serviceCode, facade.listCustomServices());
   if (!svc) return;
   state.invoiceDraftItems.push({
     serviceCode: svc.code,
@@ -689,8 +697,30 @@ function bindGlobalEvents() {
   });
 
   // Invoice Draft Interactions
+  document.getElementById("inv-brand-filter").addEventListener("change", refreshServicePicker);
+
   document.getElementById("inv-add-service-btn").addEventListener("click", () => {
     addServiceToDraft(document.getElementById("inv-service-picker").value);
+  });
+
+  document.getElementById("custom-service-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const created = await facade.createCustomService({
+        brand: document.getElementById("csvc-brand").value,
+        code: document.getElementById("csvc-code").value,
+        tier: document.getElementById("csvc-tier").value,
+        priceCop: document.getElementById("csvc-price").value,
+        name: document.getElementById("csvc-name").value,
+        pucRevenueCode: document.getElementById("csvc-puc").value,
+      });
+      e.target.reset();
+      refreshServicePicker();
+      document.getElementById("inv-service-picker").value = created.code;
+      toast(`Servicio creado: ${created.name} (${created.code}).`);
+    } catch (err) {
+      toast(err.message, true);
+    }
   });
 
   document.getElementById("inv-items-tbody").addEventListener("input", (e) => {

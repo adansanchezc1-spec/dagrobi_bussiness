@@ -1,6 +1,6 @@
 # Catálogo Maestro de Productos Tecnológicos y Servicios Profesionales B2B · DagroBI
 
-**Empresa**: DagroBI Colombia · StatsFirm Colombia (`NIT 901.452.880-1`)  
+**Empresa**: DagroBI Colombia · StatsFirm Colombia (`NIT 1019606600-1`)  
 **Plataforma Tecnológica**: `DagroBI · AgroStatsApp v3.2.0` (`dagrobi-app`, [`C:\Users\ADAN\OneDrive\Documentos\AgroStatsApp`](file:///C:/Users/ADAN/OneDrive/Documentos/AgroStatsApp))  
 **Versión**: `3.2.0`  
 **Fecha**: `2026-12-02`  
@@ -90,7 +90,7 @@ flowchart TD
 - **Modelo de Acceso y Licenciamiento (`v3.2.0` — Política de Transparencia Sin Pasarela Simulada)**:
   - **Demostración Gratuita (`POST /api/v1/agent/demo-activate`)**: Permite a cualquier empresa verificada iniciar una sesión de demostración inmediata (`mode: "demo"`, `price_cop: null`). El antiguo endpoint de checkout simulado (`POST /api/v1/agent/activate`) retorna explícitamente **`HTTP 410 Gone`** (`billing_not_configured`) hasta integrar pasarela de pagos real, evitando simular cobros.
   - **Oferta Comercial B2B (Facturación Real en `schema finance`)**: Add-on Modular `DataMaster-AI` a precio de penetración de **`\$149.000 COP/mes + IVA`** (o incluido dentro del **Plan Agroindustria & IA Total de `\$199.000 COP/mes`**), facturado formalmente mediante el módulo contable `src/finance/` (cuenta PUC `415510 · Ingresos Licenciamiento Agente DataMaster-AI`).
-  - Acceso administrativo permanente preconfigurado para `statsfirmco@gmail.com` (`ADMIN-FULL-ACCESS`, NIT `901.452.880-1`).
+  - Acceso administrativo permanente preconfigurado para `statsfirmco@gmail.com` (`ADMIN-FULL-ACCESS`, NIT `1019606600-1`).
 
 ```mermaid
 flowchart LR

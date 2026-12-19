@@ -1,6 +1,6 @@
 # Planes de Costos · Servicio 01 (`S1`): Ingeniería de Procesos Agroempresariales (BPMN 2.0 & ISO 9001)
 
-**Empresa**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Código de Servicio**: `S1` (`01 · Ingeniería de Procesos Agroempresariales`)  
 **Líder de Entrega (`RACI`)**: Consultoría de Procesos y FinOps (`PF`)  
 **Colaboradores**: Dirección Comercial / Account Owner (`DA`), Data Steward (`DS`), Dueño del Proceso del Cliente (`CL`)  

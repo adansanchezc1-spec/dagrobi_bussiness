@@ -11,12 +11,12 @@
         <mxCell id="1" parent="0" />
 
         <!-- Banner Título -->
-        <mxCell id="p1_title" value="DAGROBI (StatsFirm Colombia · NIT 901.452.880-1) — ORGANIGRAMA EMPRESARIAL, SEGREGACIÓN DE FUNCIONES (SoD) Y EVOLUCIÓN DE PLANTA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0A2317;strokeColor=#5FC58A;strokeWidth=2;fontColor=#FAFAF7;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+        <mxCell id="p1_title" value="DAGROBI (StatsFirm Colombia · NIT 1019606600-1) — ORGANIGRAMA EMPRESARIAL, SEGREGACIÓN DE FUNCIONES (SoD) Y EVOLUCIÓN DE PLANTA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0A2317;strokeColor=#5FC58A;strokeWidth=2;fontColor=#FAFAF7;fontSize=15;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="40" y="20" width="1520" height="50" as="geometry" />
         </mxCell>
 
         <!-- Junta Directiva y CEO -->
-        <mxCell id="p1_board" value="Asamblea de Socios / Junta Directiva&#xa;StatsFirm Colombia (NIT 901.452.880-1)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#114B27;strokeColor=#5FC58A;fontColor=#FAFAF7;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="p1_board" value="Asamblea de Socios / Junta Directiva&#xa;StatsFirm Colombia (NIT 1019606600-1)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#114B27;strokeColor=#5FC58A;fontColor=#FAFAF7;fontStyle=1;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="620" y="90" width="360" height="55" as="geometry" />
         </mxCell>
 

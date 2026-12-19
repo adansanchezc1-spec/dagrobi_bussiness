@@ -1,7 +1,7 @@
 # 🎨 Plan Maestro de Diseño Gráfico, Branding B2B e Ingeniería de Prompts · DagroBI (`AgroStatsApp v3.0.0`)
 
 **Elaborado por el Agente en Antigravity**: `AgroDesign-AI` ([`agrostats-social-graphic-designer/SKILL.md`](../.agents/skills/agrostats-social-graphic-designer/SKILL.md))  
-**Entidad**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Entidad**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Base Técnica Auditada**: [`C:\Users\ADAN\OneDrive\Documentos\AgroStatsApp`](file:///C:/Users/ADAN/OneDrive/Documentos/AgroStatsApp) (`design_tokens.css`, `landing.css`, `agrostats-logo.svg`, Lakehouse `agro_lakehouse.gold_star`)  
 **Estándares**: WCAG 2.2 AA · ISO 9241-210 · DAMA-DMBOK 2 · Política Cero Costos en Redes  
 **Fecha**: `2026-12-01`

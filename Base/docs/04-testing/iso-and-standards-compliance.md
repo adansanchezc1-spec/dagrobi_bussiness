@@ -1,6 +1,6 @@
 # Matriz Integral de Cumplimiento ISO y Estándares Internacionales · DagroBI (StatsFirm Colombia)
 
-**Empresa**: DagroBI Colombia · StatsFirm Colombia (`NIT 901.452.880-1`)  
+**Empresa**: DagroBI Colombia · StatsFirm Colombia (`NIT 1019606600-1`)  
 **Plataforma Auditada**: `DagroBI · AgroStatsApp v3.2.0` (`dagrobi-app`, `C:\Users\ADAN\OneDrive\Documentos\AgroStatsApp`)  
 **Versión de Auditoría**: `3.2.0`  
 **Fecha de Verificación**: `2026-12-02`  

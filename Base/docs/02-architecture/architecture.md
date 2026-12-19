@@ -1,7 +1,7 @@
 # Documento Maestro de Arquitectura de Software y Datos · DagroBI · AgroStatsApp 3.2
 
 **Proyecto**: DagroBI · AgroData Intelligence Platform (`AgroStatsApp` / `dagrobi-app`)  
-**Empresa**: DagroBI Colombia · StatsFirm Colombia (`NIT 901.452.880-1`)  
+**Empresa**: DagroBI Colombia · StatsFirm Colombia (`NIT 1019606600-1`)  
 **Versión**: `3.2.0`  
 **Fecha**: `2026-12-02`  
 **Fase PDCO**: `PLAN → DEVELOPMENT → OPERATIONS`  

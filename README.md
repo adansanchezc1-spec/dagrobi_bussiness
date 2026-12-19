@@ -1,121 +1,65 @@
-# DagroBI Business
+# DagroBI & StatsFirmCo — Gobierno, Enlaces Oficiales y Operación
 
-Repositorio de gobierno, operaciones y automatización de **DagroBI / StatsFirm Colombia**.
+**NIT Oficial:** `1019606600-1`  
+Punto único de acceso, operación y documentación de **DagroBI** y su subempresa **StatsFirmCo**.
+
+---
+
+## Enlaces principales
+
+| Herramienta | Unidad | Enlace | Para qué sirve | Acceso |
+| :--- | :--- | :--- | :--- | :--- |
+| **Sitio web DagroBI** | `[DAGROBI]` | https://dagrobi.com | Página corporativa y captura de solicitudes B2B | Público |
+| **Sitio web StatsFirmCo** | `[STATSFIRMCO]` | https://dagrobi.com/statsfirmco | Subempresa de consultoría, procesos, ciencia de datos y software | Público |
+| **AgroStats** | `[DAGROBI]` | https://dagrobi.com/agrostats | Plataforma analítica AgroStats | Según cuenta |
+| **Portal interno de trabajo** | Ambas | https://dagrobi.com/admin/ *(servicio independiente `portal/` en Cloud Run)* | Enlaces, BPMN por rol, políticas, agentes Markdown y documentación legal | Privado (login JWT DagroBI) |
+| **CRM** | Ambas | https://github.com/adansanchezc1-spec/dagrobi_bussiness/issues | Cuentas, leads, actividades y soporte (GitHub Issues) | Privado (GitHub) |
+| **Nuevo registro CRM** | Ambas | https://github.com/adansanchezc1-spec/dagrobi_bussiness/issues/new/choose | Formularios estructurados (Account, Deal, Activity, Support) | Privado (GitHub) |
+| **Jira** | Ambas | https://dagrobi.atlassian.net | Tickets técnicos y de onboarding (proyecto `CRM`) | Privado (Atlassian) |
+| **Contabilidad y facturación** | Ambas | https://adansanchezc1-spec.github.io/dagrobi-accounting/ | Facturación `[DAGROBI]` y `[STATSFIRMCO]` (S1–S6 + servicios propios), PUC y Estados Financieros | Login PBKDF2 |
+
+---
 
 ## Contenido del repositorio
 
 | Ruta | Propósito |
-|---|---|
-| `.github/` | Formularios del CRM, workflows de automatización y despliegues |
-| `Base/` | Portal corporativo, estrategia comercial, recursos humanos, documentación normativa y marketing |
+| :--- | :--- |
+| `portal/` | Portal interno de trabajo unificado (`/admin/`), `Dockerfile`, `nginx.conf` y `cloudbuild.admin.yaml` para Google Cloud Run |
+| `agents/` | 10 agentes estandarizados en Markdown para los 8 roles y operaciones transversales |
+| `Base/docs/08-processes/` | Diagramas BPMN 2.0 por tipo de proceso (Estratégicos, Misionales, Apoyo), por rol y archivo `.bpmn` XML |
+| `Base/docs/09-policies/` | Políticas corporativas obligatorias (`POL-01` a `POL-08`) en Markdown |
+| `Base/docs/10-legal/` | Índice maestro de vigencias legales (`INDEX.md`) y plantillas de contratación B2B |
+| `Base/prices/` | Tarifario vigente (`S1–S5` al 50% + `S6` Ingeniería de Software) |
+| `HR_FIN/accounting-suite/` | Suite contable PUC y facturación B2B con SQLite 3 WASM + IndexedDB |
+| `.github/` | Formularios del CRM, workflows de sincronización Jira y Quality Gates CI |
 | `CI/modelo_apps/dagrobi_platform/` | Plataforma tecnológica de analítica, BI, identidad y soluciones empresariales |
-| `HR_FIN/accounting-suite/` | Suite contable y facturación en el navegador |
-| `scripts/` | Sincronización Jira y aprovisionamiento del CRM |
-| `tests/` | Pruebas del adaptador de sincronización |
-| `docs/` | Documentación de operación general y documentación del CRM |
+| `scripts/` y `tests/` | Adaptador Jira Cloud (`jira_sync.py`), setup del Project v2 y pruebas unitarias |
 
-## CRM B2B
+---
 
-El CRM operativo usa GitHub como fuente de verdad:
+## Repositorios oficiales
 
-- **GitHub Issues:** cuentas, oportunidades, actividades y soporte.
-- **Issue Forms:** captura estructurada de datos.
-- **GitHub Projects v2:** embudo comercial y vistas de trabajo.
-- **GitHub Actions:** incorporación automática, alertas SLA y sincronización Jira.
-- **Jira Cloud:** seguimiento técnico de oportunidades ganadas y tickets de soporte.
+| Repositorio | Enlace | Visibilidad |
+| :--- | :--- | :--- |
+| Documentación corporativa, CRM, portal y scripts | https://github.com/adansanchezc1-spec/dagrobi_bussiness | Privado |
+| Código estático de contabilidad (GitHub Pages) | https://github.com/adansanchezc1-spec/dagrobi-accounting | Público *(sin datos privados)* |
+| Aplicación AgroStats | https://github.com/adansanchezc1-spec/AgroStatsApp | Privado |
 
-Consulta la documentación completa:
+---
 
-- [Guía del CRM](docs/CRM.md)
-- [Arquitectura CRM B2B y Jira](Base/docs/02-architecture/github-crm-jira-integration.md)
-- [Configuración de la plataforma](CI/modelo_apps/dagrobi_platform/README.md)
-- [Suite contable](HR_FIN/accounting-suite/README.md)
-
-## Configuración rápida del CRM
-
-### 1. Crear etiquetas y proyecto
-
-En Linux o macOS con GitHub CLI:
-
-```bash
-gh auth login
-gh auth refresh -h github.com -s project
-pwsh -File scripts/setup_crm_github_project.ps1 \
-  -Owner "adansanchezc1-spec" \
-  -Repo "adansanchezc1-spec/dagrobi_bussiness"
-```
-
-En Windows PowerShell:
+## Pruebas y despliegues rápidos
 
 ```powershell
-gh auth refresh -h github.com -s project
-.\scripts\setup_crm_github_project.ps1 `
-  -Owner "adansanchezc1-spec" `
-  -Repo "adansanchezc1-spec/dagrobi_bussiness"
+# Pruebas del adaptador Jira
+python -m unittest discover -s tests -v
+
+# Pruebas de la suite contable (NIT 1019606600-1, S1-S6, partida doble, PBKDF2)
+node --test HR_FIN/accounting-suite/tests/domain.test.mjs
+
+# Desplegar Portal Interno independiente en Google Cloud Run (servicio dagrobi-admin)
+gcloud builds submit --config portal/cloudbuild.admin.yaml --project dagrobi
 ```
-
-El script crea las etiquetas CRM, el proyecto **DagroBI CRM B2B**, los campos personalizados y la variable `CRM_PROJECT_URL`.
-
-### 2. Configurar el token del proyecto
-
-En **Settings > Secrets and variables > Actions**, agrega:
-
-- Variable `CRM_PROJECT_URL`
-- Secret `CRM_PROJECT_TOKEN`
-
-`CRM_PROJECT_TOKEN` debe tener permisos para editar el repositorio y añadir ítems al Project v2.
-
-### 3. Configurar Jira Cloud
-
-Agrega los siguientes secrets en GitHub Actions:
-
-- `JIRA_BASE_URL`
-- `JIRA_USER_EMAIL`
-- `JIRA_API_TOKEN`
-- `JIRA_PROJECT_KEY`
-
-Opcionalmente, configura la variable `JIRA_ISSUE_TYPE`; el valor predeterminado es `Task`.
-
-## Uso básico
-
-1. Abre la pestaña **Issues** y selecciona **New issue**.
-2. Escoge una plantilla:
-   - Cuenta B2B
-   - Lead / oportunidad
-   - Actividad comercial
-   - Soporte postventa
-3. Completa los campos requeridos.
-4. Añade al proyecto mediante el workflow automático.
-5. Avanza el lead entre las etiquetas `stage:*`.
-6. Para integrar una oportunidad o soporte con Jira, añade `sync:jira` o usa `stage:won`.
-
-## Pruebas
-
-Ejecutar las pruebas del adaptador Jira:
-
-```bash
-python -m unittest tests/test_jira_sync.py -v
-```
-
-Ejecutar la suite contable:
-
-```bash
-node --test HR_FIN/accounting-suite/tests/*.test.mjs
-```
-
-## Despliegue contable
-
-La aplicación contable se puede servir localmente con:
-
-```bash
-python -m http.server 8090 --directory HR_FIN/accounting-suite/public
-```
-
-Disponible en `http://localhost:8090`.
 
 ## Seguridad
-
-- No almacenes credenciales, tokens o contraseñas en archivos versionados.
-- Mantén los API tokens únicamente en GitHub Actions secrets.
-- Usa permisos mínimos para el token de GitHub Projects.
-- Revisa los workflows antes de habilitar integraciones externas.
+- No guardar contraseñas, API tokens ni PDFs con datos personales (Ley 1581) en archivos versionados en Git.
+- Mantener los secretos únicamente en Google Secret Manager o GitHub Actions Secrets.

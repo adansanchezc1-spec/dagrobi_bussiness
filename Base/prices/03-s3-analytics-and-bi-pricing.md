@@ -1,6 +1,6 @@
 # Planes de Costos · Servicio 03 (`S3`): Analítica de Datos y BI de Mercado Nacional
 
-**Empresa**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Código de Servicio**: `S3` (`03 · Analítica de Datos y BI de Mercado Nacional`)  
 **Líder de Entrega (`RACI`)**: Analítica BI y Experiencia de Usuario (`BI`)  
 **Colaboradores**: Ingeniería DataOps (`DO`), Data Steward (`DS`), Usuarios Validadores de Negocio (`CL`)  

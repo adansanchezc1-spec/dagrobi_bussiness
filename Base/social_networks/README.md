@@ -1,6 +1,6 @@
 # Suite de Redes Sociales y Agente de Mercadeo B2B · DagroBI
 
-**Empresa**: DagroBI Colombia · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Empresa**: DagroBI Colombia · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Plataforma Tecnológica Base**: [`C:\Users\ADAN\OneDrive\Documentos\AgroStatsApp`](file:///C:/Users/ADAN/OneDrive/Documentos/AgroStatsApp) (`DagroBI · AgroStatsApp v3.2.0`)  
 **Marco Metodológico**: **PDCO** (*Plan · Development · Control · Operations*) + **Política de Cero Datos Ficticios (ISO/IEC 25012 & DAMA-DMBOK 2)** + **Política de Cero Costos en Redes Sociales**  
 **Fecha de Actualización**: `2026-12-02`  

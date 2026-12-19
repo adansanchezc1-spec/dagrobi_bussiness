@@ -1,6 +1,6 @@
 # Reglamento de Trabajo, Código de Ética Científica, Convivencia Laboral y Sistema `SG-SST` · DagroBI
 
-**Empresa**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Plataforma Tecnológica Base**: [`C:\Users\ADAN\OneDrive\Documentos\AgroStatsApp`](file:///C:/Users/ADAN/OneDrive/Documentos/AgroStatsApp) (`AgroStatsApp v3.0.0`)  
 **Marco Legal Colombiano e Internacional**: Código Sustantivo del Trabajo (CST) · Ley 2101 de 2021 (Jornada 42 h) · Ley 2191 de 2022 (Desconexión Laboral) · Ley 1010 de 2006 (Acoso Laboral) · Decreto 1072 de 2015 y Resolución 0312 de 2019 (`SG-SST`) · Ley 1581 de 2012 (Habeas Data) · ISO/IEC 27001:2022 · ISO/IEC 42001:2023  
 **Fase PDCO**: `CONTROL → OPERATIONS`  

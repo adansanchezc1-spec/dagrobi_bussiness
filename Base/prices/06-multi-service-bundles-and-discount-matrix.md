@@ -1,6 +1,6 @@
 # Motor Maestro de Rebajas Progresivas, Combos Multi-Servicio, Suscripciones SaaS y Retainers · DagroBI
 
-**Empresa**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Alcance**: Reglas comerciales de descuento progresivo al adicionar `2`, `3`, `4` o los `5` Servicios B2B (`S1–S5`), empaquetamiento con suscripciones SaaS (`AgroStatsApp v3.0.0`) y planes de Retainer mensual  
 **Fase PDCO**: `PLAN → OPERATIONS` (Gobierno Comercial y FinOps)  
 **Fecha**: `2026-11-30`  

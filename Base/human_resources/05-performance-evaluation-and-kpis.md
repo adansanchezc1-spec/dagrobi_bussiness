@@ -1,6 +1,6 @@
 # Sistema de Evaluación de Desempeño 360°, OKRs y Plan de Capacitación (`DagroBI Academy`) · DagroBI
 
-**Empresa**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Plataforma Tecnológica Base**: [`C:\Users\ADAN\OneDrive\Documentos\AgroStatsApp`](file:///C:/Users/ADAN/OneDrive/Documentos/AgroStatsApp) (`AgroStatsApp v3.0.0`)  
 **Estándares de Referencia**: ISO 9001:2015 (Cláusulas 7.2 Competencia y 9.1 Seguimiento y Medición) · ISO 30414:2018  
 **Fase PDCO**: `CONTROL → OPERATIONS`  

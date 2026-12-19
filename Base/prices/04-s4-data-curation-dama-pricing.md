@@ -1,6 +1,6 @@
 # Planes de Costos · Servicio 04 (`S4`): Curaduría y Calidad de Datos para el Agro (DAMA-DMBOK 2 & ISO/IEC 25012)
 
-**Empresa**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Código de Servicio**: `S4` (`04 · Curaduría y Calidad de Datos para el Agro`)  
 **Líder de Entrega (`RACI`)**: Product Owner de Datos / Data Steward (`DS`)  
 **Colaboradores**: Ingeniería DataOps (`DO`), Dueño del Dato del Cliente (`CL`)  

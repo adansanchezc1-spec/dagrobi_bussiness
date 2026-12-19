@@ -1,10 +1,10 @@
 /**
  * Progressive Multi-Service Bundle Discount Engine (Information Expert - GRASP).
- * Rules from Base/prices/README.md:
- *   2 distinct S1-S5 services -> -12%
- *   3 distinct S1-S5 services -> -20%
- *   4 distinct S1-S5 services -> -28%
- *   5 distinct S1-S5 services -> -35%
+ * Rules from Base/prices/README.md (S6 Ingeniería de Software se suma como familia elegible):
+ *   2 distinct S1-S6 services -> -12%
+ *   3 distinct S1-S6 services -> -20%
+ *   4 distinct S1-S6 services -> -28%
+ *   5 or more distinct S1-S6 services -> -35% (tope)
  */
 
 import { mulRateCents, toCents } from "./money.js";
@@ -35,7 +35,7 @@ export function priceInvoiceItems(items, autoBundleDiscount = true) {
 
   const eligibleFamilies = new Set(
     items
-      .filter((it) => it.bundleEligible && /^S[1-5]$/.test(String(it.family || "")))
+      .filter((it) => it.bundleEligible && /^S[1-6]$/.test(String(it.family || "")))
       .map((it) => it.family)
   );
   const bundleRate = autoBundleDiscount ? getBundleDiscountRate(eligibleFamilies.size) : 0;

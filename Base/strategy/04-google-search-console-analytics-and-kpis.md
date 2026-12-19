@@ -1,6 +1,6 @@
 # Guía Operativa: Cómo Aparecer en Google, Search Console, GA4 y KPIs SEO · DagroBI
 
-**Empresa**: DagroBI · StatsFirm Colombia (`NIT 901.452.880-1` · `statsfirmco@gmail.com`)  
+**Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
 **Fase PDCO**: `CONTROL → OPERATIONS`  
 **Skill Activa (`/swe-datascientist`)**: `04-testing` & `05-maintenance`  
 
