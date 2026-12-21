@@ -108,7 +108,9 @@ const state = {
   crmIssues: [],
   jiraIssues: [],
   bffStatus: { online: false, githubConfigured: false, jiraConfigured: false },
-  accountingLoaded: false
+  accountingLoaded: false,
+  currentUser: null,
+  hubInitialized: false
 };
 
 const ADMIN_TOKEN_KEY = "dagrobi_admin_jwt";
@@ -632,6 +634,60 @@ function switchView(viewName) {
   else if (viewName === "legal") renderLegal();
   else if (viewName === "pricing") renderPricing();
   else if (viewName === "tech") renderTech();
+  else if (viewName === "users") loadHubUsers();
+}
+
+function hasPerm(perm) {
+  return Boolean(state.currentUser && (state.currentUser.permissions || []).includes(perm));
+}
+
+function applyRbacToSidebar() {
+  const user = state.currentUser;
+  if (!user) return;
+  document.getElementById("sidebar-user-name").innerHTML = `<strong>${esc(user.full_name)}</strong><div class="small" style="opacity:0.75">${esc(user.email)}</div>`;
+  document.getElementById("sidebar-user-role").textContent = `ROL: ${user.role} · NIT 1019606600-1`;
+
+  document.getElementById("nav-users-btn").classList.toggle("hidden", !hasPerm("users:manage"));
+  document.querySelector('[data-view="accounting"]').classList.toggle("hidden", !hasPerm("accounting:access"));
+  document.querySelector('[data-view="crm"]').classList.toggle("hidden", !hasPerm("crm:read"));
+  document.querySelector('[data-view="jira"]').classList.toggle("hidden", !hasPerm("jira:read"));
+  document.querySelector('[data-view="legal"]').classList.toggle("hidden", !hasPerm("legal:read"));
+}
+
+async function loadHubUsers() {
+  const wrap = document.getElementById("hub-users-table");
+  wrap.innerHTML = `<p class="muted">Cargando usuarios…</p>`;
+  try {
+    const res = await fetch("/admin-api/auth/users", { headers: bffHeaders() });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const rows = data.items || [];
+    wrap.innerHTML = `<table>
+      <thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acción</th></tr></thead>
+      <tbody>${rows.map((u) => `
+        <tr>
+          <td><strong>${esc(u.full_name)}</strong><div class="small muted">${esc(u.email)}</div></td>
+          <td><span class="badge badge-dagrobi">${esc(u.role)}</span></td>
+          <td><span class="badge ${u.is_active ? "badge-dagrobi" : "badge-danger"}">${u.is_active ? "Activo" : "Inactivo"}</span></td>
+          <td>${u.id === state.currentUser.id ? `<span class="small muted">Tú</span>` : `<button class="btn btn-outline btn-sm" data-toggle-user="${u.id}" data-next-active="${!u.is_active}">${u.is_active ? "Desactivar" : "Activar"}</button>`}</td>
+        </tr>`).join("")}</tbody>
+    </table>`;
+    wrap.querySelectorAll("[data-toggle-user]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const uid = btn.dataset.toggleUser;
+        const nextActive = btn.dataset.nextActive === "true";
+        const r = await fetch(`/admin-api/auth/users/${uid}`, {
+          method: "PATCH",
+          headers: bffHeaders(),
+          body: JSON.stringify({ is_active: nextActive })
+        });
+        if (r.ok) { showToast("Estado de usuario actualizado."); loadHubUsers(); }
+        else { showToast("Error actualizando usuario."); }
+      });
+    });
+  } catch (err) {
+    wrap.innerHTML = `<p style="color:var(--destructive)">Error: ${esc(err.message)}</p>`;
+  }
 }
 
 function initHub() {
@@ -757,59 +813,134 @@ function initHub() {
     }
   });
 
+  // Admin Users form
+  document.getElementById("hub-create-user-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const res = await fetch("/admin-api/auth/users", {
+        method: "POST",
+        headers: bffHeaders(),
+        body: JSON.stringify({
+          full_name: document.getElementById("hub-usr-name").value.trim(),
+          email: document.getElementById("hub-usr-email").value.trim(),
+          role: document.getElementById("hub-usr-role").value,
+          password: document.getElementById("hub-usr-pass").value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      e.target.reset();
+      showToast(`Usuario ${data.email} (${data.role}) creado.`);
+      loadHubUsers();
+    } catch (err) {
+      showToast(`Error: ${err.message}`);
+    }
+  });
+
+  // Logout
+  document.getElementById("admin-logout-btn").addEventListener("click", () => {
+    sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+    window.location.reload();
+  });
+
+  state.hubInitialized = true;
+  applyRbacToSidebar();
   checkBffStatus().then(() => renderLinks());
 }
 
-function requiresCloudAuth() {
-  const host = window.location.hostname || "";
-  return host === "dagrobi.com" || host.endsWith(".dagrobi.com") || host.endsWith(".run.app");
+function enterAuthenticatedHub(user) {
+  state.currentUser = user;
+  document.getElementById("admin-auth-gate").classList.add("hidden");
+  document.getElementById("portal-shell").classList.remove("hidden");
+  if (!state.hubInitialized) initHub();
+  else { applyRbacToSidebar(); checkBffStatus().then(() => renderLinks()); }
 }
 
 async function boot() {
   const gate = document.getElementById("admin-auth-gate");
   const shell = document.getElementById("portal-shell");
-  const logoutBtn = document.getElementById("admin-logout-btn");
-
-  if (!requiresCloudAuth()) {
-    initHub();
-    return;
-  }
-
-  const saved = sessionStorage.getItem(ADMIN_TOKEN_KEY);
-  if (saved) {
-    const r = await fetch("/api/v1/auth/me", { headers: { Authorization: `Bearer ${saved}` } }).catch(() => null);
-    if (r && r.ok) {
-      logoutBtn.classList.remove("hidden");
-      logoutBtn.addEventListener("click", () => { sessionStorage.removeItem(ADMIN_TOKEN_KEY); window.location.reload(); });
-      initHub();
-      return;
-    }
-  }
+  const bootForm = document.getElementById("admin-bootstrap-form");
+  const loginForm = document.getElementById("admin-login-form");
+  const offlineBox = document.getElementById("auth-bff-offline");
 
   shell.classList.add("hidden");
   gate.classList.remove("hidden");
-  document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
+
+  // 1. Check existing signed session token
+  const saved = sessionStorage.getItem(ADMIN_TOKEN_KEY);
+  if (saved) {
+    try {
+      const meRes = await fetch("/admin-api/auth/me", { headers: { Authorization: `Bearer ${saved}` } });
+      if (meRes.ok) {
+        const user = await meRes.json();
+        enterAuthenticatedHub(user);
+        return;
+      }
+      sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+    } catch {
+      // BFF offline handled below
+    }
+  }
+
+  // 2. Check if initial ADMIN bootstrap is needed
+  try {
+    const statusRes = await fetch("/admin-api/auth/bootstrap-status");
+    if (!statusRes.ok) throw new Error("BFF unavailable");
+    const { needs_bootstrap } = await statusRes.json();
+    offlineBox.classList.add("hidden");
+    bootForm.classList.toggle("hidden", !needs_bootstrap);
+    loginForm.classList.toggle("hidden", needs_bootstrap);
+  } catch {
+    offlineBox.classList.remove("hidden");
+    bootForm.classList.add("hidden");
+    loginForm.classList.add("hidden");
+    return;
+  }
+
+  bootForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById("admin-boot-error");
+    errEl.textContent = "";
+    try {
+      const res = await fetch("/admin-api/auth/bootstrap", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          full_name: document.getElementById("boot-admin-name").value.trim(),
+          email: document.getElementById("boot-admin-email").value.trim(),
+          password: document.getElementById("boot-admin-pass").value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) { errEl.textContent = data.detail || "No se pudo crear el administrador."; return; }
+      sessionStorage.setItem(ADMIN_TOKEN_KEY, data.access_token);
+      enterAuthenticatedHub(data.user);
+      showToast("Administrador (ROL: ADMIN) creado y autenticado.");
+    } catch {
+      errEl.textContent = "Error conectando con /admin-api/auth/bootstrap.";
+    }
+  });
+
+  loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const errEl = document.getElementById("admin-login-error");
     errEl.textContent = "";
     try {
-      const res = await fetch("/api/v1/auth/login", {
+      const res = await fetch("/admin-api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          corporate_email: document.getElementById("admin-login-email").value.trim(),
+          email: document.getElementById("admin-login-email").value.trim(),
           password: document.getElementById("admin-login-pass").value
         })
       });
       const data = await res.json();
       if (!res.ok) { errEl.textContent = data.detail || "Credenciales inválidas."; return; }
       sessionStorage.setItem(ADMIN_TOKEN_KEY, data.access_token);
-      gate.classList.add("hidden");
-      shell.classList.remove("hidden");
-      logoutBtn.classList.remove("hidden");
-      initHub();
+      enterAuthenticatedHub(data.user);
+      showToast(`Bienvenido, ${data.user.full_name} (${data.user.role}).`);
     } catch {
-      errEl.textContent = "Error de conexión con /api/v1/auth/login.";
+      errEl.textContent = "Error conectando con /admin-api/auth/login.";
     }
   });
 }

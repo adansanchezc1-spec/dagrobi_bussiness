@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import tempfile
 import unittest
-from unittest.mock import MagicMock, patch
+from pathlib import Path
+from unittest.mock import MagicMock
 
 from portal.bff.adapters.github_crm_adapter import GitHubCrmAdapter
 from portal.bff.adapters.jira_cloud_adapter import JiraCloudAdapter
+from portal.bff.auth import HubAuthStore
 from portal.bff.config import BffSettings
 from portal.bff.main import create_app
 
@@ -83,13 +86,66 @@ class PortalBffUnitTests(unittest.TestCase):
         self.assertEqual(moved["status"], "transitioned")
 
     def test_fastapi_app_mounts_routes(self) -> None:
-        app = create_app(BffSettings("", "owner/repo", "", "", "", "CRM", "Tarea"))
-        paths = {route.path for route in app.routes}
-        self.assertIn("/admin-api/health", paths)
-        self.assertIn("/admin-api/status", paths)
-        self.assertIn("/admin-api/crm/issues", paths)
-        self.assertIn("/admin-api/jira/issues", paths)
-        self.assertIn("/admin-api/jira/issues/{issue_key}/transitions", paths)
+        with tempfile.TemporaryDirectory() as tmp:
+            store = HubAuthStore(Path(tmp) / "test_auth.sqlite", secret_key="a" * 40)
+            app = create_app(
+                BffSettings("", "owner/repo", "", "", "", "CRM", "Tarea"),
+                auth_store=store,
+            )
+            paths = {route.path for route in app.routes}
+            self.assertIn("/admin-api/health", paths)
+            self.assertIn("/admin-api/auth/bootstrap", paths)
+            self.assertIn("/admin-api/auth/login", paths)
+            self.assertIn("/admin-api/auth/users", paths)
+            self.assertIn("/admin-api/status", paths)
+            self.assertIn("/admin-api/crm/issues", paths)
+            self.assertIn("/admin-api/jira/issues", paths)
+            self.assertIn("/admin-api/jira/issues/{issue_key}/transitions", paths)
+
+    def test_auth_store_bootstrap_rbac_and_revocation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            store = HubAuthStore(Path(tmp) / "auth.sqlite", secret_key="s" * 40)
+            self.assertFalse(store.has_any_users())
+
+            admin = store.bootstrap_admin(
+                full_name="Adan Sanchez",
+                email="admin@dagrobi.com",
+                password="StrongPassword#2026",
+            )
+            self.assertEqual(admin["role"], "ADMIN")
+            self.assertTrue(store.has_any_users())
+
+            # Second bootstrap MUST be blocked
+            with self.assertRaises(PermissionError):
+                store.bootstrap_admin(
+                    full_name="Otro",
+                    email="otro@dagrobi.com",
+                    password="StrongPassword#2026",
+                )
+
+            user, token = store.authenticate("admin@dagrobi.com", "StrongPassword#2026")
+            self.assertTrue(user.has_permission("users:manage"))
+            self.assertIsNotNone(store.verify_token(token))
+
+            # Wrong password fails
+            with self.assertRaises(PermissionError):
+                store.authenticate("admin@dagrobi.com", "WrongPass123")
+
+            # AUDITOR cannot manage users or write CRM/Jira
+            auditor = store.create_user(
+                full_name="Auditor Interno",
+                email="auditor@dagrobi.com",
+                password="AuditPassword#2026",
+                role="AUDITOR",
+            )
+            aud_user, aud_token = store.authenticate("auditor@dagrobi.com", "AuditPassword#2026")
+            self.assertFalse(aud_user.has_permission("users:manage"))
+            self.assertFalse(aud_user.has_permission("crm:write"))
+            self.assertTrue(aud_user.has_permission("legal:read"))
+
+            # Deactivating user immediately invalidates token (POL-03)
+            store.set_user_active(auditor["id"], False)
+            self.assertIsNone(store.verify_token(aud_token))
 
 
 if __name__ == "__main__":

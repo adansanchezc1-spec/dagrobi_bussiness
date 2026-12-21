@@ -12,32 +12,61 @@
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 </head>
 <body>
-  <!-- LOGIN GATE (Activo automáticamente en dagrobi.com / *.run.app) -->
-  <div id="admin-auth-gate" class="hidden" style="min-height:100vh;display:grid;place-items:center;padding:1.5rem;background:var(--gradient-canopy);">
-    <section class="card" style="max-width:420px;width:100%;padding:2rem;">
+  <!-- LOGIN & ADMIN BOOTSTRAP GATE (SIEMPRE ACTIVO — NINGÚN ANÓNIMO ENTRA) -->
+  <div id="admin-auth-gate" style="min-height:100vh;display:grid;place-items:center;padding:1.5rem;background:var(--gradient-canopy);">
+    <section class="card" style="max-width:440px;width:100%;padding:2rem;">
       <div style="display:flex;gap:0.45rem;margin-bottom:0.85rem;">
         <span class="badge badge-dagrobi">[DAGROBI]</span>
         <span class="badge badge-sf">[STATSFIRMCO]</span>
+        <span class="badge badge-both">RBAC Protegido</span>
       </div>
-      <h2 style="font-family:var(--font-display);margin:0 0 0.35rem;">Hub Corporativo · /admin</h2>
-      <p class="small muted" style="margin:0 0 1.15rem;">Inicia sesión con tu cuenta corporativa verificada (`NIT 1019606600-1`).</p>
-      <form id="admin-login-form" style="display:flex;flex-direction:column;gap:0.85rem;">
+      <h2 id="auth-gate-title" style="font-family:var(--font-display);margin:0 0 0.35rem;">Acceso Corporativo · /admin</h2>
+      <p id="auth-gate-sub" class="small muted" style="margin:0 0 1.15rem;">Autenticación obligatoria para empleados de DagroBI &amp; StatsFirmCo (`NIT 1019606600-1`).</p>
+
+      <!-- First-run ADMIN Bootstrap Form -->
+      <form id="admin-bootstrap-form" class="hidden" style="display:flex;flex-direction:column;gap:0.85rem;">
+        <div class="callout-gold" style="margin:0;padding:0.65rem 0.85rem;font-size:0.8rem;">
+          <strong>Primer arranque detectado:</strong> Crea la cuenta maestra con rol <strong>ADMIN</strong>. Solo tú podrás crear o revocar accesos de otros empleados.
+        </div>
+        <label style="display:flex;flex-direction:column;gap:0.25rem;font-size:0.84rem;font-weight:600;">
+          Nombre completo *
+          <input id="boot-admin-name" type="text" required placeholder="Adán Sánchez" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:0.25rem;font-size:0.84rem;font-weight:600;">
+          Correo corporativo *
+          <input id="boot-admin-email" type="email" required placeholder="admin@dagrobi.com" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:0.25rem;font-size:0.84rem;font-weight:600;">
+          Contraseña segura (mínimo 8 caracteres) *
+          <input id="boot-admin-pass" type="password" required minlength="8" placeholder="••••••••" />
+        </label>
+        <div id="admin-boot-error" class="small" style="color:var(--destructive);"></div>
+        <button type="submit" class="btn btn-primary">Crear Administrador (ROL: ADMIN)</button>
+      </form>
+
+      <!-- Standard Login Form -->
+      <form id="admin-login-form" class="hidden" style="display:flex;flex-direction:column;gap:0.85rem;">
         <label style="display:flex;flex-direction:column;gap:0.25rem;font-size:0.84rem;font-weight:600;">
           Correo corporativo
-          <input id="admin-login-email" type="email" required placeholder="statsfirmco@gmail.com" />
+          <input id="admin-login-email" type="email" required placeholder="admin@dagrobi.com" />
         </label>
         <label style="display:flex;flex-direction:column;gap:0.25rem;font-size:0.84rem;font-weight:600;">
           Contraseña
           <input id="admin-login-pass" type="password" required placeholder="••••••••" />
         </label>
         <div id="admin-login-error" class="small" style="color:var(--destructive);"></div>
-        <button type="submit" class="btn btn-primary">Ingresar al Hub</button>
+        <button type="submit" class="btn btn-primary">Ingresar al Portal Corporativo</button>
       </form>
+
+      <div id="auth-bff-offline" class="callout-gold hidden" style="margin:0.5rem 0 0;font-size:0.8rem;">
+        <strong>Servidor de autenticación BFF no detectado.</strong> Ejecuta:<br />
+        <code>python -m uvicorn portal.bff.main:app --host 127.0.0.1 --port 8095 --reload</code>
+      </div>
     </section>
   </div>
 
-  <!-- MAIN HUB SHELL -->
-  <div id="portal-shell" class="hub-shell">
+  <!-- MAIN HUB SHELL (Oculto hasta autenticar) -->
+  <div id="portal-shell" class="hub-shell hidden">
     <!-- FIXED 288px SIDEBAR -->
     <aside class="hub-sidebar">
       <div class="sidebar-brand">
@@ -135,12 +164,19 @@
             Gerencia técnica
           </span>
         </button>
+        <button class="nav-link-btn hidden" id="nav-users-btn" data-view="users">
+          <span class="nav-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+            Usuarios y Roles
+          </span>
+          <span class="nav-pill-count nav-pill-live">ADMIN</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
-        <div><strong>Acceso privado interno</strong></div>
-        <div class="mono" style="margin-top:2px;font-size:0.7rem;">NIT 1019606600-1 · Gerencia Técnica</div>
-        <button id="admin-logout-btn" class="btn btn-outline btn-sm hidden" style="margin-top:0.55rem;width:100%;background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.2);">Cerrar Sesión</button>
+        <div id="sidebar-user-name"><strong>Acceso privado interno</strong></div>
+        <div id="sidebar-user-role" class="mono" style="margin-top:2px;font-size:0.7rem;color:var(--mint);">NIT 1019606600-1</div>
+        <button id="admin-logout-btn" class="btn btn-outline btn-sm" style="margin-top:0.55rem;width:100%;background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.2);">Cerrar Sesión</button>
       </div>
     </aside>
 
@@ -434,6 +470,49 @@
             </div>
           </div>
           <div id="tech-panel"></div>
+        </section>
+
+        <!-- VIEW: ADMIN USERS & RBAC (SOLO ROL ADMIN) -->
+        <section id="view-users" class="view hidden">
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Seguridad Corporativa · POL-03 &amp; POL-06</div>
+              <h1>Usuarios y Control de Acceso (RBAC)</h1>
+              <p>Solo el rol <strong>ADMIN</strong> puede crear, activar o desactivar accesos de empleados de DagroBI &amp; StatsFirmCo.</p>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Crear Nuevo Usuario Corporativo</h3>
+              <form id="hub-create-user-form" style="display:flex;flex-direction:column;gap:0.8rem;">
+                <label class="small">Nombre completo *
+                  <input id="hub-usr-name" type="text" required placeholder="María Gómez" />
+                </label>
+                <label class="small">Correo corporativo *
+                  <input id="hub-usr-email" type="email" required placeholder="comercial@dagrobi.com" />
+                </label>
+                <div class="grid-2">
+                  <label class="small">Rol RBAC *
+                    <select id="hub-usr-role">
+                      <option value="COMERCIAL">COMERCIAL (CRM + Tarifas)</option>
+                      <option value="INGENIERIA">INGENIERIA (Jira + CRM + BPMN)</option>
+                      <option value="FINANZAS">FINANZAS (Contabilidad + Legal)</option>
+                      <option value="AUDITOR">AUDITOR (Solo Lectura)</option>
+                      <option value="ADMIN">ADMIN (Acceso Total)</option>
+                    </select>
+                  </label>
+                  <label class="small">Contraseña (mín. 8 chars) *
+                    <input id="hub-usr-pass" type="password" required minlength="8" />
+                  </label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Crear Usuario con PBKDF2</button>
+              </form>
+            </div>
+            <div class="card">
+              <h3>Directorio de Empleados Autorizados</h3>
+              <div id="hub-users-table" class="table-wrap"></div>
+            </div>
+          </div>
         </section>
       </main>
     </div>

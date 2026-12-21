@@ -3,6 +3,7 @@
 *.env
 !*.env.example
 portal/bff/.env
+portal/bff/.hub_auth_secret
 
 # Python & caches
 __pycache__/
