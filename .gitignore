@@ -1,0 +1,17 @@
+# Secretos y entorno local (POL-01)
+.env
+*.env
+!*.env.example
+portal/bff/.env
+
+# Python & caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Backups SQLite locales con datos reales (POL-02)
+*.sqlite
+*.db

@@ -961,6 +961,28 @@ function bindGlobalEvents() {
     const csv = buildCsvContent(["PUC", "Cuenta", "Clase", "Debitos", "Creditos", "Saldo"], rows);
     triggerDownload(`dagrobi-balance-prueba-${todayISO(0)}.csv`, csv);
   });
+
+  // Same-origin bridge from Hub CRM ("Facturar ->" button)
+  window.addEventListener("message", (event) => {
+    if (event.origin !== window.location.origin) return;
+    const msg = event.data;
+    if (!msg || msg.type !== "DAGROBI_PREFILL_INVOICE") return;
+    if (!auth.currentUser) {
+      toast("Inicia sesión en Contabilidad para precargar la factura del Deal.");
+      return;
+    }
+    switchView("invoicing");
+    const brandSel = document.getElementById("inv-brand-filter");
+    if (brandSel && (msg.unit === "DAGROBI" || msg.unit === "STATSFIRMCO")) {
+      brandSel.value = msg.unit;
+      refreshServicePicker();
+    }
+    const notesEl = document.getElementById("inv-notes");
+    if (notesEl) {
+      notesEl.value = `Referencia CRM #${msg.dealNumber}: ${msg.title}`;
+    }
+    toast(`Deal #${msg.dealNumber} precargado en Facturación ([${msg.unit}]).`);
+  });
 }
 
 initApp();

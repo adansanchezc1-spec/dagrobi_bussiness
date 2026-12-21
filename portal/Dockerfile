@@ -1,7 +1,18 @@
-FROM nginx:1.27-alpine
-COPY portal/nginx.conf /etc/nginx/conf.d/default.conf
-COPY portal/index.html /usr/share/nginx/html/admin/index.html
-COPY portal/styles.css /usr/share/nginx/html/admin/styles.css
-COPY portal/portal.js /usr/share/nginx/html/admin/portal.js
-COPY Base/visor-diagramas-mermaid.html /usr/share/nginx/html/Base/visor-diagramas-mermaid.html
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PORT=8080
+
+WORKDIR /app
+
+COPY portal/bff/requirements.txt ./portal/bff/requirements.txt
+RUN pip install --no-cache-dir -r portal/bff/requirements.txt
+
+COPY portal ./portal
+COPY HR_FIN/accounting-suite/public ./HR_FIN/accounting-suite/public
+COPY Base/visor-diagramas-mermaid.html ./Base/visor-diagramas-mermaid.html
+
 EXPOSE 8080
+
+CMD ["uvicorn", "portal.bff.main:app", "--host", "0.0.0.0", "--port", "8080"]

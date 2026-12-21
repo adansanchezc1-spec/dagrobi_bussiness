@@ -1,6 +1,9 @@
-# Despliegue independiente del Portal Interno DagroBI & StatsFirmCo en Google Cloud Run
-# Ejecutar desde la raíz de dagrobi_bussiness (Agrostatsbussiness):
+# Despliegue unificado del Hub Corporativo DagroBI & StatsFirmCo en Google Cloud Run
+# Sirve: /admin/ (Lovable Hub UI), /accounting/ (Contabilidad), /Base/ (58 Diagramas) y /admin-api/* (CRM + Jira BFF)
+# Ejecutar desde la raíz de dagrobi_bussiness:
 #   gcloud builds submit --config portal/cloudbuild.admin.yaml --project dagrobi
+# Nota de seguridad (POL-01): configurar GITHUB_TOKEN y JIRA_API_TOKEN en Google Secret Manager
+# y enlazarlos en Cloud Run (dagrobi-admin) mediante --set-secrets.
 steps:
   - name: gcr.io/cloud-builders/docker
     args:
@@ -26,9 +29,10 @@ steps:
       - --image=us-central1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/dagrobi-admin:$SHORT_SHA
       - --port=8080
       - --cpu=1
-      - --memory=256Mi
+      - --memory=512Mi
       - --min=0
       - --max=2
+      - --set-env-vars=GITHUB_REPO=adansanchezc1-spec/dagrobi_bussiness,JIRA_BASE_URL=https://dagrobi.atlassian.net,JIRA_PROJECT_KEY=CRM,JIRA_ISSUE_TYPE=Tarea
       - --quiet
 options:
   logging: CLOUD_LOGGING_ONLY
