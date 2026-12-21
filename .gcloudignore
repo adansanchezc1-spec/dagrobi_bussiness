@@ -1,0 +1,25 @@
+# Excluir todo lo que no necesita el contenedor dagrobi-admin (reduce subida de 14.8 MiB a <1 MiB)
+.git/
+.github/
+.venv/
+__pycache__/
+*.pyc
+*.sqlite
+*.db
+.env
+*.env
+portal/bff/.hub_auth_secret
+BI/
+CI/
+DO/
+PF/
+agents/
+scripts/
+tests/
+Base/social_networks/
+Base/blogs/
+Base/human_resources/
+Base/prices/
+Base/strategy/
+Base/docs/
+Base/.agents/

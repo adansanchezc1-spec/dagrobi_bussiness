@@ -9,14 +9,14 @@ steps:
     args:
       - build
       - --tag
-      - us-central1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/dagrobi-admin:$SHORT_SHA
+      - us-central1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/dagrobi-admin:$BUILD_ID
       - --file
       - portal/Dockerfile
       - .
   - name: gcr.io/cloud-builders/docker
     args:
       - push
-      - us-central1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/dagrobi-admin:$SHORT_SHA
+      - us-central1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/dagrobi-admin:$BUILD_ID
   - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
     entrypoint: gcloud
     args:
@@ -26,8 +26,9 @@ steps:
       - --platform=managed
       - --project=$PROJECT_ID
       - --region=us-central1
-      - --image=us-central1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/dagrobi-admin:$SHORT_SHA
+      - --image=us-central1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/dagrobi-admin:$BUILD_ID
       - --port=8080
+      - --allow-unauthenticated
       - --cpu=1
       - --memory=512Mi
       - --min=0
