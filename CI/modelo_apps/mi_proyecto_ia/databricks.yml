@@ -1,0 +1,40 @@
+bundle:
+  name: mi_proyecto_ia
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Catálogo Unity Catalog para documentos, índices Vector Search y tablas MLflow
+    default: dev_ai
+  schema:
+    description: Esquema destino de conocimiento y trazas
+    default: rag_assistant
+  serving_endpoint_name:
+    description: Nombre del endpoint de Model Serving en Databricks
+    default: mi-proyecto-ia-agent
+  experiment_path:
+    description: Ruta absoluta del experimento MLflow en Workspace
+    default: /Shared/mi_proyecto_ia_experimentos
+
+artifacts:
+  ia_wheel:
+    type: whl
+    path: .
+
+targets:
+  dev:
+    default: true
+    mode: development
+    variables:
+      catalog: dev_ai
+      schema: rag_assistant
+      serving_endpoint_name: mi-proyecto-ia-agent-dev
+
+  prod:
+    mode: production
+    variables:
+      catalog: prod_ai
+      schema: rag_assistant
+      serving_endpoint_name: mi-proyecto-ia-agent-prod

@@ -1,0 +1,19 @@
+resources:
+  pipelines:
+    etl_ventas_sdp:
+      name: "[${bundle.target}] ETL Medallion Ventas (SDP)"
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      serverless: true
+      photon: true
+      channel: current
+      continuous: false
+      development: ${bundle.target == "dev"}
+      root_path: ../src
+      libraries:
+        - glob:
+            include: ../src/pipelines/**
+      configuration:
+        etl.catalog: ${var.catalog}
+        etl.schema: ${var.schema}
+        etl.raw_volume: ${var.raw_volume}

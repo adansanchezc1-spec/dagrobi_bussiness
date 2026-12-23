@@ -1,0 +1,32 @@
+llm:
+  provider: databricks_model_serving
+  serving_endpoint: databricks-meta-llama-3-3-70b-instruct
+  judge_model: databricks:/system.ai.meta_llama_v3_3_70b_instruct
+  temperature: 0.1
+  max_tokens: 700
+  timeout_seconds: 30
+
+embeddings:
+  serving_endpoint: databricks-gte-large-en
+  chunk_size: 800
+  chunk_overlap: 120
+
+unity_catalog:
+  catalog: dev_ai
+  schema: rag_assistant
+  source_table: knowledge_chunks
+  vector_search_endpoint: rag_vector_endpoint
+  vector_search_index: knowledge_chunks_index
+  top_k: 5
+
+prompts:
+  system_file: prompts/system_assistant_v1.md
+  rag_file: prompts/rag_answer_v1.md
+
+guardrails:
+  max_input_chars: 2000
+  require_citations: true
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment_name: /Shared/mi_proyecto_ia_experimentos

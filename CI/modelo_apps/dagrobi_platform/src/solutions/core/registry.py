@@ -4,7 +4,13 @@ from __future__ import annotations
 
 import unicodedata
 
-from src.solutions.core.contracts import ServiceLine, ServiceRecipe, ServiceRecipeMeta
+from src.solutions.core.contracts import (
+    RoleCode,
+    ServiceLine,
+    ServiceRecipe,
+    ServiceRecipeMeta,
+)
+from src.solutions.core.role_stacks import recipes_for_role
 
 
 def _fold_accents(text: str) -> str:
@@ -24,31 +30,42 @@ class SolutionRegistry:
     def get(self, recipe_id: str) -> ServiceRecipe | None:
         return self._recipes.get(recipe_id)
 
-    def list_meta(self, service_line: ServiceLine | None = None) -> list[ServiceRecipeMeta]:
+    def list_meta(
+        self,
+        service_line: ServiceLine | None = None,
+        role_code: RoleCode | None = None,
+    ) -> list[ServiceRecipeMeta]:
         metas = [r.meta for r in self._recipes.values()]
         if service_line is not None:
             metas = [m for m in metas if m.service_line == service_line]
+        if role_code is not None:
+            compatible_ids = set(recipes_for_role(role_code))
+            metas = [m for m in metas if m.recipe_id in compatible_ids]
         return metas
 
     def list_ids(self) -> list[str]:
         return list(self._recipes.keys())
 
-    def recommend_for_need(self, need_text: str) -> list[ServiceRecipeMeta]:
+    def recommend_for_need(
+        self,
+        need_text: str,
+        role_code: RoleCode | None = None,
+    ) -> list[ServiceRecipeMeta]:
         """Recomienda recetas concretas a partir de una necesidad expresada en lenguaje humano."""
+        available = self.list_meta(role_code=role_code)
         cleaned = _fold_accents((need_text or "").strip())
         if not cleaned:
-            return self.list_meta()
+            return available
 
         scored: list[tuple[int, ServiceRecipeMeta]] = []
-        for recipe in self._recipes.values():
-            meta = recipe.meta
+        for meta in available:
             hits = sum(1 for kw in meta.keywords if kw in cleaned)
             if hits > 0:
                 scored.append((hits, meta))
 
         if not scored:
             # Si la necesidad es amplia, recomendar el paquete inicial transversal (1 por vertical).
-            starter = (
+            starter = recipes_for_role(role_code) if role_code is not None else (
                 "data_health_cleaner",
                 "instant_executive_bi",
                 "business_forecast",

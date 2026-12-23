@@ -1,0 +1,14 @@
+resources:
+  schemas:
+    ventas_etl_schema:
+      name: ${var.schema}
+      catalog_name: ${var.catalog}
+      comment: "Esquema Medallion Bronze/Silver/Gold gestionado por DABs"
+
+  volumes:
+    raw_landing_volume:
+      name: ${var.raw_volume}
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.ventas_etl_schema.name}
+      volume_type: MANAGED
+      comment: "Volumen administrado para aterrizaje crudo desde extract_api.py y Auto Loader"

@@ -1,0 +1,39 @@
+project:
+  name: mi_proyecto
+  seed: 42
+
+paths:
+  raw_dir: data/raw
+  interim_dir: data/interim
+  processed_dir: data/processed
+  external_dir: data/external
+  models_dir: models
+  figures_dir: reports/figures
+  profiling_dir: reports/profiling
+
+data:
+  raw_file: dataset.csv
+  processed_file: dataset_clean.parquet
+  target_column: target
+  numeric_features:
+    - feature_num_1
+    - feature_num_2
+  categorical_features:
+    - feature_cat_1
+  validation:
+    max_null_ratio: 0.30
+    numeric_ranges:
+      feature_num_1: [0.0, 1000000.0]
+
+training:
+  test_size: 0.2
+  random_state: 42
+  model_filename: model_pipeline.joblib
+  hyperparameters:
+    C: 1.0
+    max_iter: 500
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment_name: mi_proyecto_experimentos
+  registered_model_name: mi_proyecto_modelo

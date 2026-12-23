@@ -1,0 +1,15 @@
+resources:
+  model_serving_endpoints:
+    ia_agent_endpoint:
+      name: ${var.serving_endpoint_name}
+      config:
+        served_entities:
+          - name: langgraph-rag-agent
+            entity_name: ${var.catalog}.${var.schema}.rag_agent_model
+            entity_version: "1"
+            workload_size: Small
+            scale_to_zero_enabled: true
+            environment_vars:
+              DATABRICKS_CATALOG: ${var.catalog}
+              DATABRICKS_SCHEMA: ${var.schema}
+              MLFLOW_TRACKING_URI: databricks

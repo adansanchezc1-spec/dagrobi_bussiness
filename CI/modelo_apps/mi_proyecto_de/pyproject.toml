@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mi_proyecto"
+version = "0.1.0"
+description = "Paquete de Ingeniería de Datos reutilizable para Databricks Asset Bundles, SDP y Jobs."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "requests>=2.32,<3",
+  "PyYAML>=6.0,<7",
+]
+
+[project.optional-dependencies]
+spark = [
+  "pyspark>=3.5,<4",
+]
+dev = [
+  "pytest>=8,<9",
+  "pytest-cov>=5,<7",
+  "ruff>=0.6,<1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["mi_proyecto*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra -q"
+markers = [
+  "integration: pruebas que requieren Spark local o workspace Databricks",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

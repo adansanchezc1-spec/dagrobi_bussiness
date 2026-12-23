@@ -1,0 +1,38 @@
+resources:
+  jobs:
+    etl_orchestrator:
+      name: "[${bundle.target}] Orquestador ETL Ventas"
+      performance_target: STANDARD
+      tags:
+        project: mi_proyecto_de
+        env: ${bundle.target}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - ../dist/*.whl
+      tasks:
+        - task_key: extract_from_api
+          spark_python_task:
+            python_file: ../src/jobs/extract_api.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${var.schema}
+              - --volume
+              - ${var.raw_volume}
+              - --base-url
+              - ${var.api_base_url}
+          environment_key: default
+        - task_key: run_medallion_pipeline
+          depends_on:
+            - task_key: extract_from_api
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.etl_ventas_sdp.id}
+            full_refresh: false
+      schedule:
+        quartz_cron_expression: "0 0 2 * * ?"
+        timezone_id: "America/Bogota"
+        pause_status: PAUSED

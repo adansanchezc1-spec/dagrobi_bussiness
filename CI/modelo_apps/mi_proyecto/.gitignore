@@ -1,0 +1,26 @@
+# Entorno y secretos
+.env
+.venv/
+venv/
+
+# Datos y artefactos pesados
+data/
+models/
+reports/figures/*.png
+reports/profiling/*.html
+
+# MLflow local
+mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db-*
+
+# Caches Python y Jupyter
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+dist/
+build/

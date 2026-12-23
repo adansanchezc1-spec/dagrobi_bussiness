@@ -1,0 +1,26 @@
+name: Deploy Databricks Asset Bundle
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Entorno destino (dev o prod)
+        required: true
+        default: dev
+        type: choice
+        options: [dev, prod]
+
+jobs:
+  deploy-bundle:
+    runs-on: ubuntu-latest
+    env:
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - name: Validar bundle
+        run: databricks bundle validate --strict --target ${{ inputs.target }}
+      - name: Desplegar bundle
+        run: databricks bundle deploy --target ${{ inputs.target }}

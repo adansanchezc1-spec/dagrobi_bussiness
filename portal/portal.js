@@ -115,6 +115,20 @@ const state = {
 
 const ADMIN_TOKEN_KEY = "dagrobi_admin_jwt";
 
+function getStoredToken() {
+  return localStorage.getItem(ADMIN_TOKEN_KEY) || sessionStorage.getItem(ADMIN_TOKEN_KEY);
+}
+
+function setStoredToken(token) {
+  localStorage.setItem(ADMIN_TOKEN_KEY, token);
+  sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+}
+
+function clearStoredToken() {
+  localStorage.removeItem(ADMIN_TOKEN_KEY);
+  sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+}
+
 function esc(val) {
   return String(val ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -135,7 +149,7 @@ function unitBadge(unit) {
 
 function bffHeaders() {
   const h = { "Content-Type": "application/json" };
-  const token = sessionStorage.getItem(ADMIN_TOKEN_KEY);
+  const token = getStoredToken();
   if (token) h["Authorization"] = `Bearer ${token}`;
   return h;
 }
@@ -839,7 +853,7 @@ function initHub() {
 
   // Logout
   document.getElementById("admin-logout-btn").addEventListener("click", () => {
-    sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+    clearStoredToken();
     window.location.reload();
   });
 
@@ -867,16 +881,17 @@ async function boot() {
   gate.classList.remove("hidden");
 
   // 1. Check existing signed session token
-  const saved = sessionStorage.getItem(ADMIN_TOKEN_KEY);
+  const saved = getStoredToken();
   if (saved) {
     try {
       const meRes = await fetch("/admin-api/auth/me", { headers: { Authorization: `Bearer ${saved}` } });
       if (meRes.ok) {
         const user = await meRes.json();
+        setStoredToken(saved);
         enterAuthenticatedHub(user);
         return;
       }
-      sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+      clearStoredToken();
     } catch {
       // BFF offline handled below
     }
@@ -913,7 +928,7 @@ async function boot() {
       });
       const data = await res.json();
       if (!res.ok) { errEl.textContent = data.detail || "No se pudo crear el administrador."; return; }
-      sessionStorage.setItem(ADMIN_TOKEN_KEY, data.access_token);
+      setStoredToken(data.access_token);
       enterAuthenticatedHub(data.user);
       showToast("Administrador (ROL: ADMIN) creado y autenticado.");
     } catch {
@@ -936,7 +951,7 @@ async function boot() {
       });
       const data = await res.json();
       if (!res.ok) { errEl.textContent = data.detail || "Credenciales inválidas."; return; }
-      sessionStorage.setItem(ADMIN_TOKEN_KEY, data.access_token);
+      setStoredToken(data.access_token);
       enterAuthenticatedHub(data.user);
       showToast(`Bienvenido, ${data.user.full_name} (${data.user.role}).`);
     } catch {

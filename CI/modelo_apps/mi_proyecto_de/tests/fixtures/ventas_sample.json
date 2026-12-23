@@ -1,0 +1,32 @@
+[
+  {
+    "venta_id": "V-001",
+    "fecha_venta": "2026-12-01T10:15:00",
+    "cliente_id": "C-10",
+    "producto_id": " p-100 ",
+    "canal": " WEB ",
+    "cantidad": 2,
+    "precio_unitario": 50000.0,
+    "moneda": "cop"
+  },
+  {
+    "venta_id": "V-001",
+    "fecha_venta": "2026-12-01T10:15:00",
+    "cliente_id": "C-10",
+    "producto_id": " p-100 ",
+    "canal": " WEB ",
+    "cantidad": 2,
+    "precio_unitario": 50000.0,
+    "moneda": "cop"
+  },
+  {
+    "venta_id": "V-002",
+    "fecha_venta": "2026-12-01T11:30:00",
+    "cliente_id": "C-11",
+    "producto_id": "P-200",
+    "canal": null,
+    "cantidad": 1,
+    "precio_unitario": 80000.0,
+    "moneda": null
+  }
+]

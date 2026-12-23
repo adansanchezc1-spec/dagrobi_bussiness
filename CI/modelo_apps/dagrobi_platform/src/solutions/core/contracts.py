@@ -15,6 +15,7 @@ ServiceLine = Literal[
     "data_science",
     "software_engineering",
 ]
+RoleCode = Literal["DIR", "DA", "PF", "DS", "DO", "CI", "BI", "HR-FIN"]
 
 SERVICE_LINE_LABELS: dict[ServiceLine, str] = {
     "data_engineering": "Ingeniería de Datos",
@@ -44,6 +45,22 @@ class ServiceRecipeMeta(BaseModel):
     requires_file: bool = True
     deliverable_label: str = Field(default="Reporte y gráficos", max_length=100)
     keywords: tuple[str, ...] = Field(default_factory=tuple)
+
+
+class RoleStackProfile(BaseModel):
+    """Catálogo declarativo del stack y recetas recomendadas para un cargo DagroBI."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    role_code: RoleCode
+    title: str = Field(min_length=2, max_length=160)
+    purpose: str = Field(min_length=5, max_length=400)
+    frontend: tuple[str, ...] = Field(default_factory=tuple)
+    backend: tuple[str, ...] = Field(default_factory=tuple)
+    data_and_analytics: tuple[str, ...] = Field(default_factory=tuple)
+    business_tools: tuple[str, ...] = Field(default_factory=tuple)
+    service_lines: tuple[ServiceLine, ...] = Field(default_factory=tuple)
+    recipe_ids: tuple[str, ...] = Field(default_factory=tuple)
 
 
 class RecipeMetricCard(BaseModel):

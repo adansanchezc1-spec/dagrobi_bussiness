@@ -1,0 +1,5 @@
+resources:
+  experiments:
+    ia_genai_experiment:
+      name: ${var.experiment_path}
+      description: "Trazas y evaluaciones GenAI de mi_proyecto_ia sobre Unity Catalog"

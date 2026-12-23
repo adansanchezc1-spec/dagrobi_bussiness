@@ -147,6 +147,40 @@ class PortalBffUnitTests(unittest.TestCase):
             store.set_user_active(auditor["id"], False)
             self.assertIsNone(store.verify_token(aud_token))
 
+    def test_auth_store_json_persistence_survives_restart(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            json_path = Path(tmp) / "hub_users.json"
+            secret = "k" * 64
+
+            store1 = HubAuthStore(json_path, secret_key=secret)
+            self.assertFalse(store1.has_any_users())
+            admin = store1.bootstrap_admin(
+                full_name="Adan Sanchez",
+                email="admin@dagrobi.com",
+                password="StrongPassword#2026",
+            )
+            self.assertEqual(admin["role"], "ADMIN")
+            _, token = store1.authenticate("admin@dagrobi.com", "StrongPassword#2026")
+
+            # Simulate Cloud Run container restart / new revision with same mounted JSON & secret
+            store2 = HubAuthStore(json_path, secret_key=secret)
+            self.assertTrue(store2.has_any_users())
+            verified = store2.verify_token(token)
+            self.assertIsNotNone(verified)
+            assert verified is not None
+            self.assertEqual(verified.role, "ADMIN")
+
+            # Revocation persists on JSON backend as well
+            user2 = store2.create_user(
+                full_name="Finanzas",
+                email="finanzas@dagrobi.com",
+                password="StrongPassword#2026",
+                role="FINANZAS",
+            )
+            _, tok2 = store2.authenticate("finanzas@dagrobi.com", "StrongPassword#2026")
+            store2.set_user_active(user2["id"], False)
+            self.assertIsNone(store2.verify_token(tok2))
+
 
 if __name__ == "__main__":
     unittest.main()

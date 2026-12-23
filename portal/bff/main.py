@@ -11,6 +11,7 @@ Serves:
 
 from __future__ import annotations
 
+import os
 import sqlite3
 import urllib.error
 from pathlib import Path
@@ -82,12 +83,19 @@ class JiraTransitionDTO(BaseModel):
     transition_id: str = Field(min_length=1, max_length=40)
 
 
+def _resolve_auth_db_path() -> Path:
+    custom_path = os.getenv("HUB_AUTH_DB_PATH", "").strip()
+    if custom_path:
+        return Path(custom_path)
+    return DEFAULT_AUTH_DB
+
+
 def create_app(
     settings: BffSettings | None = None,
     auth_store: HubAuthStore | None = None,
 ) -> FastAPI:
     cfg = settings or load_settings()
-    auth = auth_store or HubAuthStore(DEFAULT_AUTH_DB)
+    auth = auth_store or HubAuthStore(_resolve_auth_db_path())
 
     app = FastAPI(
         title="DagroBI & StatsFirmCo Unified Hub BFF",

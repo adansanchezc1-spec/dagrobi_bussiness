@@ -1,0 +1,22 @@
+resources:
+  jobs:
+    ia_eval_job:
+      name: "[${bundle.target}] Evaluaciones GenAI y Vector Sync"
+      performance_target: STANDARD
+      tags:
+        project: mi_proyecto_ia
+        env: ${bundle.target}
+      environments:
+        - environment_key: ia_env
+          spec:
+            environment_version: "4"
+            dependencies:
+              - ../dist/*.whl
+      tasks:
+        - task_key: run_genai_evals
+          spark_python_task:
+            python_file: ../evals/run_evals.py
+            parameters:
+              - --min-score
+              - "0.80"
+          environment_key: ia_env

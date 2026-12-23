@@ -21,11 +21,13 @@ from src.bi_empresarial.ingestion.security import IngestionSecurityError, max_up
 from src.bi_empresarial.ingestion.service import BiOnboardingIngestionService
 from src.solutions.core.contracts import (
     DEFAULT_ACTIVE_RECIPES,
+    RoleCode,
     SERVICE_LINE_LABELS,
     ClientWorkspaceConfig,
     RecipeExecutionInput,
 )
 from src.solutions.core.registry import get_default_registry
+from src.solutions.core.role_stacks import FRONTEND_DESIGN_TOOLS, list_role_stacks
 
 router = APIRouter(prefix="/solutions", tags=["solutions-factory"])
 
@@ -52,6 +54,7 @@ class NeedRecommendDTO(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     need_text: str = Field(min_length=2, max_length=600)
+    role_code: RoleCode | None = None
 
 
 class RecipeExecuteDTO(BaseModel):
@@ -94,12 +97,34 @@ def _spec_to_workspace(tenant_id: int, svc: BiOnboardingIngestionService) -> Cli
     )
 
 
-@router.get("/catalog", summary="Listar catálogo de recetas disponibles por servicio")
-def get_solutions_catalog(_principal: Annotated[Principal, _READER_DEP]) -> dict[str, Any]:
+@router.get("/roles", summary="Listar perfiles tecnológicos DagroBI por rol")
+def get_role_stack_catalog(_principal: Annotated[Principal, _READER_DEP]) -> dict[str, Any]:
+    return {
+        "frontend_design_tools": list(FRONTEND_DESIGN_TOOLS),
+        "roles": [profile.model_dump(mode="json") for profile in list_role_stacks()],
+    }
+
+
+@router.get("/catalog", summary="Listar catálogo de recetas disponibles por servicio o rol")
+def get_solutions_catalog(
+    _principal: Annotated[Principal, _READER_DEP],
+    role_code: RoleCode | None = None,
+) -> dict[str, Any]:
     reg = get_default_registry()
+    profiles = list_role_stacks()
+    recipes = reg.list_meta(role_code=role_code)
     return {
         "service_lines": SERVICE_LINE_LABELS,
-        "recipes": [m.model_dump(mode="json") for m in reg.list_meta()],
+        "role_code": role_code,
+        "recipes": [m.model_dump(mode="json") for m in recipes],
+        "recommended_roles_by_recipe": {
+            recipe.recipe_id: [
+                profile.role_code
+                for profile in profiles
+                if recipe.recipe_id in profile.recipe_ids
+            ]
+            for recipe in recipes
+        },
     }
 
 
@@ -109,8 +134,9 @@ def recommend_solutions(
     _principal: Annotated[Principal, _READER_DEP],
 ) -> dict[str, Any]:
     reg = get_default_registry()
-    recommended = reg.recommend_for_need(payload.need_text)
+    recommended = reg.recommend_for_need(payload.need_text, role_code=payload.role_code)
     return {
+        "role_code": payload.role_code,
         "recommended_ids": [m.recipe_id for m in recommended],
         "recipes": [m.model_dump(mode="json") for m in recommended],
     }

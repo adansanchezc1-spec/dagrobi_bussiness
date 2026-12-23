@@ -33,7 +33,7 @@ steps:
       - --memory=512Mi
       - --min=0
       - --max=2
-      - --set-env-vars=GITHUB_REPO=adansanchezc1-spec/dagrobi_bussiness,JIRA_BASE_URL=https://dagrobi.atlassian.net,JIRA_PROJECT_KEY=CRM,JIRA_ISSUE_TYPE=Tarea
+      - --update-env-vars=GITHUB_REPO=adansanchezc1-spec/dagrobi_bussiness,JIRA_BASE_URL=https://dagrobi.atlassian.net,JIRA_PROJECT_KEY=CRM,JIRA_ISSUE_TYPE=Tarea
       - --quiet
 options:
   logging: CLOUD_LOGGING_ONLY

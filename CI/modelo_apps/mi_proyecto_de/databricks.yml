@@ -1,0 +1,40 @@
+bundle:
+  name: mi_proyecto_de
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Catálogo Unity Catalog destino
+    default: dev_analytics
+  schema:
+    description: Esquema destino de tablas Bronze, Silver y Gold
+    default: ventas_etl
+  raw_volume:
+    description: Volumen Unity Catalog para aterrizaje crudo desde APIs
+    default: raw_landing
+  api_base_url:
+    description: Endpoint base de extracción externa
+    default: https://api.ejemplo.internal/v1
+
+artifacts:
+  mi_proyecto_wheel:
+    type: whl
+    path: .
+
+targets:
+  dev:
+    default: true
+    mode: development
+    variables:
+      catalog: dev_analytics
+      schema: ventas_etl
+      raw_volume: raw_landing
+
+  prod:
+    mode: production
+    variables:
+      catalog: prod_analytics
+      schema: ventas_etl
+      raw_volume: raw_landing
