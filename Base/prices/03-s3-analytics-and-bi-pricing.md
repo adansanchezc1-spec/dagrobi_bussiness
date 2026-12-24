@@ -25,9 +25,9 @@ Mientras una agencia de BI tarda 3 meses construyendo conectores, mapas DIVIPOLA
 
 ```mermaid
 flowchart LR
-    S3A["PLAN S3-A: EXPRESS BI COMERCIAL<br/>$1.900.000 COP + IVA<br/>1 a 2 semanas · Vistas Focalizadas<br/>Suite D1-D8 configurada al portafolio"]
-    S3B["PLAN S3-B: ESTANDAR CRUCE ERP vs MERCADO<br/>$4.200.000 COP + IVA<br/>3 a 4 semanas · Datos Propios + Lakehouse<br/>Cuota de Mercado y Arbitraje Interplaza"]
-    S3C["PLAN S3-C: CORPORATIVO OBSERVATORIO BI<br/>$8.500.000 COP + IVA<br/>5 a 7 semanas · Portal Multi-Área<br/>Contratos Semánticos + Power BI / Plotly"]
+    S3A["PLAN S3-A: EXPRESS BI COMERCIAL<br/>$950.000 COP + IVA<br/>1 a 2 semanas · Vistas Focalizadas<br/>Suite D1-D8 configurada al portafolio"]
+    S3B["PLAN S3-B: ESTANDAR CRUCE ERP vs MERCADO<br/>$2.100.000 COP + IVA<br/>3 a 4 semanas · Datos Propios + Lakehouse<br/>Cuota de Mercado y Arbitraje Interplaza"]
+    S3C["PLAN S3-C: CORPORATIVO OBSERVATORIO BI<br/>$4.250.000 COP + IVA<br/>5 a 7 semanas · Portal Multi-Área<br/>Contratos Semánticos + Power BI / Plotly"]
 
     S3A -->|"Integra ventas/compras propias"| S3B -->|"Observatorio multi-área"| S3C
 ```
@@ -36,9 +36,9 @@ flowchart LR
 
 | Atributo / Entregable | **Plan `S3-A` · Express BI Comercial** | **Plan `S3-B` · Estándar (Cruce ERP/Excel vs. Mercado)** *(Recomendado)* | **Plan `S3-C` · Corporativo Observatorio BI** |
 |---|:---:|:---:|:---:|
-| **Precio de Lista (1 Servicio)** | **`$1.900.000 COP + IVA`** | **`$4.200.000 COP + IVA`** | **`$8.500.000 COP + IVA`** |
+| **Precio de Lista Vigente (1 Servicio · `[DAGROBI]` sin aumento)** | **`$950.000 COP + IVA`** | **`$2.100.000 COP + IVA`** | **`$4.250.000 COP + IVA`** |
 | **Costo Interno de Producción DagroBI** | `$790.000 COP` *(17 h)* | `$1.780.000 COP` *(38 h)* | `$3.620.000 COP` *(76 h)* |
-| **Margen Bruto para DagroBI (Sin Descuento)** | `58,4%` (`$1.110.000`) | `57,6%` (`$2.420.000`) | `57,4%` (`$4.880.000`) |
+| **Margen Bruto para DagroBI (Sin Descuento)** | `16,8%` (`$160.000`) | `15,2%` (`$320.000`) | `14,8%` (`$630.000`) |
 | **Tiempo de Entrega Estimado** | **1 a 2 semanas** | **3 a 4 semanas** | **5 a 7 semanas** |
 | **Configuración Focalizada de Vistas `D1–D8`** | ✅ Filtrada para hasta 5 productos y 10 plazas clave del cliente | ✅ Completa en los 1.104 municipios y 35+ centrales mayoristas | ✅ Multi-unidad de negocio con jerarquías regionales personalizadas |
 | **Cruce de Datos Internos del Cliente (Ventas/Compras) vs. Lakehouse** | — *(Usa fuentes oficiales puras)* | ✅ **Cruza hasta 2 tablas del cliente (Excel/CSV/ERP)** contra SIPSA, EVA e ICA | ✅ **Integración automatizada de hasta 6 tablas del ERP/CRM** del cliente |
@@ -53,10 +53,10 @@ flowchart LR
 
 Cuando la empresa adiciona **`S3` (Analítica de Datos y BI)** a cualquier otro servicio (por ejemplo, con `S4` Curaduría de Datos o `S5` FinOps), se aplica automáticamente la escala de descuentos multi-servicio:
 
-| Cantidad Total de Servicios Contratados | % de Rebaja Aplicado a `S3` | Precio Final **`Plan S3-A Express`** *(Antes `$1.900.000`)* | Precio Final **`Plan S3-B Estándar`** *(Antes `$4.200.000`)* | Precio Final **`Plan S3-C Corporativo`** *(Antes `$8.500.000`)* | Ahorro Directo solo en el Servicio `S3` |
+| Cantidad Total de Servicios Contratados | % de Rebaja Aplicado a `S3` | Precio Final **`Plan S3-A Express`** *(Base `$950.000`)* | Precio Final **`Plan S3-B Estándar`** *(Base `$2.100.000`)* | Precio Final **`Plan S3-C Corporativo`** *(Base `$4.250.000`)* | Ahorro Directo solo en el Servicio `S3` |
 |---|:---:|---:|---:|---:|---:|
-| **1 Servicio (`Solo S3`)** | `0%` | `$1.900.000 COP` | `$4.200.000 COP` | `$8.500.000 COP` | `$0 COP` |
-| **2 Servicios (`S3 + 1 Servicio adicional`)** | **`-12%`** | **`$1.672.000 COP`** | **`$3.696.000 COP`** | **`$7.480.000 COP`** | Ahorra entre **`$228.000`** y **`$1.020.000 COP`** |
-| **3 Servicios (`S3 + 2 Servicios adicionales`)** | **`-20%`** | **`$1.520.000 COP`** | **`$3.360.000 COP`** | **`$6.800.000 COP`** | Ahorra entre **`$380.000`** y **`$1.700.000 COP`** |
-| **4 Servicios (`S3 + 3 Servicios adicionales`)** | **`-28%`** | **`$1.368.000 COP`** | **`$3.024.000 COP`** | **`$6.120.000 COP`** | Ahorra entre **`$532.000`** y **`$2.380.000 COP`** |
-| **5 Servicios (`Suite Completa S1 a S5`)** | **`-35%`** | **`$1.235.000 COP`** | **`$2.730.000 COP`** | **`$5.525.000 COP`** | Ahorra entre **`$665.000`** y **`$2.975.000 COP`** |
+| **1 Servicio (`Solo S3`)** | `0%` | `$950.000 COP` | `$2.100.000 COP` | `$4.250.000 COP` | `$0 COP` |
+| **2 Servicios (`S3 + 1 Servicio adicional`)** | **`-12%`** | **`$836.000 COP`** | **`$1.848.000 COP`** | **`$3.740.000 COP`** | Ahorra entre **`$114.000`** y **`$510.000 COP`** |
+| **3 Servicios (`S3 + 2 Servicios adicionales`)** | **`-20%`** | **`$760.000 COP`** | **`$1.680.000 COP`** | **`$3.400.000 COP`** | Ahorra entre **`$190.000`** y **`$850.000 COP`** |
+| **4 Servicios (`S3 + 3 Servicios adicionales`)** | **`-28%`** | **`$684.000 COP`** | **`$1.512.000 COP`** | **`$3.060.000 COP`** | Ahorra entre **`$266.000`** y **`$1.190.000 COP`** |
+| **5–6 Servicios (`Suite Completa S1 a S6`)** | **`-35%`** | **`$617.500 COP`** | **`$1.365.000 COP`** | **`$2.762.500 COP`** | Ahorra entre **`$332.500`** y **`$1.487.500 COP`** |

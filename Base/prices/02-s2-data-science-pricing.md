@@ -25,9 +25,9 @@ En una consultora tradicional, desarrollar un modelo predictivo o de investigaci
 
 ```mermaid
 flowchart LR
-    S2A["PLAN S2-A: EXPRESS PREDICTIVO O SIMPLEX<br/>$2.900.000 COP + IVA<br/>2 semanas · 1 Línea de Negocio<br/>Torneo ML 12M o Modelo Simplex"]
-    S2B["PLAN S2-B: ESTANDAR ML + SIMPLEX<br/>$5.900.000 COP + IVA<br/>3 a 4 semanas · Hasta 4 Líneas<br/>Pronóstico + Optimización Compras/Fletes"]
-    S2C["PLAN S2-C: CORPORATIVO SUITE CIENTIFICA<br/>$12.500.000 COP + IVA<br/>6 a 8 semanas · Multi-Cultivo / Planta<br/>Modelos Conectados por API + DataMaster-AI"]
+    S2A["PLAN S2-A: EXPRESS PREDICTIVO O SIMPLEX<br/>$1.609.500 COP + IVA<br/>2 semanas · 1 Línea de Negocio<br/>Torneo ML 12M o Modelo Simplex"]
+    S2B["PLAN S2-B: ESTANDAR ML + SIMPLEX<br/>$3.274.500 COP + IVA<br/>3 a 4 semanas · Hasta 4 Líneas<br/>Pronóstico + Optimización Compras/Fletes"]
+    S2C["PLAN S2-C: CORPORATIVO SUITE CIENTIFICA<br/>$6.937.500 COP + IVA<br/>6 a 8 semanas · Multi-Cultivo / Planta<br/>Modelos Conectados por API + DataMaster-AI"]
 
     S2A -->|"Combina ML + Simplex"| S2B -->|"Automatización API"| S2C
 ```
@@ -36,9 +36,9 @@ flowchart LR
 
 | Atributo / Entregable | **Plan `S2-A` · Express (1 Modelo)** | **Plan `S2-B` · Estándar (ML + Simplex)** *(Recomendado)* | **Plan `S2-C` · Corporativo Suite Científica** |
 |---|:---:|:---:|:---:|
-| **Precio de Lista (1 Servicio)** | **`$2.900.000 COP + IVA`** | **`$5.900.000 COP + IVA`** | **`$12.500.000 COP + IVA`** |
+| **Precio de Lista Vigente (1 Servicio · `[STATSFIRMCO]` +11%)** | **`$1.609.500 COP + IVA`** | **`$3.274.500 COP + IVA`** | **`$6.937.500 COP + IVA`** |
 | **Costo Interno de Producción DagroBI** | `$1.180.000 COP` *(21 h)* | `$2.420.000 COP` *(43 h)* | `$5.150.000 COP` *(92 h)* |
-| **Margen Bruto para DagroBI (Sin Descuento)** | `59,3%` (`$1.720.000`) | `59,0%` (`$3.480.000`) | `58,8%` (`$7.350.000`) |
+| **Margen Bruto (Sin Descuento)** | `26,7%` (`$429.500`) | `26,1%` (`$854.500`) | `25,8%` (`$1.787.500`) |
 | **Tiempo de Entrega Estimado** | **2 semanas** | **3 a 4 semanas** | **6 a 8 semanas** |
 | **Alcance de Líneas / Cultivos / Insumos** | **1 línea principal** *(1 cultivo o 1 categoría de compra)* | **Hasta 4 líneas de productos/insumos** | **Portafolio Multi-Línea / Multi-Planta (Hasta 12 series)** |
 | **Inferencia Estadística Bifurcada (`SciPy`)** | ✅ Shapiro-Wilk, Levene, Mann-Whitney / Kruskal-Wallis | ✅ Completa + Correlaciones Spearman/Pearson con clima `SPI-3` | ✅ Suite econométrica completa + Elasticidades y causalidad |
@@ -55,10 +55,10 @@ flowchart LR
 
 Al combinar **`S2` (Ciencia de Datos)** con otros servicios (por ejemplo, con `S4` para limpiar primero la base histórica, o con `S3` para desplegar el modelo en un tablero BI), se aplican los siguientes descuentos progresivos sobre `S2`:
 
-| Cantidad Total de Servicios Contratados | % de Rebaja Aplicado a `S2` | Precio Final **`Plan S2-A Express`** *(Antes `$2.900.000`)* | Precio Final **`Plan S2-B Estándar`** *(Antes `$5.900.000`)* | Precio Final **`Plan S2-C Corporativo`** *(Antes `$12.500.000`)* | Ahorro Directo solo en el Servicio `S2` |
+| Cantidad Total de Servicios Contratados | % de Rebaja Aplicado a `S2` | Precio Final **`Plan S2-A Express`** *(Base `$1.609.500`)* | Precio Final **`Plan S2-B Estándar`** *(Base `$3.274.500`)* | Precio Final **`Plan S2-C Corporativo`** *(Base `$6.937.500`)* | Ahorro Directo solo en el Servicio `S2` |
 |---|:---:|---:|---:|---:|---:|
-| **1 Servicio (`Solo S2`)** | `0%` | `$2.900.000 COP` | `$5.900.000 COP` | `$12.500.000 COP` | `$0 COP` |
-| **2 Servicios (`S2 + 1 Servicio adicional`)** | **`-12%`** | **`$2.552.000 COP`** | **`$5.192.000 COP`** | **`$11.000.000 COP`** | Ahorra entre **`$348.000`** y **`$1.500.000 COP`** |
-| **3 Servicios (`S2 + 2 Servicios adicionales`)** | **`-20%`** | **`$2.320.000 COP`** | **`$4.720.000 COP`** | **`$10.000.000 COP`** | Ahorra entre **`$580.000`** y **`$2.500.000 COP`** |
-| **4 Servicios (`S2 + 3 Servicios adicionales`)** | **`-28%`** | **`$2.088.000 COP`** | **`$4.248.000 COP`** | **`$9.000.000 COP`** | Ahorra entre **`$812.000`** y **`$3.500.000 COP`** |
-| **5 Servicios (`Suite Completa S1 a S5`)** | **`-35%`** | **`$1.885.000 COP`** | **`$3.835.000 COP`** | **`$8.125.000 COP`** | Ahorra entre **`$1.015.000`** y **`$4.375.000 COP`** |
+| **1 Servicio (`Solo S2`)** | `0%` | `$1.609.500 COP` | `$3.274.500 COP` | `$6.937.500 COP` | `$0 COP` |
+| **2 Servicios (`S2 + 1 Servicio adicional`)** | **`-12%`** | **`$1.416.360 COP`** | **`$2.881.560 COP`** | **`$6.105.000 COP`** | Ahorra entre **`$193.140`** y **`$832.500 COP`** |
+| **3 Servicios (`S2 + 2 Servicios adicionales`)** | **`-20%`** | **`$1.287.600 COP`** | **`$2.619.600 COP`** | **`$5.550.000 COP`** | Ahorra entre **`$321.900`** y **`$1.387.500 COP`** |
+| **4 Servicios (`S2 + 3 Servicios adicionales`)** | **`-28%`** | **`$1.158.840 COP`** | **`$2.357.640 COP`** | **`$4.995.000 COP`** | Ahorra entre **`$450.660`** y **`$1.942.500 COP`** |
+| **5–6 Servicios (`Suite Completa S1 a S6`)** | **`-35%`** | **`$1.046.175 COP`** | **`$2.128.425 COP`** | **`$4.509.375 COP`** | Ahorra entre **`$563.325`** y **`$2.428.125 COP`** |

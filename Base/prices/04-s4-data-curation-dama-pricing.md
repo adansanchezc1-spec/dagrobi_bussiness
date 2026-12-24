@@ -25,9 +25,9 @@ DagroBI cuenta con el pipeline automatizado `src/dataops/` que ya procesó y cer
 
 ```mermaid
 flowchart LR
-    S4A["PLAN S4-A: EXPRESS AUDITORIA & LIMPIEZA<br/>$2.200.000 COP + IVA<br/>1 a 2 semanas · 1 Base Crítica<br/>Rubin 1976 + DIVIPOLA + SHA-256"]
-    S4B["PLAN S4-B: ESTANDAR ARMONIZACION MEDALLION<br/>$4.800.000 COP + IVA<br/>3 a 4 semanas · Hasta 4 Tablas<br/>Deduplicación + MICE + Modelo Estrella"]
-    S4C["PLAN S4-C: CORPORATIVO GOBIERNO DAMA-BOK<br/>$9.500.000 COP + IVA<br/>5 a 8 semanas · Ecosistema Completo<br/>Migración Forense SQL + Catálogo + Reglas"]
+    S4A["PLAN S4-A: EXPRESS AUDITORIA & LIMPIEZA<br/>$1.221.000 COP + IVA<br/>1 a 2 semanas · 1 Base Crítica<br/>Rubin 1976 + DIVIPOLA + SHA-256"]
+    S4B["PLAN S4-B: ESTANDAR ARMONIZACION MEDALLION<br/>$2.664.000 COP + IVA<br/>3 a 4 semanas · Hasta 4 Tablas<br/>Deduplicación + MICE + Modelo Estrella"]
+    S4C["PLAN S4-C: CORPORATIVO GOBIERNO DAMA-BOK<br/>$5.272.500 COP + IVA<br/>5 a 8 semanas · Ecosistema Completo<br/>Migración Forense SQL + Catálogo + Reglas"]
 
     S4A -->|"Armoniza múltiples fuentes"| S4B -->|"Gobierno permanente"| S4C
 ```
@@ -36,9 +36,9 @@ flowchart LR
 
 | Atributo / Entregable | **Plan `S4-A` · Express (1 Base Crítica)** | **Plan `S4-B` · Estándar (Armonización Medallion)** *(Recomendado)* | **Plan `S4-C` · Corporativo (Gobierno DAMA-DMBOK 2)** |
 |---|:---:|:---:|:---:|
-| **Precio de Lista (1 Servicio)** | **`$2.200.000 COP + IVA`** | **`$4.800.000 COP + IVA`** | **`$9.500.000 COP + IVA`** |
+| **Precio de Lista Vigente (1 Servicio · `[STATSFIRMCO]` +11%)** | **`$1.221.000 COP + IVA`** | **`$2.664.000 COP + IVA`** | **`$5.272.500 COP + IVA`** |
 | **Costo Interno de Producción DagroBI** | `$940.000 COP` *(18 h)* | `$2.040.000 COP` *(39 h)* | `$4.050.000 COP` *(78 h)* |
-| **Margen Bruto para DagroBI (Sin Descuento)** | `57,3%` (`$1.260.000`) | `57,5%` (`$2.760.000`) | `57,4%` (`$5.450.000`) |
+| **Margen Bruto (Sin Descuento)** | `23,0%` (`$281.000`) | `23,4%` (`$624.000`) | `23,2%` (`$1.222.500`) |
 | **Tiempo de Entrega Estimado** | **1 a 2 semanas** | **3 a 4 semanas** | **5 a 8 semanas** |
 | **Volumen y Fuentes Cubiertas** | **1 tabla o archivo maestro** *(hasta 250.000 filas)* | **Hasta 4 tablas/fuentes** *(hasta 1.500.000 filas en total)* | **Hasta 12 tablas / Bases legadas** *(Excel, SQLite, CSV, ERP)* |
 | **Auditoría de Datos Faltantes (Taxonomía Rubin 1976)** | ✅ Diagnóstico `MCAR`, `MAR` y `MNAR` con pruebas de Little | ✅ Diagnóstico + Imputación controlada (`MICE` / Mediana por estrato) | ✅ Pipeline automatizado con banderas de linaje (`is_imputed`) |
@@ -53,10 +53,10 @@ flowchart LR
 
 **`S4` (Curaduría y Calidad de Datos)** es el cimiento natural para que **`S2` (Ciencia de Datos)**, **`S3` (BI)** o **`S5` (FinOps)** funcionen con máxima precisión. Por ello, al combinar `S4` con cualquier otro servicio, el cliente obtiene estas rebajas automáticas:
 
-| Cantidad Total de Servicios Contratados | % de Rebaja Aplicado a `S4` | Precio Final **`Plan S4-A Express`** *(Antes `$2.200.000`)* | Precio Final **`Plan S4-B Estándar`** *(Antes `$4.800.000`)* | Precio Final **`Plan S4-C Corporativo`** *(Antes `$9.500.000`)* | Ahorro Directo solo en el Servicio `S4` |
+| Cantidad Total de Servicios Contratados | % de Rebaja Aplicado a `S4` | Precio Final **`Plan S4-A Express`** *(Base `$1.221.000`)* | Precio Final **`Plan S4-B Estándar`** *(Base `$2.664.000`)* | Precio Final **`Plan S4-C Corporativo`** *(Base `$5.272.500`)* | Ahorro Directo solo en el Servicio `S4` |
 |---|:---:|---:|---:|---:|---:|
-| **1 Servicio (`Solo S4`)** | `0%` | `$2.200.000 COP` | `$4.800.000 COP` | `$9.500.000 COP` | `$0 COP` |
-| **2 Servicios (`S4 + 1 Servicio adicional`)** | **`-12%`** | **`$1.936.000 COP`** | **`$4.224.000 COP`** | **`$8.360.000 COP`** | Ahorra entre **`$264.000`** y **`$1.140.000 COP`** |
-| **3 Servicios (`S4 + 2 Servicios adicionales`)** | **`-20%`** | **`$1.760.000 COP`** | **`$3.840.000 COP`** | **`$7.600.000 COP`** | Ahorra entre **`$440.000`** y **`$1.900.000 COP`** |
-| **4 Servicios (`S4 + 3 Servicios adicionales`)** | **`-28%`** | **`$1.584.000 COP`** | **`$3.456.000 COP`** | **`$6.840.000 COP`** | Ahorra entre **`$616.000`** y **`$2.660.000 COP`** |
-| **5 Servicios (`Suite Completa S1 a S5`)** | **`-35%`** | **`$1.430.000 COP`** | **`$3.120.000 COP`** | **`$6.175.000 COP`** | Ahorra entre **`$770.000`** y **`$3.325.000 COP`** |
+| **1 Servicio (`Solo S4`)** | `0%` | `$1.221.000 COP` | `$2.664.000 COP` | `$5.272.500 COP` | `$0 COP` |
+| **2 Servicios (`S4 + 1 Servicio adicional`)** | **`-12%`** | **`$1.074.480 COP`** | **`$2.344.320 COP`** | **`$4.639.800 COP`** | Ahorra entre **`$146.520`** y **`$632.700 COP`** |
+| **3 Servicios (`S4 + 2 Servicios adicionales`)** | **`-20%`** | **`$976.800 COP`** | **`$2.131.200 COP`** | **`$4.218.000 COP`** | Ahorra entre **`$244.200`** y **`$1.054.500 COP`** |
+| **4 Servicios (`S4 + 3 Servicios adicionales`)** | **`-28%`** | **`$879.120 COP`** | **`$1.918.080 COP`** | **`$3.796.200 COP`** | Ahorra entre **`$341.880`** y **`$1.476.300 COP`** |
+| **5–6 Servicios (`Suite Completa S1 a S6`)** | **`-35%`** | **`$793.650 COP`** | **`$1.731.600 COP`** | **`$3.427.125 COP`** | Ahorra entre **`$427.350`** y **`$1.845.375 COP`** |

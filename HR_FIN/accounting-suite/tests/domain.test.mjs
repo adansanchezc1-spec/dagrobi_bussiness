@@ -27,14 +27,15 @@ test("DIAN Modulo-11 NIT verification digit matches Colombian official algorithm
   assert.throws(() => computeDianNitDv(""));
 });
 
-test("Progressive multi-service bundle discount matches -50% adjusted DagroBI catalog COP totals", () => {
+test("Progressive multi-service bundle discount matches +11% STATSFIRMCO / unchanged DAGROBI catalog COP totals", () => {
   assert.equal(getBundleDiscountRate(1), 0);
   assert.equal(getBundleDiscountRate(2), 0.12);
   assert.equal(getBundleDiscountRate(3), 0.2);
   assert.equal(getBundleDiscountRate(4), 0.28);
   assert.equal(getBundleDiscountRate(5), 0.35);
 
-  // All 5 Standard services S1-S5 (-50%): Gross = 12,300,000 COP -> -35% = 7,995,000 COP
+  // All 5 Standard services S1-S5 (STATSFIRMCO +11%, DAGROBI S3 sin cambios):
+  // Gross = 13,422,000 COP -> -35% = 8,724,300 COP
   const fiveStandard = ["S1-STD", "S2-STD", "S3-STD", "S4-STD", "S5-STD"].map((code) => {
     const svc = findServiceByCode(code);
     return {
@@ -51,16 +52,30 @@ test("Progressive multi-service bundle discount matches -50% adjusted DagroBI ca
   const result = priceInvoiceItems(fiveStandard, true);
   assert.equal(result.eligibleServiceCount, 5);
   assert.equal(result.bundleDiscountRate, 0.35);
-  assert.equal(result.grossCents, toCents(12300000));
-  assert.equal(result.discountCents, toCents(4305000));
-  assert.equal(result.subtotalCents, toCents(7995000));
+  assert.equal(result.grossCents, toCents(13422000));
+  assert.equal(result.discountCents, toCents(4697700));
+  assert.equal(result.subtotalCents, toCents(8724300));
+
+  // Verify DAGROBI prices remained unchanged
+  const dagrobiExpected = [
+    ["DG-S3-EXP", 950000],
+    ["DG-S3-STD", 2100000],
+    ["DG-S3-CRP", 4250000],
+    ["DG-SAAS-PRO", 600000],
+    ["DG-SAAS-ENT", 1400000],
+    ["DG-AI-DM", 475000],
+  ];
+  assert.deepEqual(
+    DAGROBI_SERVICES.filter((s) => s.brand === "DAGROBI").map((s) => [s.code, s.priceCop]),
+    dagrobiExpected
+  );
 });
 
 test("S6 Ingenieria de Software suma como servicio y mantiene el tope de -35%", () => {
   const s6 = DAGROBI_SERVICES.filter((s) => s.family === "S6");
   assert.deepEqual(
     s6.map((s) => [s.code, s.priceCop]),
-    [["SF-S6-EXP", 2000000], ["SF-S6-STD", 4000000], ["SF-S6-CRP", 10000000]]
+    [["SF-S6-EXP", 2220000], ["SF-S6-STD", 4440000], ["SF-S6-CRP", 11100000]]
   );
 
   const sixStandard = ["S1-STD", "S2-STD", "S3-STD", "S4-STD", "S5-STD", "S6-STD"].map((code) => {
@@ -78,8 +93,8 @@ test("S6 Ingenieria de Software suma como servicio y mantiene el tope de -35%", 
   const result = priceInvoiceItems(sixStandard, true);
   assert.equal(result.eligibleServiceCount, 6);
   assert.equal(result.bundleDiscountRate, 0.35);
-  assert.equal(result.grossCents, toCents(16300000));
-  assert.equal(result.subtotalCents, toCents(10595000));
+  assert.equal(result.grossCents, toCents(17862000));
+  assert.equal(result.subtotalCents, toCents(11610300));
 
   const twoServices = priceInvoiceItems([sixStandard[0], sixStandard[5]], true);
   assert.equal(twoServices.bundleDiscountRate, 0.12);

@@ -25,9 +25,9 @@ Gracias a que DagroBI ya cuenta con patrones arquitectónicos BPMN 2.0 v4 valida
 
 ```mermaid
 flowchart LR
-    S1A["PLAN S1-A: EXPRESS / QUICK-WIN<br/>$1.900.000 COP + IVA<br/>1 a 2 semanas · 2 Procesos Críticos<br/>BPMN 2.0 + RACI + Diagnóstico"]
-    S1B["PLAN S1-B: ESTANDAR PRODUCTIZADO<br/>$4.500.000 COP + IVA<br/>3 a 4 semanas · 6 Procesos Core<br/>AS-IS / TO-BE + Manuales ISO 9001"]
-    S1C["PLAN S1-C: CORPORATIVO INTEGRAL<br/>$8.900.000 COP + IVA<br/>5 a 8 semanas · Hasta 15 Procesos<br/>Arquitectura Completa + Automatización"]
+    S1A["PLAN S1-A: EXPRESS / QUICK-WIN<br/>$1.054.500 COP + IVA<br/>1 a 2 semanas · 2 Procesos Críticos<br/>BPMN 2.0 + RACI + Diagnóstico"]
+    S1B["PLAN S1-B: ESTANDAR PRODUCTIZADO<br/>$2.497.500 COP + IVA<br/>3 a 4 semanas · 6 Procesos Core<br/>AS-IS / TO-BE + Manuales ISO 9001"]
+    S1C["PLAN S1-C: CORPORATIVO INTEGRAL<br/>$4.939.500 COP + IVA<br/>5 a 8 semanas · Hasta 15 Procesos<br/>Arquitectura Completa + Automatización"]
 
     S1A -->|"Escala por áreas"| S1B -->|"Gobierno total"| S1C
 ```
@@ -36,9 +36,9 @@ flowchart LR
 
 | Atributo / Entregable | **Plan `S1-A` · Express (Quick-Win)** | **Plan `S1-B` · Estándar Productizado** *(Recomendado)* | **Plan `S1-C` · Corporativo Integral** |
 |---|:---:|:---:|:---:|
-| **Precio de Lista (1 Servicio)** | **`$1.900.000 COP + IVA`** | **`$4.500.000 COP + IVA`** | **`$8.900.000 COP + IVA`** |
+| **Precio de Lista Vigente (1 Servicio · `[STATSFIRMCO]` +11%)** | **`$1.054.500 COP + IVA`** | **`$2.497.500 COP + IVA`** | **`$4.939.500 COP + IVA`** |
 | **Costo Interno de Producción DagroBI** | `$820.000 COP` *(18 h)* | `$1.950.000 COP` *(42 h)* | `$3.850.000 COP` *(84 h)* |
-| **Margen Bruto para DagroBI (Sin Descuento)** | `56,8%` (`$1.080.000`) | `56,7%` (`$2.550.000`) | `56,7%` (`$5.050.000`) |
+| **Margen Bruto (Sin Descuento)** | `22,2%` (`$234.500`) | `21,9%` (`$547.500`) | `22,1%` (`$1.089.500`) |
 | **Tiempo de Entrega Estimado** | **1 a 2 semanas** | **3 a 4 semanas** | **5 a 8 semanas** |
 | **Procesos Modelados en OMG BPMN 2.0.2** | **2 procesos críticos** *(ej. Compras y Despacho)* | **6 procesos core** *(Compras, Acopio, Calidad, Inventario, Ventas, Despacho)* | **Hasta 15 procesos** *(Mapa empresarial completo de 3 niveles)* |
 | **Modelado Situación Actual (`AS-IS`) y Futura (`TO-BE`)** | ✅ Diagramas `.bpmn` + `.svg` | ✅ Diagramas `.bpmn` + `.svg` + Simulación de cuellos de botella | ✅ Arquitectura completa con subprocesos y eventos de error/compensación |
@@ -53,13 +53,13 @@ flowchart LR
 
 Cuando una empresa contrata **`S1` (Ingeniería de Procesos)** y decide adicionar uno o más servicios adicionales del catálogo (`S2` Ciencia de Datos, `S3` Analítica BI, `S4` Curaduría DAMA-BOK o `S5` FinOps), el precio de `S1` recibe una **rebaja progresiva inmediata** porque el levantamiento de contexto organizacional (`QG-1`) se realiza una sola vez:
 
-| Cantidad Total de Servicios Contratados | % de Rebaja Aplicado a `S1` | Precio Final **`Plan S1-A Express`** *(Antes `$1.900.000`)* | Precio Final **`Plan S1-B Estándar`** *(Antes `$4.500.000`)* | Precio Final **`Plan S1-C Corporativo`** *(Antes `$8.900.000`)* | Ahorro Directo solo en el Servicio `S1` |
+| Cantidad Total de Servicios Contratados | % de Rebaja Aplicado a `S1` | Precio Final **`Plan S1-A Express`** *(Base `$1.054.500`)* | Precio Final **`Plan S1-B Estándar`** *(Base `$2.497.500`)* | Precio Final **`Plan S1-C Corporativo`** *(Base `$4.939.500`)* | Ahorro Directo solo en el Servicio `S1` |
 |---|:---:|---:|---:|---:|---:|
-| **1 Servicio (`Solo S1`)** | `0%` | `$1.900.000 COP` | `$4.500.000 COP` | `$8.900.000 COP` | `$0 COP` |
-| **2 Servicios (`S1 + 1 Servicio adicional`)** | **`-12%`** | **`$1.672.000 COP`** | **`$3.960.000 COP`** | **`$7.832.000 COP`** | Ahorra entre **`$228.000`** y **`$1.068.000 COP`** |
-| **3 Servicios (`S1 + 2 Servicios adicionales`)** | **`-20%`** | **`$1.520.000 COP`** | **`$3.600.000 COP`** | **`$7.120.000 COP`** | Ahorra entre **`$380.000`** y **`$1.780.000 COP`** |
-| **4 Servicios (`S1 + 3 Servicios adicionales`)** | **`-28%`** | **`$1.368.000 COP`** | **`$3.240.000 COP`** | **`$6.408.000 COP`** | Ahorra entre **`$532.000`** y **`$2.492.000 COP`** |
-| **5 Servicios (`Suite Completa S1 a S5`)** | **`-35%`** | **`$1.235.000 COP`** | **`$2.925.000 COP`** | **`$5.785.000 COP`** | Ahorra entre **`$665.000`** y **`$3.115.000 COP`** |
+| **1 Servicio (`Solo S1`)** | `0%` | `$1.054.500 COP` | `$2.497.500 COP` | `$4.939.500 COP` | `$0 COP` |
+| **2 Servicios (`S1 + 1 Servicio adicional`)** | **`-12%`** | **`$927.960 COP`** | **`$2.197.800 COP`** | **`$4.346.760 COP`** | Ahorra entre **`$126.540`** y **`$592.740 COP`** |
+| **3 Servicios (`S1 + 2 Servicios adicionales`)** | **`-20%`** | **`$843.600 COP`** | **`$1.998.000 COP`** | **`$3.951.600 COP`** | Ahorra entre **`$210.900`** y **`$987.900 COP`** |
+| **4 Servicios (`S1 + 3 Servicios adicionales`)** | **`-28%`** | **`$759.240 COP`** | **`$1.798.200 COP`** | **`$3.556.440 COP`** | Ahorra entre **`$295.260`** y **`$1.383.060 COP`** |
+| **5–6 Servicios (`Suite Completa S1 a S6`)** | **`-35%`** | **`$685.425 COP`** | **`$1.623.375 COP`** | **`$3.210.675 COP`** | Ahorra entre **`$369.075`** y **`$1.728.825 COP`** |
 
 ---
 

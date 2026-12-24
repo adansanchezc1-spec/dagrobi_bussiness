@@ -1,5 +1,13 @@
 # Changelog — DagroBI Accounting & Invoicing Suite
 
+## [1.3.0] - 2026-12-24
+**Fase PDCO:** `OPERATIONS → CONTROL` (`Skill 05 — Mantenimiento y Refactorización`)
+
+### Cambios
+- **Aumento del +11% en todas las tarifas `[STATSFIRMCO]` (`serviceCatalog.js`, `portal/portal.js`, `Base/prices/README.md`):** se incrementaron en exactamente 11% los 15 SKUs de `[STATSFIRMCO]` (`SF-S1`, `SF-S2`, `SF-S4`, `SF-S5`, `SF-S6` en planes Express, Estándar y Corporativo).
+- **Tarifas `[DAGROBI]` sin cambios:** `DG-S3` (Express/Estándar/Corporativo), `DG-SAAS-PRO`, `DG-SAAS-ENT` y `DG-AI-DM` mantienen sus precios vigentes intactos.
+- **Pruebas unitarias (`tests/domain.test.mjs`):** actualizadas para verificar los nuevos totales de `S1–S5` Estándar (`\$13.422.000` bruto → `\$8.724.300` neto con `-35%`) y `S1–S6` Estándar (`\$17.862.000` bruto → `\$11.610.300` neto con `-35%`), además de asegurar que los precios de `[DAGROBI]` permanecen sin cambios.
+
 ## [1.2.0] - 2026-12-19
 **Fase PDCO:** `DEVELOPMENT → CONTROL`
 

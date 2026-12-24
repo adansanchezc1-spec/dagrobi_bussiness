@@ -1,9 +1,9 @@
 # Motor Maestro de Rebajas Progresivas, Combos Multi-Servicio, Suscripciones SaaS y Retainers · DagroBI
 
 **Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
-**Alcance**: Reglas comerciales de descuento progresivo al adicionar `2`, `3`, `4` o los `5` Servicios B2B (`S1–S5`), empaquetamiento con suscripciones SaaS (`AgroStatsApp v3.0.0`) y planes de Retainer mensual  
+**Alcance**: Reglas comerciales de descuento progresivo al adicionar `2`, `3`, `4`, `5` o los `6` Servicios B2B (`S1–S6`, con `[STATSFIRMCO]` +11% y `[DAGROBI]` sin cambios), empaquetamiento con suscripciones SaaS (`AgroStatsApp v3.2.0`) y planes de Retainer mensual  
 **Fase PDCO**: `PLAN → OPERATIONS` (Gobierno Comercial y FinOps)  
-**Fecha**: `2026-11-30`  
+**Fecha**: `2026-12-24`  
 
 ---
 
@@ -36,40 +36,46 @@ Esta tabla permite cotizar en segundos cualquier combinación de los 5 servicios
 
 ### 2.1 Nivel 1: Planes `Express / Quick-Win` (Entrega en 1 a 2 semanas por servicio)
 
-| Código y Servicio | Precio 1 Servicio (`0%`) | Precio al Llevar **2 Servicios (`-12%`)** | Precio al Llevar **3 Servicios (`-20%`)** | Precio al Llevar **4 Servicios (`-28%`)** | Precio al Llevar **los 5 Servicios (`-35%`)** |
+| Código y Servicio | Precio 1 Servicio (`0%`) | Precio al Llevar **2 Servicios (`-12%`)** | Precio al Llevar **3 Servicios (`-20%`)** | Precio al Llevar **4 Servicios (`-28%`)** | Precio al Llevar **5–6 Servicios (`-35%`)** |
 |---|---:|---:|---:|---:|---:|
-| **`S1-A` · Ingeniería de Procesos (BPMN 2.0)** | `$1.900.000` | **`$1.672.000`** | **`$1.520.000`** | **`$1.368.000`** | **`$1.235.000`** |
-| **`S2-A` · Ciencia de Datos (ML 12M o Simplex)** | `$2.900.000` | **`$2.552.000`** | **`$2.320.000`** | **`$2.088.000`** | **`$1.885.000`** |
-| **`S3-A` · Analítica de Datos y BI Comercial** | `$1.900.000` | **`$1.672.000`** | **`$1.520.000`** | **`$1.368.000`** | **`$1.235.000`** |
-| **`S4-A` · Curaduría y Calidad DAMA-DMBOK 2** | `$2.200.000` | **`$1.936.000`** | **`$1.760.000`** | **`$1.584.000`** | **`$1.430.000`** |
-| **`S5-A` · FinOps y Auditoría de Compras/Insumos** | `$2.400.000` | **`$2.112.000`** | **`$1.920.000`** | **`$1.728.000`** | **`$1.560.000`** |
-| **SUMA DE LOS 5 SERVICIOS EXPRESS** | *`$11.300.000`* | — | — | — | **`$7.345.000 COP`** *(Ahorra **`$3.955.000`**)* |
+| **`S1-A` · Ingeniería de Procesos (BPMN 2.0)** `[STATSFIRMCO]` | `$1.054.500` | **`$927.960`** | **`$843.600`** | **`$759.240`** | **`$685.425`** |
+| **`S2-A` · Ciencia de Datos (ML 12M o Simplex)** `[STATSFIRMCO]` | `$1.609.500` | **`$1.416.360`** | **`$1.287.600`** | **`$1.158.840`** | **`$1.046.175`** |
+| **`S3-A` · Analítica de Datos y BI Comercial** `[DAGROBI]` | `$950.000` | **`$836.000`** | **`$760.000`** | **`$684.000`** | **`$617.500`** |
+| **`S4-A` · Curaduría y Calidad DAMA-DMBOK 2** `[STATSFIRMCO]` | `$1.221.000` | **`$1.074.480`** | **`$976.800`** | **`$879.120`** | **`$793.650`** |
+| **`S5-A` · FinOps y Auditoría de Compras/Insumos** `[STATSFIRMCO]` | `$1.332.000` | **`$1.172.160`** | **`$1.065.600`** | **`$959.040`** | **`$865.800`** |
+| **`S6-A` · Ingeniería de Software** `[STATSFIRMCO]` | `$2.220.000` | **`$1.953.600`** | **`$1.776.000`** | **`$1.598.400`** | **`$1.443.000`** |
+| **SUMA DE LOS 5 SERVICIOS (`S1–S5`) EXPRESS** | *`$6.167.000`* | — | — | — | **`$4.008.550 COP`** *(Ahorra **`$2.158.450`**)* |
+| **SUMA DE LOS 6 SERVICIOS (`S1–S6`) EXPRESS** | *`$8.387.000`* | — | — | — | **`$5.451.550 COP`** *(Ahorra **`$2.935.450`**)* |
 
 ---
 
 ### 2.2 Nivel 2: Planes `Estándar Productizados` (Entrega en 3 a 4 semanas · *Nivel Más Solicitado*)
 
-| Código y Servicio | Precio 1 Servicio (`0%`) | Precio al Llevar **2 Servicios (`-12%`)** | Precio al Llevar **3 Servicios (`-20%`)** | Precio al Llevar **4 Servicios (`-28%`)** | Precio al Llevar **los 5 Servicios (`-35%`)** |
+| Código y Servicio | Precio 1 Servicio (`0%`) | Precio al Llevar **2 Servicios (`-12%`)** | Precio al Llevar **3 Servicios (`-20%`)** | Precio al Llevar **4 Servicios (`-28%`)** | Precio al Llevar **5–6 Servicios (`-35%`)** |
 |---|---:|---:|---:|---:|---:|
-| **`S1-B` · Ingeniería de Procesos (6 Procesos + ISO)** | `$4.500.000` | **`$3.960.000`** | **`$3.600.000`** | **`$3.240.000`** | **`$2.925.000`** |
-| **`S2-B` · Ciencia de Datos (Torneo ML + Simplex)** | `$5.900.000` | **`$5.192.000`** | **`$4.720.000`** | **`$4.248.000`** | **`$3.835.000`** |
-| **`S3-B` · Analítica BI (Cruce ERP/Excel vs. Mercado)** | `$4.200.000` | **`$3.696.000`** | **`$3.360.000`** | **`$3.024.000`** | **`$2.730.000`** |
-| **`S4-B` · Curaduría Medallion (4 Tablas + MICE)** | `$4.800.000` | **`$4.224.000`** | **`$3.840.000`** | **`$3.456.000`** | **`$3.120.000`** |
-| **`S5-B` · FinOps TOT, Fletes e Inventarios** | `$5.200.000` | **`$4.576.000`** | **`$4.160.000`** | **`$3.744.000`** | **`$3.380.000`** |
-| **SUMA DE LOS 5 SERVICIOS ESTÁNDAR** | *`$24.600.000`* | — | — | — | **`$15.990.000 COP`** *(Ahorra **`$8.610.000`**)* |
+| **`S1-B` · Ingeniería de Procesos (6 Procesos + ISO)** `[STATSFIRMCO]` | `$2.497.500` | **`$2.197.800`** | **`$1.998.000`** | **`$1.798.200`** | **`$1.623.375`** |
+| **`S2-B` · Ciencia de Datos (Torneo ML + Simplex)** `[STATSFIRMCO]` | `$3.274.500` | **`$2.881.560`** | **`$2.619.600`** | **`$2.357.640`** | **`$2.128.425`** |
+| **`S3-B` · Analítica BI (Cruce ERP/Excel vs. Mercado)** `[DAGROBI]` | `$2.100.000` | **`$1.848.000`** | **`$1.680.000`** | **`$1.512.000`** | **`$1.365.000`** |
+| **`S4-B` · Curaduría Medallion (4 Tablas + MICE)** `[STATSFIRMCO]` | `$2.664.000` | **`$2.344.320`** | **`$2.131.200`** | **`$1.918.080`** | **`$1.731.600`** |
+| **`S5-B` · FinOps TOT, Fletes e Inventarios** `[STATSFIRMCO]` | `$2.886.000` | **`$2.539.680`** | **`$2.308.800`** | **`$2.077.920`** | **`$1.875.900`** |
+| **`S6-B` · Ingeniería de Software** `[STATSFIRMCO]` | `$4.440.000` | **`$3.907.200`** | **`$3.552.000`** | **`$3.196.800`** | **`$2.886.000`** |
+| **SUMA DE LOS 5 SERVICIOS (`S1–S5`) ESTÁNDAR** | *`$13.422.000`* | — | — | — | **`$8.724.300 COP`** *(Ahorra **`$4.697.700`**)* |
+| **SUMA DE LOS 6 SERVICIOS (`S1–S6`) ESTÁNDAR** | *`$17.862.000`* | — | — | — | **`$11.610.300 COP`** *(Ahorra **`$6.251.700`**)* |
 
 ---
 
 ### 2.3 Nivel 3: Planes `Corporativos Integrales` (Entrega en 5 a 8 semanas)
 
-| Código y Servicio | Precio 1 Servicio (`0%`) | Precio al Llevar **2 Servicios (`-12%`)** | Precio al Llevar **3 Servicios (`-20%`)** | Precio al Llevar **4 Servicios (`-28%`)** | Precio al Llevar **los 5 Servicios (`-35%`)** |
+| Código y Servicio | Precio 1 Servicio (`0%`) | Precio al Llevar **2 Servicios (`-12%`)** | Precio al Llevar **3 Servicios (`-20%`)** | Precio al Llevar **4 Servicios (`-28%`)** | Precio al Llevar **5–6 Servicios (`-35%`)** |
 |---|---:|---:|---:|---:|---:|
-| **`S1-C` · Ingeniería de Procesos Corporativa (15 Proc.)** | `$8.900.000` | **`$7.832.000`** | **`$7.120.000`** | **`$6.408.000`** | **`$5.785.000`** |
-| **`S2-C` · Suite Científica ML + Simplex Multi-Planta** | `$12.500.000` | **`$11.000.000`** | **`$10.000.000`** | **`$9.000.000`** | **`$8.125.000`** |
-| **`S3-C` · Observatorio BI Privado Multi-Área** | `$8.500.000` | **`$7.480.000`** | **`$6.800.000`** | **`$6.120.000`** | **`$5.525.000`** |
-| **`S4-C` · Gobierno Integral DAMA-DMBOK 2 & SQL** | `$9.500.000` | **`$8.360.000`** | **`$7.600.000`** | **`$6.840.000`** | **`$6.175.000`** |
-| **`S5-C` · Transformación FinOps Integral** | `$9.900.000` | **`$8.712.000`** | **`$7.920.000`** | **`$7.128.000`** | **`$6.435.000`** |
-| **SUMA DE LOS 5 SERVICIOS CORPORATIVOS** | *`$49.300.000`* | — | — | — | **`$32.045.000 COP`** *(Ahorra **`$17.255.000`**)* |
+| **`S1-C` · Ingeniería de Procesos Corporativa (15 Proc.)** `[STATSFIRMCO]` | `$4.939.500` | **`$4.346.760`** | **`$3.951.600`** | **`$3.556.440`** | **`$3.210.675`** |
+| **`S2-C` · Suite Científica ML + Simplex Multi-Planta** `[STATSFIRMCO]` | `$6.937.500` | **`$6.105.000`** | **`$5.550.000`** | **`$4.995.000`** | **`$4.509.375`** |
+| **`S3-C` · Observatorio BI Privado Multi-Área** `[DAGROBI]` | `$4.250.000` | **`$3.740.000`** | **`$3.400.000`** | **`$3.060.000`** | **`$2.762.500`** |
+| **`S4-C` · Gobierno Integral DAMA-DMBOK 2 & SQL** `[STATSFIRMCO]` | `$5.272.500` | **`$4.639.800`** | **`$4.218.000`** | **`$3.796.200`** | **`$3.427.125`** |
+| **`S5-C` · Transformación FinOps Integral** `[STATSFIRMCO]` | `$5.494.500` | **`$4.835.160`** | **`$4.395.600`** | **`$3.956.040`** | **`$3.571.425`** |
+| **`S6-C` · Ingeniería de Software** `[STATSFIRMCO]` | `$11.100.000` | **`$9.768.000`** | **`$8.880.000`** | **`$7.992.000`** | **`$7.215.000`** |
+| **SUMA DE LOS 5 SERVICIOS (`S1–S5`) CORPORATIVOS** | *`$26.894.000`* | — | — | — | **`$17.481.100 COP`** *(Ahorra **`$9.412.900`**)* |
+| **SUMA DE LOS 6 SERVICIOS (`S1–S6`) CORPORATIVOS** | *`$37.994.000`* | — | — | — | **`$24.696.100 COP`** *(Ahorra **`$13.297.900`**)* |
 
 ---
 
@@ -79,12 +85,12 @@ Para facilitar la decisión comercial, empaquetamos las combinaciones más frecu
 
 | # | Nombre del Combo Multi-Servicio | Servicios Incluidos | Nivel Express *(Con Rebaja)* | Nivel Estándar *(Con Rebaja)* | Nivel Corporativo *(Con Rebaja)* | Bonificación Adicional Incluida |
 |:---:|---|---|---|---|---|---|
-| **C1** | **Dúo Base de Datos Limpia + BI Comercial** *(2 Servicios · `-12%`)* | **`S4` (Curaduría DAMA-BOK) + `S3` (Analítica y BI)** | ~~`$4.100.000`~~<br/>**`$3.608.000 COP`**<br/>*(Ahorra `$492.000`)* | ~~`$9.000.000`~~<br/>**`$7.920.000 COP`**<br/>*(Ahorra `$1.080.000`)* | ~~`$18.000.000`~~<br/>**`$15.840.000 COP`**<br/>*(Ahorra `$2.160.000`)* | **+ 2 meses gratis** del Plan SaaS Agroindustria & IA Total (`$398.000`) |
-| **C2** | **Dúo Eficiencia en Compras & Procesos** *(2 Servicios · `-12%`)* | **`S1` (Procesos BPMN 2.0) + `S5` (FinOps Compras/Insumos)** | ~~`$4.300.000`~~<br/>**`$3.784.000 COP`**<br/>*(Ahorra `$516.000`)* | ~~`$9.700.000`~~<br/>**`$8.536.000 COP`**<br/>*(Ahorra `$1.164.000`)* | ~~`$18.800.000`~~<br/>**`$16.544.000 COP`**<br/>*(Ahorra `$2.256.000`)* | **+ 2 meses gratis** del Plan SaaS Agroindustria & IA Total (`$398.000`) |
-| **C3** | **Trío Inteligencia de Abastecimiento & Simplex** *(3 Servicios · `-20%`)* | **`S3` (BI Nacional) + `S2` (Ciencia de Datos ML/Simplex) + `S5` (FinOps)** | ~~`$7.200.000`~~<br/>**`$5.760.000 COP`**<br/>*(Ahorra `$1.440.000`)* | ~~`$15.300.000`~~<br/>**`$12.240.000 COP`**<br/>*(Ahorra `$3.060.000`)* | ~~`$30.900.000`~~<br/>**`$24.720.000 COP`**<br/>*(Ahorra `$6.180.000`)* | **+ 4 meses gratis** del Plan SaaS Agroindustria & IA Total (`$796.000`) |
-| **C4** | **Trío Transformación de Datos End-to-End** *(3 Servicios · `-20%`)* | **`S4` (Curaduría DAMA-BOK) + `S3` (BI Nacional) + `S2` (Machine Learning)** | ~~`$7.000.000`~~<br/>**`$5.600.000 COP`**<br/>*(Ahorra `$1.400.000`)* | ~~`$14.900.000`~~<br/>**`$11.920.000 COP`**<br/>*(Ahorra `$2.980.000`)* | ~~`$30.500.000`~~<br/>**`$24.400.000 COP`**<br/>*(Ahorra `$6.100.000`)* | **+ 4 meses gratis** del Plan SaaS Agroindustria & IA Total (`$796.000`) |
-| **C5** | **Cuadrante Modernización Agroindustrial** *(4 Servicios · `-28%`)* | **`S1` (BPMN) + `S3` (BI) + `S4` (DAMA-BOK) + `S5` (FinOps)** | ~~`$8.400.000`~~<br/>**`$6.048.000 COP`**<br/>*(Ahorra `$2.352.000`)* | ~~`$18.700.000`~~<br/>**`$13.464.000 COP`**<br/>*(Ahorra `$5.236.000`)* | ~~`$36.800.000`~~<br/>**`$26.496.000 COP`**<br/>*(Ahorra `$10.304.000`)* | **+ 6 meses gratis** del Plan SaaS Agroindustria & IA Total (`$1.194.000`) |
-| **C6** | **⭐ Suite Integral DagroBI 360°** *(Los 5 Servicios · `-35%`)* | **`S1` + `S2` + `S3` + `S4` + `S5` Completos** | ~~`$11.300.000`~~<br/>**`$7.345.000 COP`**<br/>*(Ahorra `$3.955.000`)* | ~~`$24.600.000`~~<br/>**`$15.990.000 COP`**<br/>*(Ahorra `$8.610.000`)* | ~~`$49.300.000`~~<br/>**`$32.045.000 COP`**<br/>*(Ahorra `$17.255.000`)* | **+ 12 meses gratis** del Plan SaaS (`$1.990.000` a `$5.900.000` en valor bonificado) |
+| **C1** | **Dúo Base de Datos Limpia + BI Comercial** *(2 Servicios · `-12%`)* | **`S4` (Curaduría DAMA-BOK) + `S3` (Analítica y BI)** | ~~`$2.171.000`~~<br/>**`$1.910.480 COP`**<br/>*(Ahorra `$260.520`)* | ~~`$4.764.000`~~<br/>**`$4.192.320 COP`**<br/>*(Ahorra `$571.680`)* | ~~`$9.522.500`~~<br/>**`$8.379.800 COP`**<br/>*(Ahorra `$1.142.700`)* | **+ 2 meses gratis** del Plan SaaS Agroindustria & IA Total (`$398.000`) |
+| **C2** | **Dúo Eficiencia en Compras & Procesos** *(2 Servicios · `-12%`)* | **`S1` (Procesos BPMN 2.0) + `S5` (FinOps Compras/Insumos)** | ~~`$2.386.500`~~<br/>**`$2.100.120 COP`**<br/>*(Ahorra `$286.380`)* | ~~`$5.383.500`~~<br/>**`$4.737.480 COP`**<br/>*(Ahorra `$646.020`)* | ~~`$10.434.000`~~<br/>**`$9.181.920 COP`**<br/>*(Ahorra `$1.252.080`)* | **+ 2 meses gratis** del Plan SaaS Agroindustria & IA Total (`$398.000`) |
+| **C3** | **Trío Inteligencia de Abastecimiento & Simplex** *(3 Servicios · `-20%`)* | **`S3` (BI Nacional) + `S2` (Ciencia de Datos ML/Simplex) + `S5` (FinOps)** | ~~`$3.891.500`~~<br/>**`$3.113.200 COP`**<br/>*(Ahorra `$778.300`)* | ~~`$8.260.500`~~<br/>**`$6.608.400 COP`**<br/>*(Ahorra `$1.652.100`)* | ~~`$16.682.000`~~<br/>**`$13.345.600 COP`**<br/>*(Ahorra `$3.336.400`)* | **+ 4 meses gratis** del Plan SaaS Agroindustria & IA Total (`$796.000`) |
+| **C4** | **Trío Transformación de Datos End-to-End** *(3 Servicios · `-20%`)* | **`S4` (Curaduría DAMA-BOK) + `S3` (BI Nacional) + `S2` (Machine Learning)** | ~~`$3.780.500`~~<br/>**`$3.024.400 COP`**<br/>*(Ahorra `$756.100`)* | ~~`$8.038.500`~~<br/>**`$6.430.800 COP`**<br/>*(Ahorra `$1.607.700`)* | ~~`$16.460.000`~~<br/>**`$13.168.000 COP`**<br/>*(Ahorra `$3.292.000`)* | **+ 4 meses gratis** del Plan SaaS Agroindustria & IA Total (`$796.000`) |
+| **C5** | **Cuadrante Modernización Agroindustrial** *(4 Servicios · `-28%`)* | **`S1` (BPMN) + `S3` (BI) + `S4` (DAMA-BOK) + `S5` (FinOps)** | ~~`$4.557.500`~~<br/>**`$3.281.400 COP`**<br/>*(Ahorra `$1.276.100`)* | ~~`$10.147.500`~~<br/>**`$7.306.200 COP`**<br/>*(Ahorra `$2.841.300`)* | ~~`$19.956.500`~~<br/>**`$14.368.680 COP`**<br/>*(Ahorra `$5.587.820`)* | **+ 6 meses gratis** del Plan SaaS Agroindustria & IA Total (`$1.194.000`) |
+| **C6** | **⭐ Suite Integral DagroBI 360°** *(Los 5 Servicios · `-35%`)* | **`S1` + `S2` + `S3` + `S4` + `S5` Completos** | ~~`$6.167.000`~~<br/>**`$4.008.550 COP`**<br/>*(Ahorra `$2.158.450`)* | ~~`$13.422.000`~~<br/>**`$8.724.300 COP`**<br/>*(Ahorra `$4.697.700`)* | ~~`$26.894.000`~~<br/>**`$17.481.100 COP`**<br/>*(Ahorra `$9.412.900`)* | **+ 12 meses gratis** del Plan SaaS (`$1.990.000` a `$5.900.000` en valor bonificado) |
 
 ---
 
@@ -120,4 +126,4 @@ El Responsable de Cuenta (`DA`) está autorizado a aplicar hasta **2 descuentos 
 
 1. **Descuento por Pronto Pago / Pago Único Anticipado (`-5%` adicional)**: Si la empresa cancela el `100%` del paquete de consultoría al firmar la Orden de Trabajo (`QG-1`) en lugar del esquema estándar (`50%` anticipo / `50%` contra entrega `QG-5`).
 2. **Descuento Gremial o Cooperativo (`-5%` adicional)**: Para empresas afiliadas a un gremio, asociación o cooperativa que tenga convenio vigente con DagroBI.
-3. **Crédito del `100%` por Escalado (*Upgrade Credit*)**: Si una empresa contrata primero un **Plan Express** (ej. `S4-A` por `$2.200.000`) y dentro de los 30 días siguientes decide escalar al **Plan Estándar o Corporativo** o a un **Combo Multi-Servicio**, se le abona el **`100%` de lo pagado** en el Express y se le aplica retroactivamente el porcentaje de rebaja del combo (`-12%` a `-35%`).
+3. **Crédito del `100%` por Escalado (*Upgrade Credit*)**: Si una empresa contrata primero un **Plan Express** (ej. `S4-A` por `$1.221.000`) y dentro de los 30 días siguientes decide escalar al **Plan Estándar o Corporativo** o a un **Combo Multi-Servicio**, se le abona el **`100%` de lo pagado** en el Express y se le aplica retroactivamente el porcentaje de rebaja del combo (`-12%` a `-35%`).

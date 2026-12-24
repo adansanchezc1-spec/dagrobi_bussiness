@@ -25,9 +25,9 @@ El servicio **`S5` (FinOps y Eficiencia Operativa)** es el de retorno financiero
 
 ```mermaid
 flowchart LR
-    S5A["PLAN S5-A: EXPRESS AUDITORIA DE COMPRAS<br/>$2.400.000 COP + IVA<br/>2 semanas · Compras e Insumos<br/>Línea Base vs. Mediana Regional"]
-    S5B["PLAN S5-B: ESTANDAR TABLERO FINOPS TOT<br/>$5.200.000 COP + IVA<br/>3 a 4 semanas · Compras + Fletes + Stock<br/>Indicadores $/Ton y Plan de Ahorro"]
-    S5C["PLAN S5-C: CORPORATIVO TRANSFORMACION FINOPS<br/>$9.900.000 COP + IVA (o $4,9M + 15% Éxito)<br/>6 a 8 semanas · Gobierno Financiero<br/>Monitoreo Continuo y Comité de Compras"]
+    S5A["PLAN S5-A: EXPRESS AUDITORIA DE COMPRAS<br/>$1.332.000 COP + IVA<br/>2 semanas · Compras e Insumos<br/>Línea Base vs. Mediana Regional"]
+    S5B["PLAN S5-B: ESTANDAR TABLERO FINOPS TOT<br/>$2.886.000 COP + IVA<br/>3 a 4 semanas · Compras + Fletes + Stock<br/>Indicadores $/Ton y Plan de Ahorro"]
+    S5C["PLAN S5-C: CORPORATIVO TRANSFORMACION FINOPS<br/>$5.494.500 COP + IVA (o $2,75M + 15% Éxito)<br/>6 a 8 semanas · Gobierno Financiero<br/>Monitoreo Continuo y Comité de Compras"]
 
     S5A -->|"Suma logística e inventarios"| S5B -->|"Gobierno continuo"| S5C
 ```
@@ -36,10 +36,10 @@ flowchart LR
 
 | Atributo / Entregable | **Plan `S5-A` · Express (Auditoría de Compras e Insumos)** | **Plan `S5-B` · Estándar (Tablero FinOps & Inventarios)** *(Recomendado)* | **Plan `S5-C` · Corporativo (Transformación FinOps)** |
 |---|:---:|:---:|:---:|
-| **Precio de Lista (1 Servicio — Tarifa Fija)** | **`$2.400.000 COP + IVA`** | **`$5.200.000 COP + IVA`** | **`$9.900.000 COP + IVA`** |
-| **Opción Alternativa por Éxito Compartido** | — | — | **`$4.900.000 COP` fijos + `15%`** sobre ahorro contable verificado en el 1er semestre |
+| **Precio de Lista Vigente (1 Servicio · `[STATSFIRMCO]` +11%)** | **`$1.332.000 COP + IVA`** | **`$2.886.000 COP + IVA`** | **`$5.494.500 COP + IVA`** |
+| **Opción Alternativa por Éxito Compartido** | — | — | **`$2.750.000 COP` fijos + `15%`** sobre ahorro contable verificado en el 1er semestre |
 | **Costo Interno de Producción DagroBI** | `$1.020.000 COP` *(20 h)* | `$2.210.000 COP` *(43 h)* | `$4.220.000 COP` *(82 h)* |
-| **Margen Bruto para DagroBI (Sin Descuento)** | `57,5%` (`$1.380.000`) | `57,5%` (`$2.990.000`) | `57,4%` (`$5.680.000`) |
+| **Margen Bruto (Sin Descuento)** | `23,4%` (`$312.000`) | `23,4%` (`$676.000`) | `23,2%` (`$1.274.500`) |
 | **Tiempo de Entrega Estimado** | **2 semanas** | **3 a 4 semanas** | **6 a 8 semanas** |
 | **Línea Base Auditada de Compras vs. Mercado Oficial** | ✅ Cruce de hasta 12 meses de compras de 1 categoría contra SIPSA/ICA | ✅ Cruce de hasta 24 meses de compras de materia prima + agroinsumos | ✅ Auditoría histórica integral multi-planta y multi-proveedor |
 | **Análisis de Términos de Intercambio ($TOT$) y Brechas** | ✅ Detección de compras pagadas por encima del percentil 75 ($P_{75}$) regional | ✅ Matriz completa de sobrecostos por proveedor, municipio y época del año | ✅ Simulador financiero de impacto por sustitución de plaza o proveedor |
@@ -55,10 +55,10 @@ flowchart LR
 
 Al combinar **`S5` (FinOps y Eficiencia Operativa)** con otros servicios (por ejemplo, con `S1` para rediseñar el proceso de compras en BPMN 2.0 o con `S2` para optimizar las compras futuras con Simplex), el precio de `S5` disminuye progresivamente:
 
-| Cantidad Total de Servicios Contratados | % de Rebaja Aplicado a `S5` | Precio Final **`Plan S5-A Express`** *(Antes `$2.400.000`)* | Precio Final **`Plan S5-B Estándar`** *(Antes `$5.200.000`)* | Precio Final **`Plan S5-C Corporativo`** *(Antes `$9.900.000`)* | Ahorro Directo solo en el Servicio `S5` |
+| Cantidad Total de Servicios Contratados | % de Rebaja Aplicado a `S5` | Precio Final **`Plan S5-A Express`** *(Base `$1.332.000`)* | Precio Final **`Plan S5-B Estándar`** *(Base `$2.886.000`)* | Precio Final **`Plan S5-C Corporativo`** *(Base `$5.494.500`)* | Ahorro Directo solo en el Servicio `S5` |
 |---|:---:|---:|---:|---:|---:|
-| **1 Servicio (`Solo S5`)** | `0%` | `$2.400.000 COP` | `$5.200.000 COP` | `$9.900.000 COP` | `$0 COP` |
-| **2 Servicios (`S5 + 1 Servicio adicional`)** | **`-12%`** | **`$2.112.000 COP`** | **`$4.576.000 COP`** | **`$8.712.000 COP`** | Ahorra entre **`$288.000`** y **`$1.188.000 COP`** |
-| **3 Servicios (`S5 + 2 Servicios adicionales`)** | **`-20%`** | **`$1.920.000 COP`** | **`$4.160.000 COP`** | **`$7.920.000 COP`** | Ahorra entre **`$480.000`** y **`$1.980.000 COP`** |
-| **4 Servicios (`S5 + 3 Servicios adicionales`)** | **`-28%`** | **`$1.728.000 COP`** | **`$3.744.000 COP`** | **`$7.128.000 COP`** | Ahorra entre **`$672.000`** y **`$2.772.000 COP`** |
-| **5 Servicios (`Suite Completa S1 a S5`)** | **`-35%`** | **`$1.560.000 COP`** | **`$3.380.000 COP`** | **`$6.435.000 COP`** | Ahorra entre **`$840.000`** y **`$3.465.000 COP`** |
+| **1 Servicio (`Solo S5`)** | `0%` | `$1.332.000 COP` | `$2.886.000 COP` | `$5.494.500 COP` | `$0 COP` |
+| **2 Servicios (`S5 + 1 Servicio adicional`)** | **`-12%`** | **`$1.172.160 COP`** | **`$2.539.680 COP`** | **`$4.835.160 COP`** | Ahorra entre **`$159.840`** y **`$659.340 COP`** |
+| **3 Servicios (`S5 + 2 Servicios adicionales`)** | **`-20%`** | **`$1.065.600 COP`** | **`$2.308.800 COP`** | **`$4.395.600 COP`** | Ahorra entre **`$266.400`** y **`$1.098.900 COP`** |
+| **4 Servicios (`S5 + 3 Servicios adicionales`)** | **`-28%`** | **`$959.040 COP`** | **`$2.077.920 COP`** | **`$3.956.040 COP`** | Ahorra entre **`$372.960`** y **`$1.538.460 COP`** |
+| **5–6 Servicios (`Suite Completa S1 a S6`)** | **`-35%`** | **`$865.800 COP`** | **`$1.875.900 COP`** | **`$3.571.425 COP`** | Ahorra entre **`$466.200`** y **`$1.923.075 COP`** |

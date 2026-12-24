@@ -88,12 +88,12 @@ const LEGAL_ROWS = [
 ];
 
 const PRICING_ROWS = [
-  { code: "SF-S1", unit: "STATSFIRMCO", name: "S1 · Ingeniería de Procesos BPMN 2.0", exp: "$950.000", std: "$2.250.000", crp: "$4.450.000", puc: "415505" },
-  { code: "SF-S2", unit: "STATSFIRMCO", name: "S2 · Ciencia de Datos ML & Simplex", exp: "$1.450.000", std: "$2.950.000", crp: "$6.250.000", puc: "415505" },
+  { code: "SF-S1", unit: "STATSFIRMCO", name: "S1 · Ingeniería de Procesos BPMN 2.0", exp: "$1.054.500", std: "$2.497.500", crp: "$4.939.500", puc: "415505" },
+  { code: "SF-S2", unit: "STATSFIRMCO", name: "S2 · Ciencia de Datos ML & Simplex", exp: "$1.609.500", std: "$3.274.500", crp: "$6.937.500", puc: "415505" },
   { code: "DG-S3", unit: "DAGROBI", name: "S3 · Analítica y BI Mercado Nacional", exp: "$950.000", std: "$2.100.000", crp: "$4.250.000", puc: "415505" },
-  { code: "SF-S4", unit: "STATSFIRMCO", name: "S4 · Curaduría y Calidad DAMA-DMBOK 2", exp: "$1.100.000", std: "$2.400.000", crp: "$4.750.000", puc: "415505" },
-  { code: "SF-S5", unit: "STATSFIRMCO", name: "S5 · FinOps y Eficiencia Operativa", exp: "$1.200.000", std: "$2.600.000", crp: "$4.950.000", puc: "415505" },
-  { code: "SF-S6", unit: "STATSFIRMCO", name: "S6 · Ingeniería de Software (NUEVO)", exp: "$2.000.000", std: "$4.000.000", crp: "$10.000.000", puc: "415505" },
+  { code: "SF-S4", unit: "STATSFIRMCO", name: "S4 · Curaduría y Calidad DAMA-DMBOK 2", exp: "$1.221.000", std: "$2.664.000", crp: "$5.272.500", puc: "415505" },
+  { code: "SF-S5", unit: "STATSFIRMCO", name: "S5 · FinOps y Eficiencia Operativa", exp: "$1.332.000", std: "$2.886.000", crp: "$5.494.500", puc: "415505" },
+  { code: "SF-S6", unit: "STATSFIRMCO", name: "S6 · Ingeniería de Software (NUEVO)", exp: "$2.220.000", std: "$4.440.000", crp: "$11.100.000", puc: "415505" },
   { code: "DG-SAAS", unit: "DAGROBI", name: "Suite Analítica DagroBI SaaS (Mensual)", exp: "$600.000", std: "—", crp: "$1.400.000", puc: "413505" },
   { code: "DG-AI", unit: "DAGROBI", name: "Agente DataMaster-AI (Mensual)", exp: "$475.000", std: "—", crp: "—", puc: "415510" }
 ];
