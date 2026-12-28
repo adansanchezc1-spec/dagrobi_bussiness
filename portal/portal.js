@@ -121,6 +121,7 @@ const state = {
   crmFilter: "ALL",
   crmIssues: [],
   jiraIssues: [],
+  jiraSalesIssues: [],
   bffStatus: { online: false, githubConfigured: false, jiraConfigured: false },
   accountingLoaded: false,
   currentUser: null,
@@ -311,56 +312,106 @@ function renderCrmIssues() {
   });
 }
 
-// ==================== LIVE JIRA (VIA BFF) ====================
+// ==================== LIVE JIRA INGENIERIA (DAG) & JIRA VENTAS (CRM) ====================
 async function loadJiraIssues() {
   const notice = document.getElementById("jira-bff-notice");
   const container = document.getElementById("jira-board-container");
   if (!state.bffStatus.online) {
     notice.classList.remove("hidden");
-    notice.innerHTML = `<strong>BFF local/nube no iniciado:</strong> Ejecuta <code>uvicorn portal.bff.main:app --port 8095</code> con tus credenciales de Jira en <code>portal/bff/.env</code> para usar Jira desde aquí. Enlace directo: <a href="https://dagrobi.atlassian.net" target="_blank" rel="noopener">dagrobi.atlassian.net ↗</a>.`;
+    notice.innerHTML = `<strong>BFF local/nube no iniciado:</strong> Ejecuta <code>uvicorn portal.bff.main:app --port 8095</code> con tus credenciales de Jira en <code>portal/bff/.env</code>. Enlace directo: <a href="https://dagrobi.atlassian.net" target="_blank" rel="noopener">dagrobi.atlassian.net ↗</a>.`;
     container.innerHTML = "";
     return;
   }
   if (!state.bffStatus.jiraConfigured) {
     notice.classList.remove("hidden");
-    notice.innerHTML = `<strong>Falta configurar <code>JIRA_API_TOKEN</code> en el servidor BFF</strong> (<code>portal/bff/.env</code> o Secret Manager) para operar el tablero Jira en vivo.`;
+    notice.innerHTML = `<strong>Falta configurar <code>JIRA_API_TOKEN</code> en el servidor BFF</strong> para operar el tablero Jira en vivo.`;
     container.innerHTML = "";
     return;
   }
   notice.classList.add("hidden");
   const projFilter = document.getElementById("jira-project-filter")?.value || "DAG";
-  container.innerHTML = `<p class="muted">Cargando tablero Jira (${esc(projFilter)})…</p>`;
+  container.innerHTML = `<p class="muted">Cargando tablero Jira Ingeniería (${esc(projFilter)})…</p>`;
   try {
     const res = await fetch(`/admin-api/jira/issues?project_key=${encodeURIComponent(projFilter)}`, { headers: bffHeaders() });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     state.jiraIssues = data.items || [];
-    document.getElementById("badge-jira-count").textContent = String(state.jiraIssues.length);
-    renderJiraBoard();
+    const badge = document.getElementById("badge-jira-count");
+    if (badge) badge.textContent = String(state.jiraIssues.length);
+    renderJiraKanbanInto(container, state.jiraIssues, loadJiraIssues, { isSalesBoard: false, emptyLabel: projFilter });
   } catch (err) {
     container.innerHTML = `<div class="callout-gold">Error consultando Jira: ${esc(err.message)}</div>`;
   }
 }
 
-function renderJiraBoard() {
-  const container = document.getElementById("jira-board-container");
-  if (!state.jiraIssues.length) {
-    container.innerHTML = `<div class="card"><p class="muted" style="margin:0">No hay tareas en el proyecto Jira <code>CRM</code>. Usa <strong>+ Nueva Tarea Jira</strong>.</p></div>`;
+async function loadJiraSalesIssues() {
+  const notice = document.getElementById("jira-sales-bff-notice");
+  const container = document.getElementById("jira-sales-board-container");
+  if (!container) return;
+  if (!state.bffStatus.online || !state.bffStatus.jiraConfigured) {
+    notice?.classList.remove("hidden");
+    if (notice) {
+      notice.innerHTML = `<strong>Conexión Jira requerida:</strong> Verifica el servidor BFF y <code>JIRA_API_TOKEN</code> para operar Jira Ventas (<code>CRM</code>).`;
+    }
+    container.innerHTML = "";
     return;
   }
+  notice?.classList.add("hidden");
+  container.innerHTML = `<p class="muted">Cargando pipeline de Jira Ventas (<code>CRM</code>)…</p>`;
+  try {
+    const res = await fetch("/admin-api/jira/issues?project_key=CRM", { headers: bffHeaders() });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    state.jiraSalesIssues = data.items || [];
+    const badge = document.getElementById("badge-jira-sales-count");
+    if (badge) badge.textContent = String(state.jiraSalesIssues.length);
+    renderJiraKanbanInto(container, state.jiraSalesIssues, loadJiraSalesIssues, { isSalesBoard: true, emptyLabel: "CRM Ventas" });
+  } catch (err) {
+    container.innerHTML = `<div class="callout-gold">Error consultando Jira Ventas: ${esc(err.message)}</div>`;
+  }
+}
+
+function sortJiraKeyNumeric(a, b) {
+  const [pa, na] = String(a.key || "").split("-");
+  const [pb, nb] = String(b.key || "").split("-");
+  if (pa !== pb) return pa.localeCompare(pb);
+  return (Number(na) || 0) - (Number(nb) || 0);
+}
+
+function renderJiraKanbanInto(container, issues, reloadFn, { isSalesBoard = false, emptyLabel = "DAG" } = {}) {
+  if (!issues.length) {
+    container.innerHTML = `<div class="card"><p class="muted" style="margin:0">No hay tareas registradas en <code>${esc(emptyLabel)}</code>. Usa el botón <strong>+ Nueva Tarea</strong> arriba a la derecha.</p></div>`;
+    return;
+  }
+
+  const sorted = [...issues].sort(sortJiraKeyNumeric);
   const byStatus = new Map();
-  for (const item of state.jiraIssues) {
-    const st = item.status || "Sin estado";
+  for (const item of sorted) {
+    const st = item.status || "Por hacer";
     if (!byStatus.has(st)) byStatus.set(st, []);
     byStatus.get(st).push(item);
   }
-  container.innerHTML = `<div class="kanban-board">${Array.from(byStatus.entries()).map(([status, items]) => `
+
+  const statusOrderRank = (name) => {
+    const low = String(name).toLowerCase();
+    if (low.includes("por hacer") || low.includes("to do") || low.includes("abierto")) return 1;
+    if (low.includes("en curso") || low.includes("progress")) return 2;
+    if (low.includes("listo") || low.includes("finaliz") || low.includes("done") || low.includes("cerrad")) return 3;
+    return 4;
+  };
+  const orderedColumns = Array.from(byStatus.entries()).sort((a, b) => statusOrderRank(a[0]) - statusOrderRank(b[0]));
+
+  container.innerHTML = `<div class="kanban-board">${orderedColumns.map(([status, items]) => `
     <div class="kanban-col">
       <div class="kanban-col-head"><span>${esc(status)}</span><span class="badge badge-muted">${items.length}</span></div>
       ${items.map((it) => `
-        <div class="kanban-item">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
-            <span class="badge badge-dagrobi">${esc(it.key)}</span>
+        <div class="kanban-item" data-card-key="${esc(it.key)}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.35rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:0.3rem;flex-wrap:wrap;">
+              <span class="badge badge-sb">${esc(it.key)}</span>
+              <span class="badge badge-muted">${esc(it.issue_type || "Tarea")}</span>
+              ${it.parent_key ? `<span class="badge badge-dagrobi" title="Épica padre">↳ ${esc(it.parent_key)}</span>` : ""}
+            </div>
             <a class="small mono muted" href="${esc(it.url)}" target="_blank" rel="noopener">Abrir ↗</a>
           </div>
           <div style="font-weight:600;font-size:0.86rem;margin-bottom:0.45rem;">${esc(it.summary)}</div>
@@ -368,55 +419,144 @@ function renderJiraBoard() {
             ${(it.labels || []).map((l) => `<span class="badge badge-muted">${esc(l)}</span>`).join("")}
           </div>
           <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" data-jira-move="${esc(it.key)}">Mover estado</button>
-            <button class="btn btn-outline btn-sm" data-jira-comment="${esc(it.key)}">Comentar</button>
+            <button type="button" class="btn btn-outline btn-sm" data-jira-move="${esc(it.key)}" data-current-status="${esc(it.status)}">Mover estado ▾</button>
+            <button type="button" class="btn btn-outline btn-sm" data-jira-comment="${esc(it.key)}">Comentar</button>
+            ${isSalesBoard ? `<button type="button" class="btn btn-primary btn-sm" data-jira-sales-bill="${esc(it.key)}">Facturar →</button>` : ""}
+          </div>
+          <div class="jira-inline-panel hidden" data-move-panel="${esc(it.key)}"></div>
+          <div class="jira-inline-panel hidden" data-comment-panel="${esc(it.key)}">
+            <div style="display:flex;gap:0.35rem;">
+              <input type="text" class="jira-inline-comment-input" placeholder="Escribe comentario para ${esc(it.key)}…" style="flex:1;padding:0.3rem 0.5rem;font-size:0.78rem;" />
+              <button type="button" class="btn btn-primary btn-sm" data-send-jira-comment="${esc(it.key)}">Enviar</button>
+            </div>
           </div>
         </div>`).join("")}
     </div>`).join("")}</div>`;
 
+  // Inline 1-click State Transition Handler (NO window.prompt)
   container.querySelectorAll("[data-jira-move]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const key = btn.dataset.jiraMove;
+      const currentStatus = (btn.dataset.currentStatus || "").toLowerCase();
+      const panel = container.querySelector(`[data-move-panel="${CSS.escape(key)}"]`);
+      if (!panel) return;
+      if (!panel.classList.contains("hidden")) {
+        panel.classList.add("hidden");
+        return;
+      }
+      panel.classList.remove("hidden");
+      panel.innerHTML = `<span class="small muted">Consultando estados permitidos…</span>`;
       try {
         const res = await fetch(`/admin-api/jira/issues/${encodeURIComponent(key)}/transitions`, { headers: bffHeaders() });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
         const transitions = data.transitions || [];
-        if (!transitions.length) { showToast(`Sin transiciones disponibles para ${key}.`); return; }
-        const menu = transitions.map((t, i) => `${i + 1}. ${t.name}`).join("\n");
-        const choice = window.prompt(`Mover ${key} a estado (escribe el número):\n${menu}`);
-        const idx = Number(choice) - 1;
-        if (!choice || !transitions[idx]) return;
-        const apply = await fetch(`/admin-api/jira/issues/${encodeURIComponent(key)}/transitions`, {
-          method: "POST",
-          headers: bffHeaders(),
-          body: JSON.stringify({ transition_id: transitions[idx].id })
+        if (!transitions.length) {
+          panel.innerHTML = `<span class="small muted">Sin transiciones disponibles para ${esc(key)}.</span>`;
+          return;
+        }
+        panel.innerHTML = `
+          <div class="small muted" style="margin-bottom:0.35rem;font-size:0.73rem;">Selecciona nuevo estado para <strong>${esc(key)}</strong>:</div>
+          <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+            ${transitions.map((t) => {
+              const targetLabel = t.to_status || t.name;
+              const isCurrent = String(targetLabel).toLowerCase() === currentStatus || String(t.name).toLowerCase() === currentStatus;
+              return `<button type="button" class="jira-trans-btn ${isCurrent ? "is-current" : ""}" data-apply-trans="${esc(t.id)}" data-trans-name="${esc(targetLabel)}">→ ${esc(t.name)}</button>`;
+            }).join("")}
+          </div>`;
+        panel.querySelectorAll("[data-apply-trans]").forEach((tBtn) => {
+          tBtn.addEventListener("click", async () => {
+            const transId = tBtn.dataset.applyTrans;
+            const transName = tBtn.dataset.transName;
+            tBtn.disabled = true;
+            tBtn.textContent = "Moviendo…";
+            try {
+              const apply = await fetch(`/admin-api/jira/issues/${encodeURIComponent(key)}/transitions`, {
+                method: "POST",
+                headers: bffHeaders(),
+                body: JSON.stringify({ transition_id: transId }),
+              });
+              const applyData = await apply.json().catch(() => ({}));
+              if (!apply.ok) throw new Error(applyData.detail || `HTTP ${apply.status}`);
+              showToast(`✅ ${key} movido a "${transName}".`);
+              await reloadFn();
+            } catch (err) {
+              tBtn.disabled = false;
+              tBtn.textContent = `→ ${transName}`;
+              showToast(`Error moviendo ${key}: ${err.message}`);
+            }
+          });
         });
-        if (!apply.ok) throw new Error(`HTTP ${apply.status}`);
-        showToast(`${key} movido a "${transitions[idx].name}".`);
-        loadJiraIssues();
       } catch (err) {
-        showToast(`Error moviendo ${key}: ${err.message}`);
+        panel.innerHTML = `<span class="small" style="color:var(--destructive)">Error: ${esc(err.message)}</span>`;
       }
     });
   });
 
+  // Inline Comment Handler (NO window.prompt)
   container.querySelectorAll("[data-jira-comment]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
+    btn.addEventListener("click", () => {
       const key = btn.dataset.jiraComment;
-      const text = window.prompt(`Nuevo comentario para ${key}:`);
-      if (!text || !text.trim()) return;
+      const panel = container.querySelector(`[data-comment-panel="${CSS.escape(key)}"]`);
+      if (!panel) return;
+      panel.classList.toggle("hidden");
+      if (!panel.classList.contains("hidden")) {
+        panel.querySelector(".jira-inline-comment-input")?.focus();
+      }
+    });
+  });
+
+  container.querySelectorAll("[data-send-jira-comment]").forEach((sendBtn) => {
+    sendBtn.addEventListener("click", async () => {
+      const key = sendBtn.dataset.sendJiraComment;
+      const panel = container.querySelector(`[data-comment-panel="${CSS.escape(key)}"]`);
+      const input = panel?.querySelector(".jira-inline-comment-input");
+      const text = input?.value?.trim() || "";
+      if (!text) return showToast("Escribe un comentario antes de enviar.");
+      sendBtn.disabled = true;
       try {
         const res = await fetch(`/admin-api/jira/issues/${encodeURIComponent(key)}/comments`, {
           method: "POST",
           headers: bffHeaders(),
-          body: JSON.stringify({ text: text.trim() })
+          body: JSON.stringify({ text }),
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        showToast(`Comentario agregado a ${key}.`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        if (input) input.value = "";
+        panel?.classList.add("hidden");
+        showToast(`Comentario registrado en ${key}.`);
       } catch (err) {
         showToast(`Error comentando ${key}: ${err.message}`);
+      } finally {
+        sendBtn.disabled = false;
       }
+    });
+  });
+
+  // Sales Board -> Accounting Billing Bridge
+  container.querySelectorAll("[data-jira-sales-bill]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.jiraSalesBill;
+      const deal = issues.find((it) => it.key === key);
+      const unit = deal && /DAGROBI/i.test(deal.summary) && !/STATSOLBI/i.test(deal.summary) ? "DAGROBI" : "STATSOLBI";
+      switchView("accounting");
+      const iframe = document.getElementById("accounting-iframe");
+      setTimeout(() => {
+        try {
+          iframe.contentWindow.postMessage(
+            {
+              type: "DAGROBI_PREFILL_INVOICE",
+              dealNumber: key,
+              title: deal ? deal.summary : key,
+              unit,
+            },
+            window.location.origin
+          );
+        } catch {
+          // Ignore if iframe still booting
+        }
+      }, 450);
+      showToast(`Abriendo Facturador para ${key} ([${unit}])`);
     });
   });
 }
@@ -613,7 +753,8 @@ function buildCommandIndex() {
   return [
     { label: "Contabilidad y Facturación (en vivo)", meta: "Módulo", action: () => switchView("accounting") },
     { label: "CRM en Vivo (GitHub Issues)", meta: "Módulo", action: () => switchView("crm") },
-    { label: "Jira en Vivo (Tablero CRM)", meta: "Módulo", action: () => switchView("jira") },
+    { label: "Jira Ingeniería (Tablero DAG)", meta: "Módulo", action: () => switchView("jira") },
+    { label: "Jira Ventas (Pipeline Comercial CRM)", meta: "Módulo", action: () => switchView("jira-sales") },
     { label: "Centro de enlaces oficiales", meta: "Ruta", action: () => switchView("home") },
     { label: "Mi rol (8 cargos + BPMN)", meta: "Ruta", action: () => switchView("roles") },
     { label: "Procesos BPMN por tipo", meta: "Ruta", action: () => switchView("processes") },
@@ -670,6 +811,7 @@ function switchView(viewName) {
   else if (viewName === "accounting") loadAccountingFrame(false);
   else if (viewName === "crm") loadCrmIssues();
   else if (viewName === "jira") loadJiraIssues();
+  else if (viewName === "jira-sales") loadJiraSalesIssues();
   else if (viewName === "linear") loadLinearIssues();
   else if (viewName === "meta") loadMetaBusiness();
   else if (viewName === "mail") loadMailAndAlerts();
@@ -713,6 +855,7 @@ function applyRbacToSidebar() {
   document.querySelector('[data-view="accounting"]')?.classList.toggle("hidden", !hasPerm("accounting:access"));
   document.querySelector('[data-view="crm"]')?.classList.toggle("hidden", !hasPerm("crm:read"));
   document.querySelector('[data-view="jira"]')?.classList.toggle("hidden", !hasPerm("jira:read"));
+  document.querySelector('[data-view="jira-sales"]')?.classList.toggle("hidden", !hasPerm("jira:read"));
   document.querySelector('[data-view="linear"]')?.classList.toggle("hidden", !hasPerm("linear:read"));
   document.querySelector('[data-view="meta"]')?.classList.toggle("hidden", !hasPerm("meta:read"));
   document.querySelector('[data-view="mail"]')?.classList.toggle("hidden", !hasPerm("mail:access") && !hasPerm("alerts:read"));
@@ -877,6 +1020,59 @@ function initHub() {
       loadJiraIssues();
     } catch (err) {
       showToast(`No se pudo crear en Jira: ${err.message}`);
+    }
+  });
+
+  // Jira Ventas (CRM) create form & controls
+  document.getElementById("jira-sales-refresh-btn")?.addEventListener("click", loadJiraSalesIssues);
+  document.getElementById("jira-sales-toggle-form-btn")?.addEventListener("click", () => {
+    document.getElementById("jira-sales-create-card")?.classList.toggle("hidden");
+  });
+  document.getElementById("jira-sales-create-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const stage = document.getElementById("jira-sales-stage").value;
+      const unit = document.getElementById("jira-sales-unit").value;
+      const company = document.getElementById("jira-sales-company").value.trim();
+      const service = document.getElementById("jira-sales-service").value;
+      const amount = document.getElementById("jira-sales-amount").value.trim();
+      const contact = document.getElementById("jira-sales-contact").value.trim();
+      const rawLabels = document.getElementById("jira-sales-labels").value
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const notes = document.getElementById("jira-sales-description").value.trim();
+
+      const summary = `[${stage}] [${unit}] ${company} — ${service}`;
+      const descLines = [
+        `Cliente / Empresa: ${company}`,
+        `Unidad de Negocio: [${unit}]`,
+        `Servicio / Producto: ${service}`,
+        `Etapa Comercial: ${stage}`,
+      ];
+      if (amount) descLines.push(`Valor Estimado Base (COP): $${Number(amount).toLocaleString("es-CO")}`);
+      if (contact) descLines.push(`Contacto: ${contact}`);
+      if (notes) descLines.push(`Detalle / Próximo Paso: ${notes}`);
+
+      const labels = Array.from(new Set([...rawLabels, "jira-ventas", unit.toLowerCase(), `stage-${stage.toLowerCase()}`]));
+      const res = await fetch("/admin-api/jira/issues", {
+        method: "POST",
+        headers: bffHeaders(),
+        body: JSON.stringify({
+          project_key: "CRM",
+          summary,
+          description: descLines.join("\n"),
+          labels,
+        }),
+      });
+      const created = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(created.detail || `HTTP ${res.status}`);
+      e.target.reset();
+      document.getElementById("jira-sales-create-card")?.classList.add("hidden");
+      showToast(`✅ Tarea de Ventas ${created.key} creada en Jira CRM.`);
+      loadJiraSalesIssues();
+    } catch (err) {
+      showToast(`No se pudo crear tarea de ventas: ${err.message}`);
     }
   });
 

@@ -73,7 +73,7 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
         "team": "COMERCIAL",
         "bpmn": ("P-MIS-01", "P-MIS-04"),
         "modules": ("dashboard", "crm", "jira", "meta", "diagrams", "mail", "pricing", "policies"),
-        "permissions": {"hub:read", "dashboard:read", "crm:read", "crm:write", "jira:read", "meta:read", "meta:write", "mail:access", "alerts:read", "pancha:use"},
+        "permissions": {"hub:read", "dashboard:read", "crm:read", "crm:write", "jira:read", "jira:write", "meta:read", "meta:write", "mail:access", "alerts:read", "pancha:use"},
     },
     "PF": {
         "area": "Procesos y FinOps",
@@ -123,7 +123,7 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
         "team": "COMERCIAL",
         "bpmn": ("P-MIS-01",),
         "modules": ("dashboard", "crm", "jira", "diagrams", "mail", "pricing"),
-        "permissions": {"hub:read", "dashboard:read", "crm:read", "crm:write", "jira:read", "mail:access", "alerts:read", "pancha:use"},
+        "permissions": {"hub:read", "dashboard:read", "crm:read", "crm:write", "jira:read", "jira:write", "mail:access", "alerts:read", "pancha:use"},
     },
     "INGENIERIA": {
         "area": "Ingeniería y Plataforma",

@@ -79,18 +79,18 @@ class JiraCloudAdapter:
 
     def list_issues(
         self,
-        max_results: int = 40,
+        max_results: int = 100,
         project_key: str | None = None,
     ) -> list[dict[str, Any]]:
         selected = (project_key or "ALL").strip().upper()
         if selected == "ALL":
             keys = sorted({self._engineering_project_key, self._project_key})
-            jql_raw = f"project in ({', '.join(keys)}) ORDER BY updated DESC"
+            jql_raw = f"project in ({', '.join(keys)}) ORDER BY key ASC"
         else:
             safe_proj = re.sub(r"[^A-Z0-9_-]", "", selected) or self._engineering_project_key
-            jql_raw = f"project = {safe_proj} ORDER BY updated DESC"
+            jql_raw = f"project = {safe_proj} ORDER BY key ASC"
         jql = urllib.parse.quote(jql_raw)
-        fields_param = "summary,status,labels,updated,issuetype,priority,assignee,project"
+        fields_param = "summary,status,labels,updated,issuetype,priority,assignee,project,parent"
         path = f"/rest/api/3/search/jql?jql={jql}&maxResults={max_results}&fields={fields_param}"
         data = self._request("GET", path)
         items: list[dict[str, Any]] = []
@@ -99,10 +99,12 @@ class JiraCloudAdapter:
             key = str(issue["key"])
             assignee = fields.get("assignee") or {}
             project_obj = fields.get("project") or {}
+            parent_obj = fields.get("parent") or {}
             items.append(
                 {
                     "key": key,
                     "project_key": str(project_obj.get("key") or key.split("-")[0]),
+                    "parent_key": str(parent_obj.get("key", "")),
                     "summary": str(fields.get("summary", "")),
                     "issue_type": str((fields.get("issuetype") or {}).get("name", "Tarea")),
                     "priority": str((fields.get("priority") or {}).get("name", "Medium")),
@@ -155,16 +157,22 @@ class JiraCloudAdapter:
         )
 
     def get_transitions(self, issue_key: str) -> list[dict[str, str]]:
-        data = self._request("GET", f"/rest/api/3/issue/{issue_key}/transitions")
+        safe_key = re.sub(r"[^A-Z0-9-]", "", str(issue_key or "").strip().upper())
+        data = self._request("GET", f"/rest/api/3/issue/{safe_key}/transitions")
         return [
-            {"id": str(t["id"]), "name": str(t["name"])}
+            {
+                "id": str(t["id"]),
+                "name": str(t["name"]),
+                "to_status": str((t.get("to") or {}).get("name", t["name"])),
+            }
             for t in data.get("transitions", [])
         ]
 
     def transition_issue(self, issue_key: str, transition_id: str) -> dict[str, str]:
+        safe_key = re.sub(r"[^A-Z0-9-]", "", str(issue_key or "").strip().upper())
         self._request(
             "POST",
-            f"/rest/api/3/issue/{issue_key}/transitions",
-            {"transition": {"id": str(transition_id)}},
+            f"/rest/api/3/issue/{safe_key}/transitions",
+            {"transition": {"id": str(transition_id).strip()}},
         )
-        return {"key": issue_key, "transition_id": str(transition_id), "status": "transitioned"}
+        return {"key": safe_key, "transition_id": str(transition_id).strip(), "status": "transitioned"}

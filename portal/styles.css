@@ -738,6 +738,40 @@ th {
   .doc-editor-grid { grid-template-columns: 1fr; }
 }
 
+/* ================= JIRA INLINE TRANSITIONS & COMMENTS (ZERO PROMPT) ================= */
+.jira-inline-panel {
+  margin-top: 0.55rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid #D9DBDE;
+  background: #F6F7F8;
+}
+
+.jira-trans-btn {
+  padding: 0.28rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid #1C1F26;
+  background: #FFFFFF;
+  color: #1C1F26;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.jira-trans-btn:hover {
+  background: #1C1F26;
+  color: #FFFFFF;
+}
+
+.jira-trans-btn.is-current {
+  background: #D9DBDE;
+  border-color: #8A919E;
+  color: #565D6B;
+  cursor: default;
+}
+
 .org-grid-tree {
   display: flex;
   flex-direction: column;

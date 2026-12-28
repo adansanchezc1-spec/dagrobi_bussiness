@@ -258,18 +258,19 @@ def create_app(
         return GitHubCrmAdapter(cfg.github_token, cfg.github_repo)
 
     def _jira() -> JiraCloudAdapter:
-        if not cfg.jira_configured:
+        fresh_cfg = load_settings(reload_llm=True) if settings is None else cfg
+        if not fresh_cfg.jira_configured:
             raise HTTPException(
                 status_code=503,
                 detail="Credenciales de Jira Cloud no configuradas en el servidor BFF.",
             )
         return JiraCloudAdapter(
-            base_url=cfg.jira_base_url,
-            user_email=cfg.jira_user_email,
-            api_token=cfg.jira_api_token,
-            project_key=cfg.jira_project_key,
-            issue_type=cfg.jira_issue_type,
-            engineering_project_key=cfg.jira_engineering_project_key,
+            base_url=fresh_cfg.jira_base_url,
+            user_email=fresh_cfg.jira_user_email,
+            api_token=fresh_cfg.jira_api_token,
+            project_key=fresh_cfg.jira_project_key,
+            issue_type=fresh_cfg.jira_issue_type,
+            engineering_project_key=fresh_cfg.jira_engineering_project_key,
         )
 
     def _linear() -> LinearGraphQLAdapter:
@@ -516,13 +517,14 @@ def create_app(
     @app.get("/admin-api/jira/issues/{issue_key}/transitions")
     def list_jira_transitions(
         issue_key: str,
-        _user: AuthenticatedUser = Depends(require_permission("jira:write")),
+        _user: AuthenticatedUser = Depends(require_permission("jira:read")),
     ) -> dict[str, Any]:
         try:
             transitions = _jira().get_transitions(issue_key)
             return {"key": issue_key, "transitions": transitions}
         except urllib.error.HTTPError as err:
-            raise HTTPException(status_code=502, detail=f"Jira API HTTP {err.code}") from err
+            err_body = err.read().decode("utf-8", errors="replace")[:300]
+            raise HTTPException(status_code=502, detail=f"Jira API HTTP {err.code}: {err_body}") from err
 
     @app.post("/admin-api/jira/issues/{issue_key}/transitions")
     def apply_jira_transition(
@@ -533,7 +535,8 @@ def create_app(
         try:
             return _jira().transition_issue(issue_key, payload.transition_id)
         except urllib.error.HTTPError as err:
-            raise HTTPException(status_code=502, detail=f"Jira API HTTP {err.code}") from err
+            err_body = err.read().decode("utf-8", errors="replace")[:300]
+            raise HTTPException(status_code=502, detail=f"Jira API HTTP {err.code}: {err_body}") from err
 
     # -------------------- LINEAR FULL CRUD ENDPOINTS --------------------
     @app.get("/admin-api/linear/teams")

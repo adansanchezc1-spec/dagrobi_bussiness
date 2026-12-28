@@ -105,9 +105,16 @@
         <button class="nav-link-btn" data-view="jira" data-module="jira">
           <span class="nav-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="6" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="16" y="4" width="5" height="14" rx="1"/></svg>
-            Jira Multi-Proyecto
+            Jira Ingeniería (DAG)
           </span>
           <span class="nav-pill-count nav-pill-live" id="badge-jira-count">DAG</span>
+        </button>
+        <button class="nav-link-btn" data-view="jira-sales" data-module="jira">
+          <span class="nav-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            Jira Ventas (CRM)
+          </span>
+          <span class="nav-pill-count nav-pill-live" id="badge-jira-sales-count">CRM</span>
         </button>
         <button class="nav-link-btn" data-view="linear" data-module="linear">
           <span class="nav-left">
@@ -368,35 +375,33 @@
           <div id="crm-issues-container"></div>
         </section>
 
-        <!-- VIEW: LIVE JIRA MULTI-PROJECT -->
+        <!-- VIEW: LIVE JIRA INGENIERIA (DAG) -->
         <section id="view-jira" class="view hidden">
           <div class="page-header">
             <div>
-              <div class="page-eyebrow">Operación en Vivo · Jira Cloud REST v3</div>
-              <h1>Tablero Jira Multi-Proyecto (`DAG` Ingeniería vs. `CRM` Comercial)</h1>
-              <p>Los issues técnicos/IHC se crean en <code>DAG</code> sin código CRM; <code>CRM</code> queda reservado exclusivamente al CRM.</p>
+              <div class="page-eyebrow">Operación en Vivo · Jira Cloud REST v3 (`DAG`)</div>
+              <h1>Jira Ingeniería, Datos &amp; Software (`DAG`)</h1>
+              <p>Backlog técnico ordenado (`DAG-1..N`), épicas por fase, ciencia de datos e IHC. Cambia estados en un clic sin ventanas emergentes.</p>
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
               <select id="jira-project-filter" class="pill-input" style="width:auto;padding:0.35rem 0.7rem;">
-                <option value="ALL">Todos (DAG + CRM)</option>
-                <option value="DAG" selected>Solo DAG (Ingeniería/IHC)</option>
-                <option value="CRM">Solo CRM (Comercial/Soporte)</option>
+                <option value="DAG" selected>Proyecto DAG (Ingeniería)</option>
+                <option value="ALL">Todos (DAG + CRM Ventas)</option>
               </select>
-              <button id="jira-refresh-btn" class="btn btn-outline btn-sm">Actualizar Jira</button>
-              <button id="jira-toggle-form-btn" class="btn btn-primary btn-sm">+ Nueva Tarea Jira</button>
+              <button id="jira-refresh-btn" class="btn btn-outline btn-sm">Actualizar Tablero</button>
+              <button id="jira-toggle-form-btn" class="btn btn-primary btn-sm">+ Nueva Tarea Ingeniería</button>
             </div>
           </div>
 
           <div id="jira-bff-notice" class="callout-gold hidden"></div>
 
           <div id="jira-create-card" class="card hidden">
-            <h3>Crear Nueva Tarea en Jira Cloud (`dagrobi.atlassian.net`)</h3>
+            <h3>Crear Nueva Tarea Técnica en Jira (`DAG`)</h3>
             <form id="jira-create-form" style="display:flex;flex-direction:column;gap:0.85rem;">
               <div class="grid-4">
                 <label class="small">Proyecto Jira *
                   <select id="jira-project-key">
                     <option value="DAG" selected>DAG (Ingeniería / Producto / IHC)</option>
-                    <option value="CRM">CRM (Solo origen CRM)</option>
                   </select>
                 </label>
                 <label class="small">Unidad
@@ -409,17 +414,89 @@
                   <input id="jira-summary" type="text" required placeholder="Ej. Implementar integración ERP cliente X" />
                 </label>
                 <label class="small">Etiquetas (separadas por coma)
-                  <input id="jira-labels" type="text" value="portal-hub,dagrobi" />
+                  <input id="jira-labels" type="text" value="portal-hub,statsolbi" />
                 </label>
               </div>
               <textarea id="jira-description" rows="3" placeholder="Alcance, criterios de aceptación y evidencia…"></textarea>
               <div style="display:flex;justify-content:flex-end;">
-                <button type="submit" class="btn btn-primary btn-sm">Crear Tarea en Jira</button>
+                <button type="submit" class="btn btn-primary btn-sm">Crear Tarea en DAG</button>
               </div>
             </form>
           </div>
 
           <div id="jira-board-container"></div>
+        </section>
+
+        <!-- VIEW: LIVE JIRA VENTAS (CRM) -->
+        <section id="view-jira-sales" class="view hidden">
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Comercial &amp; Pipeline B2B · Jira Cloud REST v3 (`CRM`)</div>
+              <h1>Jira Ventas — Pipeline Comercial (`CRM`)</h1>
+              <p>Crea y gestiona tareas de ventas, leads, propuestas, negociaciones y cierres B2B en el proyecto <code>CRM</code>, mueve estados en un clic y envía a facturación.</p>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+              <button id="jira-sales-refresh-btn" class="btn btn-outline btn-sm">Actualizar Ventas</button>
+              <button id="jira-sales-toggle-form-btn" class="btn btn-primary btn-sm">+ Nueva Tarea de Ventas</button>
+            </div>
+          </div>
+
+          <div id="jira-sales-bff-notice" class="callout-gold hidden"></div>
+
+          <div id="jira-sales-create-card" class="card hidden">
+            <h3>Registrar Nueva Tarea / Oportunidad de Ventas en Jira (`CRM`)</h3>
+            <form id="jira-sales-create-form" style="display:flex;flex-direction:column;gap:0.85rem;">
+              <div class="grid-4">
+                <label class="small">Etapa Comercial *
+                  <select id="jira-sales-stage">
+                    <option value="DEAL">[DEAL] Lead / Prospección</option>
+                    <option value="BANT">[BANT] Calificación Comercial</option>
+                    <option value="PROPUESTA">[PROPUESTA] Cotización Enviada</option>
+                    <option value="NEGOCIACION">[NEGOCIACION] Revisión / Alcance</option>
+                    <option value="CIERRE">[CIERRE] Ganado / Onboarding</option>
+                  </select>
+                </label>
+                <label class="small">Unidad de Negocio *
+                  <select id="jira-sales-unit">
+                    <option value="STATSOLBI">[STATSOLBI] Datos, BI &amp; Software</option>
+                    <option value="DAGROBI">[DAGROBI] Analítica &amp; SaaS Agro</option>
+                  </select>
+                </label>
+                <label class="small">Cliente / Empresa *
+                  <input id="jira-sales-company" type="text" required placeholder="Ej. Advanced Gear S.A.S." />
+                </label>
+                <label class="small">Servicio / Producto *
+                  <select id="jira-sales-service">
+                    <option value="Ingeniería de Software (S6)">S6 · Ingeniería de Software</option>
+                    <option value="Ingeniería de Procesos BPMN 2.0 (S1)">S1 · Ingeniería de Procesos BPMN</option>
+                    <option value="Ciencia de Datos ML & Simplex (S2)">S2 · Ciencia de Datos ML &amp; Simplex</option>
+                    <option value="Analítica y BI Nacional (S3)">S3 · Analítica y BI Nacional</option>
+                    <option value="Curaduría de Datos DAMA (S4)">S4 · Curaduría DAMA-DMBOK 2</option>
+                    <option value="FinOps y Eficiencia (S5)">S5 · FinOps y Eficiencia</option>
+                    <option value="Suite Analítica DagroBI SaaS">Suite Analítica DagroBI SaaS</option>
+                    <option value="Asistente PanchaAI / DataMaster-AI">PanchaAI / DataMaster-AI</option>
+                  </select>
+                </label>
+              </div>
+              <div class="grid-3">
+                <label class="small">Valor Estimado Base (COP)
+                  <input id="jira-sales-amount" type="number" min="0" step="50000" placeholder="Ej. 4000000" />
+                </label>
+                <label class="small">Contacto / Correo del Cliente
+                  <input id="jira-sales-contact" type="text" placeholder="Ej. gerencia@cliente.com · +57 300..." />
+                </label>
+                <label class="small">Etiquetas Comerciales
+                  <input id="jira-sales-labels" type="text" value="jira-ventas,crm-lead" />
+                </label>
+              </div>
+              <textarea id="jira-sales-description" rows="3" placeholder="Necesidad del cliente, dolor identificado, fecha de seguimiento y acuerdos comerciales…"></textarea>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary btn-sm">Crear Tarea de Ventas en Jira CRM</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="jira-sales-board-container"></div>
         </section>
 
         <!-- VIEW: LINEAR CRUD -->

@@ -368,6 +368,34 @@ class PortalBffUnitTests(unittest.TestCase):
         self.assertIn("signature%3Aintegrity=", session["checkout_url"])
         self.assertNotIn("test_integrity_secret123", str(session))
 
+    def test_jira_sales_rbac_and_transitions_support_inline_state_moves(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            store = HubAuthStore(Path(tmp) / "sales_rbac.sqlite", secret_key="s" * 40)
+            store.bootstrap_admin(full_name="Admin", email="admin@statsolbi.com", password="Password123!")
+            store.create_user(full_name="Ventas DA", email="ventas@statsolbi.com", password="Password123!", role="DA")
+            da_user, _ = store.authenticate("ventas@statsolbi.com", "Password123!")
+            self.assertTrue(da_user.has_permission("jira:read"))
+            self.assertTrue(da_user.has_permission("jira:write"))
+
+        adapter = JiraCloudAdapter(
+            base_url="https://dagrobi.atlassian.net",
+            user_email="test@statsolbi.com",
+            api_token="tok",
+            project_key="CRM",
+            issue_type="Tarea",
+            engineering_project_key="DAG",
+        )
+        adapter._request = MagicMock(
+            side_effect=[
+                {"transitions": [{"id": "21", "name": "En curso", "to": {"name": "En curso"}}]},
+                {},
+            ]
+        )
+        transitions = adapter.get_transitions("CRM-4")
+        self.assertEqual(transitions, [{"id": "21", "name": "En curso", "to_status": "En curso"}])
+        moved = adapter.transition_issue("CRM-4", "21")
+        self.assertEqual(moved["status"], "transitioned")
+
 
 if __name__ == "__main__":
     unittest.main()
