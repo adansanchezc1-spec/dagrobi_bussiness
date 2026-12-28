@@ -8,8 +8,14 @@ import { AuthService } from "../application/authService.js";
 import { formatCOP, fromCents } from "../domain/money.js";
 import { computeDianNitDv } from "../domain/nitValidator.js";
 import { priceInvoiceItems } from "../domain/pricingEngine.js";
-import { DAGROBI_COMPANY_INFO, DAGROBI_SERVICES, findServiceByCode } from "../domain/serviceCatalog.js";
+import { computeMaintenanceCostSummary } from "../domain/maintenanceCostEngine.js";
+import { DAGROBI_COMPANY_INFO, DAGROBI_SERVICES, WOMPI_PAYMENT_INFO, findServiceByCode } from "../domain/serviceCatalog.js";
 import { resolveTaxStrategy } from "../domain/taxEngine.js";
+import {
+  buildWompiInvoiceReference,
+  buildWompiWebCheckoutUrl,
+  computeWompiIntegritySignature,
+} from "../domain/wompiCheckout.js";
 import { buildCsvContent, triggerDownload } from "../infrastructure/csvExporter.js";
 import { SqliteStore } from "../infrastructure/sqliteStore.js";
 import { SupabaseAdapter } from "../infrastructure/supabaseAdapter.js";
@@ -115,9 +121,25 @@ function refreshServicePicker() {
   const svcPicker = document.getElementById("inv-service-picker");
   svcPicker.innerHTML = services
     .map(
-      (s) => `<option value="${esc(s.code)}">${esc(s.code)} · ${esc(s.name)} (${formatCOP(s.priceCop * 100)})</option>`
+      (s) =>
+        `<option value="${esc(s.code)}">${esc(s.code)} · ${esc(s.name)} [${s.billingType === "MONTHLY" ? "Mensual" : "Pago Único"}] (${formatCOP(s.priceCop * 100)})</option>`
     )
     .join("");
+
+  const btnGrid = document.getElementById("inv-service-buttons");
+  if (btnGrid) {
+    btnGrid.innerHTML = services
+      .map((s) => {
+        const isMonthly = s.billingType === "MONTHLY";
+        const shortLabel = s.name.replace(/^\[(DAGROBI|STATSFIRMCO|STATSOLBI)\]\s*/i, "").slice(0, 36);
+        return `<button type="button" class="svc-quick-btn" data-quick-service="${esc(s.code)}" title="${esc(s.name)}">
+          <span>+ ${esc(s.code)}</span>
+          <span>${esc(shortLabel)}</span>
+          <span class="tag-period ${isMonthly ? "monthly" : ""}">${isMonthly ? "Mensual" : "Pago Único"}</span>
+        </button>`;
+      })
+      .join("");
+  }
 }
 
 function populateStaticPickers() {
@@ -149,6 +171,7 @@ function switchView(viewName) {
 function renderCurrentView() {
   if (state.activeView === "dashboard") renderDashboard();
   else if (state.activeView === "invoicing") renderInvoicing();
+  else if (state.activeView === "maintenance") renderMaintenanceCosts();
   else if (state.activeView === "parties") renderParties();
   else if (state.activeView === "expenses") renderExpenses();
   else if (state.activeView === "journal") renderJournal();
@@ -190,10 +213,19 @@ function renderDashboard() {
     : `<p class="muted">Aún no hay facturas emitidas. Usa <strong>+ Nueva Factura</strong> o carga el escenario demo.</p>`;
 
   const tb = facade.getTrialBalance();
+  const ivaStatus = kpis.ivaThresholdStatus;
+  const ivaPillClass =
+    ivaStatus.alertLevel === "EXCEEDED_IVA_ACTIVE"
+      ? "pill-danger"
+      : ivaStatus.alertLevel === "CRITICAL_95" || ivaStatus.alertLevel === "WARNING_80"
+        ? "pill-warn"
+        : "pill-ok";
   document.getElementById("dash-integrity-panel").innerHTML = `
     <div class="stack">
       <div><strong>Partida Doble Libro Diario:</strong> <span class="pill ${tb.isBalanced ? "pill-ok" : "pill-danger"}">${tb.isBalanced ? "CUADRADO (ΣD = ΣC)" : "DESCUADRADO"}</span></div>
       <div><strong>Ecuación Patrimonial (A = P + Pat):</strong> <span class="pill ${kpis.equationBalanced ? "pill-ok" : "pill-danger"}">${kpis.equationBalanced ? "VERIFICADA" : "REVISAR"}</span></div>
+      <div><strong>Régimen IVA (${esc(ivaStatus.fiscalYear)}):</strong> <span class="pill ${ivaPillClass}">${esc(ivaStatus.regimeLabel)}</span></div>
+      <div class="small muted">Beneficio anual sin impuestos: <strong>${esc(formatCOP(ivaStatus.annualNetProfitWithoutTaxCents))}</strong> / ${esc(formatCOP(ivaStatus.thresholdCents))} (${ivaStatus.usagePercent}%) · Restante antes de IVA: <strong>${esc(formatCOP(ivaStatus.remainingBeforeIvaCents))}</strong></div>
       <div><strong>Total Facturas Registradas:</strong> ${kpis.invoicesCount}</div>
       <div><strong>Persistencia Activa:</strong> SQLite 3 WASM + IndexedDB (${supabase.config.enabled ? "Cloud Supabase configurado" : "Local-First"})</div>
     </div>`;
@@ -242,8 +274,25 @@ function renderInvoiceDraft() {
 
 function updateInvoiceLiveSummary() {
   const box = document.getElementById("inv-live-summary");
+  const banner = document.getElementById("inv-iva-threshold-banner");
+  const ivaStatus = facade.getAnnualIvaThresholdStatus();
+  const ivaSelect = document.getElementById("inv-iva-rate");
+  if (ivaSelect) {
+    if (!ivaStatus.isIvaResponsible) {
+      ivaSelect.value = "0";
+      ivaSelect.disabled = true;
+    } else {
+      ivaSelect.disabled = false;
+    }
+  }
+  if (banner) {
+    banner.innerHTML = ivaStatus.isIvaResponsible
+      ? `<strong>Umbral anual de $54M superado (${esc(formatCOP(ivaStatus.annualNetProfitWithoutTaxCents))}):</strong> Responsabilidad de IVA habilitada (19%).`
+      : `<strong>No Responsable de IVA (0%):</strong> Beneficio anual sin impuestos acumulado ${esc(formatCOP(ivaStatus.annualNetProfitWithoutTaxCents))} de ${esc(formatCOP(ivaStatus.thresholdCents))} (${ivaStatus.usagePercent}%). El IVA solo aplica al superar $54.000.000 COP anuales.`;
+  }
+
   if (!state.invoiceDraftItems.length) {
-    box.innerHTML = `<span class="muted">Agrega al menos un servicio DagroBI para calcular impuestos y rebajas.</span>`;
+    box.innerHTML = `<span class="muted">Agrega al menos un servicio StatsolBI o DagroBI para calcular retenciones (10% + 1%) y rebajas.</span>`;
     return;
   }
   try {
@@ -251,21 +300,28 @@ function updateInvoiceLiveSummary() {
     const customerSelect = document.getElementById("inv-customer");
     const selectedCustomer = facade.listThirdParties("CLIENTE").find((c) => String(c.id) === customerSelect.value);
     const pricing = priceInvoiceItems(state.invoiceDraftItems, autoBundle);
-    const strategy = resolveTaxStrategy(selectedCustomer?.tax_regime || "RESPONSABLE_IVA");
+    const strategy = resolveTaxStrategy(selectedCustomer?.tax_regime || "NO_RESPONSABLE_IVA", {
+      isIvaResponsible: ivaStatus.isIvaResponsible,
+    });
     const tax = strategy.calculate({
       subtotalCents: pricing.subtotalCents,
-      ivaRate: Number(document.getElementById("inv-iva-rate").value),
+      ivaRate: ivaStatus.isIvaResponsible ? Number(document.getElementById("inv-iva-rate").value) : 0,
       retefuenteRate: Number(document.getElementById("inv-retefuente-rate").value),
       reteicaRate: Number(document.getElementById("inv-reteica-rate").value),
     });
 
     box.innerHTML = `
-      <div><div class="small muted">Bruto</div><strong>${esc(formatCOP(pricing.grossCents))}</strong></div>
+      <div><div class="small muted">Bruto Servicios</div><strong>${esc(formatCOP(pricing.grossCents))}</strong></div>
       <div><div class="small muted">Rebaja Bundle (${Math.round(pricing.bundleDiscountRate * 100)}%)</div><strong>-${esc(formatCOP(pricing.discountCents))}</strong></div>
-      <div><div class="small muted">Subtotal Neto</div><strong>${esc(formatCOP(tax.subtotalCents))}</strong></div>
+      <div><div class="small muted">Valor Servicios</div><strong>${esc(formatCOP(tax.subtotalCents))}</strong></div>
+      <div><div class="small muted">ReteFuente (${Math.round(tax.retefuenteRate * 100)}%)</div><strong>+${esc(formatCOP(tax.retefuenteCents))}</strong></div>
+      <div><div class="small muted">ReteICA (${(Number(tax.reteicaRate) * 100).toFixed(1).replace(/\.0$/, "")}%)</div><strong>+${esc(formatCOP(tax.reteicaCents))}</strong></div>
       <div><div class="small muted">IVA (${Math.round(tax.ivaRate * 100)}%)</div><strong>+${esc(formatCOP(tax.ivaCents))}</strong></div>
-      <div><div class="small muted">Retenciones</div><strong>-${esc(formatCOP(tax.retefuenteCents + tax.reteicaCents))}</strong></div>
-      <div><div class="small muted">Total Neto a Cobrar</div><strong style="font-size:1.1rem;color:var(--emerald-dark)">${esc(formatCOP(tax.totalReceivableCents))}</strong></div>
+      <div><div class="small muted">Total Factura a Cobrar</div><strong style="font-size:1.1rem;color:var(--emerald-dark)">${esc(formatCOP(tax.totalReceivableCents))}</strong></div>
+      <div style="grid-column:1 / -1;border-top:1px dashed var(--border);padding-top:0.45rem;margin-top:0.2rem;">
+        <span class="small muted"><strong>Control Interno (NO va en la factura):</strong> Lo que nos queda sin impuestos:</span>
+        <strong style="margin-left:0.35rem;color:#1C1F26;">${esc(formatCOP(tax.internalNetRetainedCents))}</strong>
+      </div>
     `;
   } catch (err) {
     box.innerHTML = `<span style="color:var(--danger)">${esc(err.message)}</span>`;
@@ -293,25 +349,28 @@ function renderInvoicing() {
 
   container.innerHTML = `<div class="table-wrap"><table class="data-table">
     <thead><tr>
-      <th>Factura</th><th>Fecha</th><th>Cliente</th><th>Estado</th>
-      <th class="text-right">Subtotal</th><th class="text-right">IVA</th>
-      <th class="text-right">Neto Cobrar</th><th class="text-right">Saldo</th><th>Acciones</th>
+      <th>Código / N°</th><th>Fecha</th><th>Cliente</th><th>Estado / Compuerta</th>
+      <th class="text-right">Neto Cobrar</th><th class="text-right">Abonado</th>
+      <th class="text-right">Saldo</th><th>Acciones</th>
     </tr></thead>
     <tbody>${invoices
       .map((inv) => {
-        const pending = Number(inv.total_receivable_cents) - Number(inv.paid_cents);
+        const gate = facade.getInvoiceGateStatus(inv);
+        const pending = gate.balanceDueCents;
+        const codeText = inv.accounting_code ? `${inv.accounting_code} · ${inv.invoice_number}` : inv.invoice_number;
         return `<tr>
-          <td><strong>${esc(inv.invoice_number)}</strong></td>
+          <td><strong>${esc(codeText)}</strong></td>
           <td>${esc(inv.issue_date)}</td>
           <td>${esc(inv.customer_name)}</td>
-          <td><span class="pill ${statusPill(inv.status)}">${esc(inv.status)}</span></td>
-          <td class="text-right">${esc(formatCOP(inv.subtotal_cents))}</td>
-          <td class="text-right">${esc(formatCOP(inv.iva_cents))}</td>
+          <td><span class="pill ${gate.officialEmitted ? "pill-ok" : gate.isPaidInFull ? "pill-emerald" : statusPill(inv.status)}">${esc(gate.label)}</span></td>
           <td class="text-right"><strong>${esc(formatCOP(inv.total_receivable_cents))}</strong></td>
-          <td class="text-right">${esc(formatCOP(inv.status === "ANULADA" ? 0 : pending))}</td>
+          <td class="text-right">${esc(formatCOP(inv.paid_cents))} (${gate.paidPercent}%)</td>
+          <td class="text-right">${esc(formatCOP(pending))}</td>
           <td class="inline-controls">
             <button class="btn btn-outline btn-sm" data-view-invoice="${inv.id}">Ver/PDF</button>
-            ${pending > 0 && inv.status !== "ANULADA" && auth.can("record_payment") ? `<button class="btn btn-primary btn-sm" data-pay-invoice="${inv.id}">Cobrar</button>` : ""}
+            ${pending > 0 && inv.status !== "ANULADA" ? `<button class="btn btn-primary btn-sm" data-wompi-invoice="${inv.id}" title="Abrir Wompi con el valor exacto pendiente">💳 Pagar ${esc(formatCOP(pending))} Wompi</button>` : ""}
+            ${pending > 0 && inv.status !== "ANULADA" && auth.can("record_payment") ? `<button class="btn btn-secondary btn-sm" data-pay-invoice="${inv.id}">+ Abono / Cobrar</button>` : ""}
+            ${gate.canEmitOfficial && auth.can("create_invoice") ? `<button class="btn btn-primary btn-sm" data-emit-official="${inv.id}">✅ Emitir Oficial</button>` : ""}
             ${inv.status === "EMITIDA" && Number(inv.paid_cents) === 0 && auth.can("void_invoice") ? `<button class="btn btn-danger btn-sm" data-void-invoice="${inv.id}">Anular</button>` : ""}
           </td>
         </tr>`;
@@ -323,18 +382,25 @@ function openInvoicePrintModal(invoiceId) {
   const details = facade.getInvoiceDetails(invoiceId);
   if (!details) return;
   const { invoice, items, payments } = details;
+  const gate = facade.getInvoiceGateStatus(invoice);
+  const docHeader = gate.officialEmitted
+    ? `FACTURA OFICIAL DE VENTA ${invoice.invoice_number}`
+    : `PRE-FACTURA / CUENTA DE COBRO ${invoice.accounting_code || invoice.invoice_number}`;
   const html = `
     <div class="invoice-sheet">
-      <div class="flex-between">
-        <div>
-          <h2 style="margin:0;color:var(--emerald-dark)">${esc(DAGROBI_COMPANY_INFO.brandName)}</h2>
-          <div class="small muted">NIT ${esc(DAGROBI_COMPANY_INFO.nit)} · ${esc(DAGROBI_COMPANY_INFO.regime)}</div>
-          <div class="small muted">${esc(DAGROBI_COMPANY_INFO.city)} · ${esc(DAGROBI_COMPANY_INFO.email)} · ${esc(DAGROBI_COMPANY_INFO.website)}</div>
+      <div class="flex-between" style="align-items:center;gap:1rem;">
+        <div style="display:flex;align-items:center;gap:0.85rem;">
+          <img src="${esc(DAGROBI_COMPANY_INFO.logoAsset)}" alt="Logo DagroBI" style="height:56px;object-fit:contain;" />
+          <div>
+            <h2 style="margin:0;color:var(--emerald-dark)">${esc(DAGROBI_COMPANY_INFO.brandName)}</h2>
+            <div class="small muted">NIT ${esc(DAGROBI_COMPANY_INFO.nit)} · ${esc(DAGROBI_COMPANY_INFO.regime)}</div>
+            <div class="small muted">${esc(DAGROBI_COMPANY_INFO.city)} · ${esc(DAGROBI_COMPANY_INFO.email)}</div>
+          </div>
         </div>
         <div class="text-right">
-          <div class="pill ${statusPill(invoice.status)}">${esc(invoice.status)}</div>
-          <h3 style="margin:0.3rem 0">FACTURA DE VENTA ${esc(invoice.invoice_number)}</h3>
-          <div class="small">Emisión: ${esc(invoice.issue_date)} · Vence: ${esc(invoice.due_date)}</div>
+          <div class="pill ${gate.officialEmitted ? "pill-ok" : "pill-warn"}">${esc(gate.label)}</div>
+          <h3 style="margin:0.3rem 0">${esc(docHeader)}</h3>
+          <div class="small">Código Contable: <code>${esc(invoice.accounting_code || invoice.invoice_number)}</code> · Emisión: ${esc(invoice.issue_date)} · Vence: ${esc(invoice.due_date)}</div>
         </div>
       </div>
       <hr />
@@ -358,19 +424,86 @@ function openInvoicePrintModal(invoiceId) {
           .join("")}</tbody>
       </table>
       <div class="mt-1 text-right">
-        <div>Subtotal: <strong>${esc(formatCOP(invoice.subtotal_cents))}</strong></div>
-        <div>IVA (${Math.round(invoice.iva_rate * 100)}%): <strong>${esc(formatCOP(invoice.iva_cents))}</strong></div>
-        <div>ReteFuente: <strong>-${esc(formatCOP(invoice.retefuente_cents))}</strong> · ReteICA: <strong>-${esc(formatCOP(invoice.reteica_cents))}</strong></div>
-        <h3 style="margin:0.5rem 0;color:var(--emerald-dark)">Total Neto a Pagar: ${esc(formatCOP(invoice.total_receivable_cents))}</h3>
-        <div class="small muted">Pagado: ${esc(formatCOP(invoice.paid_cents))} · Saldo pendiente: ${esc(formatCOP(Math.max(0, invoice.total_receivable_cents - invoice.paid_cents)))}</div>
+        <div>Subtotal Servicios: <strong>${esc(formatCOP(invoice.subtotal_cents))}</strong></div>
+        <div>Retención en la Fuente (${Math.round(invoice.retefuente_rate * 100)}%): <strong>+${esc(formatCOP(invoice.retefuente_cents))}</strong> · ReteICA (${(Number(invoice.reteica_rate) * 100).toFixed(1).replace(/\.0$/, "")}%): <strong>+${esc(formatCOP(invoice.reteica_cents))}</strong></div>
+        ${Number(invoice.iva_cents) > 0
+          ? `<div>IVA (${Math.round(invoice.iva_rate * 100)}%): <strong>+${esc(formatCOP(invoice.iva_cents))}</strong></div>`
+          : `<div class="small muted">No Responsable de IVA (Art. 437 Par. 3 E.T. · Tarifa IVA: 0%)</div>`}
+        <h3 style="margin:0.5rem 0;color:var(--emerald-dark)">Total a Pagar: ${esc(formatCOP(invoice.total_receivable_cents))}</h3>
+        <div class="small muted">Abonado: ${esc(formatCOP(invoice.paid_cents))} (${gate.paidPercent}%) · Saldo pendiente: <strong>${esc(formatCOP(gate.balanceDueCents))}</strong></div>
+      </div>
+      <div class="wompi-payment-box">
+        <div style="flex:1;">
+          <strong style="color:var(--emerald-dark)">Pago en línea por ${esc(WOMPI_PAYMENT_INFO.provider)} (${esc(WOMPI_PAYMENT_INFO.methodsLabel)})</strong>
+          ${gate.balanceDueCents > 0 && invoice.status !== "ANULADA"
+            ? `<div class="small muted" style="margin:0.3rem 0 0.55rem;">Wompi se abrirá con el <strong>valor exacto a pagar (${esc(formatCOP(gate.balanceDueCents))})</strong> firmado con SHA-256 (sin tener que digitar el monto manualmente). Si deseas generar el cobro por un abono parcial exacto, ajusta el valor antes de abrir Wompi:</div>
+               <div class="inline-controls no-print" style="flex-wrap:wrap;gap:0.45rem;margin-bottom:0.45rem;">
+                 <label class="small" style="display:flex;align-items:center;gap:0.35rem;margin:0;">
+                   Monto exacto (COP):
+                   <input type="number" id="modal-wompi-exact-cop" min="1000" max="${fromCents(gate.balanceDueCents)}" step="1" value="${fromCents(gate.balanceDueCents)}" style="width:145px;font-weight:700;" />
+                 </label>
+                 <button type="button" class="btn btn-primary btn-sm" id="modal-wompi-pay-exact-btn">💳 Pagar Valor Exacto en Wompi ↗</button>
+                 <button type="button" class="btn btn-secondary btn-sm" id="modal-wompi-widget-btn">Abrir Widget aquí</button>
+                 <button type="button" class="btn btn-outline btn-sm" id="modal-wompi-copy-btn">Copiar Link Exacto</button>
+               </div>
+               <div id="modal-wompi-signed-url-box" class="small muted" style="word-break:break-all;"></div>`
+            : `<div class="small muted" style="margin:0.3rem 0;">Esta factura no tiene saldo pendiente por pagar.</div>`}
+        </div>
+        <img src="${esc(WOMPI_PAYMENT_INFO.qrAsset)}" alt="Código QR Pago Wompi" />
       </div>
       ${invoice.notes ? `<p class="small muted mt-1"><strong>Notas:</strong> ${esc(invoice.notes)}</p>` : ""}
-      ${payments.length ? `<hr /><h4>Recaudos Aplicados</h4><ul class="small">${payments.map((p) => `<li>${esc(p.payment_date)} · ${esc(formatCOP(p.amount_cents))} · ${esc(p.method)} (${esc(p.reference || "Sin ref.")})</li>`).join("")}</ul>` : ""}
+      ${payments.length ? `<hr /><h4>Abonos y Recaudos Aplicados</h4><ul class="small">${payments.map((p) => `<li>${esc(p.payment_date)} · ${esc(formatCOP(p.amount_cents))} · ${esc(p.method)} (${esc(p.reference || "Sin ref.")})</li>`).join("")}</ul>` : ""}
     </div>
-    <div class="flex-end mt-1 no-print">
-      <button class="btn btn-primary" onclick="window.print()">Imprimir / Guardar PDF</button>
+    <div class="flex-end mt-1 no-print" style="gap:0.5rem;">
+      ${gate.canEmitOfficial && auth.can("create_invoice") ? `<button class="btn btn-primary" id="modal-emit-official-btn">✅ Verificar 100% y Emitir Factura Oficial</button>` : ""}
+      <button class="btn btn-outline" onclick="window.print()">Imprimir / Guardar PDF</button>
     </div>`;
-  showModal(`Factura ${invoice.invoice_number}`, html);
+  showModal(docHeader, html);
+
+  const readModalExactCents = () => {
+    const input = document.getElementById("modal-wompi-exact-cop");
+    const rawCop = input ? Number(input.value) : fromCents(gate.balanceDueCents);
+    const cents = Math.round(rawCop * 100);
+    if (!Number.isInteger(cents) || cents <= 0 || cents > gate.balanceDueCents) {
+      throw new Error(`El monto a pagar debe estar entre $1.000 y el saldo pendiente (${formatCOP(gate.balanceDueCents)}).`);
+    }
+    return cents;
+  };
+
+  document.getElementById("modal-wompi-pay-exact-btn")?.addEventListener("click", async () => {
+    try {
+      await launchExactWompiPayment(invoiceId, { mode: "tab", customAmountCents: readModalExactCents() });
+    } catch (err) {
+      toast(err.message, true);
+    }
+  });
+  document.getElementById("modal-wompi-widget-btn")?.addEventListener("click", async () => {
+    try {
+      await launchExactWompiPayment(invoiceId, { mode: "widget", customAmountCents: readModalExactCents() });
+    } catch (err) {
+      toast(err.message, true);
+    }
+  });
+  document.getElementById("modal-wompi-copy-btn")?.addEventListener("click", async () => {
+    try {
+      await launchExactWompiPayment(invoiceId, { mode: "copy", customAmountCents: readModalExactCents() });
+    } catch (err) {
+      toast(err.message, true);
+    }
+  });
+  const emitBtn = document.getElementById("modal-emit-official-btn");
+  if (emitBtn) {
+    emitBtn.addEventListener("click", async () => {
+      try {
+        await facade.emitOfficialInvoice(invoiceId);
+        toast(`Factura Oficial ${invoice.invoice_number} emitida tras verificación del 100% pagado.`);
+        closeModal();
+        renderInvoicing();
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+  }
 }
 
 function openPaymentModal(invoiceId) {
@@ -380,18 +513,19 @@ function openPaymentModal(invoiceId) {
   const pendingCop = fromCents(Number(invoice.total_receivable_cents) - Number(invoice.paid_cents));
   const html = `
     <form id="modal-payment-form" class="stack">
-      <p>Factura <strong>${esc(invoice.invoice_number)}</strong> — Saldo pendiente: <strong>${esc(formatCOP(invoice.total_receivable_cents - invoice.paid_cents))}</strong></p>
+      <p>Código <strong>${esc(invoice.accounting_code || invoice.invoice_number)}</strong> — Saldo pendiente: <strong>${esc(formatCOP(invoice.total_receivable_cents - invoice.paid_cents))}</strong></p>
+      <p class="small muted">Puedes ingresar un <strong>abono parcial</strong> o el <strong>pago total</strong>. Al quedar saldo en $0 se desbloquea la emisión de la Factura Oficial.</p>
       <div class="grid-2">
-        <label>Fecha de Recaudo <input type="date" id="pay-date" value="${todayISO(0)}" required /></label>
-        <label>Valor Recibido (COP) <input type="number" id="pay-amount" value="${pendingCop}" min="1" max="${pendingCop}" step="any" required /></label>
+        <label>Fecha de Abono / Recaudo <input type="date" id="pay-date" value="${todayISO(0)}" required /></label>
+        <label>Valor Abono o Pago Total (COP) <input type="number" id="pay-amount" value="${pendingCop}" min="1" max="${pendingCop}" step="any" required /></label>
       </div>
       <div class="grid-2">
         <label>Medio de Pago
           <select id="pay-method">
+            <option value="Wompi (PSE / Tarjeta / Nequi)">Wompi (PSE / Tarjeta / Nequi)</option>
             <option value="Transferencia Bancaria PSE">Transferencia Bancaria PSE</option>
             <option value="Consignación Bancolombia">Consignación Bancaria</option>
             <option value="Efectivo / Caja">Efectivo / Caja</option>
-            <option value="Tarjeta / Pasarela">Tarjeta / Pasarela</option>
           </select>
         </label>
         <label>Cuenta Tesorería PUC
@@ -401,10 +535,10 @@ function openPaymentModal(invoiceId) {
           </select>
         </label>
       </div>
-      <label>Referencia / Comprobante <input type="text" id="pay-ref" placeholder="TRX-009281" /></label>
-      <button type="submit" class="btn btn-primary">Registrar Recaudo y Contabilizar</button>
+      <label>Referencia Wompi / Comprobante <input type="text" id="pay-ref" placeholder="WMP-TRX-009281" /></label>
+      <button type="submit" class="btn btn-primary">Registrar Abono / Pago y Contabilizar</button>
     </form>`;
-  showModal(`Registrar Recaudo — ${invoice.invoice_number}`, html);
+  showModal(`Registrar Abono o Pago — ${invoice.accounting_code || invoice.invoice_number}`, html);
 
   document.getElementById("modal-payment-form").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -608,6 +742,8 @@ function renderAdmin() {
   document.getElementById("audit-log-container").innerHTML = `<div class="table-wrap"><table class="data-table">
     <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>Detalle</th></tr></thead>
     <tbody>${logs.map((l) => `<tr><td class="small">${esc(l.created_at.slice(0, 19).replace("T", " "))}</td><td>${esc(l.user_email)}</td><td><code>${esc(l.action)}</code></td><td>${esc(l.entity)} #${esc(l.entity_ref)}</td><td class="small">${esc(l.details)}</td></tr>`).join("")}</tbody></table></div>`;
+
+  refreshWompiAdminStatus();
 }
 
 // -------------------- EVENT BINDING --------------------
@@ -740,8 +876,8 @@ function bindGlobalEvents() {
     }
   });
 
-  ["inv-customer", "inv-auto-bundle", "inv-iva-rate", "inv-retefuente-rate", "inv-reteica-rate"].forEach((id) => {
-    document.getElementById(id).addEventListener("change", updateInvoiceLiveSummary);
+  ["inv-customer", "inv-auto-bundle", "inv-add-retention-11", "inv-iva-rate", "inv-retefuente-rate", "inv-reteica-rate"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("change", updateInvoiceLiveSummary);
   });
 
   document.getElementById("invoice-form").addEventListener("submit", async (e) => {
@@ -753,15 +889,25 @@ function bindGlobalEvents() {
         dueDate: document.getElementById("inv-due-date").value,
         items: state.invoiceDraftItems,
         autoBundleDiscount: document.getElementById("inv-auto-bundle").checked,
+        addRetentionSurcharge: document.getElementById("inv-add-retention-11")?.checked ?? true,
+        retentionSurchargeRate: 0.11,
         ivaRate: Number(document.getElementById("inv-iva-rate").value),
         retefuenteRate: Number(document.getElementById("inv-retefuente-rate").value),
         reteicaRate: Number(document.getElementById("inv-reteica-rate").value),
         notes: document.getElementById("inv-notes").value,
       });
-      toast(`Factura ${res.invoiceNumber} emitida y contabilizada (${res.entryNumber}).`);
+      toast(`Pre-Factura ${res.accountingCode} (${res.invoiceNumber}) creada y contabilizada (${res.entryNumber}). Registra abonos o pago total para emitir la Factura Oficial.`);
       renderInvoicing();
     } catch (err) {
       toast(err.message, true);
+    }
+  });
+
+  document.getElementById("inv-service-buttons")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-quick-service]");
+    if (btn) {
+      addServiceToDraft(btn.dataset.quickService);
+      toast(`Servicio ${btn.dataset.quickService} agregado a la pre-factura.`);
     }
   });
 
@@ -769,8 +915,23 @@ function bindGlobalEvents() {
     const viewBtn = e.target.closest("[data-view-invoice]");
     if (viewBtn) return openInvoicePrintModal(viewBtn.dataset.viewInvoice);
 
+    const wompiBtn = e.target.closest("[data-wompi-invoice]");
+    if (wompiBtn) return launchExactWompiPayment(wompiBtn.dataset.wompiInvoice, { mode: "tab" });
+
     const payBtn = e.target.closest("[data-pay-invoice]");
     if (payBtn) return openPaymentModal(payBtn.dataset.payInvoice);
+
+    const emitBtn = e.target.closest("[data-emit-official]");
+    if (emitBtn) {
+      try {
+        const res = await facade.emitOfficialInvoice(emitBtn.dataset.emitOfficial);
+        toast(`✅ Factura Oficial ${res.invoiceNumber} (${res.accountingCode}) emitida tras verificar el 100% pagado.`);
+        renderInvoicing();
+      } catch (err) {
+        toast(err.message, true);
+      }
+      return;
+    }
 
     const voidBtn = e.target.closest("[data-void-invoice]");
     if (voidBtn) {
@@ -779,6 +940,96 @@ function bindGlobalEvents() {
         const res = await facade.voidInvoice(voidBtn.dataset.voidInvoice);
         toast(`Factura anulada con contra-asiento ${res.entryNumber}.`);
         renderInvoicing();
+      } catch (err) {
+        toast(err.message, true);
+      }
+    }
+  });
+
+  // Deployed App Maintenance Costs Form & Table
+  const maintInputs = ["maint-app-name", "maint-unit", "maint-period", "maint-cloud", "maint-domain", "maint-apis", "maint-support", "maint-licenses", "maint-other", "maint-fee"];
+  maintInputs.forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", updateMaintenanceLiveSummary);
+  });
+
+  document.getElementById("maint-reset-btn")?.addEventListener("click", resetMaintenanceForm);
+
+  document.getElementById("maintenance-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const editId = document.getElementById("maint-id").value;
+      await facade.saveAppMaintenanceCost({
+        id: editId ? Number(editId) : null,
+        appName: document.getElementById("maint-app-name").value,
+        unit: document.getElementById("maint-unit").value,
+        clientName: document.getElementById("maint-client").value,
+        period: document.getElementById("maint-period").value,
+        cloudCop: document.getElementById("maint-cloud").value,
+        domainSslCop: document.getElementById("maint-domain").value,
+        apisLlmCop: document.getElementById("maint-apis").value,
+        supportHoursCop: document.getElementById("maint-support").value,
+        thirdPartyLicensesCop: document.getElementById("maint-licenses").value,
+        otherCop: document.getElementById("maint-other").value,
+        clientFeeCop: document.getElementById("maint-fee").value,
+        notes: document.getElementById("maint-notes").value,
+      });
+      toast(editId ? "Costo de mantenimiento actualizado." : "Costo de mantenimiento guardado en SQLite.");
+      resetMaintenanceForm();
+      renderMaintenanceCosts();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  });
+
+  document.getElementById("maintenance-table-container")?.addEventListener("click", async (e) => {
+    const editBtn = e.target.closest("[data-edit-maint]");
+    if (editBtn) {
+      const row = facade.listAppMaintenanceCosts().find((r) => String(r.id) === editBtn.dataset.editMaint);
+      if (!row) return;
+      document.getElementById("maint-id").value = row.id;
+      document.getElementById("maint-form-title").textContent = `Editando Costo #${row.id}: ${row.app_name}`;
+      document.getElementById("maint-app-name").value = row.app_name;
+      document.getElementById("maint-unit").value = row.unit;
+      document.getElementById("maint-client").value = row.client_name || "";
+      document.getElementById("maint-period").value = row.period;
+      document.getElementById("maint-cloud").value = fromCents(row.cloud_cents);
+      document.getElementById("maint-domain").value = fromCents(row.domain_ssl_cents);
+      document.getElementById("maint-apis").value = fromCents(row.apis_llm_cents);
+      document.getElementById("maint-support").value = fromCents(row.support_hours_cents);
+      document.getElementById("maint-licenses").value = fromCents(row.third_party_licenses_cents);
+      document.getElementById("maint-other").value = fromCents(row.other_cents);
+      document.getElementById("maint-fee").value = fromCents(row.client_fee_cents);
+      document.getElementById("maint-notes").value = row.notes || "";
+      updateMaintenanceLiveSummary();
+      return;
+    }
+
+    const billBtn = e.target.closest("[data-bill-maint]");
+    if (billBtn) {
+      const row = facade.listAppMaintenanceCosts().find((r) => String(r.id) === billBtn.dataset.billMaint);
+      if (!row) return;
+      const isStatsol = row.unit === "STATSOLBI" || row.unit === "STATSFIRMCO";
+      const prefix = isStatsol ? "[STATSOLBI]" : "[DAGROBI]";
+      state.invoiceDraftItems.push({
+        serviceCode: `${isStatsol ? "SB" : "DG"}-MANT-${row.id}`,
+        family: "MAINT",
+        description: `${prefix} Mantenimiento Mensual App: ${row.app_name} (${row.period})`,
+        quantity: 1,
+        unitPriceCop: fromCents(row.client_fee_cents || row.total_cost_cents),
+        pucRevenueCode: "415505",
+        bundleEligible: false,
+      });
+      switchView("invoicing");
+      toast(`Mantenimiento mensual de "${row.app_name}" agregado a Facturación.`);
+      return;
+    }
+
+    const delBtn = e.target.closest("[data-del-maint]");
+    if (delBtn && confirm("¿Eliminar este registro de costos de mantenimiento?")) {
+      try {
+        await facade.deleteAppMaintenanceCost(delBtn.dataset.delMaint);
+        toast("Registro de mantenimiento eliminado.");
+        renderMaintenanceCosts();
       } catch (err) {
         toast(err.message, true);
       }
@@ -930,6 +1181,22 @@ function bindGlobalEvents() {
     }
   });
 
+  document.getElementById("wompi-config-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await saveWompiCredentials({
+        publicKey: document.getElementById("wompi-pub-key").value,
+        integritySecret: document.getElementById("wompi-integrity-secret").value,
+        redirectUrl: document.getElementById("wompi-redirect-url").value,
+      });
+      document.getElementById("wompi-integrity-secret").value = "";
+      await refreshWompiAdminStatus();
+      toast("Credenciales de Wompi Colombia guardadas para pagos con monto exacto.");
+    } catch (err) {
+      toast(err.message, true);
+    }
+  });
+
   // CSV Exports (OWASP Anti-CSV Injection)
   document.getElementById("export-invoices-csv").addEventListener("click", () => {
     const rows = facade.listInvoices().map((i) => [
@@ -973,8 +1240,9 @@ function bindGlobalEvents() {
     }
     switchView("invoicing");
     const brandSel = document.getElementById("inv-brand-filter");
-    if (brandSel && (msg.unit === "DAGROBI" || msg.unit === "STATSFIRMCO")) {
-      brandSel.value = msg.unit;
+    const normalizedUnit = msg.unit === "STATSFIRMCO" ? "STATSOLBI" : msg.unit;
+    if (brandSel && (normalizedUnit === "DAGROBI" || normalizedUnit === "STATSOLBI")) {
+      brandSel.value = normalizedUnit;
       refreshServicePicker();
     }
     const notesEl = document.getElementById("inv-notes");
@@ -983,6 +1251,367 @@ function bindGlobalEvents() {
     }
     toast(`Deal #${msg.dealNumber} precargado en Facturación ([${msg.unit}]).`);
   });
+}
+
+// -------------------- DEPLOYED APP MAINTENANCE COSTS --------------------
+function resetMaintenanceForm() {
+  const form = document.getElementById("maintenance-form");
+  if (!form) return;
+  form.reset();
+  document.getElementById("maint-id").value = "";
+  document.getElementById("maint-form-title").textContent = "Registrar / Editar Costo de Mantenimiento de App";
+  document.getElementById("maint-period").value = todayISO(0).slice(0, 7);
+  updateMaintenanceLiveSummary();
+}
+
+function updateMaintenanceLiveSummary() {
+  const box = document.getElementById("maint-live-summary");
+  if (!box) return;
+  try {
+    const appName = document.getElementById("maint-app-name").value.trim() || "App en edición";
+    const summary = computeMaintenanceCostSummary({
+      appName,
+      unit: document.getElementById("maint-unit").value,
+      period: document.getElementById("maint-period").value,
+      cloudCop: document.getElementById("maint-cloud").value,
+      domainSslCop: document.getElementById("maint-domain").value,
+      apisLlmCop: document.getElementById("maint-apis").value,
+      supportHoursCop: document.getElementById("maint-support").value,
+      thirdPartyLicensesCop: document.getElementById("maint-licenses").value,
+      otherCop: document.getElementById("maint-other").value,
+      clientFeeCop: document.getElementById("maint-fee").value,
+    });
+    const pct = (summary.marginRate * 100).toFixed(1);
+    box.innerHTML = `
+      <div><div class="small muted">Costo Total Mensual</div><strong>${esc(formatCOP(summary.totalCostCents))}</strong></div>
+      <div><div class="small muted">Tarifa Mensual Cliente</div><strong>${esc(formatCOP(summary.clientFeeCents))}</strong></div>
+      <div><div class="small muted">Margen Neto</div><strong style="color:${summary.isProfitable ? "var(--success)" : "var(--danger)"}">${esc(formatCOP(summary.netMarginCents))} (${pct}%)</strong></div>
+    `;
+  } catch (err) {
+    box.innerHTML = `<span style="color:var(--danger)">${esc(err.message)}</span>`;
+  }
+}
+
+function renderMaintenanceCosts() {
+  const periodEl = document.getElementById("maint-period");
+  if (periodEl && !periodEl.value) periodEl.value = todayISO(0).slice(0, 7);
+  updateMaintenanceLiveSummary();
+
+  const rows = facade.listAppMaintenanceCosts();
+  const container = document.getElementById("maintenance-table-container");
+  if (!container) return;
+  if (!rows.length) {
+    container.innerHTML = `<p class="muted">Aún no hay costos de mantenimiento de apps desplegadas registrados. Rellena el formulario superior para comenzar.</p>`;
+    return;
+  }
+
+  container.innerHTML = `<div class="table-wrap"><table class="data-table">
+    <thead><tr>
+      <th>Período</th><th>App Desplegada</th><th>Unidad</th>
+      <th class="text-right">Costo Total</th><th class="text-right">Tarifa Cliente</th>
+      <th class="text-right">Margen Neto</th><th>Acciones</th>
+    </tr></thead>
+    <tbody>${rows
+      .map(
+        (r) => `<tr>
+          <td><code>${esc(r.period)}</code></td>
+          <td><strong>${esc(r.app_name)}</strong>${r.client_name ? `<div class="small muted">${esc(r.client_name)}</div>` : ""}</td>
+          <td><span class="pill pill-info">[${esc(r.unit)}]</span></td>
+          <td class="text-right">${esc(formatCOP(r.total_cost_cents))}</td>
+          <td class="text-right">${esc(formatCOP(r.client_fee_cents))}</td>
+          <td class="text-right" style="color:${Number(r.net_margin_cents) >= 0 ? "var(--success)" : "var(--danger)"};font-weight:700;">${esc(formatCOP(r.net_margin_cents))}</td>
+          <td class="inline-controls">
+            <button class="btn btn-outline btn-sm" data-edit-maint="${r.id}">Editar</button>
+            <button class="btn btn-primary btn-sm" data-bill-maint="${r.id}">Facturar →</button>
+            <button class="btn btn-danger btn-sm" data-del-maint="${r.id}">✕</button>
+          </td>
+        </tr>`
+      )
+      .join("")}</tbody></table></div>`;
+}
+
+// -------------------- WOMPI EXACT-AMOUNT CHECKOUT (INICIO RÁPIDO) --------------------
+const WOMPI_LOCAL_CFG_KEY = "statsolbi_wompi_local_cfg";
+
+function getPortalAuthHeaders() {
+  const token = localStorage.getItem("dagrobi_admin_jwt") || sessionStorage.getItem("dagrobi_admin_jwt") || "";
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
+function readLocalWompiConfig() {
+  try {
+    const raw = localStorage.getItem(WOMPI_LOCAL_CFG_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function refreshWompiAdminStatus() {
+  const badge = document.getElementById("wompi-config-status-badge");
+  const pubInput = document.getElementById("wompi-pub-key");
+  const redInput = document.getElementById("wompi-redirect-url");
+  if (!badge) return;
+  try {
+    const res = await fetch("/admin-api/wompi/config");
+    if (res.ok) {
+      const cfg = await res.json();
+      if (cfg.configured) {
+        if (pubInput && !pubInput.value) pubInput.value = cfg.public_key || "";
+        if (redInput && !redInput.value) redInput.value = cfg.redirect_url || "";
+        badge.innerHTML = `<span class="pill pill-ok">Activo en BFF (${esc(cfg.environment)})</span>`;
+        return;
+      }
+    }
+  } catch {
+    // Standalone mode fallback
+  }
+  const localCfg = readLocalWompiConfig();
+  if (localCfg?.publicKey && localCfg?.integritySecret) {
+    if (pubInput && !pubInput.value) pubInput.value = localCfg.publicKey;
+    if (redInput && !redInput.value) redInput.value = localCfg.redirectUrl || "";
+    badge.innerHTML = `<span class="pill pill-info">Activo Local</span>`;
+  } else {
+    badge.innerHTML = `<span class="pill pill-warn">Pendiente configurar llaves</span>`;
+  }
+}
+
+async function saveWompiCredentials({ publicKey, integritySecret, redirectUrl = "" }) {
+  const pub = String(publicKey || "").trim();
+  const sec = String(integritySecret || "").trim();
+  const red = String(redirectUrl || "").trim();
+  if (!pub.startsWith("pub_prod_") && !pub.startsWith("pub_test_")) {
+    throw new Error("La Llave Pública Wompi debe iniciar con 'pub_prod_' o 'pub_test_'.");
+  }
+  if (!sec) {
+    throw new Error("Debes ingresar el Secreto de Integridad de Wompi (prod_integrity_... o test_integrity_...).");
+  }
+
+  let savedToBff = false;
+  try {
+    const res = await fetch("/admin-api/wompi/config", {
+      method: "PUT",
+      headers: getPortalAuthHeaders(),
+      body: JSON.stringify({ public_key: pub, integrity_secret: sec, redirect_url: red }),
+    });
+    if (res.ok) {
+      savedToBff = true;
+      localStorage.removeItem(WOMPI_LOCAL_CFG_KEY);
+    }
+  } catch {
+    // BFF unreachable (e.g. GitHub Pages standalone)
+  }
+
+  if (!savedToBff) {
+    localStorage.setItem(WOMPI_LOCAL_CFG_KEY, JSON.stringify({ publicKey: pub, integritySecret: sec, redirectUrl: red }));
+  }
+  return { savedToBff };
+}
+
+async function requestSignedWompiSession({
+  reference,
+  amountInCents,
+  customerEmail = "",
+  customerName = "",
+  customerNit = "",
+  customerPhone = "",
+}) {
+  // 1. Prefer secure backend SHA-256 signing via BFF (/admin-api/wompi/checkout-session)
+  try {
+    const res = await fetch("/admin-api/wompi/checkout-session", {
+      method: "POST",
+      headers: getPortalAuthHeaders(),
+      body: JSON.stringify({
+        reference,
+        amount_in_cents: amountInCents,
+        currency: "COP",
+        customer_email: customerEmail,
+        customer_name: customerName,
+        customer_nit: customerNit,
+        customer_phone: customerPhone,
+      }),
+    });
+    if (res.ok) {
+      return await res.json();
+    }
+    if (res.status !== 503 && res.status !== 404) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.detail || `Error Wompi BFF (${res.status})`);
+    }
+  } catch (err) {
+    if (err.message && err.message.startsWith("Error Wompi BFF")) throw err;
+  }
+
+  // 2. Fallback to standalone local configuration if available
+  const localCfg = readLocalWompiConfig();
+  if (localCfg?.publicKey && localCfg?.integritySecret) {
+    const signatureIntegrity = await computeWompiIntegritySignature({
+      reference,
+      amountInCents,
+      currency: "COP",
+      integritySecret: localCfg.integritySecret,
+    });
+    const checkoutUrl = buildWompiWebCheckoutUrl({
+      publicKey: localCfg.publicKey,
+      amountInCents,
+      currency: "COP",
+      reference,
+      signatureIntegrity,
+      redirectUrl: localCfg.redirectUrl || "",
+      customerEmail,
+      customerName,
+      customerNit,
+      customerPhone,
+    });
+    return {
+      configured: true,
+      public_key: localCfg.publicKey,
+      currency: "COP",
+      amount_in_cents: amountInCents,
+      reference,
+      signature_integrity: signatureIntegrity,
+      redirect_url: localCfg.redirectUrl || "",
+      checkout_url: checkoutUrl,
+      customer_data: {
+        email: customerEmail,
+        fullName: customerName,
+        phoneNumber: customerPhone,
+        legalId: String(customerNit || "").replace(/[^0-9]/g, ""),
+        legalIdType: "NIT",
+      },
+    };
+  }
+
+  return null;
+}
+
+function openWompiSetupPrompt(invoiceId, retryOptions) {
+  showModal(
+    "Configurar Wompi Colombia — Pago con Monto Exacto",
+    `<form id="modal-wompi-setup-form" class="stack">
+      <div class="alert-info">
+        Para abrir Wompi con el <strong>valor exacto de cada factura</strong> bloqueado mediante firma SHA-256 (guía oficial <em>Inicio Rápido Wompi</em>), ingresa una única vez tu <strong>Llave Pública</strong> y tu <strong>Secreto de Integridad</strong> desde <code>comercios.wompi.co → Desarrolladores</code>.
+      </div>
+      <label>
+        Llave Pública (<code>pub_prod_...</code> o <code>pub_test_...</code>) *
+        <input type="text" id="mw-pub" required placeholder="pub_prod_..." />
+      </label>
+      <label>
+        Secreto de Integridad (<code>prod_integrity_...</code> o <code>test_integrity_...</code>) *
+        <input type="password" id="mw-sec" required placeholder="prod_integrity_..." />
+      </label>
+      <label>
+        URL de Retorno Opcional
+        <input type="url" id="mw-red" placeholder="https://dagrobi.com" />
+      </label>
+      <div class="flex-end" style="gap:0.5rem;">
+        <button type="submit" class="btn btn-primary">Guardar y Abrir Wompi con Monto Exacto ↗</button>
+      </div>
+    </form>`
+  );
+  document.getElementById("modal-wompi-setup-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await saveWompiCredentials({
+        publicKey: document.getElementById("mw-pub").value,
+        integritySecret: document.getElementById("mw-sec").value,
+        redirectUrl: document.getElementById("mw-red").value,
+      });
+      closeModal();
+      toast("Llaves Wompi guardadas. Abriendo pasarela con el monto exacto…");
+      await launchExactWompiPayment(invoiceId, retryOptions);
+    } catch (err) {
+      toast(err.message, true);
+    }
+  });
+}
+
+async function launchExactWompiPayment(invoiceId, { mode = "tab", customAmountCents = null } = {}) {
+  const details = facade.getInvoiceDetails(invoiceId);
+  if (!details) return toast("Factura no encontrada.", true);
+  const { invoice } = details;
+  const gate = facade.getInvoiceGateStatus(invoice);
+  if (invoice.status === "ANULADA") return toast("No se puede cobrar una factura anulada.", true);
+  if (gate.balanceDueCents <= 0) return toast("Esta factura ya se encuentra pagada al 100%.", true);
+
+  const exactAmountCents = customAmountCents ?? gate.balanceDueCents;
+  const reference = buildWompiInvoiceReference(
+    invoice.accounting_code || invoice.invoice_number,
+    Date.now().toString(36).toUpperCase()
+  );
+
+  const session = await requestSignedWompiSession({
+    reference,
+    amountInCents: exactAmountCents,
+    customerEmail: invoice.customer_email || "",
+    customerName: invoice.customer_name || "",
+    customerNit: `${invoice.nit_digits || ""}${invoice.nit_dv || ""}`,
+    customerPhone: invoice.customer_phone || "",
+  });
+
+  if (!session) {
+    openWompiSetupPrompt(invoiceId, { mode, customAmountCents: exactAmountCents });
+    return;
+  }
+
+  const urlBox = document.getElementById("modal-wompi-signed-url-box");
+  if (urlBox) {
+    urlBox.innerHTML = `Link firmado (${esc(formatCOP(exactAmountCents))} · Ref <code>${esc(session.reference)}</code>): <a href="${esc(session.checkout_url)}" target="_blank" rel="noopener">Abrir Checkout Exacto ↗</a>`;
+  }
+
+  if (mode === "copy") {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(session.checkout_url);
+      toast(`Link Wompi por ${formatCOP(exactAmountCents)} copiado al portapapeles.`);
+    } else {
+      toast(`Link generado para ${formatCOP(exactAmountCents)}.`);
+    }
+    return;
+  }
+
+  if (mode === "widget" && typeof window.WidgetCheckout === "function") {
+    const widgetCfg = {
+      currency: session.currency || "COP",
+      amountInCents: session.amount_in_cents,
+      reference: session.reference,
+      publicKey: session.public_key,
+      signature: { integrity: session.signature_integrity },
+    };
+    if (session.redirect_url) widgetCfg.redirectUrl = session.redirect_url;
+    if (session.customer_data && Object.keys(session.customer_data).length > 0) {
+      widgetCfg.customerData = session.customer_data;
+    }
+    const checkout = new window.WidgetCheckout(widgetCfg);
+    checkout.open(async (result) => {
+      const tx = result?.transaction;
+      if (!tx) return;
+      if (tx.status === "APPROVED" && auth.can("record_payment")) {
+        try {
+          await facade.recordPayment({
+            invoiceId: invoice.id,
+            paymentDate: todayISO(0),
+            amountCop: fromCents(exactAmountCents),
+            method: "WOMPI",
+            treasuryAccountCode: "111005",
+            reference: `WOMPI-${tx.id} (${session.reference})`,
+          });
+          toast(`✅ Pago Wompi APROBADO (${formatCOP(exactAmountCents)}) registrado automáticamente.`);
+          closeModal();
+          renderInvoicing();
+        } catch (err) {
+          toast(`Pago aprobado en Wompi (${tx.id}), regístralo manualmente: ${err.message}`, true);
+        }
+      } else {
+        toast(`Estado transacción Wompi (${tx.id || session.reference}): ${tx.status}`);
+      }
+    });
+    return;
+  }
+
+  window.open(session.checkout_url, "_blank", "noopener,noreferrer");
+  toast(`Abriendo Wompi por el valor exacto: ${formatCOP(exactAmountCents)} (Ref: ${session.reference})`);
 }
 
 initApp();

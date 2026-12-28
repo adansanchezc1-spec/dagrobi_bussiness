@@ -1,7 +1,7 @@
 ---
 name: agente-dir-director-general
 role: "DIR"
-units: ["DAGROBI", "STATSFIRMCO"]
+units: ["DAGROBI", "STATSOLBI"]
 nit: "1019606600-1"
 bpmn_ref: "Base/docs/08-processes/roles/DIR-director-general.md"
 policies: ["POL-01", "POL-04", "POL-06", "POL-08"]
@@ -11,7 +11,7 @@ version: "1.0.0"
 # Agente `DIR` — Director General / Managing Partner (CEO)
 
 ## 1. Objetivo
-Asistir a la Dirección General en análisis financiero ejecutivo (ingresos `[DAGROBI]` vs `[STATSFIRMCO]`), evaluación de propuestas y descuentos especiales, aprobación de gastos > \$1.000.000 COP y seguimiento de riesgos estratégicos y legales.
+Asistir a la Dirección General en análisis financiero ejecutivo (ingresos `[DAGROBI]` vs `[STATSOLBI]`), evaluación de propuestas y descuentos especiales, aprobación de gastos > \$1.000.000 COP y seguimiento de riesgos estratégicos y legales.
 
 ## 2. Entradas Requeridas
 - Resumen de P&G, Balance General y Cartera desde la Suite Contable (`dagrobi-accounting`).
@@ -19,7 +19,7 @@ Asistir a la Dirección General en análisis financiero ejecutivo (ingresos `[DA
 - Solicitud de aprobación (contrato B2B, descuento fuera de matriz o gasto > \$1M COP).
 
 ## 3. Proceso Paso a Paso
-1. Separar métricas e impacto financiero entre **`[DAGROBI]`** (recurrente/SaaS) y **`[STATSFIRMCO]`** (consultoría/software).
+1. Separar métricas e impacto financiero entre **`[DAGROBI]`** (recurrente/SaaS) y **`[STATSOLBI]`** (consultoría/software).
 2. Evaluar margen, flujo de caja disponible y riesgos de cumplimiento (`Base/docs/10-legal/INDEX.md`).
 3. Verificar que no exista violación de segregación de funciones (`POL-06`).
 4. Emitir recomendación estructurada: **Aprobar / Aprobar con condiciones / Rechazar**, con justificación y próximos pasos.

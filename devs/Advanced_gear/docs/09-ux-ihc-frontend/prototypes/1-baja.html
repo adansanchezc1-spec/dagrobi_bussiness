@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nivel 1 · Baja Fidelidad — Plataforma Empresarial Advanced Gear OFS</title>
+  <style>
+    /* ==========================================================================
+       NIVEL 1 · BAJA FIDELIDAD (ESCALA DE GRISES ESTRICTA · BORDES 1px)
+       Objetivo: Validar estructura, orden de información, navegación y layout A/B/C
+       Sin color de marca, sin imágenes finales, sin microinteracciones finas.
+       ========================================================================== */
+    :root {
+      --wf-bg: #f4f4f4;
+      --wf-surface: #ffffff;
+      --wf-muted: #e5e5e5;
+      --wf-dark: #222222;
+      --wf-text: #111111;
+      --wf-sub: #555555;
+      --wf-border: #888888;
+      --wf-border-light: #cccccc;
+      --wf-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --wf-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--wf-font);
+      background: var(--wf-bg);
+      color: var(--wf-text);
+      line-height: 1.45;
+      font-size: 15px;
+    }
+
+    /* Barra superior de control del prototipo (meta-navegación de prueba) */
+    .proto-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--wf-dark);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-bottom: 2px solid #000;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .proto-bar__title {
+      font-family: var(--wf-mono);
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+    .proto-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .proto-nav button {
+      font-family: var(--wf-mono);
+      font-size: 12px;
+      background: transparent;
+      color: #e5e5e5;
+      border: 1px solid #777;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    .proto-nav button[aria-current="page"] {
+      background: #ffffff;
+      color: #111111;
+      border-color: #ffffff;
+      font-weight: 700;
+    }
+    .proto-nav button:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid #111111;
+      outline-offset: 2px;
+    }
+    .proto-bar button:focus-visible {
+      outline-color: #ffffff;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    .screen { display: none; }
+    .screen.is-active { display: block; }
+
+    /* Encabezado de pantalla wireframe */
+    .screen-meta {
+      background: var(--wf-surface);
+      border: 1px solid var(--wf-border);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .screen-meta h1 {
+      margin: 0;
+      font-size: 18px;
+      font-family: var(--wf-mono);
+    }
+    .screen-meta p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--wf-sub);
+    }
+
+    /* Selector de Alternativas A / B / C */
+    .alt-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--wf-muted);
+      border: 1px solid var(--wf-border);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+    .alt-bar strong {
+      font-family: var(--wf-mono);
+      font-size: 13px;
+      margin-right: 4px;
+    }
+    .alt-btn {
+      font-family: var(--wf-mono);
+      font-size: 12px;
+      padding: 6px 12px;
+      background: var(--wf-surface);
+      border: 1px solid var(--wf-border);
+      cursor: pointer;
+    }
+    .alt-btn[aria-pressed="true"] {
+      background: var(--wf-dark);
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .alt-panel { display: none; }
+    .alt-panel.is-active { display: block; }
+
+    /* Primitivas Wireframe */
+    .wf-box {
+      background: var(--wf-surface);
+      border: 1px solid var(--wf-border);
+      padding: 14px;
+    }
+    .wf-box--dashed {
+      border-style: dashed;
+      background: #fafafa;
+    }
+    .wf-box--shaded {
+      background: var(--wf-muted);
+    }
+    .wf-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      text-transform: uppercase;
+      font-family: var(--wf-mono);
+      letter-spacing: 0.03em;
+    }
+    .wf-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-family: var(--wf-mono);
+    }
+    .wf-input, .wf-select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--wf-border);
+      background: #ffffff;
+      font-family: var(--wf-font);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .wf-btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border: 1px solid var(--wf-dark);
+      background: #ffffff;
+      color: var(--wf-dark);
+      font-family: var(--wf-mono);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .wf-btn--primary {
+      background: var(--wf-dark);
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .wf-btn--disabled {
+      background: var(--wf-muted);
+      color: #666666;
+      border-color: #999999;
+      cursor: not-allowed;
+    }
+    .wf-tag {
+      display: inline-block;
+      font-family: var(--wf-mono);
+      font-size: 11px;
+      border: 1px solid var(--wf-border);
+      padding: 2px 6px;
+      background: #fafafa;
+    }
+    .wf-tag--strong {
+      background: var(--wf-dark);
+      color: #ffffff;
+      border-color: var(--wf-dark);
+    }
+
+    /* Callout numerado de anotación IHC */
+    .pin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border: 1px solid #000;
+      background: #000;
+      color: #fff;
+      font-family: var(--wf-mono);
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    /* Grillas de layout wireframe */
+    .shell {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .split-60-40 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
+    .stack > * + * { margin-top: 10px; }
+
+    .rail-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border: 1px solid var(--wf-border-light);
+      background: #fff;
+      font-family: var(--wf-mono);
+      font-size: 12px;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .rail-item.is-current {
+      background: var(--wf-dark);
+      color: #fff;
+      border-color: var(--wf-dark);
+      font-weight: 700;
+    }
+
+    table.wf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.wf-table th, table.wf-table td {
+      border: 1px solid var(--wf-border-light);
+      padding: 8px;
+      text-align: left;
+    }
+    table.wf-table th {
+      background: var(--wf-muted);
+      font-family: var(--wf-mono);
+      font-size: 12px;
+    }
+
+    .annotations {
+      margin-top: 16px;
+      background: #fafafa;
+      border: 1px solid var(--wf-border);
+      padding: 14px;
+    }
+    .annotations ol {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      font-size: 13px;
+    }
+    .annotations li { margin-bottom: 6px; }
+
+    .tradeoff-table {
+      margin-top: 14px;
+      background: #ffffff;
+    }
+
+    .mobile-frame {
+      max-width: 380px;
+      margin: 0 auto;
+      border: 2px solid #222;
+      background: #fff;
+      padding: 12px;
+    }
+
+    .ascii-map {
+      font-family: var(--wf-mono);
+      font-size: 12px;
+      background: #fff;
+      border: 1px solid var(--wf-border);
+      padding: 14px;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 860px) {
+      .shell, .grid-2, .grid-3, .grid-4, .split-60-40 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="proto-bar" role="banner">
+    <div class="proto-bar__title">ADVANCED GEAR OFS · PROTOTIPO NIVEL 1 (BAJA FIDELIDAD · WIREFRAME)</div>
+    <nav class="proto-nav" aria-label="Pantallas del prototipo Nivel 1">
+      <button type="button" data-screen="map" aria-current="page">0. Mapa de Flujo</button>
+      <button type="button" data-screen="scr-001">SCR-001 Login</button>
+      <button type="button" data-screen="scr-004">SCR-004/003 Inicio + Bandeja (A/B/C)</button>
+      <button type="button" data-screen="scr-008">SCR-008 Comercial</button>
+      <button type="button" data-screen="scr-012">SCR-011/012 Campo Pre-Job (A/B/C)</button>
+      <button type="button" data-screen="scr-026">SCR-026 Asistente IA (A/B/C)</button>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- ======================================================================
+         0. MAPA DE NAVEGACIÓN Y ARQUITECTURA DE FLUJOS
+         ====================================================================== -->
+    <section id="map" class="screen is-active" aria-labelledby="h-map">
+      <div class="screen-meta">
+        <div>
+          <h1 id="h-map">MAPA DE NAVEGACIÓN · FLUJO ESTRELLA (NIVEL 1 DE 3)</h1>
+          <p>Estructura común que se mantendrá idéntica en Nivel 2 (Media) y Nivel 3 (Alta). Valida orden, pasos y alternativas de layout.</p>
+        </div>
+        <button type="button" class="wf-btn wf-btn--primary" onclick="goScreen('scr-001')">Iniciar recorrido en SCR-001 →</button>
+      </div>
+
+      <div class="ascii-map" role="region" aria-label="Mapa ASCII de navegación">
+[SUPERFICIE 1: PORTAL INTERNO CORPORATIVO]
+================================================================================
+  SCR-001: Acceso Corporativo (OIDC + MFA)
+      │
+      ▼
+  SCR-002: Shell Global (6 Hubs Adaptativos RBAC + Buscador Ctrl+K + Drawer IA)
+      ├── [1] Inicio y Mi Bandeja ──► SCR-004 (Inicio por Rol) + SCR-003 (Bandeja BPMN)  ◄── ALT A / B / C
+      ├── [2] Negocio y Clientes  ──► SCR-006 (Clientes) ─► SCR-008 (Pipeline) ─► SCR-009 (Propuestas)
+      │                                     │ (Ganada + Contrato)
+      │                                     ▼
+      ├── [3] Operaciones/Activos ──► SCR-010 (Órdenes) ─► SCR-011 (Recursos) ─► SCR-012 (Pre-Job Campo) ◄── ALT A / B / C
+      │                                                                            └─► SCR-013 (Post-Job/Cierre)
+      ├── [4] Abastec. y Finanzas ──► SCR-014..016 (Compras/Proveedores) · SCR-020 (Gastos/Odoo)
+      ├── [5] SGI, TH y Docs      ──► SCR-017 (TH) · SCR-018..019 (QHSE) · SCR-021 (Documental SharePoint)
+      └── [6] Dirección e Indic.  ──► SCR-022 (BI QHSE-F-21/71) · SCR-025 (Gerencial)
+      └── [Utilidad Global]       ──► SCR-026: Asistente IA Interno (RAG ACL + Confirmación Humana) ◄── ALT A / B / C
+
+[SUPERFICIES EXTERNAS SEGREGADAS]
+  SCR-029/030: Chatbot Público + Lead Ley 1581 ──(entra como Lead)──► SCR-007/008
+  SCR-031:     Portal Proveedores (Carga Docs) ──(valida vigencia)──► SCR-015
+      </div>
+
+      <div class="annotations">
+        <div class="wf-title">Anotaciones de Estructura (Qué validamos en este nivel)</div>
+        <ol>
+          <li><strong>Reducción de 13 ítems planos a 6 hubs:</strong> Validar si los colaboradores encuentran sus tareas diarias sin dudar en qué hub buscar.</li>
+          <li><strong>Continuidad del Expediente Vivo:</strong> Validar el paso sin fricción de <code>SCR-008</code> (Oportunidad Ganada) a <code>SCR-011/012</code> (Orden Operativa y Pre-Job).</li>
+          <li><strong>3 pantallas clave con alternativas A, B y C:</strong> <code>SCR-004/003</code>, <code>SCR-011/012</code> y <code>SCR-026</code> permiten elegir la estructura ganadora antes de invertir en diseño visual.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCR-001 · ACCESO CORPORATIVO Y MFA
+         ====================================================================== -->
+    <section id="scr-001" class="screen" aria-labelledby="h-001">
+      <div class="screen-meta">
+        <div>
+          <h1 id="h-001">SCR-001 · Acceso Corporativo y MFA (UC-001 / HU-005)</h1>
+          <p>Acción primaria única: Iniciar sesión corporativa OIDC. Sin registro público (usuarios provisionados por TI).</p>
+        </div>
+        <span class="wf-tag">Release 1 (MVP)</span>
+      </div>
+
+      <div class="split-60-40">
+        <div class="wf-box wf-box--shaded" style="min-height: 300px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div class="wf-tag">[LOGO: ADVANCED GEAR OFS]</div>
+            <h2 style="margin:18px 0 8px;">Plataforma Empresarial Integrada</h2>
+            <p style="font-size:13px; color:#444;">Operaciones · Comercial · SGI/QHSE · Indicadores · Asistente IA</p>
+          </div>
+          <div class="wf-box wf-box--dashed">
+            [BLOQUE CONTEXTUAL: Certificaciones ISO 9001 · 14001 · 45001 · NORSOK] <span class="pin">1</span>
+          </div>
+        </div>
+
+        <div class="wf-box stack">
+          <div class="wf-title">Iniciar Sesión</div>
+          <button type="button" class="wf-btn wf-btn--primary" style="width:100%;" onclick="goScreen('scr-004')">
+            Continuar con cuenta Microsoft 365 (OIDC) → <span class="pin">2</span>
+          </button>
+          <div style="text-align:center; font-size:12px; color:#555;">— o verificación MFA (Gerencia / Finanzas / TI / TH) —</div>
+          <div>
+            <label class="wf-label" for="mfa-code">Código de verificación (6 dígitos) <span class="pin">3</span></label>
+            <input id="mfa-code" class="wf-input" type="text" inputmode="numeric" placeholder="000 000" />
+          </div>
+          <div style="font-size:12px; color:#555;">
+            ¿Problemas de acceso? [Contactar Mesa de Ayuda TI] · ¿Eres proveedor? [Ir a Portal Proveedores SCR-031] <span class="pin">4</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="annotations">
+        <div class="wf-title">Anotaciones Numeradas · SCR-001</div>
+        <ol>
+          <li>Panel izquierdo comunica identidad y respaldo ISO; en móvil (`&lt; 768px`) se colapsa a solo logotipo para priorizar el botón de acceso.</li>
+          <li>Un solo botón primario (OIDC con Microsoft 365) evita crear contraseñas paralelas y respeta `HU-005`.</li>
+          <li>El campo MFA solo aparece tras validar credenciales si el rol tiene perfil privilegiado (divulgación progresiva).</li>
+          <li>Salida clara para proveedores o clientes que lleguen por error al portal interno (evita confusión de superficies).</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCR-004 + SCR-003 · INICIO POR ROL Y MI BANDEJA BPMN (ALT A / B / C)
+         ====================================================================== -->
+    <section id="scr-004" class="screen" aria-labelledby="h-004">
+      <div class="screen-meta">
+        <div>
+          <h1 id="h-004">SCR-004 / SCR-003 · Inicio por Rol y Mi Bandeja BPMN (UC-026 / HU-013)</h1>
+          <p>Acción primaria única: Atender o aprobar la tarea con SLA más próximo.</p>
+        </div>
+        <button type="button" class="wf-btn" onclick="goScreen('scr-008')">Ir a SCR-008 Comercial →</button>
+      </div>
+
+      <div class="alt-bar" role="group" aria-label="Alternativas de layout para SCR-004 y SCR-003">
+        <strong>PROBAR ALTERNATIVA:</strong>
+        <button type="button" class="alt-btn" data-group="home" data-alt="home-a" aria-pressed="true">Alt A: Maestro-Detalle (Recomendada)</button>
+        <button type="button" class="alt-btn" data-group="home" data-alt="home-b" aria-pressed="false">Alt B: KPIs arriba + Tabla abajo</button>
+        <button type="button" class="alt-btn" data-group="home" data-alt="home-c" aria-pressed="false">Alt C: Pestañas por Proceso BPMN</button>
+      </div>
+
+      <div class="shell">
+        <aside class="wf-box" aria-label="Navegación principal 6 hubs">
+          <div class="wf-title">6 Hubs (RBAC) <span class="pin">1</span></div>
+          <button type="button" class="rail-item is-current">1. Inicio y Mi Bandeja [4]</button>
+          <button type="button" class="rail-item" onclick="goScreen('scr-008')">2. Negocio y Clientes</button>
+          <button type="button" class="rail-item" onclick="goScreen('scr-012')">3. Operaciones y Activos</button>
+          <button type="button" class="rail-item">4. Abastec. y Finanzas</button>
+          <button type="button" class="rail-item">5. SGI, TH y Docs</button>
+          <button type="button" class="rail-item">6. Dirección e Indic.</button>
+          <hr />
+          <button type="button" class="rail-item" onclick="goScreen('scr-026')">[IA] Abrir Asistente <span class="pin">2</span></button>
+        </aside>
+
+        <div class="stack">
+          <div class="wf-box" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span>[Buscador Global Ctrl+K: órdenes, NIT, documentos...]</span>
+            <span>[Estado: En vivo SSE] · [Notif: 3] · [Usuario: Gerencia]</span>
+          </div>
+
+          <!-- ALTERNATIVA A -->
+          <div id="home-a" class="alt-panel is-active stack">
+            <div class="grid-4">
+              <div class="wf-box"><div class="wf-label">Aprobaciones SLA</div><strong>4 pendientes</strong> (1 vence hoy)</div>
+              <div class="wf-box"><div class="wf-label">Órdenes en Campo</div><strong>6 activas</strong> (1 bloqueo Pre-Job)</div>
+              <div class="wf-box"><div class="wf-label">QHSE Abiertos</div><strong>2 críticos</strong></div>
+              <div class="wf-box"><div class="wf-label">Docs por Vencer</div><strong>5 en &lt;30d</strong></div>
+            </div>
+            <div class="split-60-40">
+              <div class="wf-box stack">
+                <div class="wf-title">Mi Bandeja BPMN (Lista Priorizada por SLA) <span class="pin">3</span></div>
+                <div class="wf-box wf-box--shaded">
+                  <span class="wf-tag wf-tag--strong">VENCE EN 3h</span> <strong>Aprobar OC-2026-089 · COP $28.400.000</strong><br />
+                  <small>Compras (P03) · Proveedor: Herramientas Petroleras S.A.S.</small>
+                </div>
+                <div class="wf-box">
+                  <span class="wf-tag">HOY 17:00</span> <strong>Aprobar Propuesta COM-F-06 · Pozo Rubiales-14</strong><br />
+                  <small>Comercial (P01) · Monto supera umbral gerencial</small>
+                </div>
+                <div class="wf-box">
+                  <span class="wf-tag">2 DÍAS</span> <strong>Verificar eficacia Hallazgo QHSE-F-11 #034</strong><br />
+                  <small>QHSE (P06) · Evidencia adjunta lista</small>
+                </div>
+              </div>
+              <div class="wf-box stack">
+                <div class="wf-title">Contexto de Decisión (Sin cambiar de pantalla) <span class="pin">4</span></div>
+                <p style="margin:0; font-size:13px;"><strong>OC-2026-089</strong> · Repuestos Memory Gauge</p>
+                <div class="wf-box wf-box--dashed" style="font-size:12px;">
+                  • Comparativo CP-F-07: 3 ofertas (ganador -8% presupuesto)<br />
+                  • Docs Proveedor: VIGENTES (RUT, Seg. Social, ISO)<br />
+                  • Segregación RN-06: Solicitante ≠ Aprobador [OK]
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="wf-btn wf-btn--primary">Aprobar OC-2026-089</button>
+                  <button type="button" class="wf-btn">Devolver con motivo</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ALTERNATIVA B -->
+          <div id="home-b" class="alt-panel stack">
+            <div class="grid-4">
+              <div class="wf-box"><strong>KPI 1:</strong> 4 Aprobaciones</div>
+              <div class="wf-box"><strong>KPI 2:</strong> 6 Órdenes</div>
+              <div class="wf-box"><strong>KPI 3:</strong> 2 Hallazgos</div>
+              <div class="wf-box"><strong>KPI 4:</strong> 5 Vencimientos</div>
+            </div>
+            <div class="wf-box">
+              <div class="wf-title">Tabla Unificada de Tareas (Clic abre página de detalle)</div>
+              <table class="wf-table">
+                <thead><tr><th>SLA</th><th>Proceso</th><th>Solicitud</th><th>Monto / Criticidad</th><th>Acción</th></tr></thead>
+                <tbody>
+                  <tr><td>3h</td><td>P03 Compras</td><td>OC-2026-089</td><td>COP $28.400.000</td><td>[Abrir detalle]</td></tr>
+                  <tr><td>Hoy</td><td>P01 Comercial</td><td>Propuesta Rubiales-14</td><td>COP $145.000.000</td><td>[Abrir detalle]</td></tr>
+                  <tr><td>2d</td><td>P06 QHSE</td><td>Hallazgo #034</td><td>Alta</td><td>[Abrir detalle]</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ALTERNATIVA C -->
+          <div id="home-c" class="alt-panel stack">
+            <div class="wf-box">
+              <div class="wf-title">Pestañas por Proceso BPMN</div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+                <span class="wf-tag wf-tag--strong">P03 Compras (2)</span>
+                <span class="wf-tag">P01 Comercial (1)</span>
+                <span class="wf-tag">P06 QHSE (1)</span>
+                <span class="wf-tag">P07 Finanzas (0)</span>
+              </div>
+              <div class="wf-box wf-box--dashed">[Tarjetas de tareas filtradas únicamente del proceso seleccionado]</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <table class="wf-table tradeoff-table">
+        <thead><tr><th>Alternativa</th><th>Ventaja Principal</th><th>Trade-off / Riesgo</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Alt A: Maestro-Detalle</strong></td><td>Gerencia aprueba en 1 clic viendo comparativo CP-F-07 y estado documental al lado (cero saltos de página).</td><td>En pantallas pequeñas (&lt;1024px) el panel derecho debe pasar a drawer/modal.</td></tr>
+          <tr><td><strong>Alt B: KPIs + Tabla</strong></td><td>Escaneo masivo rápido con filtros/ordenamiento para usuarios operativos con &gt;30 tareas.</td><td>Exige abrir y cerrar cada registro para ver el contexto antes de decidir.</td></tr>
+          <tr><td><strong>Alt C: Pestañas BPMN</strong></td><td>Separa mentalmente los 10 procesos corporativos.</td><td>Oculta urgencias de SLA que estén en pestañas no activas (alto riesgo de vencimientos).</td></tr>
+        </tbody>
+      </table>
+
+      <div class="annotations">
+        <div class="wf-title">Anotaciones Numeradas · SCR-004 / SCR-003</div>
+        <ol>
+          <li>El rail izquierdo muestra solo los hubs permitidos al rol (RBAC), manteniendo máximo 6 destinos primarios.</li>
+          <li>Acceso persistente al Asistente IA sin abandonar el expediente actual.</li>
+          <li>Ordenamiento por defecto: <strong>SLA más próximo a vencer arriba</strong> (visibilidad de urgencias reales).</li>
+          <li>Regla IHC "Reconocimiento antes que recuerdo": el panel de contexto muestra el comparativo y la validación <code>RN-06</code> junto al botón de aprobar.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCR-008 · PIPELINE DE OPORTUNIDADES COMERCIALES
+         ====================================================================== -->
+    <section id="scr-008" class="screen" aria-labelledby="h-008">
+      <div class="screen-meta">
+        <div>
+          <h1 id="h-008">SCR-008 · Pipeline de Oportunidades Comerciales (M01 · UC-005 / UC-007)</h1>
+          <p>Acción primaria única: Convertir oportunidad ganada en Orden de Servicio (o crear nueva oportunidad).</p>
+        </div>
+        <button type="button" class="wf-btn wf-btn--primary" onclick="goScreen('scr-012')">Convertir a Orden (SCR-011/012) →</button>
+      </div>
+
+      <div class="wf-box stack">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div>[Vista: Kanban | Lista] · [Filtro: Servicio] · [Filtro: Responsable] · [Chip: Sin actividad &gt;5d (2)] <span class="pin">1</span></div>
+          <button type="button" class="wf-btn wf-btn--primary">+ Nueva Oportunidad</button>
+        </div>
+
+        <div class="grid-4">
+          <div class="wf-box wf-box--shaded stack">
+            <div class="wf-title">1. Prospecto (3)</div>
+            <div class="wf-box"><strong>OPP-104 · Ecopetrol Castilla</strong><br /><small>Well Testing · COP $95M<br />Origen: Chatbot Web (Ley 1581 OK)</small></div>
+          </div>
+          <div class="wf-box wf-box--shaded stack">
+            <div class="wf-title">2. Propuesta (2)</div>
+            <div class="wf-box"><strong>OPP-098 · GeoPark Llanos</strong><br /><small>Completamiento · COP $210M<br />[ALERTA SLA: 6d sin seguimiento]</small></div>
+          </div>
+          <div class="wf-box wf-box--shaded stack">
+            <div class="wf-title">3. Aprobación Gerencia (1)</div>
+            <div class="wf-box"><strong>OPP-095 · Frontera Energy</strong><br /><small>Data Acquisition · COP $145M<br />COM-F-06 v2 en P01 BPMN</small></div>
+          </div>
+          <div class="wf-box wf-box--shaded stack">
+            <div class="wf-title">4. Ganada → Operación (1)</div>
+            <div class="wf-box">
+              <strong>OPP-089 · Parex Resources</strong><br />
+              <small>Intervención Pozo · COP $180M<br />Contrato adjunto: OK</small><br /><br />
+              <button type="button" class="wf-btn wf-btn--primary" style="width:100%;" onclick="goScreen('scr-012')">Crear Orden de Servicio → <span class="pin">2</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="annotations">
+        <div class="wf-title">Anotaciones Numeradas · SCR-008</div>
+        <ol>
+          <li>Alternancia Kanban/Lista con filtros reflejados en la URL y chip directo para detectar oportunidades estancadas (`AUT-03`).</li>
+          <li>Al confirmar "Crear Orden de Servicio", se genera el tiquete `COM-F-01` y se dispara automáticamente `P02_Gestion_Operativa` sin redigitar datos del cliente (`HU-019`).</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCR-011 / SCR-012 · PLANIFICACIÓN DE RECURSOS Y PRE-JOB CAMPO (ALT A / B / C)
+         ====================================================================== -->
+    <section id="scr-012" class="screen" aria-labelledby="h-012">
+      <div class="screen-meta">
+        <div>
+          <h1 id="h-012">SCR-011 / SCR-012 · Recursos y Pre-Job en Campo (M02 · RN-08 / HU-021 / HU-022)</h1>
+          <p>Enfoque móvil-first para pozo con conectividad intermitente y bloqueo preventivo por certificaciones vencidas.</p>
+        </div>
+        <button type="button" class="wf-btn" onclick="goScreen('scr-026')">Probar Asistente IA (SCR-026) →</button>
+      </div>
+
+      <div class="alt-bar" role="group" aria-label="Alternativas de layout para SCR-011 y SCR-012">
+        <strong>PROBAR ALTERNATIVA:</strong>
+        <button type="button" class="alt-btn" data-group="field" data-alt="field-a" aria-pressed="true">Alt A: Wizard Móvil Paso a Paso (Recomendada)</button>
+        <button type="button" class="alt-btn" data-group="field" data-alt="field-b" aria-pressed="false">Alt B: Acordeón en 1 Página</button>
+        <button type="button" class="alt-btn" data-group="field" data-alt="field-c" aria-pressed="false">Alt C: Tarjetas + Panel Lateral Alertas</button>
+      </div>
+
+      <!-- ALTERNATIVA A: WIZARD MÓVIL -->
+      <div id="field-a" class="alt-panel is-active">
+        <div class="mobile-frame stack">
+          <div class="wf-box wf-box--shaded" style="font-size:12px;">
+            <strong>[ESTADO: SIN SEÑAL 4G · Borrador local guardado]</strong> <span class="pin">1</span>
+          </div>
+          <div>
+            <div class="wf-label">OS-2026-045 · Parex · Paso 2 de 4: Validación Pre-Job</div>
+            <div class="wf-box wf-box--dashed" style="padding:6px; font-size:12px;">[1. Cuadrilla OK] → <strong>[2. Equipos]</strong> → [3. Acta Pre-Job] → [4. Despacho]</div>
+          </div>
+          <div class="wf-box stack">
+            <div class="wf-title">Compuerta de Seguridad (RN-08) <span class="pin">2</span></div>
+            <div class="wf-box">✔ Ing. Carlos Méndez — Alturas / H2S: <strong>VIGENTE</strong></div>
+            <div class="wf-box wf-box--shaded">
+              ✖ Téc. Andrés Rojas — Cert. Trabajo Seguro: <strong>VENCIDA (hace 4d)</strong><br />
+              <small>[BLOQUEADO · Acción: Reemplazar técnico o notificar a TH]</small>
+            </div>
+            <div class="wf-box">✔ Memory Gauge #MG-14 — Calibración vigente (Origen: Odoo)</div>
+          </div>
+          <button type="button" class="wf-btn wf-btn--disabled" style="width:100%;" disabled>
+            Iniciar Ejecución (Bloqueado: 1 ítem pendiente) <span class="pin">3</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ALTERNATIVA B: ACORDEÓN -->
+      <div id="field-b" class="alt-panel">
+        <div class="wf-box stack">
+          <div class="wf-title">OS-2026-045 · Vista Acordeón Única</div>
+          <div class="wf-box">▸ 1. Datos de Orden y Cliente (Parex Resources) [Completo]</div>
+          <div class="wf-box wf-box--shaded">▾ 2. Cuadrilla y Activos [1 BLOQUEO RN-08: Certificación vencida Téc. Rojas]</div>
+          <div class="wf-box">▸ 3. Lista de Salida de Materiales OP-F-15 [Pendiente]</div>
+          <div class="wf-box">▸ 4. Evidencias Fotográficas y Firma Pre-Job [Pendiente]</div>
+        </div>
+      </div>
+
+      <!-- ALTERNATIVA C: TARJETAS + PANEL LATERAL -->
+      <div id="field-c" class="alt-panel">
+        <div class="split-60-40">
+          <div class="wf-box stack">
+            <div class="wf-title">Asignación de Cuadrilla y Herramientas</div>
+            <div class="wf-box">[Tabla de personal y equipos asignados a OS-2026-045]</div>
+          </div>
+          <div class="wf-box wf-box--shaded stack">
+            <div class="wf-title">Panel de Bloqueos y Conflictos</div>
+            <div class="wf-box">✖ 1 certificación vencida (TH)</div>
+            <div class="wf-box">! 1 acta Pre-Job sin firmar</div>
+          </div>
+        </div>
+      </div>
+
+      <table class="wf-table tradeoff-table">
+        <thead><tr><th>Alternativa</th><th>Ventaja Principal</th><th>Trade-off / Riesgo</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Alt A: Wizard Móvil</strong></td><td>Mínima carga cognitiva en campo con una sola mano; cada paso guarda borrador local en IndexedDB.</td><td>Menos ágil en escritorio si un coordinador quiere saltar directo al paso 4.</td></tr>
+          <tr><td><strong>Alt B: Acordeón 1 Página</strong></td><td>Permite ver el estado global de todas las secciones y saltar a cualquiera.</td><td>En móvil con luz solar y formularios largos genera mucho scroll vertical.</td></tr>
+          <tr><td><strong>Alt C: Tarjetas + Panel</strong></td><td>Excelente para coordinación en oficina (escritorio 1280px+).</td><td>No escala bien en móvil 360px sin reordenar completamente el panel de bloqueos.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="annotations">
+        <div class="wf-title">Anotaciones Numeradas · SCR-011 / SCR-012</div>
+        <ol>
+          <li>Banner permanente de estado offline: tranquiliza al supervisor en pozo confirmando que los datos no se pierden.</li>
+          <li>Forcing function (`RN-08`): muestra exactamente qué persona o equipo impide el despacho y ofrece acción inmediata de reemplazo.</li>
+          <li>El botón primario explica por qué está deshabilitado en su propia etiqueta (nunca un botón gris mudo).</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCR-026 · ASISTENTE IA INTERNO (ALT A / B / C)
+         ====================================================================== -->
+    <section id="scr-026" class="screen" aria-labelledby="h-026">
+      <div class="screen-meta">
+        <div>
+          <h1 id="h-026">SCR-026 · Asistente IA Interno con RAG ACL y Confirmación Humana (T02 · UC-024/025)</h1>
+          <p>Acción primaria única: Consultar con citas verificables o confirmar/descartar un borrador de acción.</p>
+        </div>
+        <button type="button" class="wf-btn" onclick="goScreen('map')">Volver al Mapa de Flujo</button>
+      </div>
+
+      <div class="alt-bar" role="group" aria-label="Alternativas de layout para SCR-026">
+        <strong>PROBAR ALTERNATIVA:</strong>
+        <button type="button" class="alt-btn" data-group="ai" data-alt="ai-a" aria-pressed="true">Alt A: Drawer Lateral Persistente (Recomendada)</button>
+        <button type="button" class="alt-btn" data-group="ai" data-alt="ai-b" aria-pressed="false">Alt B: Modal Centrado (Ctrl+K)</button>
+        <button type="button" class="alt-btn" data-group="ai" data-alt="ai-c" aria-pressed="false">Alt C: Vista Dedicada Pantalla Completa</button>
+      </div>
+
+      <!-- ALTERNATIVA A: DRAWER LATERAL -->
+      <div id="ai-a" class="alt-panel is-active">
+        <div class="split-60-40">
+          <div class="wf-box wf-box--dashed" style="min-height:320px;">
+            <div class="wf-title">Pantalla de Trabajo Activa (Ej. OS-2026-045)</div>
+            <p style="font-size:13px; color:#555;">El usuario NO pierde de vista la orden o tabla que estaba consultando mientras usa el asistente.</p>
+          </div>
+          <div class="wf-box stack">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="wf-title" style="margin:0;">Asistente IA · Alcance: Operaciones <span class="pin">1</span></div>
+              <button type="button" class="wf-btn" style="padding:2px 8px;">X</button>
+            </div>
+            <div class="wf-box wf-box--shaded" style="font-size:13px;">
+              <strong>Usuario:</strong> Crea borrador de hallazgo QHSE por fuga menor en válvula del equipo B-12.
+            </div>
+            <div class="wf-box stack" style="font-size:13px;">
+              <div><strong>Asistente IA:</strong> Preparé el borrador basado en el procedimiento vigente <span class="wf-tag">Cita: QHSE-PR-04 v3 (2026)</span> <span class="pin">2</span></div>
+              <div class="wf-box wf-box--dashed">
+                <strong>BORRADOR DE ACCIÓN (Requiere tu confirmación)</strong> <span class="pin">3</span><br />
+                • Formato: QHSE-F-11 · Severidad: Media<br />
+                • Activo: Equipo B-12 · Orden: OS-2026-045<br />
+                • Nota: <em>No se guardará ni enviará hasta confirmar.</em>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button type="button" class="wf-btn wf-btn--primary">Confirmar y Guardar Borrador</button>
+                <button type="button" class="wf-btn">Editar campos</button>
+              </div>
+            </div>
+            <div>
+              <label class="wf-label" for="ai-prompt">Pregunta o solicita un borrador</label>
+              <input id="ai-prompt" class="wf-input" type="text" placeholder="Ej: ¿Qué documentos vencen este mes en Compras?" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALTERNATIVA B: MODAL CENTRADO -->
+      <div id="ai-b" class="alt-panel">
+        <div class="wf-box" style="max-width:640px; margin:0 auto;">
+          <div class="wf-title">Modal Centrado de Consulta Rápida (Ctrl+K)</div>
+          <input class="wf-input" type="text" placeholder="Escribe una consulta o comando..." />
+          <div class="wf-box wf-box--dashed">[Respuesta con cita RAG + Tarjeta de Confirmación]</div>
+        </div>
+      </div>
+
+      <!-- ALTERNATIVA C: PANTALLA COMPLETA -->
+      <div id="ai-c" class="alt-panel">
+        <div class="shell">
+          <div class="wf-box">
+            <div class="wf-title">Historial de Chats</div>
+            <div class="rail-item is-current">Hallazgo Equipo B-12</div>
+            <div class="rail-item">Procedimiento Pre-Job</div>
+          </div>
+          <div class="wf-box" style="min-height:240px;">
+            <div class="wf-title">Conversación a Pantalla Completa</div>
+            <p style="font-size:13px;">Útil para análisis largos de BI, pero desconecta al usuario de su pantalla operativa actual.</p>
+          </div>
+        </div>
+      </div>
+
+      <table class="wf-table tradeoff-table">
+        <thead><tr><th>Alternativa</th><th>Ventaja Principal</th><th>Trade-off / Riesgo</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Alt A: Drawer Lateral</strong></td><td>Mantiene el contexto de la orden/tabla actual; permite usar la IA como copiloto real sin perder el hilo.</td><td>Espacio horizontal más reducido para tablas largas devueltas por la IA (se mitiga con botón "Expandir").</td></tr>
+          <tr><td><strong>Alt B: Modal Centrado</strong></td><td>Muy rápido para preguntas puntuales de 1 turno.</td><td>Cubre la pantalla de trabajo; incómodo para conversaciones de varios pasos.</td></tr>
+          <tr><td><strong>Alt C: Pantalla Completa</strong></td><td>Ideal para resúmenes ejecutivos largos e historial de conversaciones.</td><td>Saca al usuario de su flujo operativo (alta fricción para tareas cortas).</td></tr>
+        </tbody>
+      </table>
+
+      <div class="annotations">
+        <div class="wf-title">Anotaciones Numeradas · SCR-026</div>
+        <ol>
+          <li>Indicador explícito de alcance RBAC/ACL activo: refuerza confianza y transparencia sobre qué puede ver la IA (`HU-039`).</li>
+          <li>Toda respuesta documental incluye cita verificable (código + versión + año) enlazada a `SCR-021`.</li>
+          <li>Patrón <em>Human-in-the-Loop</em> (`RN-07` / `HU-041`): ninguna acción de escritura se ejecuta automáticamente sin revisión y clic explícito del usuario.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function goScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('is-active'));
+      const target = document.getElementById(id);
+      if (target) target.classList.add('is-active');
+      document.querySelectorAll('.proto-nav button').forEach(b => {
+        if (b.dataset.screen === id) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
+      });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    document.querySelectorAll('.proto-nav button').forEach(btn => {
+      btn.addEventListener('click', () => goScreen(btn.dataset.screen));
+    });
+
+    document.querySelectorAll('.alt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const group = btn.dataset.group;
+        const altId = btn.dataset.alt;
+        document.querySelectorAll(`.alt-btn[data-group="${group}"]`).forEach(b => {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+        const container = btn.closest('.screen');
+        container.querySelectorAll('.alt-panel').forEach(p => {
+          p.classList.toggle('is-active', p.id === altId);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

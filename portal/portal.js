@@ -1,52 +1,54 @@
 /* ==========================================================================
-   DagroBI & StatsFirmCo — Unified Hub Controller (Lovable UI + Live BFF)
+   DagroBI & StatsolBI — Unified Hub Controller (Lovable UI + Live BFF)
    Connects: Accounting (Same-Origin), GitHub CRM (/admin-api/crm),
    Jira Cloud (/admin-api/jira), Governance, BPMN, Policies, Agents & Ctrl+K
    ========================================================================== */
 
-mermaid.initialize({
-  startOnLoad: false,
-  theme: "base",
-  themeVariables: {
-    primaryColor: "#E4F4EB",
-    primaryTextColor: "#0C2419",
-    primaryBorderColor: "#1B6E41",
-    lineColor: "#0D7A71",
-    secondaryColor: "#FBF5E4",
-    tertiaryColor: "#EDF3EF"
-  }
-});
+if (typeof mermaid !== "undefined") {
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    themeVariables: {
+      primaryColor: "#F6F7F8",
+      primaryTextColor: "#1C1F26",
+      primaryBorderColor: "#1C1F26",
+      lineColor: "#565D6B",
+      secondaryColor: "#EFEFF1",
+      tertiaryColor: "#FFFFFF"
+    }
+  });
+}
 
 const LINKS_DATA = [
   { title: "Sitio Web DagroBI", unit: "DAGROBI", access: "Público", url: "https://dagrobi.com", desc: "Portal corporativo, propuesta agroindustrial y captura de leads B2B." },
-  { title: "Sitio Web StatsFirmCo", unit: "STATSFIRMCO", access: "Público", url: "https://dagrobi.com/statsfirmco", desc: "Subempresa de consultoría en procesos BPMN, ciencia de datos, FinOps y software." },
+  { title: "Sitio Web StatsolBI", unit: "STATSOLBI", access: "Público", url: "https://statsolbi.com", desc: "Subempresa de consultoría en procesos BPMN, ciencia de datos, FinOps y software." },
   { title: "Plataforma AgroStats", unit: "DAGROBI", access: "Según cuenta", url: "https://dagrobi.com/agrostats", desc: "Suite analítica nacional de precios mayoristas, abastecimiento, clima e insumos." },
   { title: "CRM Comercial (GitHub Issues)", unit: "BOTH", access: "Privado GitHub", url: "https://github.com/adansanchezc1-spec/dagrobi_bussiness/issues", desc: "Fuente del módulo CRM en Vivo: Cuentas B2B, Deals, Actividades y Soporte." },
   { title: "Crear Registro en CRM (GitHub)", unit: "BOTH", access: "Privado GitHub", url: "https://github.com/adansanchezc1-spec/dagrobi_bussiness/issues/new/choose", desc: "Formularios YAML estructurados (también operables desde CRM en Vivo)." },
   { title: "Jira Cloud (Proyecto CRM)", unit: "BOTH", access: "Privado Atlassian", url: "https://dagrobi.atlassian.net", desc: "Entregas técnicas, sprints S1–S6 y soporte (también operable desde Jira en Vivo)." },
-  { title: "Suite Contable y Facturación", unit: "BOTH", access: "Login PBKDF2", url: "https://adansanchezc1-spec.github.io/dagrobi-accounting/", desc: "Facturación [DAGROBI]/[STATSFIRMCO], S1–S6 y PUC (embebida también en este portal)." },
+  { title: "Suite Contable y Facturación", unit: "BOTH", access: "Login PBKDF2", url: "https://adansanchezc1-spec.github.io/dagrobi-accounting/", desc: "Facturación [DAGROBI]/[STATSOLBI], S1–S6 y PUC (embebida también en este portal)." },
   { title: "Visor de 58 Diagramas Mermaid", unit: "BOTH", access: "Interno Repo", url: "../Base/visor-diagramas-mermaid.html", desc: "Atlas arquitectónico completo de DagroBI v3.2.0 (C4, UML, ER, BPMN)." },
   { title: "Repo Privado Corporativo", unit: "BOTH", access: "Privado GitHub", url: "https://github.com/adansanchezc1-spec/dagrobi_bussiness", desc: "Fuente única de políticas, BPMN, agentes, precios y documentación legal." }
 ];
 
 const ROLES_DATA = [
-  { code: "DIR", name: "Director General (CEO)", units: "DagroBI + StatsFirmCo", processes: ["P-EST-01 Planeación y Presupuesto", "P-EST-02 Riesgos y Legal", "Aprobación gastos > $1M y descuentos"], policies: ["POL-01", "POL-04", "POL-06", "POL-08"], file: "Base/docs/08-processes/roles/DIR-director-general.md", agentFile: "agents/01-DIR-director-general.md", mermaid: `flowchart LR\n  S(("Mensual / Escalamiento")) --> A["Revisar P&G [DAGROBI] vs [STATSFIRMCO]"]\n  A --> B["Revisar CRM y Jira"]\n  B --> C{"¿Aprobación?"}\n  C -->|"Gasto >$1M / Descuento"| D["Validar margen + SoD -> Aprobar"]\n  C -->|"Riesgo Legal"| E["Plan correctivo DO / HR-FIN"]` },
-  { code: "DA", name: "Director Comercial (Account Owner)", units: "DagroBI + StatsFirmCo", processes: ["P-MIS-01 Captación, BANT y Cierre CRM", "Apoyo a Cobro y Postventa"], policies: ["POL-02", "POL-03", "POL-04", "POL-08"], file: "Base/docs/08-processes/roles/DA-director-comercial.md", agentFile: "agents/02-DA-director-comercial.md", mermaid: `flowchart LR\n  S(("Lead B2B")) --> A["Crear [DEAL] CRM (<4h)"]\n  A --> B["BANT + Demo + Cotizar S1–S6"]\n  B --> C{"¿Ganado?"}\n  C -->|"No"| D["stage:lost + motivo"]\n  C -->|"Sí"| E["Checklist Legal + sync:jira -> HR-FIN Factura"]` },
-  { code: "PF", name: "Consultor Senior Procesos BPMN y FinOps", units: "[STATSFIRMCO] S1 y S5", processes: ["P-MIS-02 S1 BPMN y S5 FinOps", "P-MIS-03 Fase PLAN S6"], policies: ["POL-05", "POL-08"], file: "Base/docs/08-processes/roles/PF-procesos-y-finops.md", agentFile: "agents/03-PF-procesos-y-finops.md", mermaid: `flowchart LR\n  S(("Jira CRM-XX")) --> A["Levantar AS-IS y costos reales"]\n  A --> B["Modelar TO-BE BPMN 2.0 + RACI"]\n  B --> C{"¿ISO 9001 OK?"}\n  C -->|"No"| B\n  C -->|"Sí"| D["Entregar roadmap y cerrar Jira"]` },
-  { code: "DS", name: "Product Owner de Datos / Chief Data Steward", units: "DagroBI + [STATSFIRMCO] S4", processes: ["P-MIS-02 Curaduría DAMA S4", "P-APO-04 Ley 1581 (ARCO)"], policies: ["POL-02", "POL-05", "POL-07"], file: "Base/docs/08-processes/roles/DS-product-owner-datos.md", agentFile: "agents/04-DS-product-owner-datos.md", mermaid: `flowchart LR\n  S(("Dataset / ARCO")) --> A["Auditar fuente y nulos (DAMA)"]\n  A --> B{"¿PII o baja calidad?"}\n  B -->|"Sí"| C["Anonimizar (Ley 1581) / Curar"]\n  B -->|"No"| D["Certificar Capa Gold"]\n  C --> D` },
-  { code: "DO", name: "Ingeniero Líder DataOps y Plataforma", units: "DagroBI + [STATSFIRMCO] S6", processes: ["P-MIS-03 Ingeniería S6", "P-APO-01 Accesos (<4h)", "P-APO-03 Soporte/Despliegues"], policies: ["POL-01", "POL-03", "POL-05", "POL-08"], file: "Base/docs/08-processes/roles/DO-dataops-y-plataforma.md", agentFile: "agents/05-DO-dataops-y-plataforma.md", mermaid: `flowchart LR\n  S(("Jira / Incidente")) --> A["Rama feature/CRM-XX + SOLID + Tests"]\n  A --> B["PR + CI/CD (Lint + Tests)"]\n  B --> C{"¿Verde?"}\n  C -->|"No"| A\n  C -->|"Sí"| D["Deploy Cloud Run + HTTP 200"]` },
-  { code: "CI", name: "Científico de Datos Senior e Inv. Operaciones", units: "[STATSFIRMCO] S2/S6 + DataMaster-AI", processes: ["P-MIS-02 Ciencia de Datos S2", "P-MIS-03 Algoritmos S6"], policies: ["POL-05", "POL-07"], file: "Base/docs/08-processes/roles/CI-cientifico-datos-y-software.md", agentFile: "agents/06-CI-cientifico-datos-y-software.md", mermaid: `flowchart LR\n  S(("Dataset Gold")) --> A["EDA + Baseline CRISP-DM"]\n  A --> B["Torneo ML / Simplex SciPy"]\n  B --> C{"¿Sin leakage?"}\n  C -->|"No"| B\n  C -->|"Sí"| D["PEP 8 + Tests -> DO/BI"]` },
-  { code: "BI", name: "Especialista Senior Analítica BI y UX", units: "[DAGROBI] S3 + /statsfirmco UI", processes: ["P-MIS-02 Analítica BI S3", "P-MIS-03 UI/UX S6"], policies: ["POL-05", "POL-08"], file: "Base/docs/08-processes/roles/BI-analitica-bi-ux.md", agentFile: "agents/07-BI-analitica-bi-ux.md", mermaid: `flowchart LR\n  S(("Ticket S3 / UI")) --> A["KPIs con cliente y DS"]\n  A --> B["Vistas Gold + Design Tokens OKLCH"]\n  B --> C{"¿WCAG 2.2 AA?"}\n  C -->|"No"| B\n  C -->|"Sí"| D["Entregar tablero + guía"]` },
-  { code: "HR-FIN", name: "Coordinador Talento, Finanzas y Legal", units: "DagroBI + StatsFirmCo", processes: ["P-MIS-04 Facturación PUC", "P-APO-01 Talento", "P-APO-02 Gastos", "P-APO-04 Legal"], policies: ["POL-01", "POL-02", "POL-04", "POL-06"], file: "Base/docs/08-processes/roles/HR-FIN-talento-finanzas-legal.md", agentFile: "agents/08-HR-FIN-talento-finanzas-legal.md", mermaid: `flowchart LR\n  S(("Deal / Gasto / Legal")) --> A["NIT DIAN Mód-11 + [DAGROBI]/[STATSFIRMCO]"]\n  A --> B["FE-XXXX / EG-XXXX (Partida Doble)"]\n  B --> C["Drive Legal Privado + INDEX.md + Backup .sqlite"]` }
+  { code: "DIR", name: "Director General (CEO)", units: "DagroBI + StatsolBI", processes: ["P-EST-01 Planeación y Presupuesto", "P-EST-02 Riesgos y Legal", "Aprobación gastos > $1M y descuentos"], policies: ["POL-01", "POL-04", "POL-06", "POL-08"], file: "Base/docs/08-processes/roles/DIR-director-general.md", agentFile: "agents/01-DIR-director-general.md", mermaid: `flowchart LR\n  S(("Mensual / Escalamiento")) --> A["Revisar P&G [DAGROBI] vs [STATSOLBI]"]\n  A --> B["Revisar CRM y Jira"]\n  B --> C{"¿Aprobación?"}\n  C -->|"Gasto >$1M / Descuento"| D["Validar margen + SoD -> Aprobar"]\n  C -->|"Riesgo Legal"| E["Plan correctivo DO / HR-FIN"]` },
+  { code: "DA", name: "Director Comercial (Account Owner)", units: "DagroBI + StatsolBI", processes: ["P-MIS-01 Captación, BANT y Cierre CRM", "Apoyo a Cobro y Postventa"], policies: ["POL-02", "POL-03", "POL-04", "POL-08"], file: "Base/docs/08-processes/roles/DA-director-comercial.md", agentFile: "agents/02-DA-director-comercial.md", mermaid: `flowchart LR\n  S(("Lead B2B")) --> A["Crear [DEAL] CRM (<4h)"]\n  A --> B["BANT + Demo + Cotizar S1–S6"]\n  B --> C{"¿Ganado?"}\n  C -->|"No"| D["stage:lost + motivo"]\n  C -->|"Sí"| E["Checklist Legal + sync:jira -> HR-FIN Factura"]` },
+  { code: "PF", name: "Consultor Senior Procesos BPMN y FinOps", units: "[STATSOLBI] S1 y S5", processes: ["P-MIS-02 S1 BPMN y S5 FinOps", "P-MIS-03 Fase PLAN S6"], policies: ["POL-05", "POL-08"], file: "Base/docs/08-processes/roles/PF-procesos-y-finops.md", agentFile: "agents/03-PF-procesos-y-finops.md", mermaid: `flowchart LR\n  S(("Jira CRM-XX")) --> A["Levantar AS-IS y costos reales"]\n  A --> B["Modelar TO-BE BPMN 2.0 + RACI"]\n  B --> C{"¿ISO 9001 OK?"}\n  C -->|"No"| B\n  C -->|"Sí"| D["Entregar roadmap y cerrar Jira"]` },
+  { code: "DS", name: "Product Owner de Datos / Chief Data Steward", units: "DagroBI + [STATSOLBI] S4", processes: ["P-MIS-02 Curaduría DAMA S4", "P-APO-04 Ley 1581 (ARCO)"], policies: ["POL-02", "POL-05", "POL-07"], file: "Base/docs/08-processes/roles/DS-product-owner-datos.md", agentFile: "agents/04-DS-product-owner-datos.md", mermaid: `flowchart LR\n  S(("Dataset / ARCO")) --> A["Auditar fuente y nulos (DAMA)"]\n  A --> B{"¿PII o baja calidad?"}\n  B -->|"Sí"| C["Anonimizar (Ley 1581) / Curar"]\n  B -->|"No"| D["Certificar Capa Gold"]\n  C --> D` },
+  { code: "DO", name: "Ingeniero Líder DataOps y Plataforma", units: "DagroBI + [STATSOLBI] S6", processes: ["P-MIS-03 Ingeniería S6", "P-APO-01 Accesos (<4h)", "P-APO-03 Soporte/Despliegues"], policies: ["POL-01", "POL-03", "POL-05", "POL-08"], file: "Base/docs/08-processes/roles/DO-dataops-y-plataforma.md", agentFile: "agents/05-DO-dataops-y-plataforma.md", mermaid: `flowchart LR\n  S(("Jira / Incidente")) --> A["Rama feature/CRM-XX + SOLID + Tests"]\n  A --> B["PR + CI/CD (Lint + Tests)"]\n  B --> C{"¿Verde?"}\n  C -->|"No"| A\n  C -->|"Sí"| D["Deploy Cloud Run + HTTP 200"]` },
+  { code: "CI", name: "Científico de Datos Senior e Inv. Operaciones", units: "[STATSOLBI] S2/S6 + DataMaster-AI", processes: ["P-MIS-02 Ciencia de Datos S2", "P-MIS-03 Algoritmos S6"], policies: ["POL-05", "POL-07"], file: "Base/docs/08-processes/roles/CI-cientifico-datos-y-software.md", agentFile: "agents/06-CI-cientifico-datos-y-software.md", mermaid: `flowchart LR\n  S(("Dataset Gold")) --> A["EDA + Baseline CRISP-DM"]\n  A --> B["Torneo ML / Simplex SciPy"]\n  B --> C{"¿Sin leakage?"}\n  C -->|"No"| B\n  C -->|"Sí"| D["PEP 8 + Tests -> DO/BI"]` },
+  { code: "BI", name: "Especialista Senior Analítica BI y UX", units: "[DAGROBI] S3 + /statsolbi UI", processes: ["P-MIS-02 Analítica BI S3", "P-MIS-03 UI/UX S6"], policies: ["POL-05", "POL-08"], file: "Base/docs/08-processes/roles/BI-analitica-bi-ux.md", agentFile: "agents/07-BI-analitica-bi-ux.md", mermaid: `flowchart LR\n  S(("Ticket S3 / UI")) --> A["KPIs con cliente y DS"]\n  A --> B["Vistas Gold + Design Tokens OKLCH"]\n  B --> C{"¿WCAG 2.2 AA?"}\n  C -->|"No"| B\n  C -->|"Sí"| D["Entregar tablero + guía"]` },
+  { code: "HR-FIN", name: "Coordinador Talento, Finanzas y Legal", units: "DagroBI + StatsolBI", processes: ["P-MIS-04 Facturación PUC", "P-APO-01 Talento", "P-APO-02 Gastos", "P-APO-04 Legal"], policies: ["POL-01", "POL-02", "POL-04", "POL-06"], file: "Base/docs/08-processes/roles/HR-FIN-talento-finanzas-legal.md", agentFile: "agents/08-HR-FIN-talento-finanzas-legal.md", mermaid: `flowchart LR\n  S(("Deal / Gasto / Legal")) --> A["NIT DIAN Mód-11 + [DAGROBI]/[STATSOLBI]"]\n  A --> B["FE-XXXX / EG-XXXX (Partida Doble)"]\n  B --> C["Drive Legal Privado + INDEX.md + Backup .sqlite"]` }
 ];
 
 const PROCESSES_BY_TYPE = {
   ESTRATEGICO: [
-    { code: "P-EST-01", title: "Planeación Estratégica y Presupuesto Anual", owner: "DIR + HR-FIN + DA", desc: "Metas separadas [DAGROBI] vs [STATSFIRMCO], presupuesto Cloud/Equipo y seguimiento mensual contra P&G.", mermaid: `flowchart LR\n  A(("Q4 / Mensual")) --> B["DIR: Metas [DAGROBI] y [STATSFIRMCO]"]\n  B --> C["HR-FIN: P&G y Caja"]\n  C --> D["DA + DO: Pipeline CRM y Costos Cloud"]\n  D --> E{"¿Caja positiva?"}\n  E -->|"Sí"| F["Aprobar y registrar en Legal"]` },
+    { code: "P-EST-01", title: "Planeación Estratégica y Presupuesto Anual", owner: "DIR + HR-FIN + DA", desc: "Metas separadas [DAGROBI] vs [STATSOLBI], presupuesto Cloud/Equipo y seguimiento mensual contra P&G.", mermaid: `flowchart LR\n  A(("Q4 / Mensual")) --> B["DIR: Metas [DAGROBI] y [STATSOLBI]"]\n  B --> C["HR-FIN: P&G y Caja"]\n  C --> D["DA + DO: Pipeline CRM y Costos Cloud"]\n  D --> E{"¿Caja positiva?"}\n  E -->|"Sí"| F["Aprobar y registrar en Legal"]` },
     { code: "P-EST-02", title: "Gobierno de Riesgos, Legal y Cumplimiento", owner: "HR-FIN + DO + DIR", desc: "Control mensual de vigencias legales, auditoría 2FA y backups .sqlite.", mermaid: `flowchart LR\n  A(("1er Lunes")) --> B["HR-FIN: Revisar 10-legal/INDEX.md"]\n  B --> C["DO: Auditar 2FA y backups .sqlite"]\n  C --> D{"¿Hallazgo?"}\n  D -->|"Sí"| E["Ticket Jira P1/P2 -> Remediar <24h"]\n  D -->|"No"| F(("Cumplimiento OK"))` }
   ],
   MISIONAL: [
-    { code: "P-MIS-01 -> 04", title: "Cadena Completa: CRM -> Jira -> Entrega S1–S6 -> Facturación PUC", owner: "DA -> Equipo Técnico -> HR-FIN", desc: "Flujo unificado ejecutable 100% desde los módulos en vivo de este Hub.", mermaid: `flowchart LR\n  L(("Lead B2B")) --> C1["CRM en Vivo: [DEAL] (<4h)"]\n  C1 --> C2["Cotizar [DAGROBI]/[STATSFIRMCO] (-12%..-35%)"]\n  C2 --> J1["stage:won + sync:jira -> Jira CRM-XX"]\n  J1 --> E1["Ejecución S1–S6 (PDCO / SOLID)"]\n  E1 --> F1["Contabilidad: FE-XXXX (NIT 1019606600-1) + PUC"]` }
+    { code: "P-MIS-01 -> 04", title: "Cadena Completa: CRM -> Jira -> Entrega S1–S6 -> Facturación PUC", owner: "DA -> Equipo Técnico -> HR-FIN", desc: "Flujo unificado ejecutable 100% desde los módulos en vivo de este Hub.", mermaid: `flowchart LR\n  L(("Lead B2B")) --> C1["CRM en Vivo: [DEAL] (<4h)"]\n  C1 --> C2["Cotizar [DAGROBI]/[STATSOLBI] (-12%..-35%)"]\n  C2 --> J1["stage:won + sync:jira -> Jira CRM-XX"]\n  J1 --> E1["Ejecución S1–S6 (PDCO / SOLID)"]\n  E1 --> F1["Contabilidad: FE-XXXX (NIT 1019606600-1) + PUC"]` }
   ],
   APOYO: [
     { code: "P-APO-01..04", title: "Accesos, Compras/Gastos (SoD), Soporte SLA y Ley 1581", owner: "HR-FIN + DO + DS", desc: "Onboarding/Offboarding (<4h revocación), gastos >$1M aprobados por DIR, soporte Jira y PQRs ARCO.", mermaid: `flowchart TD\n  A["P-APO-01: Alta/Baja -> Drive Legal -> DO Accesos / Revocación <4h"]\n  B["P-APO-02: Gasto -> ¿>$1M? DIR Aprueba -> Egreso EG-XXXX (<5 días)"]\n  C["P-APO-03: Soporte [SUPPORT] -> Jira CRM -> SLA P1 <2h / P2 <8h"]\n  D["P-APO-04: Ley 1581 -> DS/DO Suprimir PII -> Respuesta 10–15 días"]` }
@@ -57,7 +59,7 @@ const POLICIES_DATA = [
   { code: "POL-01", title: "Seguridad de la Información", owner: "DO / DIR", rules: ["2FA obligatorio en todas las plataformas.", "Cero contraseñas o tokens en Git; rotar en <24h si se exponen.", "Backup semanal .sqlite a Drive privado; reportar incidentes en <2h."] },
   { code: "POL-02", title: "Protección de Datos (Ley 1581)", owner: "DS / HR-FIN", rules: ["Autorización expresa del titular antes de recolectar datos.", "NO subir cédulas, contratos firmados ni PII a Git.", "Responder consultas en 10 días hábiles y reclamos en 15 días."] },
   { code: "POL-03", title: "Herramientas y Accesos", owner: "DO / HR-FIN", rules: ["dagrobi_bussiness siempre PRIVADO; cuentas individuales.", "Propuestas y facturas solo desde correo @dagrobi.com.", "Revocación de accesos en salida de personal en <4 horas."] },
-  { code: "POL-04", title: "Facturación, Cobro y Gastos", owner: "HR-FIN / DA", rules: ["Todo ítem lleva prefijo [DAGROBI] o [STATSFIRMCO] y NIT 1019606600-1.", "No borrar facturas emitidas: anular solo con contra-asiento.", "Gastos > $1.000.000 COP requieren aprobación previa de DIR."] },
+  { code: "POL-04", title: "Facturación, Cobro y Gastos", owner: "HR-FIN / DA", rules: ["Todo ítem lleva prefijo [DAGROBI] o [STATSOLBI] y NIT 1019606600-1.", "No borrar facturas emitidas: anular solo con contra-asiento.", "Gastos > $1.000.000 COP requieren aprobación previa de DIR."] },
   { code: "POL-05", title: "Calidad de Datos y Código", owner: "DS / DO / CI", rules: ["Cero datos ficticios en análisis y dashboards.", "Python PEP 8, SOLID, pruebas automatizadas y CI/CD en verde.", "Verificar HTTP 200 tras cada despliegue a producción."] },
   { code: "POL-06", title: "Segregación de Funciones y Ética", owner: "DIR / HR-FIN", rules: ["Control SoD entre aprobación y pago de gastos.", "AUDITOR solo lectura; FACTURADOR no anula ni crea asientos manuales.", "Cero reutilización de código o datos confidenciales entre clientes."] },
   { code: "POL-07", title: "Uso de IA y Agentes Markdown", owner: "CI / DS", rules: ["Usar los 10 agentes estandarizados de agents/.", "PROHIBIDO pegar secretos, tokens o PII en LLMs externos.", "Revisión humana obligatoria antes de entregar al cliente."] },
@@ -65,35 +67,47 @@ const POLICIES_DATA = [
 ];
 
 const AGENTS_DATA = [
-  { file: "01-DIR-director-general.md", role: "DIR", unit: "BOTH", prompt: "Actúa como Agente DIR (Director General de DagroBI & StatsFirmCo, NIT 1019606600-1). Separa siempre impacto [DAGROBI] vs [STATSFIRMCO], verifica margen/caja real de la Suite Contable, respeta POL-04 y POL-06 (SoD) y entrega un memo ejecutivo con decisión y máximo 5 acciones prioritarias." },
-  { file: "02-DA-director-comercial.md", role: "DA", unit: "BOTH", prompt: "Actúa como Agente DA (Director Comercial de DagroBI & StatsFirmCo). Clasifica la oportunidad como [DAGROBI] o [STATSFIRMCO], aplica BANT, cotiza con Base/prices/README.md (S1–S5 al 50% + S6 $2M/$4M/$10M + rebajas -12%..-35% + IVA 19%) y genera el Issue [DEAL] y correo desde @dagrobi.com." },
-  { file: "03-PF-procesos-y-finops.md", role: "PF", unit: "STATSFIRMCO", prompt: "Actúa como Agente PF ([STATSFIRMCO] Procesos BPMN y FinOps). Modela AS-IS y TO-BE en BPMN 2.0 Mermaid, entrega matriz RACI y cuantifica ahorros FinOps únicamente con datos reales provistos (POL-05)." },
-  { file: "04-DS-product-owner-datos.md", role: "DS", unit: "BOTH", prompt: "Actúa como Agente DS (Chief Data Steward de DagroBI & StatsFirmCo). Audita calidad ISO/IEC 25012, detecta columnas PII para Ley 1581 (POL-02), documenta linaje oficial y bloquea datos ficticios." },
+  { file: "01-DIR-director-general.md", role: "DIR", unit: "BOTH", prompt: "Actúa como Agente DIR (Director General de DagroBI & StatsolBI, NIT 1019606600-1). Separa siempre impacto [DAGROBI] vs [STATSOLBI], verifica margen/caja real de la Suite Contable, respeta POL-04 y POL-06 (SoD) y entrega un memo ejecutivo con decisión y máximo 5 acciones prioritarias." },
+  { file: "02-DA-director-comercial.md", role: "DA", unit: "BOTH", prompt: "Actúa como Agente DA (Director Comercial de StatsolBI & DagroBI). Clasifica la oportunidad como [STATSOLBI] o [DAGROBI], aplica BANT, cotiza con Base/prices/README.md (tarifas base netas + rebajas -12%..-35%, +11% por retenciones 10% ReteFuente + 1% ReteICA al facturar, No Responsable de IVA hasta $54M anuales) y genera el Issue [DEAL] y correo corporativo." },
+  { file: "03-PF-procesos-y-finops.md", role: "PF", unit: "STATSOLBI", prompt: "Actúa como Agente PF ([STATSOLBI] Procesos BPMN y FinOps). Modela AS-IS y TO-BE en BPMN 2.0 Mermaid, entrega matriz RACI y cuantifica ahorros FinOps únicamente con datos reales provistos (POL-05)." },
+  { file: "04-DS-product-owner-datos.md", role: "DS", unit: "BOTH", prompt: "Actúa como Agente DS (Chief Data Steward de DagroBI & StatsolBI). Audita calidad ISO/IEC 25012, detecta columnas PII para Ley 1581 (POL-02), documenta linaje oficial y bloquea datos ficticios." },
   { file: "05-DO-dataops-y-plataforma.md", role: "DO", unit: "BOTH", prompt: "Actúa como Agente DO (Ingeniero Líder DataOps y Plataforma). Aplica SWEBOK, SOLID, PEP 8, pruebas automatizadas, cero secretos en Git (POL-01) y trazabilidad Jira CRM-XX." },
-  { file: "06-CI-cientifico-datos-y-software.md", role: "CI", unit: "STATSFIRMCO", prompt: "Actúa como Agente CI ([STATSFIRMCO] Científico de Datos Senior). Ejecuta CRISP-DM con baseline verificable, torneo ML o Simplex SciPy HiGHS, métricas out-of-sample honestas y código PEP 8 sin PII." },
-  { file: "07-BI-analitica-bi-ux.md", role: "BI", unit: "DAGROBI", prompt: "Actúa como Agente BI ([DAGROBI] Analítica BI y UX). Diseña tableros conectados a fuentes certificadas respetando los Design Tokens OKLCH de dagrobi.com y statsfirmco con contraste WCAG 2.2 AA." },
-  { file: "08-HR-FIN-talento-finanzas-legal.md", role: "HR-FIN", unit: "BOTH", prompt: "Actúa como Agente HR-FIN (Talento, Finanzas y Legal de DagroBI & StatsFirmCo, NIT 1019606600-1). Verifica NIT DIAN Módulo-11, partida doble PUC, aprobación DIR si gasto >$1M y custodia privada en Drive." },
-  { file: "09-TRANSVERSAL-facturador-puc.md", role: "FACTURADOR", unit: "BOTH", prompt: "Actúa como Agente Facturador PUC (DagroBI & StatsFirmCo, NIT 1019606600-1). Liquida ítems con prefijo [DAGROBI]/[STATSFIRMCO], rebajas (-12%..-35%), IVA 19%, ReteFuente, ReteICA y muestra asiento cuadrado." },
-  { file: "10-TRANSVERSAL-gestor-crm-jira.md", role: "CRM-JIRA", unit: "BOTH", prompt: "Actúa como Agente Gestor GitHub CRM <-> Jira (DagroBI & StatsFirmCo). Convierte notas de cliente en Issues estructurados, asigna unidad [DAGROBI]/[STATSFIRMCO], etiquetas exactas y activa sync:jira." }
+  { file: "06-CI-cientifico-datos-y-software.md", role: "CI", unit: "STATSOLBI", prompt: "Actúa como Agente CI ([STATSOLBI] Científico de Datos Senior). Ejecuta CRISP-DM con baseline verificable, torneo ML o Simplex SciPy HiGHS, métricas out-of-sample honestas y código PEP 8 sin PII." },
+  { file: "07-BI-analitica-bi-ux.md", role: "BI", unit: "DAGROBI", prompt: "Actúa como Agente BI ([DAGROBI] Analítica BI y UX). Diseña tableros conectados a fuentes certificadas respetando los Design Tokens OKLCH de dagrobi.com y statsolbi con contraste WCAG 2.2 AA." },
+  { file: "08-HR-FIN-talento-finanzas-legal.md", role: "HR-FIN", unit: "BOTH", prompt: "Actúa como Agente HR-FIN (Talento, Finanzas y Legal de DagroBI & StatsolBI, NIT 1019606600-1). Verifica NIT DIAN Módulo-11, partida doble PUC, aprobación DIR si gasto >$1M y custodia privada en Drive." },
+  { file: "09-TRANSVERSAL-facturador-puc.md", role: "FACTURADOR", unit: "BOTH", prompt: "Actúa como Agente Facturador PUC (StatsolBI & DagroBI, NIT 1019606600-1). Liquida ítems con prefijo [STATSOLBI]/[DAGROBI], rebajas (-12%..-35%), +11% por retenciones (10% ReteFuente + 1% ReteICA), IVA 0% (No Responsable hasta $54M de beneficio anual sin impuestos) y muestra asiento cuadrado." },
+  { file: "10-TRANSVERSAL-gestor-crm-jira.md", role: "CRM-JIRA", unit: "BOTH", prompt: "Actúa como Agente Gestor GitHub CRM <-> Jira (DagroBI & StatsolBI). Convierte notas de cliente en Issues estructurados, asigna unidad [DAGROBI]/[STATSOLBI], etiquetas exactas y activa sync:jira." }
 ];
 
 const LEGAL_ROWS = [
   { id: "LEG-001", cat: "Tributario", doc: "RUT Oficial (NIT 1019606600-1)", status: "Activo", renew: "Revisión anual", owner: "HR-FIN", loc: "Drive/Legal/Tributario/" },
   { id: "LEG-002", cat: "Tributario", doc: "Resolución Facturación Electrónica DIAN", status: "Pendiente", renew: "Según resolución", owner: "HR-FIN", loc: "Drive/Legal/Tributario/" },
   { id: "LEG-003", cat: "Constitución", doc: "Certificado Cámara de Comercio", status: "Activo", renew: "Anual (Marzo)", owner: "DIR", loc: "Drive/Legal/Constitucion/" },
-  { id: "LEG-004", cat: "Ley 1581", doc: "Política Privacidad dagrobi.com y /statsfirmco", status: "Borrador", renew: "Revisión abogado + anual", owner: "DS / HR-FIN", loc: "Drive/Legal/Proteccion_Datos/" },
-  { id: "LEG-005", cat: "Prop. Intelectual", doc: "Registro marcas DagroBI y StatsFirmCo (SIC)", status: "Planificado", renew: "10 años", owner: "DIR", loc: "Drive/Legal/PI/" },
+  { id: "LEG-004", cat: "Ley 1581", doc: "Política Privacidad dagrobi.com y /statsolbi", status: "Activo v3.1", renew: "Revisión abogado + anual", owner: "DS / HR-FIN", loc: "Base/docs/10-legal/proteccion-datos/" },
+  { id: "LEG-005", cat: "Prop. Intelectual", doc: "Registro marcas DagroBI y StatsolBI (SIC)", status: "Planificado", renew: "10 años", owner: "DIR", loc: "Drive/Legal/PI/" },
   { id: "LEG-006", cat: "Licencias", doc: "Dominio dagrobi.com y certificados TLS", status: "Activo", renew: "Anual", owner: "DO", loc: "Drive/Legal/Licencias/" },
-  { id: "LEG-007", cat: "Licencias", doc: "Google Cloud Run / Cloud SQL / Databricks", status: "Activo", renew: "Mensual", owner: "DO / HR-FIN", loc: "Drive/Legal/Licencias/" }
+  { id: "LEG-007", cat: "Licencias", doc: "Google Cloud Run / Cloud SQL / Databricks", status: "Activo", renew: "Mensual", owner: "DO / HR-FIN", loc: "Drive/Legal/Licencias/" },
+  { id: "LEG-008", cat: "Contratos B2B", doc: "Contrato Marco B2B + SLA Mantenimiento + Wompi", status: "Activo v3.1", renew: "Semestral", owner: "HR-FIN / DA", loc: "Base/docs/10-legal/contratos-clientes/" },
+  { id: "LEG-009", cat: "Gobierno IA", doc: "T&C + Política IA Pancha (ISO/IEC 42001)", status: "Activo v3.1", renew: "Anual", owner: "DS / DIR", loc: "Base/docs/10-legal/plantillas/" }
+];
+
+const ISO_MATRIX_ROWS = [
+  { norm: "ISO 9001:2015", scope: "Gestión de Calidad & 10 Procesos BPMN 2.0", evidence: "Base/docs/08-processes/ + Dashboard Entregables", status: "Implementado" },
+  { norm: "ISO/IEC 25010", scope: "Calidad de Software, Hexagonal & SOLID", evidence: "docs/02-architecture/ + 24 Tests Unitarios", status: "Implementado" },
+  { norm: "ISO/IEC 25012", scope: "Calidad de Datos (Cero Sintéticos / Partida Doble)", evidence: "money.js + ledgerEngine.js + NIT Mód-11", status: "Implementado" },
+  { norm: "ISO/IEC 27001", scope: "Seguridad, PBKDF2, RBAC BPMN & Ley 1581", evidence: "portal/bff/auth.py + POL-01..06", status: "Implementado" },
+  { norm: "ISO 9241-210", scope: "Diseño Centrado en Usuario (IHC) & WCAG AA", evidence: "docs/01-requirements/ihc-prototypes/ + Glassmorphism", status: "Implementado" },
+  { norm: "ISO/IEC 42001", scope: "Gobierno de IA (Pancha AI + Permiso HITL)", evidence: "pancha_ai_adapter.py + /admin-api/pancha/audit", status: "Implementado" },
+  { norm: "ISO/IEC 29148", scope: "Ingeniería de Requerimientos IEEE 830", evidence: "docs/01-requirements/requirements.md + Jira DAG-2..10", status: "Implementado" }
 ];
 
 const PRICING_ROWS = [
-  { code: "SF-S1", unit: "STATSFIRMCO", name: "S1 · Ingeniería de Procesos BPMN 2.0", exp: "$1.054.500", std: "$2.497.500", crp: "$4.939.500", puc: "415505" },
-  { code: "SF-S2", unit: "STATSFIRMCO", name: "S2 · Ciencia de Datos ML & Simplex", exp: "$1.609.500", std: "$3.274.500", crp: "$6.937.500", puc: "415505" },
-  { code: "DG-S3", unit: "DAGROBI", name: "S3 · Analítica y BI Mercado Nacional", exp: "$950.000", std: "$2.100.000", crp: "$4.250.000", puc: "415505" },
-  { code: "SF-S4", unit: "STATSFIRMCO", name: "S4 · Curaduría y Calidad DAMA-DMBOK 2", exp: "$1.221.000", std: "$2.664.000", crp: "$5.272.500", puc: "415505" },
-  { code: "SF-S5", unit: "STATSFIRMCO", name: "S5 · FinOps y Eficiencia Operativa", exp: "$1.332.000", std: "$2.886.000", crp: "$5.494.500", puc: "415505" },
-  { code: "SF-S6", unit: "STATSFIRMCO", name: "S6 · Ingeniería de Software (NUEVO)", exp: "$2.220.000", std: "$4.440.000", crp: "$11.100.000", puc: "415505" },
+  { code: "SB-S1", unit: "STATSOLBI", name: "S1 · Ingeniería de Procesos BPMN 2.0 (Base Neta)", exp: "$950.000", std: "$2.250.000", crp: "$4.450.000", puc: "415505" },
+  { code: "SB-S2", unit: "STATSOLBI", name: "S2 · Ciencia de Datos ML & Simplex (Base Neta)", exp: "$1.450.000", std: "$2.950.000", crp: "$6.250.000", puc: "415505" },
+  { code: "DG-S3", unit: "DAGROBI", name: "S3 · Analítica y BI Mercado Nacional (Base Neta)", exp: "$950.000", std: "$2.100.000", crp: "$4.250.000", puc: "415505" },
+  { code: "SB-S4", unit: "STATSOLBI", name: "S4 · Curaduría y Calidad DAMA-DMBOK 2 (Base Neta)", exp: "$1.100.000", std: "$2.400.000", crp: "$4.750.000", puc: "415505" },
+  { code: "SB-S5", unit: "STATSOLBI", name: "S5 · FinOps y Eficiencia Operativa (Base Neta)", exp: "$1.200.000", std: "$2.600.000", crp: "$4.950.000", puc: "415505" },
+  { code: "SB-S6", unit: "STATSOLBI", name: "S6 · Ingeniería de Software (Base Neta)", exp: "$2.000.000", std: "$4.000.000", crp: "$10.000.000", puc: "415505" },
   { code: "DG-SAAS", unit: "DAGROBI", name: "Suite Analítica DagroBI SaaS (Mensual)", exp: "$600.000", std: "—", crp: "$1.400.000", puc: "413505" },
   { code: "DG-AI", unit: "DAGROBI", name: "Agente DataMaster-AI (Mensual)", exp: "$475.000", std: "—", crp: "—", puc: "415510" }
 ];
@@ -143,8 +157,8 @@ function showToast(msg) {
 
 function unitBadge(unit) {
   if (unit === "DAGROBI") return `<span class="badge badge-dagrobi">[DAGROBI]</span>`;
-  if (unit === "STATSFIRMCO") return `<span class="badge badge-sf">[STATSFIRMCO]</span>`;
-  return `<span class="badge badge-both">[DAGROBI + STATSFIRMCO]</span>`;
+  if (unit === "STATSOLBI" || unit === "STATSFIRMCO") return `<span class="badge badge-sb">[STATSOLBI]</span>`;
+  return `<span class="badge badge-both">[STATSOLBI + DAGROBI]</span>`;
 }
 
 function bffHeaders() {
@@ -273,7 +287,7 @@ function renderCrmIssues() {
     btn.addEventListener("click", () => {
       const num = Number(btn.dataset.crmBill);
       const deal = state.crmIssues.find((it) => it.number === num);
-      const unit = deal && /STATSFIRMCO/i.test(deal.title) ? "STATSFIRMCO" : "DAGROBI";
+      const unit = deal && /STATSOLBI/i.test(deal.title) ? "STATSOLBI" : "DAGROBI";
       switchView("accounting");
       const iframe = document.getElementById("accounting-iframe");
       const sendPrefill = () => {
@@ -314,9 +328,10 @@ async function loadJiraIssues() {
     return;
   }
   notice.classList.add("hidden");
-  container.innerHTML = `<p class="muted">Cargando tablero Jira (proyecto CRM)…</p>`;
+  const projFilter = document.getElementById("jira-project-filter")?.value || "DAG";
+  container.innerHTML = `<p class="muted">Cargando tablero Jira (${esc(projFilter)})…</p>`;
   try {
-    const res = await fetch("/admin-api/jira/issues", { headers: bffHeaders() });
+    const res = await fetch(`/admin-api/jira/issues?project_key=${encodeURIComponent(projFilter)}`, { headers: bffHeaders() });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     state.jiraIssues = data.items || [];
@@ -529,12 +544,25 @@ function renderLegal() {
           <td class="mono"><strong>${esc(r.id)}</strong></td>
           <td>${esc(r.cat)}</td>
           <td>${esc(r.doc)}</td>
-          <td><span class="badge ${r.status === "Activo" ? "badge-dagrobi" : "badge-both"}">${esc(r.status)}</span></td>
+          <td><span class="badge ${r.status.startsWith("Activo") ? "badge-dagrobi" : "badge-both"}">${esc(r.status)}</span></td>
           <td>${esc(r.renew)}</td>
           <td><strong>${esc(r.owner)}</strong></td>
           <td class="mono small">${esc(r.loc)}</td>
         </tr>`).join("")}</tbody>
     </table>`;
+  const isoWrap = document.getElementById("iso-matrix-wrap");
+  if (isoWrap) {
+    isoWrap.innerHTML = `<table>
+      <thead><tr><th>Norma ISO</th><th>Alcance</th><th>Evidencia en el Sistema</th><th>Estado</th></tr></thead>
+      <tbody>${ISO_MATRIX_ROWS.map((row) => `
+        <tr>
+          <td class="mono"><strong>${esc(row.norm)}</strong></td>
+          <td>${esc(row.scope)}</td>
+          <td class="small mono">${esc(row.evidence)}</td>
+          <td><span class="badge badge-dagrobi">${esc(row.status)}</span></td>
+        </tr>`).join("")}</tbody>
+    </table>`;
+  }
 }
 
 function renderPricing() {
@@ -637,14 +665,19 @@ function switchView(viewName) {
   if (target) target.classList.remove("hidden");
   document.querySelectorAll(".nav-link-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === viewName));
 
-  if (viewName === "home") renderLinks();
+  if (viewName === "dashboard") loadDashboardDeliverables();
+  else if (viewName === "home") renderLinks();
   else if (viewName === "accounting") loadAccountingFrame(false);
   else if (viewName === "crm") loadCrmIssues();
   else if (viewName === "jira") loadJiraIssues();
+  else if (viewName === "linear") loadLinearIssues();
+  else if (viewName === "meta") loadMetaBusiness();
+  else if (viewName === "mail") loadMailAndAlerts();
   else if (viewName === "roles") renderRoleDetail();
-  else if (viewName === "processes") renderProcesses();
+  else if (viewName === "processes") renderProcessesV3();
   else if (viewName === "policies") renderPolicies();
   else if (viewName === "agents") renderAgents();
+  else if (viewName === "documents") loadDocumentEditorCatalog();
   else if (viewName === "legal") renderLegal();
   else if (viewName === "pricing") renderPricing();
   else if (viewName === "tech") renderTech();
@@ -658,14 +691,34 @@ function hasPerm(perm) {
 function applyRbacToSidebar() {
   const user = state.currentUser;
   if (!user) return;
-  document.getElementById("sidebar-user-name").innerHTML = `<strong>${esc(user.full_name)}</strong><div class="small" style="opacity:0.75">${esc(user.email)}</div>`;
-  document.getElementById("sidebar-user-role").textContent = `ROL: ${user.role} · NIT 1019606600-1`;
+  document.getElementById("sidebar-user-name").innerHTML = `<strong>${esc(user.full_name)}</strong><div class="small" style="opacity:0.78">${esc(user.email)}</div>`;
+  document.getElementById("sidebar-user-role").textContent = `ROL: ${user.role}`;
+  const areaEl = document.getElementById("sidebar-user-area");
+  if (areaEl) areaEl.textContent = `Área: ${user.area || "Dirección General"}`;
 
-  document.getElementById("nav-users-btn").classList.toggle("hidden", !hasPerm("users:manage"));
-  document.querySelector('[data-view="accounting"]').classList.toggle("hidden", !hasPerm("accounting:access"));
-  document.querySelector('[data-view="crm"]').classList.toggle("hidden", !hasPerm("crm:read"));
-  document.querySelector('[data-view="jira"]').classList.toggle("hidden", !hasPerm("jira:read"));
-  document.querySelector('[data-view="legal"]').classList.toggle("hidden", !hasPerm("legal:read"));
+  const isDirAdmin = user.role === "DIR" || user.role === "ADMIN";
+  const allowedModules = new Set(user.allowed_modules || []);
+
+  document.querySelectorAll(".nav-link-btn[data-module]").forEach((btn) => {
+    const mod = btn.dataset.module;
+    if (isDirAdmin) {
+      btn.classList.remove("hidden");
+      return;
+    }
+    const visible = allowedModules.size > 0 ? allowedModules.has(mod) : true;
+    btn.classList.toggle("hidden", !visible);
+  });
+
+  document.getElementById("nav-users-btn")?.classList.toggle("hidden", !hasPerm("users:manage"));
+  document.querySelector('[data-view="accounting"]')?.classList.toggle("hidden", !hasPerm("accounting:access"));
+  document.querySelector('[data-view="crm"]')?.classList.toggle("hidden", !hasPerm("crm:read"));
+  document.querySelector('[data-view="jira"]')?.classList.toggle("hidden", !hasPerm("jira:read"));
+  document.querySelector('[data-view="linear"]')?.classList.toggle("hidden", !hasPerm("linear:read"));
+  document.querySelector('[data-view="meta"]')?.classList.toggle("hidden", !hasPerm("meta:read"));
+  document.querySelector('[data-view="mail"]')?.classList.toggle("hidden", !hasPerm("mail:access") && !hasPerm("alerts:read"));
+  document.querySelector('[data-view="documents"]')?.classList.toggle("hidden", !hasPerm("legal:read"));
+  document.querySelector('[data-view="legal"]')?.classList.toggle("hidden", !hasPerm("legal:read"));
+  document.getElementById("pancha-fab")?.classList.toggle("hidden", !hasPerm("pancha:use"));
 }
 
 async function loadHubUsers() {
@@ -736,8 +789,22 @@ function initHub() {
     if (!btn) return;
     state.activeProcessType = btn.dataset.ptype;
     document.querySelectorAll("#process-type-tabs .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
-    renderProcesses();
+    renderProcessesV3();
   });
+
+  document.getElementById("docs-refresh-btn")?.addEventListener("click", loadDocumentEditorCatalog);
+  document.getElementById("docs-unit-filter")?.addEventListener("change", renderDocumentCatalogList);
+  document.getElementById("docs-save-btn")?.addEventListener("click", saveActiveDocument);
+  document.getElementById("docs-export-docx-btn")?.addEventListener("click", exportActiveDocumentDocx);
+  document.getElementById("jira-project-filter")?.addEventListener("change", loadJiraIssues);
+  document.getElementById("dash-refresh-btn")?.addEventListener("click", loadDashboardDeliverables);
+  document.getElementById("linear-refresh-btn")?.addEventListener("click", loadLinearIssues);
+  document.getElementById("meta-refresh-btn")?.addEventListener("click", loadMetaBusiness);
+  document.getElementById("linear-toggle-form-btn")?.addEventListener("click", () => {
+    document.getElementById("linear-create-card")?.classList.toggle("hidden");
+  });
+  document.getElementById("mail-refresh-btn")?.addEventListener("click", loadMailAndAlerts);
+  initV3FormsAndPancha();
 
   document.getElementById("crm-stage-filter").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-stage]");
@@ -796,6 +863,7 @@ function initHub() {
         method: "POST",
         headers: bffHeaders(),
         body: JSON.stringify({
+          project_key: document.getElementById("jira-project-key")?.value || "DAG",
           summary: `[${unit}] ${document.getElementById("jira-summary").value.trim()}`,
           description: document.getElementById("jira-description").value.trim(),
           labels
@@ -859,7 +927,7 @@ function initHub() {
 
   state.hubInitialized = true;
   applyRbacToSidebar();
-  checkBffStatus().then(() => renderLinks());
+  checkBffStatus().then(() => switchView("dashboard"));
 }
 
 function enterAuthenticatedHub(user) {
@@ -867,7 +935,7 @@ function enterAuthenticatedHub(user) {
   document.getElementById("admin-auth-gate").classList.add("hidden");
   document.getElementById("portal-shell").classList.remove("hidden");
   if (!state.hubInitialized) initHub();
-  else { applyRbacToSidebar(); checkBffStatus().then(() => renderLinks()); }
+  else { applyRbacToSidebar(); checkBffStatus().then(() => switchView("dashboard")); }
 }
 
 async function boot() {
@@ -958,6 +1026,757 @@ async function boot() {
       errEl.textContent = "Error conectando con /admin-api/auth/login.";
     }
   });
+}
+
+// ==================== HUB v3.1 MODULES (DASHBOARD, LINEAR, MAIL/ALERTS, 10 BPMN, PANCHA AI) ====================
+const BPMN_CATALOG_V3 = {
+  ESTRATEGICO: [
+    { code: "P-EST-01", title: "Planeación Estratégica y Presupuesto", owner: "DIR · HR-FIN · PF", doc: "/Base/docs/08-processes/01-procesos-estrategicos.md", steps: ["1. Metas DagroBI vs StatsolBI", "2. Presupuesto FinOps & Cloud", "3. Aprobación Dirección (DIR)", "4. Control mensual P&G y Caja"] },
+    { code: "P-EST-02", title: "Gobierno de Riesgos, Legal y Cumplimiento", owner: "DIR · HR-FIN · DS", doc: "/Base/docs/08-processes/01-procesos-estrategicos.md", steps: ["1. Revisión vigencias 10-legal", "2. Auditoría 7 Normas ISO", "3. Verificación 2FA & Backups", "4. Plan correctivo en Jira DAG"] }
+  ],
+  MISIONAL: [
+    { code: "P-MIS-01", title: "Captación, Calificación y Propuesta (CRM)", owner: "DA · DIR", doc: "/Base/docs/08-processes/02-procesos-misionales.md", steps: ["1. Issue crm:lead en GitHub", "2. Calificación BANT (<4h)", "3. Propuesta S1–S6 (-12%..-35%)", "4. Handoff stage:won → Jira CRM"] },
+    { code: "P-MIS-02", title: "Entrega Consultoría S1–S5 (PDCO)", owner: "PF · DS · CI · BI", doc: "/Base/docs/08-processes/02-procesos-misionales.md", steps: ["1. Diagnóstico AS-IS & Contrato Datos", "2. Modelado BPMN/ML/BI", "3. Auditoría Independiente DS", "4. Acta de Aceptación Cliente"] },
+    { code: "P-MIS-03", title: "Entrega Ingeniería de Software S6", owner: "CI · DO · BI", doc: "/Base/docs/08-processes/02-procesos-misionales.md", steps: ["1. SRS IEEE 830 & IHC (Jira DAG)", "2. Arquitectura SOLID / Clean", "3. Código + Tests >80% + PR Review", "4. Despliegue Cloud Run + HTTP 200"] },
+    { code: "P-MIS-04", title: "Facturación, Abonos, Verificación Wompi y PUC", owner: "HR-FIN · DA", doc: "/Base/docs/08-processes/02-procesos-misionales.md", steps: ["1. Botones Servicios → Código CONT", "2. Pre-Factura + QR/Link Wompi", "3. Abonos Parciales → Verificar 100%", "4. Emitir Factura Oficial + Asiento PUC"] }
+  ],
+  APOYO: [
+    { code: "P-APO-01", title: "Contratación, Onboarding y Accesos", owner: "HR-FIN · DO", doc: "/Base/docs/08-processes/03-procesos-de-apoyo.md", steps: ["1. Contrato + NDA en Drive Legal", "2. Alta usuario RBAC BPMN", "3. Asignación Rol & Área", "4. Revocación <4h en salida"] },
+    { code: "P-APO-02", title: "Compras, Gastos y Tesorería (SoD)", owner: "HR-FIN · DIR", doc: "/Base/docs/08-processes/03-procesos-de-apoyo.md", steps: ["1. Solicitud gasto / costo app", "2. Aprobación DIR si >$1M COP", "3. Registro Egreso EG-XXXX PUC", "4. Conciliación bancaria"] },
+    { code: "P-APO-03", title: "Soporte Postventa, Incidentes y Despliegues", owner: "DO · CI", doc: "/Base/docs/08-processes/03-procesos-de-apoyo.md", steps: ["1. Ticket crm:support → Jira CRM", "2. Diagnóstico SLA P1–P4", "3. Parche + Pruebas + Deploy", "4. Cierre con evidencia"] },
+    { code: "P-APO-04", title: "Protección de Datos y PQRs ARCO (Ley 1581)", owner: "DS · HR-FIN", doc: "/Base/docs/08-processes/03-procesos-de-apoyo.md", steps: ["1. Recepción PQR ARCO", "2. Validación identidad titular", "3. Atención en 10–15 días hábiles", "4. Evidencia sin PII en Git"] }
+  ]
+};
+
+let bpmnZoomScale = 1;
+
+function renderProcessesV3() {
+  const container = document.getElementById("processes-container");
+  if (!container) return;
+  if (state.activeProcessType === "ORGANIGRAMA") {
+    container.innerHTML = `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.9rem;">
+          <div>
+            <h3 style="margin:0;">Organigrama Empresarial Interactivo — 8 Roles Oficiales BPMN</h3>
+            <div class="small muted">Haz clic en cualquier cargo para inspeccionar sus procesos BPMN y abrir su ficha.</div>
+          </div>
+          <a class="btn btn-outline btn-sm" href="/Base/docs/08-processes/bpmn/dagrobi-statsolbi-core-lifecycle.bpmn" target="_blank" rel="noopener">Descargar BPMN 2.0 XML ↗</a>
+        </div>
+        <div class="grid-2" style="grid-template-columns:2fr 1fr;">
+          <div class="bpmn-stage">
+            <div class="org-grid-tree">
+              <div class="org-role-card active" data-org-code="DIR"><strong>DIR</strong><div class="small muted">Dirección General (ADMIN)</div></div>
+              <div class="org-level-row">
+                <div class="org-role-card" data-org-code="DA"><strong>DA</strong><div class="small muted">Director Comercial</div></div>
+                <div class="org-role-card" data-org-code="PF"><strong>PF</strong><div class="small muted">Procesos &amp; FinOps</div></div>
+                <div class="org-role-card" data-org-code="DS"><strong>DS</strong><div class="small muted">Data Steward</div></div>
+              </div>
+              <div class="org-level-row">
+                <div class="org-role-card" data-org-code="DO"><strong>DO</strong><div class="small muted">DataOps &amp; Cloud</div></div>
+                <div class="org-role-card" data-org-code="CI"><strong>CI</strong><div class="small muted">Datos &amp; Software</div></div>
+                <div class="org-role-card" data-org-code="BI"><strong>BI</strong><div class="small muted">Analítica BI &amp; IHC</div></div>
+                <div class="org-role-card" data-org-code="HR-FIN"><strong>HR-FIN</strong><div class="small muted">Finanzas &amp; Legal</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card" id="org-side-detail" style="margin:0;"></div>
+        </div>
+      </div>`;
+    const showOrgRole = (code) => {
+      const r = ROLES_DATA.find((x) => x.code === code) || ROLES_DATA[0];
+      container.querySelectorAll(".org-role-card").forEach((c) => c.classList.toggle("active", c.dataset.orgCode === r.code));
+      document.getElementById("org-side-detail").innerHTML = `
+        <span class="badge badge-dagrobi">${esc(r.code)}</span>
+        <h3 style="margin:0.5rem 0 0.25rem;">${esc(r.name)}</h3>
+        <div class="small muted" style="margin-bottom:0.6rem;">${esc(r.units)}</div>
+        <ul class="small">${r.processes.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
+        <button class="btn btn-primary btn-sm" id="goto-role-bpmn-btn">Ver ficha completa →</button>`;
+      document.getElementById("goto-role-bpmn-btn").addEventListener("click", () => {
+        state.activeRoleCode = r.code;
+        switchView("roles");
+      });
+    };
+    container.querySelectorAll(".org-role-card").forEach((card) => {
+      card.addEventListener("click", () => showOrgRole(card.dataset.orgCode));
+    });
+    showOrgRole("DIR");
+    return;
+  }
+
+  const list = BPMN_CATALOG_V3[state.activeProcessType] || BPMN_CATALOG_V3.ESTRATEGICO;
+  container.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.85rem;">
+      <div class="small muted">Mostrando <strong>${list.length} procesos separados</strong> — cada proceso tiene su flujo legible con zoom independiente.</div>
+      <div style="display:flex;gap:0.35rem;">
+        <button class="btn btn-outline btn-sm" id="bpmn-zoom-out">− Zoom</button>
+        <button class="btn btn-outline btn-sm" id="bpmn-zoom-reset">100%</button>
+        <button class="btn btn-outline btn-sm" id="bpmn-zoom-in">+ Zoom</button>
+      </div>
+    </div>
+    ${list.map((p) => `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
+          <div>
+            <span class="badge badge-dagrobi">${esc(p.code)}</span>
+            <strong style="margin-left:0.4rem;font-size:1rem;">${esc(p.title)}</strong>
+            <div class="small muted" style="margin-top:0.2rem;">Roles BPMN responsables: <strong>${esc(p.owner)}</strong></div>
+          </div>
+          <a class="btn btn-outline btn-sm" href="${esc(p.doc)}" target="_blank" rel="noopener">Abrir Ficha MD ↗</a>
+        </div>
+        <div class="bpmn-stage">
+          <div class="bpmn-flow-row" style="transform:scale(${bpmnZoomScale})">
+            ${p.steps.map((s, i) => `<div class="bpmn-step-card"><span class="badge badge-muted">${esc(p.code)}</span><div style="margin-top:0.4rem;font-weight:600;font-size:0.84rem;">${esc(s)}</div></div>${i < p.steps.length - 1 ? `<span style="font-size:1.25rem;color:var(--primary);font-weight:700;">→</span>` : ""}`).join("")}
+          </div>
+        </div>
+      </div>`).join("")}`;
+
+  const applyZoom = (delta) => {
+    bpmnZoomScale = delta === 0 ? 1 : Math.min(1.3, Math.max(0.75, bpmnZoomScale + delta));
+    container.querySelectorAll(".bpmn-flow-row").forEach((el) => { el.style.transform = `scale(${bpmnZoomScale})`; });
+  };
+  document.getElementById("bpmn-zoom-out")?.addEventListener("click", () => applyZoom(-0.1));
+  document.getElementById("bpmn-zoom-reset")?.addEventListener("click", () => applyZoom(0));
+  document.getElementById("bpmn-zoom-in")?.addEventListener("click", () => applyZoom(0.1));
+}
+
+async function loadDashboardDeliverables() {
+  const kpiGrid = document.getElementById("dash-kpis-grid");
+  const dagWrap = document.getElementById("dash-recent-dag");
+  const alertsWrap = document.getElementById("dash-alerts-preview");
+  if (!kpiGrid) return;
+  const user = state.currentUser;
+  if (user) {
+    document.getElementById("dash-role-subtitle").textContent =
+      `Espacio ${user.role} (${user.area || "Dirección General"}) · Procesos BPMN: ${(user.bpmn_processes || []).join(", ") || "Todos"}`;
+  }
+  kpiGrid.innerHTML = `<div class="card"><div class="small muted">Cargando KPIs…</div></div>`;
+  try {
+    const [dashRes, alertRes] = await Promise.all([
+      fetch("/admin-api/dashboard/deliverables", { headers: bffHeaders() }),
+      fetch("/admin-api/alerts/compliance", { headers: bffHeaders() })
+    ]);
+    const dash = dashRes.ok ? await dashRes.json() : { summary: {}, recent_dag: [] };
+    const alerts = alertRes.ok ? await alertRes.json() : { items: [], count: 0 };
+    const s = dash.summary || {};
+    document.getElementById("badge-alerts-count").textContent = String(alerts.count || 0);
+
+    kpiGrid.innerHTML = [
+      { label: "Avance Entregables", val: `${s.deliverables_progress_pct ?? 0}%` },
+      { label: "Tareas Jira DAG (Ing/IHC)", val: String(s.jira_dag_count ?? 0) },
+      { label: "CRM Activos (GitHub crm:*)", val: String(s.github_crm_open ?? 0) },
+      { label: "Alertas IA (Jira/GitHub)", val: String(alerts.count ?? 0) }
+    ].map((k) => `<div class="card" style="margin:0"><div class="small muted">${esc(k.label)}</div><strong class="tech-num" style="font-size:1.5rem;color:var(--primary)">${esc(k.val)}</strong></div>`).join("");
+
+    const recent = dash.recent_dag || [];
+    dagWrap.innerHTML = recent.length
+      ? `<table><thead><tr><th>Clave</th><th>Entregable</th><th>Estado</th></tr></thead><tbody>${recent.map((r) => `<tr><td class="mono"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.key)}</a></td><td>${esc(r.summary)}</td><td><span class="badge badge-dagrobi">${esc(r.status)}</span></td></tr>`).join("")}</tbody></table>`
+      : `<p class="small muted">Sin entregables recientes en <code>DAG</code> (o Jira sin configurar).</p>`;
+
+    const aItems = alerts.items || [];
+    alertsWrap.innerHTML = aItems.length
+      ? aItems.slice(0, 5).map((a) => `<div class="callout-gold" style="margin:0 0 0.55rem;"><strong>[${esc(a.source)}] ${esc(a.title)}</strong><div class="small">${esc(a.detail)}</div></div>`).join("")
+      : `<p class="small muted">✅ Sin incumplimientos detectados en Jira ni GitHub.</p>`;
+  } catch (err) {
+    kpiGrid.innerHTML = `<div class="callout-gold">Error cargando dashboard: ${esc(err.message)}</div>`;
+  }
+}
+
+async function loadLinearIssues() {
+  const notice = document.getElementById("linear-notice");
+  const container = document.getElementById("linear-issues-container");
+  if (!container) return;
+  notice.classList.add("hidden");
+  container.innerHTML = `<p class="muted">Cargando equipos e issues de Linear…</p>`;
+  try {
+    const [teamsRes, issuesRes] = await Promise.all([
+      fetch("/admin-api/linear/teams", { headers: bffHeaders() }),
+      fetch("/admin-api/linear/issues", { headers: bffHeaders() })
+    ]);
+    if (teamsRes.status === 503 || issuesRes.status === 503) {
+      notice.classList.remove("hidden");
+      notice.innerHTML = `<strong>Falta configurar <code>LINEAR_API_KEY</code> en <code>portal/bff/.env</code></strong> para operar Linear en vivo.`;
+      container.innerHTML = "";
+      return;
+    }
+    const teamsData = await teamsRes.json();
+    const issuesData = await issuesRes.json();
+    const teams = teamsData.items || [];
+    const teamSel = document.getElementById("linear-team-select");
+    if (teamSel) {
+      teamSel.innerHTML = teams.map((t) => `<option value="${esc(t.id)}">${esc(t.key)} — ${esc(t.name)}</option>`).join("");
+    }
+    const statesByTeam = new Map(teams.map((t) => [t.id, t.states || []]));
+    const items = issuesData.items || [];
+    document.getElementById("badge-linear-count").textContent = String(items.length);
+    container.innerHTML = items.length
+      ? `<div class="card"><table><thead><tr><th>ID</th><th>Equipo</th><th>Título</th><th>Estado</th><th>Responsable</th><th>Acciones</th></tr></thead><tbody>${items.map((it) => {
+          const teamStates = statesByTeam.get(it.team_id) || [];
+          const stateOptions = teamStates.map((st) => `<option value="${esc(st.id)}" ${st.id === it.state_id ? "selected" : ""}>${esc(st.name)}</option>`).join("");
+          return `<tr>
+            <td class="mono"><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.identifier)}</a></td>
+            <td><span class="badge badge-muted">${esc(it.team_key)}</span></td>
+            <td>${esc(it.title)}</td>
+            <td>${stateOptions ? `<select class="pill-input" style="padding:0.2rem 0.45rem;font-size:0.78rem;" data-lin-state="${esc(it.id)}">${stateOptions}</select>` : `<span class="badge badge-dagrobi">${esc(it.state)}</span>`}</td>
+            <td>${esc(it.assignee)}</td>
+            <td><button class="btn btn-outline btn-sm" data-lin-comment="${esc(it.id)}" data-lin-ident="${esc(it.identifier)}">Comentar</button></td>
+          </tr>`;
+        }).join("")}</tbody></table></div>`
+      : `<div class="card"><p class="muted" style="margin:0">No hay issues abiertos en Linear.</p></div>`;
+
+    container.querySelectorAll("[data-lin-state]").forEach((sel) => {
+      sel.addEventListener("change", async () => {
+        try {
+          const r = await fetch(`/admin-api/linear/issues/${encodeURIComponent(sel.dataset.linState)}/state`, {
+            method: "PATCH",
+            headers: bffHeaders(),
+            body: JSON.stringify({ state_id: sel.value })
+          });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          showToast("Estado actualizado en Linear.");
+        } catch (err) {
+          showToast(`Error cambiando estado: ${err.message}`);
+        }
+      });
+    });
+
+    container.querySelectorAll("[data-lin-comment]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = prompt(`Agregar comentario en Linear ${btn.dataset.linIdent}:`);
+        if (!text || !text.trim()) return;
+        try {
+          const r = await fetch(`/admin-api/linear/issues/${encodeURIComponent(btn.dataset.linComment)}/comments`, {
+            method: "POST",
+            headers: bffHeaders(),
+            body: JSON.stringify({ body: text.trim() })
+          });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          showToast(`Comentario publicado en ${btn.dataset.linIdent}.`);
+        } catch (err) {
+          showToast(`Error comentando en Linear: ${err.message}`);
+        }
+      });
+    });
+  } catch (err) {
+    container.innerHTML = `<div class="callout-gold">Error consultando Linear: ${esc(err.message)}</div>`;
+  }
+}
+
+async function loadMetaBusiness() {
+  const notice = document.getElementById("meta-notice");
+  const kpiGrid = document.getElementById("meta-kpis-grid");
+  const postsWrap = document.getElementById("meta-posts-container");
+  const campWrap = document.getElementById("meta-campaigns-container");
+  if (!kpiGrid) return;
+  notice.classList.add("hidden");
+  kpiGrid.innerHTML = `<div class="card"><div class="small muted">Conectando con Meta Graph API v21.0…</div></div>`;
+  try {
+    const res = await fetch("/admin-api/meta/overview", { headers: bffHeaders() });
+    if (res.status === 503) {
+      notice.classList.remove("hidden");
+      notice.innerHTML = `<strong>Meta Business aún no conectado:</strong> agrega <code>META_ACCESS_TOKEN</code> y <code>META_PAGE_ID</code> en <code>portal/bff/.env</code> (opcional: <code>META_AD_ACCOUNT_ID</code> y <code>META_WHATSAPP_PHONE_ID</code>) y haz clic en <strong>Actualizar Meta</strong>.`;
+      kpiGrid.innerHTML = "";
+      postsWrap.innerHTML = `<p class="small muted">Pendiente de conexión Meta Graph API.</p>`;
+      campWrap.innerHTML = `<p class="small muted">Pendiente de conexión Meta Ads.</p>`;
+      return;
+    }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+    const page = data.page || {};
+    const ig = data.instagram;
+    const posts = data.posts || [];
+    const camps = data.campaigns || [];
+    document.getElementById("badge-meta-count").textContent = "ON";
+
+    kpiGrid.innerHTML = [
+      { label: `Facebook (${page.name || "Página"})`, val: `${page.followers_count ?? 0} seg.` },
+      { label: ig ? `Instagram (@${ig.username})` : "Instagram Business", val: ig ? `${ig.followers_count ?? 0} seg.` : "Sin vincular" },
+      { label: "Publicaciones Recientes", val: String(posts.length) },
+      { label: "Campañas Meta Ads", val: String(camps.length) }
+    ].map((k) => `<div class="card" style="margin:0"><div class="small muted">${esc(k.label)}</div><strong class="tech-num" style="font-size:1.35rem;color:var(--primary)">${esc(k.val)}</strong></div>`).join("");
+
+    postsWrap.innerHTML = posts.length
+      ? `<table><thead><tr><th>Fecha</th><th>Contenido</th><th>Enlace</th></tr></thead><tbody>${posts.map((p) => `<tr><td class="mono small">${esc((p.created_time || "").slice(0, 10))}</td><td class="small">${esc((p.message || "").slice(0, 90))}</td><td>${p.permalink_url ? `<a class="small mono" href="${esc(p.permalink_url)}" target="_blank" rel="noopener">Ver ↗</a>` : "—"}</td></tr>`).join("")}</tbody></table>`
+      : `<p class="small muted">Sin publicaciones recientes en la página.</p>`;
+
+    campWrap.innerHTML = camps.length
+      ? `<table><thead><tr><th>Campaña</th><th>Objetivo</th><th>Estado</th></tr></thead><tbody>${camps.map((c) => `<tr><td>${esc(c.name)}</td><td class="small">${esc(c.objective)}</td><td><span class="badge badge-dagrobi">${esc(c.status)}</span></td></tr>`).join("")}</tbody></table>`
+      : `<p class="small muted">Configura <code>META_AD_ACCOUNT_ID</code> en <code>.env</code> para listar tus campañas de Meta Ads.</p>`;
+  } catch (err) {
+    kpiGrid.innerHTML = `<div class="callout-gold">Error consultando Meta Business: ${esc(err.message)}</div>`;
+  }
+}
+
+async function loadMailAndAlerts() {
+  const statusEl = document.getElementById("mail-provider-status");
+  const listEl = document.getElementById("mail-list-container");
+  const alertsEl = document.getElementById("alerts-full-container");
+  if (!listEl || !alertsEl) return;
+  try {
+    const [mailRes, alertRes] = await Promise.all([
+      fetch("/admin-api/mail/messages", { headers: bffHeaders() }),
+      fetch("/admin-api/alerts/compliance", { headers: bffHeaders() })
+    ]);
+    const mailData = mailRes.ok ? await mailRes.json() : { configured: false, items: [] };
+    const alertData = alertRes.ok ? await alertRes.json() : { items: [] };
+    statusEl.innerHTML = mailData.configured
+      ? `✅ Proveedor SMTP corporativo conectado.`
+      : `⏳ Proveedor SMTP pendiente de credenciales en <code>portal/bff/.env</code> (los envíos se guardan como borradores locales seguros).`;
+    listEl.innerHTML = (mailData.items || []).length
+      ? mailData.items.map((m) => `<div class="card" style="padding:0.75rem;margin:0 0 0.5rem;"><strong>${esc(m.subject)}</strong> <span class="badge badge-muted">${esc(m.status)}</span><div class="small muted">Para: ${esc(m.to)} · ${esc((m.created_at || "").slice(0, 16))}</div></div>`).join("")
+      : `<p class="small muted">Sin correos enviados ni borradores aún.</p>`;
+    alertsEl.innerHTML = (alertData.items || []).length
+      ? alertData.items.map((a) => `<div class="callout-gold" style="margin:0 0 0.6rem;"><strong>[${esc(a.source)} · ${esc(a.bpmn_process)}] ${esc(a.title)}</strong><div class="small" style="margin:0.25rem 0;">${esc(a.detail)}</div>${a.url ? `<a class="small mono" href="${esc(a.url)}" target="_blank" rel="noopener">Abrir incidencia ↗</a>` : ""}</div>`).join("")
+      : `<p class="small muted">✅ No hay advertencias de incumplimiento activas en Jira ni GitHub.</p>`;
+  } catch (err) {
+    alertsEl.innerHTML = `<div class="callout-gold">Error cargando buzón/alertas: ${esc(err.message)}</div>`;
+  }
+}
+
+function initV3FormsAndPancha() {
+  document.getElementById("linear-create-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const res = await fetch("/admin-api/linear/issues", {
+        method: "POST",
+        headers: bffHeaders(),
+        body: JSON.stringify({
+          team_id: document.getElementById("linear-team-select").value,
+          title: document.getElementById("linear-title").value.trim(),
+          description: document.getElementById("linear-desc").value.trim(),
+          priority: Number(document.getElementById("linear-priority").value)
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const created = await res.json();
+      e.target.reset();
+      document.getElementById("linear-create-card").classList.add("hidden");
+      showToast(`Issue Linear ${created.identifier} creado.`);
+      loadLinearIssues();
+    } catch (err) {
+      showToast(`Error creando en Linear: ${err.message}`);
+    }
+  });
+
+  document.getElementById("meta-post-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const res = await fetch("/admin-api/meta/posts", {
+        method: "POST",
+        headers: bffHeaders(),
+        body: JSON.stringify({
+          message: document.getElementById("meta-post-msg").value.trim(),
+          link: document.getElementById("meta-post-link").value.trim()
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      e.target.reset();
+      showToast(`Publicado en Facebook Page (ID: ${data.id}).`);
+      loadMetaBusiness();
+    } catch (err) {
+      showToast(`Error publicando en Meta: ${err.message}`);
+    }
+  });
+
+  document.getElementById("meta-wa-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const res = await fetch("/admin-api/meta/whatsapp", {
+        method: "POST",
+        headers: bffHeaders(),
+        body: JSON.stringify({
+          to_phone: document.getElementById("meta-wa-phone").value.trim(),
+          text: document.getElementById("meta-wa-text").value.trim()
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      e.target.reset();
+      showToast(`WhatsApp enviado a ${data.to}.`);
+    } catch (err) {
+      showToast(`Error enviando WhatsApp: ${err.message}`);
+    }
+  });
+
+  document.getElementById("mail-send-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const res = await fetch("/admin-api/mail/send", {
+        method: "POST",
+        headers: bffHeaders(),
+        body: JSON.stringify({
+          to_email: document.getElementById("mail-to").value.trim(),
+          subject: document.getElementById("mail-subject").value.trim(),
+          body: document.getElementById("mail-body").value.trim()
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const sent = await res.json();
+      e.target.reset();
+      showToast(`Correo procesado (${sent.status}).`);
+      loadMailAndAlerts();
+    } catch (err) {
+      showToast(`Error enviando correo: ${err.message}`);
+    }
+  });
+
+  // Pancha AI Business Drawer + Persistent History + Clear Chat + HITL Approval
+  const PANCHA_HISTORY_KEY = "dagrobi_pancha_history_v3";
+  const drawer = document.getElementById("pancha-drawer");
+  const msgs = document.getElementById("pancha-messages");
+  const welcomeHtml = `<div class="pancha-bubble ai">Hola, soy <strong>Pancha AI Business</strong>. Pregúntame sobre entregables, Jira <code>DAG</code>, CRM, alertas, Wompi o procesos BPMN; si me pides crear o enviar algo, <strong>te pediré permiso primero</strong>.</div>`;
+
+  let panchaHistory = [];
+  try {
+    panchaHistory = JSON.parse(localStorage.getItem(PANCHA_HISTORY_KEY) || "[]");
+    if (!Array.isArray(panchaHistory)) panchaHistory = [];
+  } catch {
+    panchaHistory = [];
+  }
+
+  const renderPanchaHistory = () => {
+    if (!msgs) return;
+    msgs.innerHTML = welcomeHtml;
+    for (const turn of panchaHistory) {
+      const cls = turn.role === "user" ? "user" : "ai";
+      msgs.insertAdjacentHTML("beforeend", `<div class="pancha-bubble ${cls}">${esc(turn.content)}</div>`);
+    }
+    msgs.scrollTop = msgs.scrollHeight;
+  };
+  renderPanchaHistory();
+
+  document.getElementById("pancha-fab")?.addEventListener("click", () => {
+    drawer?.classList.toggle("hidden");
+    if (drawer && !drawer.classList.contains("hidden")) {
+      drawer.querySelector("video")?.play().catch(() => {});
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+  });
+  document.getElementById("pancha-close-btn")?.addEventListener("click", () => drawer?.classList.add("hidden"));
+  document.getElementById("pancha-clear-btn")?.addEventListener("click", () => {
+    panchaHistory = [];
+    localStorage.removeItem(PANCHA_HISTORY_KEY);
+    renderPanchaHistory();
+    showToast("Chat de Pancha AI borrado.");
+  });
+
+  document.getElementById("pancha-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = document.getElementById("pancha-input");
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    msgs.insertAdjacentHTML("beforeend", `<div class="pancha-bubble user">${esc(text)}</div>`);
+    msgs.scrollTop = msgs.scrollHeight;
+    try {
+      const res = await fetch("/admin-api/pancha/chat", {
+        method: "POST",
+        headers: bffHeaders(),
+        body: JSON.stringify({ message: text, history: panchaHistory.slice(-10) })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      panchaHistory.push({ role: "user", content: text });
+      panchaHistory.push({ role: "assistant", content: data.reply || "" });
+      panchaHistory = panchaHistory.slice(-24);
+      localStorage.setItem(PANCHA_HISTORY_KEY, JSON.stringify(panchaHistory));
+      msgs.insertAdjacentHTML("beforeend", `<div class="pancha-bubble ai">${esc(data.reply)}</div>`);
+      if (data.requires_approval && data.pending_action) {
+        const act = data.pending_action;
+        const cardId = `hitl-${act.action_id}`;
+        msgs.insertAdjacentHTML(
+          "beforeend",
+          `<div class="pancha-hitl-card" id="${esc(cardId)}">
+            <strong>🔐 Permiso Requerido (ISO 42001)</strong>
+            <div style="margin:0.35rem 0;">Acción: <code>${esc(act.action_type)}</code> → <strong>${esc(act.target)}</strong></div>
+            <div style="display:flex;gap:0.45rem;margin-top:0.45rem;">
+              <button type="button" class="btn btn-primary btn-sm" data-hitl-approve="${esc(act.action_id)}">Aprobar</button>
+              <button type="button" class="btn btn-outline btn-sm" data-hitl-reject="${esc(act.action_id)}">Rechazar</button>
+            </div>
+          </div>`
+        );
+      }
+      msgs.scrollTop = msgs.scrollHeight;
+    } catch (err) {
+      msgs.insertAdjacentHTML("beforeend", `<div class="pancha-bubble ai">Error: ${esc(err.message)}</div>`);
+    }
+  });
+
+  msgs?.addEventListener("click", async (e) => {
+    const appBtn = e.target.closest("[data-hitl-approve]");
+    const rejBtn = e.target.closest("[data-hitl-reject]");
+    if (!appBtn && !rejBtn) return;
+    const actionId = appBtn ? appBtn.dataset.hitlApprove : rejBtn.dataset.hitlReject;
+    const endpoint = appBtn ? "approve" : "reject";
+    const card = document.getElementById(`hitl-${actionId}`);
+    try {
+      const res = await fetch(`/admin-api/pancha/actions/${encodeURIComponent(actionId)}/${endpoint}`, {
+        method: "POST",
+        headers: bffHeaders()
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      if (card) {
+        card.innerHTML = appBtn
+          ? `<strong>✅ Aprobado y ejecutado</strong><div class="small">${esc(JSON.stringify(data.result || {}))}</div>`
+          : `<strong>⛔ Acción rechazada</strong><div class="small">Decisión registrada en auditoría ISO 42001.</div>`;
+      }
+    } catch (err) {
+      if (card) card.innerHTML = `<strong>Error:</strong> ${esc(err.message)}`;
+    }
+  });
+}
+
+/* ==================== DOCUMENT EDITOR MODULE (StatsolBI DOCX) ==================== */
+const docEditorState = {
+  items: [],
+  activeDoc: null,
+};
+
+async function loadDocumentEditorCatalog() {
+  const listEl = document.getElementById("docs-catalog-list");
+  const notice = document.getElementById("docs-editor-notice");
+  if (!listEl) return;
+  listEl.innerHTML = `<p class="small muted">Cargando documentos editables…</p>`;
+  try {
+    const res = await fetch("/admin-api/documents", { headers: bffHeaders() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+    docEditorState.items = data.items || [];
+    notice?.classList.add("hidden");
+    renderDocumentCatalogList();
+    if (!docEditorState.activeDoc && docEditorState.items.length) {
+      await openEditableDocument(docEditorState.items[0].id);
+    }
+  } catch (err) {
+    if (notice) {
+      notice.textContent = `No se pudo cargar el Editor de Documentos: ${err.message}`;
+      notice.classList.remove("hidden");
+    }
+    listEl.innerHTML = `<p class="small muted">Sin conexión con /admin-api/documents.</p>`;
+  }
+}
+
+function renderDocumentCatalogList() {
+  const listEl = document.getElementById("docs-catalog-list");
+  const filter = document.getElementById("docs-unit-filter")?.value || "ALL";
+  if (!listEl) return;
+  const filtered = docEditorState.items.filter((d) => filter === "ALL" || d.group === filter);
+  if (!filtered.length) {
+    listEl.innerHTML = `<p class="small muted">No hay documentos en esta categoría.</p>`;
+    return;
+  }
+  listEl.innerHTML = filtered
+    .map((d) => {
+      const isActive = docEditorState.activeDoc && docEditorState.activeDoc.id === d.id;
+      return `<button type="button" class="doc-list-item ${isActive ? "active" : ""}" data-doc-id="${esc(d.id)}">
+        <div class="mono" style="font-size:0.7rem;opacity:0.8;">${esc(d.code)} · v${esc(d.version)}</div>
+        <div style="font-weight:700;font-size:0.86rem;margin-top:2px;">${esc(d.title)}</div>
+        <div class="small muted" style="font-size:0.74rem;margin-top:2px;">${esc(d.category)}</div>
+      </button>`;
+    })
+    .join("");
+  listEl.querySelectorAll("[data-doc-id]").forEach((btn) => {
+    btn.addEventListener("click", () => openEditableDocument(btn.dataset.docId));
+  });
+}
+
+async function openEditableDocument(docId) {
+  const ws = document.getElementById("docs-editor-workspace");
+  if (!ws) return;
+  ws.innerHTML = `<p class="small muted">Cargando documento…</p>`;
+  try {
+    const res = await fetch(`/admin-api/documents/${encodeURIComponent(docId)}`, { headers: bffHeaders() });
+    const doc = await res.json();
+    if (!res.ok) throw new Error(doc.detail || `HTTP ${res.status}`);
+    docEditorState.activeDoc = doc;
+    renderDocumentCatalogList();
+    renderDocumentEditorForm();
+  } catch (err) {
+    ws.innerHTML = `<p class="small" style="color:var(--destructive)">${esc(err.message)}</p>`;
+  }
+}
+
+function collectDocumentFormState() {
+  const doc = docEditorState.activeDoc;
+  if (!doc) return null;
+  const sections = [];
+  document.querySelectorAll("[data-doc-section-idx]").forEach((card) => {
+    const heading = card.querySelector(".doc-sec-heading")?.value || "";
+    const body = card.querySelector(".doc-sec-body")?.value || "";
+    const bulletsRaw = card.querySelector(".doc-sec-bullets")?.value || "";
+    const bullets = bulletsRaw
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    sections.push({ heading, body, bullets });
+  });
+  return {
+    ...doc,
+    code: document.getElementById("doc-f-code")?.value || doc.code,
+    title: document.getElementById("doc-f-title")?.value || doc.title,
+    subtitle: document.getElementById("doc-f-subtitle")?.value || "",
+    version: document.getElementById("doc-f-version")?.value || "2.0",
+    date: document.getElementById("doc-f-date")?.value || doc.date,
+    standards: document.getElementById("doc-f-standards")?.value || "",
+    include_wompi: Boolean(document.getElementById("doc-f-wompi")?.checked),
+    include_signatures: Boolean(document.getElementById("doc-f-sigs")?.checked),
+    left_party: document.getElementById("doc-f-left-party")?.value || "POR STATSOLBI & DAGROBI",
+    right_party: document.getElementById("doc-f-right-party")?.value || "POR EL CLIENTE",
+    sections,
+  };
+}
+
+function renderDocumentLivePreview() {
+  const preview = document.getElementById("doc-live-preview");
+  const current = collectDocumentFormState();
+  if (!preview || !current) return;
+  preview.innerHTML = `
+    <div class="doc-preview-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #D9DBDE;padding-bottom:0.75rem;margin-bottom:0.9rem;">
+        <div>
+          <div style="font-size:0.72rem;font-weight:700;color:#8A919E;letter-spacing:0.06em;">STATSOLBI · ${esc(current.code)} · v${esc(current.version)}</div>
+          <h2 style="margin:0.25rem 0 0.2rem;font-size:1.15rem;color:#1C1F26;">${esc(current.title)}</h2>
+          <div style="font-size:0.82rem;color:#565D6B;">${esc(current.subtitle)}</div>
+        </div>
+        <div class="small muted" style="text-align:right;">
+          <div>NIT 1019606600-1</div>
+          <div>${esc(current.date)}</div>
+        </div>
+      </div>
+      ${(current.sections || [])
+        .map(
+          (s) => `<div style="margin-bottom:0.85rem;">
+            <h4 style="margin:0 0 0.3rem;font-size:0.88rem;color:#1C1F26;border-bottom:1px solid #D9DBDE;padding-bottom:2px;">${esc(s.heading)}</h4>
+            <p style="margin:0 0 0.35rem;font-size:0.82rem;white-space:pre-line;color:#1C1F26;">${esc(s.body)}</p>
+            ${s.bullets?.length ? `<ul style="margin:0.25rem 0 0 1.1rem;font-size:0.8rem;color:#565D6B;">${s.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}
+          </div>`
+        )
+        .join("")}
+      <div style="margin-top:0.85rem;padding-top:0.5rem;border-top:1px solid #D9DBDE;font-size:0.74rem;color:#8A919E;">
+        ${current.include_wompi ? "Incluye bloque QR Wompi · " : ""}${current.include_signatures ? `Firmas: ${esc(current.left_party)} / ${esc(current.right_party)}` : "Sin bloque de firmas"}
+      </div>
+    </div>`;
+}
+
+function renderDocumentEditorForm() {
+  const ws = document.getElementById("docs-editor-workspace");
+  const doc = docEditorState.activeDoc;
+  if (!ws || !doc) return;
+  ws.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.85rem;">
+      <label class="small">Título Oficial * <input id="doc-f-title" type="text" value="${esc(doc.title)}" /></label>
+      <label class="small">Subtítulo <input id="doc-f-subtitle" type="text" value="${esc(doc.subtitle || "")}" /></label>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 2fr;gap:0.65rem;margin-bottom:0.85rem;">
+      <label class="small">Código <input id="doc-f-code" type="text" value="${esc(doc.code || "")}" /></label>
+      <label class="small">Versión <input id="doc-f-version" type="text" value="${esc(doc.version || "2.0")}" /></label>
+      <label class="small">Fecha <input id="doc-f-date" type="date" value="${esc(doc.date || "2026-12-27")}" /></label>
+      <label class="small">Marco Legal <input id="doc-f-standards" type="text" value="${esc(doc.standards || "")}" /></label>
+    </div>
+    <div style="display:flex;gap:1.25rem;flex-wrap:wrap;margin-bottom:0.85rem;align-items:center;">
+      <label class="small" style="display:flex;align-items:center;gap:0.35rem;"><input id="doc-f-wompi" type="checkbox" ${doc.include_wompi ? "checked" : ""} /> Incluir bloque de pago Wompi QR</label>
+      <label class="small" style="display:flex;align-items:center;gap:0.35rem;"><input id="doc-f-sigs" type="checkbox" ${doc.include_signatures ? "checked" : ""} /> Incluir bloque de firmas (Ley 527/1999)</label>
+      <input id="doc-f-left-party" type="text" value="${esc(doc.left_party || "POR STATSOLBI & DAGROBI")}" style="max-width:210px;" title="Firma Izquierda" />
+      <input id="doc-f-right-party" type="text" value="${esc(doc.right_party || "POR EL CLIENTE")}" style="max-width:210px;" title="Firma Derecha" />
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:0.75rem 0 0.5rem;">
+      <h3 style="margin:0;">Cláusulas y Secciones Legales</h3>
+      <button type="button" id="doc-add-section-btn" class="btn btn-outline btn-sm">+ Agregar Sección</button>
+    </div>
+    <div id="doc-sections-list">
+      ${(doc.sections || [])
+        .map(
+          (sec, idx) => `<div class="doc-section-card" data-doc-section-idx="${idx}">
+            <div style="display:flex;justify-content:space-between;gap:0.5rem;margin-bottom:0.45rem;">
+              <input class="doc-sec-heading" type="text" value="${esc(sec.heading)}" placeholder="Título de sección / cláusula" style="font-weight:700;flex:1;" />
+              <button type="button" class="btn btn-outline btn-sm" data-remove-sec="${idx}">Eliminar</button>
+            </div>
+            <textarea class="doc-sec-body" rows="4" placeholder="Texto legal de la cláusula…" style="width:100%;margin-bottom:0.4rem;">${esc(sec.body || "")}</textarea>
+            <textarea class="doc-sec-bullets" rows="2" placeholder="Viñetas opcionales (una por línea)…" style="width:100%;font-size:0.8rem;">${esc((sec.bullets || []).join("\n"))}</textarea>
+          </div>`
+        )
+        .join("")}
+    </div>
+
+    <h3 style="margin:1rem 0 0.5rem;">Vista Previa Editorial (StatsolBI)</h3>
+    <div id="doc-live-preview"></div>
+  `;
+
+  ws.querySelectorAll("input, textarea").forEach((el) => {
+    el.addEventListener("input", renderDocumentLivePreview);
+    el.addEventListener("change", renderDocumentLivePreview);
+  });
+  ws.querySelectorAll("[data-remove-sec]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const updated = collectDocumentFormState();
+      updated.sections.splice(Number(btn.dataset.removeSec), 1);
+      docEditorState.activeDoc = updated;
+      renderDocumentEditorForm();
+    });
+  });
+  document.getElementById("doc-add-section-btn")?.addEventListener("click", () => {
+    const updated = collectDocumentFormState();
+    updated.sections.push({ heading: "NUEVA CLÁUSULA", body: "", bullets: [] });
+    docEditorState.activeDoc = updated;
+    renderDocumentEditorForm();
+  });
+
+  renderDocumentLivePreview();
+}
+
+async function saveActiveDocument() {
+  const payload = collectDocumentFormState();
+  if (!payload) return showToast("Selecciona un documento primero.");
+  try {
+    const res = await fetch(`/admin-api/documents/${encodeURIComponent(payload.id)}`, {
+      method: "PUT",
+      headers: bffHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+    docEditorState.activeDoc = data;
+    showToast(`Documento ${data.code} guardado correctamente.`);
+    await loadDocumentEditorCatalog();
+  } catch (err) {
+    showToast(`Error al guardar: ${err.message}`);
+  }
+}
+
+async function exportActiveDocumentDocx() {
+  const payload = collectDocumentFormState();
+  if (!payload) return showToast("Selecciona un documento primero.");
+  try {
+    // Save latest edits first if user has edit role, then download rendered .docx
+    await fetch(`/admin-api/documents/${encodeURIComponent(payload.id)}`, {
+      method: "PUT",
+      headers: bffHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const res = await fetch(`/admin-api/documents/${encodeURIComponent(payload.id)}/export-docx`, {
+      method: "POST",
+      headers: bffHeaders(),
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.detail || `HTTP ${res.status}`);
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${payload.code || payload.id}_StatsolBI.docx`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast(`Word profesional descargado: ${a.download}`);
+  } catch (err) {
+    showToast(`Error al exportar .docx: ${err.message}`);
+  }
 }
 
 boot();

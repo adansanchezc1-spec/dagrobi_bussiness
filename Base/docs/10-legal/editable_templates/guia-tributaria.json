@@ -1,0 +1,32 @@
+{
+  "id": "guia-tributaria",
+  "group": "LEGAL_TRIBUTARIO",
+  "code": "LEG-TRI-01",
+  "title": "Política Tributaria y Reglas de Facturación Colombia (2026)",
+  "subtitle": "No Responsable de IVA (≤ $54M) · Retenciones 11% (10% ReteFuente + 1% ReteICA)",
+  "version": "2.0",
+  "date": "2026-12-27",
+  "unit": "STATSOLBI & DAGROBI",
+  "category": "Manual Tributario",
+  "standards": "Estatuto Tributario · Art. 437 Par. 3 ET · Decreto 2650 / NIIF PyMEs",
+  "client_facing": false,
+  "include_wompi": false,
+  "include_signatures": false,
+  "left_party": "DIRECCIÓN GENERAL — STATSOLBI & DAGROBI",
+  "right_party": "CONTADOR PÚBLICO (LEY 43 DE 1990)",
+  "sections": [
+    {
+      "heading": "1. CONDICIÓN DE NO RESPONSABLE DE IVA Y UMBRAL DE $54.000.000 COP",
+      "body": "Régimen Tributario y Retenciones: StatsolBI & DagroBI (NIT 1019606600-1) actúa actualmente como No Responsable de IVA (tarifa IVA 0%) mientras su beneficio neto anual sin impuestos no exceda los $54.000.000 COP; únicamente en caso de superarse dicho umbral se aplicará IVA del 19% conforme al Estatuto Tributario. Los valores facturados incorporan el ajuste del 11% correspondiente a las retenciones de ley (10% Retención en la Fuente y 1% ReteICA).",
+      "bullets": [
+        "Mientras el beneficio neto anual sin impuestos sea ≤ $54.000.000 COP, la tarifa de IVA en facturación es 0%.",
+        "Al exceder $54.000.000 COP de beneficio anual sin impuestos, el sistema contable activa automáticamente el costo y liquidación de IVA (19%)."
+      ]
+    },
+    {
+      "heading": "2. RETENCIONES EN FACTURACIÓN (10% RETEFUENTE + 1% RETEICA)",
+      "body": "Al emitir cada factura se añade un 11% al valor base neto para cubrir las retenciones practicadas por el cliente (10% ReteFuente cuenta PUC 135515 + 1% ReteICA cuenta PUC 135518). El cálculo del beneficio neto interno sin impuestos ('lo que nos queda') se mantiene exclusivamente en el control contable interno y nunca se incluye en la factura enviada al cliente.",
+      "bullets": []
+    }
+  ]
+}

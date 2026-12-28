@@ -1,0 +1,29 @@
+{
+  "id": "terminos-ia",
+  "group": "PAQUETE_CLIENTES",
+  "code": "SB-TC-IA-2026",
+  "title": "Términos y Condiciones de Uso de Plataforma y Asistente PanchaAI",
+  "subtitle": "Condiciones de Servicio SaaS, Analítica y Uso Responsable de IA",
+  "version": "2.0",
+  "date": "2026-12-27",
+  "unit": "STATSOLBI & DAGROBI",
+  "category": "Términos y Condiciones",
+  "standards": "Ley 527 de 1999 · Ley 1581 de 2012 · ISO/IEC 42001",
+  "client_facing": true,
+  "include_wompi": false,
+  "include_signatures": false,
+  "left_party": "STATSOLBI & DAGROBI",
+  "right_party": "ACEPTACIÓN DEL USUARIO",
+  "sections": [
+    {
+      "heading": "1. ACCESO Y USO AUTORIZADO",
+      "body": "El acceso a las plataformas de StatsolBI, DagroBI y al asistente PanchaAI se concede bajo licencia no exclusiva y no transferible conforme al plan contratado. El usuario es responsable de la custodia de sus credenciales y del uso lícito de la información.",
+      "bullets": []
+    },
+    {
+      "heading": "2. USO RESPONSABLE DE PANCHAAI Y SUPERVISIÓN HUMANA",
+      "body": "PanchaAI opera como herramienta de apoyo al análisis de procesos, datos y automatización. Las recomendaciones generadas requieren validación humana antes de su adopción en decisiones críticas de negocio o cumplimiento regulatorio.",
+      "bullets": []
+    }
+  ]
+}

@@ -40,6 +40,8 @@ export function validateBalancedLines(lines) {
 
 /**
  * Generates balanced double-entry lines for a sales invoice.
+ * Debit: 130505 (Total Receivable = Services + ReteFuente 10% + ReteICA 1% + [IVA 19% if > $54M])
+ * Credit: 41xxxx (Service Revenue), 236540 (ReteFuente 10%), 236805 (ReteICA 1%), [240801 IVA if > $54M]
  */
 export function buildSalesInvoiceJournalLines({ invoiceNumber, pricedItems, taxBreakdown }) {
   const lines = [];
@@ -52,38 +54,41 @@ export function buildSalesInvoiceJournalLines({ invoiceNumber, pricedItems, taxB
       creditCents: 0,
     });
   }
-  if (taxBreakdown.retefuenteCents > 0) {
-    lines.push({
-      accountCode: "135515",
-      description: `Anticipo ReteFuente — Factura ${invoiceNumber}`,
-      debitCents: taxBreakdown.retefuenteCents,
-      creditCents: 0,
-    });
-  }
-  if (taxBreakdown.reteicaCents > 0) {
-    lines.push({
-      accountCode: "135518",
-      description: `Anticipo ReteICA — Factura ${invoiceNumber}`,
-      debitCents: taxBreakdown.reteicaCents,
-      creditCents: 0,
-    });
-  }
 
-  // Group net revenue by PUC revenue account (413505 / 415505 / 415510)
+  // Group net service revenue by PUC revenue account (413505 / 415505 / 415510)
   const revenueByPuc = new Map();
   for (const item of pricedItems) {
     const code = item.pucRevenueCode || "415505";
     revenueByPuc.set(code, (revenueByPuc.get(code) || 0) + item.netSubtotalCents);
   }
+
   for (const [accountCode, amountCents] of revenueByPuc.entries()) {
     if (amountCents > 0) {
       lines.push({
         accountCode,
-        description: `Ingreso operacional — Factura ${invoiceNumber}`,
+        description: `Ingreso operacional (servicios) — Factura ${invoiceNumber}`,
         debitCents: 0,
         creditCents: amountCents,
       });
     }
+  }
+
+  if (taxBreakdown.retefuenteCents > 0) {
+    lines.push({
+      accountCode: "236540",
+      description: `Retención en la Fuente (${Math.round(taxBreakdown.retefuenteRate * 100)}%) — Factura ${invoiceNumber}`,
+      debitCents: 0,
+      creditCents: taxBreakdown.retefuenteCents,
+    });
+  }
+
+  if (taxBreakdown.reteicaCents > 0) {
+    lines.push({
+      accountCode: "236805",
+      description: `ReteICA (${(Number(taxBreakdown.reteicaRate) * 100).toFixed(1).replace(/\.0$/, "")}%) — Factura ${invoiceNumber}`,
+      debitCents: 0,
+      creditCents: taxBreakdown.reteicaCents,
+    });
   }
 
   if (taxBreakdown.ivaCents > 0) {

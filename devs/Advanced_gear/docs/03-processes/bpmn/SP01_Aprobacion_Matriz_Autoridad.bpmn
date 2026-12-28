@@ -1,0 +1,417 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_SP01_Aprobacion_Matriz_Autoridad" targetNamespace="https://advancedgear.com.co/bpmn" exporter="Camunda Modeler" exporterVersion="5.46.1">
+  <bpmn:collaboration id="Collaboration_SP01_Aprobacion_Matriz_Autoridad">
+    <bpmn:participant id="Participant_SP01_Aprobacion_Matriz_Autoridad" name="SP-01 — Aprobación por Matriz de Autoridad (Segregación de Funciones)" processRef="SP01_Aprobacion_Matriz_Autoridad" />
+  </bpmn:collaboration>
+  <bpmn:process id="SP01_Aprobacion_Matriz_Autoridad" name="SP-01 — Aprobación por Matriz de Autoridad (Segregación de Funciones)" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_SP01_Aprobacion_Matriz_Autoridad">
+      <bpmn:lane id="Lane_SP01_Aprobacion_Matriz_Autoridad_1" name="Motor BPM / Reglas (P-08)">
+        <bpmn:flowNodeRef>Start_SP01</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_SP01_Eval</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_SP01_Seg</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_SP01_Bloq</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_SP01_Seg</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_SP01_Not1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_SP01_Esc1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_SP01_Esc1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_SP01_N2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_SP01_Esc2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_SP01_Esc2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_SP01_RegRech</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_SP01_Rech</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_SP01_OkM</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_SP01_RegOk</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_SP01_Ok</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_SP01_Aprobacion_Matriz_Autoridad_2" name="Aprobador Nivel 1 / Gerencia">
+        <bpmn:flowNodeRef>T_SP01_Apr1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Timer_SP01_T1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_SP01_Ok1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_SP01_RechM</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_SP01_Aprobacion_Matriz_Autoridad_3" name="Aprobador Nivel 2 / Dirección Ejecutiva">
+        <bpmn:flowNodeRef>T_SP01_Apr2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Timer_SP01_T2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_SP01_Ok2</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_SP01" name="Solicitud de aprobación recibida">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:businessRuleTask id="T_SP01_Eval" name="Evaluar monto, criticidad y segregación de funciones (P-08)">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:exclusiveGateway id="GW_SP01_Seg" name="¿Cumple segregación de funciones?">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_SP01_Bloq" name="Bloquear auto-aprobación y registrar alerta de auditoría">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_SP01_Seg" name="Rechazado por conflicto de segregación">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:callActivity id="T_SP01_Not1" name="Notificar aprobador Nivel 1 (SP-02)" calledElement="SP02_Notificaciones_Multicanal">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:userTask id="T_SP01_Apr1" name="Revisar y aprobar solicitud (Nivel 1)">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="Timer_SP01_T1" name="Timeout SLA N1" cancelActivity="false" attachedToRef="T_SP01_Apr1">
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="EvDef_Timer_SP01_T1" />
+    </bpmn:boundaryEvent>
+    <bpmn:callActivity id="T_SP01_Esc1" name="Escalar aprobación vencida (SP-05)" calledElement="SP05_Escalamiento_SLA_Vencido">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:endEvent id="End_SP01_Esc1" name="Escalamiento N1 emitido">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="GW_SP01_Ok1" name="¿Aprobada Nivel 1?">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="GW_SP01_N2" name="¿Requiere Nivel 2 (Dirección)?">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_SP01_Apr2" name="Aprobar solicitud crítica (Nivel 2 / Dirección)">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="Timer_SP01_T2" name="Timeout SLA N2" cancelActivity="false" attachedToRef="T_SP01_Apr2">
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="EvDef_Timer_SP01_T2" />
+    </bpmn:boundaryEvent>
+    <bpmn:callActivity id="T_SP01_Esc2" name="Escalar timeout Dirección (SP-05)" calledElement="SP05_Escalamiento_SLA_Vencido">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:endEvent id="End_SP01_Esc2" name="Escalamiento N2 emitido">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="GW_SP01_Ok2" name="¿Aprobada Nivel 2?">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="GW_SP01_RechM">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_SP01_RegRech" name="Registrar rechazo y motivo en auditoría">
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_SP01_Rech" name="Solicitud rechazada">
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="GW_SP01_OkM">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_SP01_RegOk" name="Registrar aprobación firmada y devolver resultado">
+      <bpmn:incoming>Flow_21</bpmn:incoming>
+      <bpmn:outgoing>Flow_22</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_SP01_Ok" name="Solicitud aprobada">
+      <bpmn:incoming>Flow_22</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_SP01" targetRef="T_SP01_Eval" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="T_SP01_Eval" targetRef="GW_SP01_Seg" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="GW_SP01_Seg" targetRef="T_SP01_Bloq" name="No" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="T_SP01_Bloq" targetRef="End_SP01_Seg" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="GW_SP01_Seg" targetRef="T_SP01_Not1" name="Sí" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="T_SP01_Not1" targetRef="T_SP01_Apr1" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Timer_SP01_T1" targetRef="T_SP01_Esc1" name="SLA N1" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="T_SP01_Esc1" targetRef="End_SP01_Esc1" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="T_SP01_Apr1" targetRef="GW_SP01_Ok1" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="GW_SP01_Ok1" targetRef="GW_SP01_RechM" name="No" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="GW_SP01_Ok1" targetRef="GW_SP01_N2" name="Sí" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="GW_SP01_N2" targetRef="GW_SP01_OkM" name="No" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="GW_SP01_N2" targetRef="T_SP01_Apr2" name="Sí" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Timer_SP01_T2" targetRef="T_SP01_Esc2" name="SLA N2" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="T_SP01_Esc2" targetRef="End_SP01_Esc2" />
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="T_SP01_Apr2" targetRef="GW_SP01_Ok2" />
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="GW_SP01_Ok2" targetRef="GW_SP01_RechM" name="No" />
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="GW_SP01_Ok2" targetRef="GW_SP01_OkM" name="Sí" />
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="GW_SP01_RechM" targetRef="T_SP01_RegRech" />
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="T_SP01_RegRech" targetRef="End_SP01_Rech" />
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="GW_SP01_OkM" targetRef="T_SP01_RegOk" />
+    <bpmn:sequenceFlow id="Flow_22" sourceRef="T_SP01_RegOk" targetRef="End_SP01_Ok" />
+    <bpmn:textAnnotation id="Ann_SP01_1">
+      <bpmn:text>Política P-08: Matriz de autoridad y segregación</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_Ann_SP01_1" sourceRef="T_SP01_Eval" targetRef="Ann_SP01_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_SP01_Aprobacion_Matriz_Autoridad">
+    <bpmndi:BPMNPlane id="BPMNPlane_SP01_Aprobacion_Matriz_Autoridad" bpmnElement="Collaboration_SP01_Aprobacion_Matriz_Autoridad">
+      <bpmndi:BPMNShape id="Shape_Participant_SP01_Aprobacion_Matriz_Autoridad" bpmnElement="Participant_SP01_Aprobacion_Matriz_Autoridad" isHorizontal="true" bioc:stroke="#1e293b" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#1e293b">
+        <dc:Bounds x="140" y="60" width="2440" height="570" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_SP01_Aprobacion_Matriz_Autoridad_1" bpmnElement="Lane_SP01_Aprobacion_Matriz_Autoridad_1" isHorizontal="true" bioc:stroke="#64748b" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#64748b">
+        <dc:Bounds x="170" y="60" width="2410" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_SP01_Aprobacion_Matriz_Autoridad_2" bpmnElement="Lane_SP01_Aprobacion_Matriz_Autoridad_2" isHorizontal="true" bioc:stroke="#64748b" bioc:fill="#f8fafc" color:background-color="#f8fafc" color:border-color="#64748b">
+        <dc:Bounds x="170" y="250" width="2410" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_SP01_Aprobacion_Matriz_Autoridad_3" bpmnElement="Lane_SP01_Aprobacion_Matriz_Autoridad_3" isHorizontal="true" bioc:stroke="#64748b" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#64748b">
+        <dc:Bounds x="170" y="440" width="2410" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_SP01" bpmnElement="Start_SP01" bioc:stroke="#1b5e20" bioc:fill="#e8f5e9" color:background-color="#e8f5e9" color:border-color="#1b5e20">
+        <dc:Bounds x="237" y="137" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="201" y="179" width="108" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_SP01_Eval" bpmnElement="T_SP01_Eval" bioc:stroke="#e65100" bioc:fill="#fff3e0" color:background-color="#fff3e0" color:border-color="#e65100">
+        <dc:Bounds x="374" y="118" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_SP01_Seg" bpmnElement="GW_SP01_Seg" bioc:stroke="#f57f17" bioc:fill="#fffde7" color:background-color="#fffde7" color:border-color="#f57f17" isMarkerVisible="true">
+        <dc:Bounds x="600" y="130" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="564" y="186" width="122" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_SP01_Bloq" bpmnElement="T_SP01_Bloq" bioc:stroke="#283593" bioc:fill="#e8eaf6" color:background-color="#e8eaf6" color:border-color="#283593">
+        <dc:Bounds x="559" y="66" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_SP01_Seg" bpmnElement="End_SP01_Seg" bioc:stroke="#c62828" bioc:fill="#ffebee" color:background-color="#ffebee" color:border-color="#c62828">
+        <dc:Bounds x="792" y="85" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="756" y="127" width="108" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_SP01_Not1" bpmnElement="T_SP01_Not1" bioc:stroke="#4a148c" bioc:fill="#f3e5f5" color:background-color="#f3e5f5" color:border-color="#4a148c">
+        <dc:Bounds x="744" y="118" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_SP01_Apr1" bpmnElement="T_SP01_Apr1" bioc:stroke="#1565c0" bioc:fill="#e3f2fd" color:background-color="#e3f2fd" color:border-color="#1565c0">
+        <dc:Bounds x="929" y="308" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Timer_SP01_T1" bpmnElement="Timer_SP01_T1" bioc:stroke="#c62828" bioc:fill="#ffebee" color:background-color="#ffebee" color:border-color="#c62828">
+        <dc:Bounds x="977" y="364" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="941" y="406" width="108" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_SP01_Esc1" bpmnElement="T_SP01_Esc1" bioc:stroke="#4a148c" bioc:fill="#f3e5f5" color:background-color="#f3e5f5" color:border-color="#4a148c">
+        <dc:Bounds x="929" y="118" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_SP01_Esc1" bpmnElement="End_SP01_Esc1" bioc:stroke="#c62828" bioc:fill="#ffebee" color:background-color="#ffebee" color:border-color="#c62828">
+        <dc:Bounds x="1162" y="137" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1126" y="179" width="108" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_SP01_Ok1" bpmnElement="GW_SP01_Ok1" bioc:stroke="#f57f17" bioc:fill="#fffde7" color:background-color="#fffde7" color:border-color="#f57f17" isMarkerVisible="true">
+        <dc:Bounds x="1155" y="320" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1119" y="376" width="122" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_SP01_N2" bpmnElement="GW_SP01_N2" bioc:stroke="#f57f17" bioc:fill="#fffde7" color:background-color="#fffde7" color:border-color="#f57f17" isMarkerVisible="true">
+        <dc:Bounds x="1340" y="130" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1304" y="186" width="122" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_SP01_Apr2" bpmnElement="T_SP01_Apr2" bioc:stroke="#1565c0" bioc:fill="#e3f2fd" color:background-color="#e3f2fd" color:border-color="#1565c0">
+        <dc:Bounds x="1484" y="498" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Timer_SP01_T2" bpmnElement="Timer_SP01_T2" bioc:stroke="#c62828" bioc:fill="#ffebee" color:background-color="#ffebee" color:border-color="#c62828">
+        <dc:Bounds x="1532" y="554" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1496" y="596" width="108" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_SP01_Esc2" bpmnElement="T_SP01_Esc2" bioc:stroke="#4a148c" bioc:fill="#f3e5f5" color:background-color="#f3e5f5" color:border-color="#4a148c">
+        <dc:Bounds x="1484" y="118" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_SP01_Esc2" bpmnElement="End_SP01_Esc2" bioc:stroke="#c62828" bioc:fill="#ffebee" color:background-color="#ffebee" color:border-color="#c62828">
+        <dc:Bounds x="1717" y="137" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1681" y="179" width="108" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_SP01_Ok2" bpmnElement="GW_SP01_Ok2" bioc:stroke="#f57f17" bioc:fill="#fffde7" color:background-color="#fffde7" color:border-color="#f57f17" isMarkerVisible="true">
+        <dc:Bounds x="1710" y="510" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1674" y="566" width="122" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_SP01_RechM" bpmnElement="GW_SP01_RechM" bioc:stroke="#f57f17" bioc:fill="#fffde7" color:background-color="#fffde7" color:border-color="#f57f17" isMarkerVisible="true">
+        <dc:Bounds x="1895" y="320" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_SP01_RegRech" bpmnElement="T_SP01_RegRech" bioc:stroke="#283593" bioc:fill="#e8eaf6" color:background-color="#e8eaf6" color:border-color="#283593">
+        <dc:Bounds x="2039" y="118" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_SP01_Rech" bpmnElement="End_SP01_Rech" bioc:stroke="#c62828" bioc:fill="#ffebee" color:background-color="#ffebee" color:border-color="#c62828">
+        <dc:Bounds x="2272" y="137" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2236" y="179" width="108" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_SP01_OkM" bpmnElement="GW_SP01_OkM" bioc:stroke="#f57f17" bioc:fill="#fffde7" color:background-color="#fffde7" color:border-color="#f57f17" isMarkerVisible="true">
+        <dc:Bounds x="1895" y="130" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_SP01_RegOk" bpmnElement="T_SP01_RegOk" bioc:stroke="#283593" bioc:fill="#e8eaf6" color:background-color="#e8eaf6" color:border-color="#283593">
+        <dc:Bounds x="2039" y="66" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_SP01_Ok" bpmnElement="End_SP01_Ok" bioc:stroke="#111827" bioc:fill="#f3f4f6" color:background-color="#f3f4f6" color:border-color="#111827">
+        <dc:Bounds x="2272" y="85" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2236" y="127" width="108" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Ann_SP01_1" bpmnElement="Ann_SP01_1" bioc:stroke="#475569" bioc:fill="#f8fafc" color:background-color="#f8fafc" color:border-color="#475569">
+        <dc:Bounds x="374" y="56" width="210" height="34" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_1" bpmnElement="Flow_1">
+        <di:waypoint x="273" y="155" />
+        <di:waypoint x="374" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_2" bpmnElement="Flow_2">
+        <di:waypoint x="506" y="155" />
+        <di:waypoint x="600" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_3" bpmnElement="Flow_3">
+        <di:waypoint x="625" y="130" />
+        <di:waypoint x="625" y="140" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="600" y="119" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_4" bpmnElement="Flow_4">
+        <di:waypoint x="691" y="103" />
+        <di:waypoint x="792" y="103" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_5" bpmnElement="Flow_5">
+        <di:waypoint x="650" y="155" />
+        <di:waypoint x="744" y="155" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="672" y="139" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_6" bpmnElement="Flow_6">
+        <di:waypoint x="876" y="155" />
+        <di:waypoint x="902" y="155" />
+        <di:waypoint x="902" y="345" />
+        <di:waypoint x="929" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_7" bpmnElement="Flow_7">
+        <di:waypoint x="995" y="364" />
+        <di:waypoint x="995" y="192" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="970" y="262" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_8" bpmnElement="Flow_8">
+        <di:waypoint x="1061" y="155" />
+        <di:waypoint x="1162" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_9" bpmnElement="Flow_9">
+        <di:waypoint x="1061" y="345" />
+        <di:waypoint x="1155" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_10" bpmnElement="Flow_10">
+        <di:waypoint x="1205" y="345" />
+        <di:waypoint x="1895" y="345" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1525" y="329" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_11" bpmnElement="Flow_11">
+        <di:waypoint x="1205" y="345" />
+        <di:waypoint x="1272" y="345" />
+        <di:waypoint x="1272" y="155" />
+        <di:waypoint x="1340" y="155" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1247" y="234" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_12" bpmnElement="Flow_12">
+        <di:waypoint x="1390" y="155" />
+        <di:waypoint x="1895" y="155" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1617" y="139" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_13" bpmnElement="Flow_13">
+        <di:waypoint x="1390" y="155" />
+        <di:waypoint x="1437" y="155" />
+        <di:waypoint x="1437" y="535" />
+        <di:waypoint x="1484" y="535" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1412" y="329" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_14" bpmnElement="Flow_14">
+        <di:waypoint x="1550" y="554" />
+        <di:waypoint x="1550" y="192" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1525" y="357" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_15" bpmnElement="Flow_15">
+        <di:waypoint x="1616" y="155" />
+        <di:waypoint x="1717" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_16" bpmnElement="Flow_16">
+        <di:waypoint x="1616" y="535" />
+        <di:waypoint x="1710" y="535" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_17" bpmnElement="Flow_17">
+        <di:waypoint x="1760" y="535" />
+        <di:waypoint x="1827" y="535" />
+        <di:waypoint x="1827" y="345" />
+        <di:waypoint x="1895" y="345" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1802" y="424" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_18" bpmnElement="Flow_18">
+        <di:waypoint x="1760" y="535" />
+        <di:waypoint x="1827" y="535" />
+        <di:waypoint x="1827" y="155" />
+        <di:waypoint x="1895" y="155" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1802" y="329" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_19" bpmnElement="Flow_19">
+        <di:waypoint x="1945" y="345" />
+        <di:waypoint x="1992" y="345" />
+        <di:waypoint x="1992" y="155" />
+        <di:waypoint x="2039" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_20" bpmnElement="Flow_20">
+        <di:waypoint x="2171" y="155" />
+        <di:waypoint x="2272" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_21" bpmnElement="Flow_21">
+        <di:waypoint x="1945" y="155" />
+        <di:waypoint x="1992" y="155" />
+        <di:waypoint x="1992" y="103" />
+        <di:waypoint x="2039" y="103" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_22" bpmnElement="Flow_22">
+        <di:waypoint x="2171" y="103" />
+        <di:waypoint x="2272" y="103" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Assoc_Ann_SP01_1" bpmnElement="Assoc_Ann_SP01_1">
+        <di:waypoint x="440" y="118" />
+        <di:waypoint x="479" y="90" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

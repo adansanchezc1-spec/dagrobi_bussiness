@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prototipo IHC v3.1 — DagroBI &amp; StatsFirmCo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #06120e;
+      --bg-mid: #0c2119;
+      --glass: rgba(255, 255, 255, 0.065);
+      --glass-strong: rgba(255, 255, 255, 0.11);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-hover: rgba(52, 211, 153, 0.14);
+      --text: #eef7f3;
+      --muted: #9bb5aa;
+      --emerald: #34d399;
+      --gold: #f5c451;
+      --sky: #38bdf8;
+      --violet: #a78bfa;
+      --danger: #fb7185;
+      --radius: 18px;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.44);
+      --transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(920px 600px at 8% -12%, rgba(16, 185, 129, 0.25), transparent 60%),
+        radial-gradient(820px 520px at 96% 4%, rgba(56, 189, 248, 0.18), transparent 55%),
+        radial-gradient(700px 500px at 50% 105%, rgba(245, 196, 81, 0.12), transparent 60%),
+        linear-gradient(155deg, var(--bg-deep), var(--bg-mid));
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+    .shell { display: grid; grid-template-columns: 292px 1fr; min-height: 100vh; }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh; padding: 1.1rem;
+      background: rgba(5, 16, 12, 0.68); backdrop-filter: blur(22px);
+      border-right: 1px solid var(--glass-border);
+      display: flex; flex-direction: column; gap: 0.75rem; overflow-y: auto;
+    }
+    .brand { display: flex; align-items: center; gap: 0.7rem; padding: 0.35rem 0.25rem; }
+    .brand img {
+      width: 40px; height: 40px; object-fit: contain; border-radius: 12px;
+      background: rgba(255,255,255,0.94); padding: 4px; box-shadow: 0 6px 20px rgba(52,211,153,0.25);
+    }
+    .brand h1 { font-family: "Fraunces", serif; font-size: 1.02rem; margin: 0; line-height: 1.2; }
+    .brand span { font-size: 0.7rem; color: var(--emerald); font-family: "JetBrains Mono", monospace; }
+
+    .workspace-switcher {
+      background: var(--glass); border: 1px solid var(--glass-border); border-radius: 14px;
+      padding: 0.65rem; display: flex; flex-direction: column; gap: 0.4rem;
+    }
+    .workspace-switcher label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .workspace-switcher select {
+      background: rgba(5, 15, 12, 0.88); color: var(--text); border: 1px solid var(--glass-border);
+      border-radius: 10px; padding: 0.42rem 0.55rem; font-size: 0.8rem; outline: none;
+    }
+    .nav-group { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin: 0.35rem 0 0.15rem 0.4rem; }
+    .nav-btn {
+      width: 100%; text-align: left; border: 1px solid transparent; background: transparent; color: var(--text);
+      padding: 0.58rem 0.8rem; border-radius: 12px; font-size: 0.85rem; font-weight: 500;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+      transition: transform var(--transition), background var(--transition), border-color var(--transition);
+    }
+    .nav-btn:hover { background: var(--glass-hover); border-color: rgba(52,211,153,0.35); transform: translateX(4px); }
+    .nav-btn.active {
+      background: linear-gradient(120deg, rgba(52,211,153,0.22), rgba(56,189,248,0.14));
+      border-color: rgba(52,211,153,0.55); box-shadow: 0 8px 24px rgba(16,185,129,0.18);
+    }
+    .nav-btn.locked { display: none; }
+    .pill {
+      font-family: "JetBrains Mono", monospace; font-size: 0.65rem; padding: 0.14rem 0.46rem;
+      border-radius: 999px; background: rgba(255,255,255,0.1); color: var(--emerald);
+    }
+    .pill.warn { background: rgba(251, 113, 133, 0.2); color: var(--danger); }
+
+    /* USER FOOTER (REQUIRED: NAME + ROLE + AREA) */
+    .sidebar-user-footer {
+      margin-top: auto; padding: 0.8rem; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(52,211,153,0.12), rgba(56,189,248,0.08));
+      border: 1px solid rgba(52,211,153,0.35);
+      display: flex; align-items: center; gap: 0.65rem;
+    }
+    .avatar-initials {
+      width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+      display: grid; place-items: center; font-weight: 700; font-size: 0.82rem;
+      background: linear-gradient(135deg, #10b981, #0ea5e9); color: #04130d;
+    }
+    .user-meta { font-size: 0.78rem; line-height: 1.3; }
+    .user-meta strong { display: block; font-size: 0.84rem; }
+    .user-meta .role-line { color: var(--emerald); font-family: "JetBrains Mono", monospace; font-size: 0.7rem; }
+    .user-meta .area-line { color: var(--muted); font-size: 0.72rem; }
+
+    .main { padding: 1.4rem 1.9rem 5.5rem; display: flex; flex-direction: column; gap: 1.3rem; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.85rem 1.2rem; border-radius: var(--radius);
+      background: var(--glass); backdrop-filter: blur(18px); border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.72rem; font-weight: 600;
+      padding: 0.24rem 0.62rem; border-radius: 999px; border: 1px solid var(--glass-border);
+      background: rgba(255,255,255,0.06);
+    }
+    .badge.ok { color: var(--emerald); border-color: rgba(52,211,153,0.45); }
+    .badge.dag { color: var(--sky); border-color: rgba(56,189,248,0.45); }
+    .badge.crm { color: var(--gold); border-color: rgba(245,196,81,0.45); }
+    .badge.lin { color: var(--violet); border-color: rgba(167,139,250,0.45); }
+    .badge.err { color: var(--danger); border-color: rgba(251,113,133,0.5); background: rgba(251,113,133,0.1); }
+
+    .view { display: none; animation: fadeSlide 260ms ease both; }
+    .view.active { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .glass-card {
+      background: var(--glass); backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border); border-radius: var(--radius);
+      padding: 1.25rem; box-shadow: var(--shadow);
+      transition: transform var(--transition), border-color var(--transition);
+    }
+    .glass-card:hover { border-color: rgba(52,211,153,0.38); transform: translateY(-2px); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.15rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 0.9rem; }
+    .kpi { font-size: 1.55rem; font-weight: 700; font-family: "Fraunces", serif; margin: 0.2rem 0; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .btn {
+      border: 1px solid var(--glass-border); border-radius: 12px; padding: 0.52rem 0.95rem;
+      font-weight: 600; font-size: 0.82rem; cursor: pointer; color: var(--text);
+      background: var(--glass-strong); transition: all var(--transition); text-decoration: none;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn:hover { transform: translateY(-2px); border-color: var(--emerald); background: rgba(52,211,153,0.2); }
+    .btn-primary { background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; color: #04130d; }
+    .btn-primary:hover { box-shadow: 0 10px 26px rgba(16,185,129,0.4); color: #02110b; }
+    .btn-danger { border-color: rgba(251,113,133,0.5); color: var(--danger); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.65rem 0.6rem; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    input[type="number"], input[type="text"], textarea {
+      width: 100%; background: rgba(4, 14, 11, 0.78); color: var(--text);
+      border: 1px solid var(--glass-border); border-radius: 10px; padding: 0.44rem 0.62rem; font-size: 0.84rem;
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(52,211,153,0.18); }
+
+    .progress-track { height: 9px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 0.4rem; }
+    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #10b981, #38bdf8); transition: width 350ms ease; }
+
+    .svc-chip {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+      padding: 0.6rem 0.75rem; border-radius: 12px; background: rgba(255,255,255,0.045);
+      border: 1px solid var(--glass-border); cursor: pointer; transition: all var(--transition);
+    }
+    .svc-chip:hover { border-color: var(--emerald); background: rgba(52,211,153,0.1); }
+    .svc-chip input { width: auto; accent-color: #10b981; }
+
+    .invoice-sheet {
+      background: rgba(255, 255, 255, 0.96); color: #0f172a; border-radius: 16px;
+      padding: 1.5rem; box-shadow: 0 22px 55px rgba(0,0,0,0.45);
+    }
+    .invoice-sheet th, .invoice-sheet td { border-bottom: 1px solid #e2e8f0; color: #0f172a; }
+    .wompi-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+      background: linear-gradient(135deg, #ecfdf5, #f0f9ff); border: 1.5px solid #10b981;
+      border-radius: 14px; padding: 1rem 1.2rem; margin-top: 1rem;
+    }
+    .wompi-box img { width: 112px; height: 112px; border-radius: 10px; background: #fff; padding: 4px; border: 1px solid #cbd5e1; }
+
+    /* BPMN Step Flow Viewer */
+    .canvas-stage {
+      position: relative; overflow: auto; border-radius: 16px; min-height: 290px;
+      background: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.12) 1px, transparent 0);
+      background-size: 24px 24px; border: 1px solid var(--glass-border); padding: 1.2rem;
+    }
+    .bpmn-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; transform-origin: top left; transition: transform 200ms ease; }
+    .bpmn-step {
+      min-width: 175px; max-width: 220px; padding: 0.85rem; border-radius: 14px;
+      background: rgba(12, 34, 26, 0.88); border: 1px solid rgba(52,211,153,0.45);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.32);
+    }
+    .bpmn-arrow { font-size: 1.3rem; color: var(--emerald); font-weight: 700; }
+    .org-tree { transform-origin: top center; transition: transform 200ms ease; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+    .org-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+    .org-node {
+      min-width: 158px; padding: 0.75rem 0.9rem; border-radius: 14px; cursor: pointer;
+      background: rgba(15, 35, 28, 0.84); border: 1px solid rgba(52,211,153,0.35);
+      text-align: center; transition: all var(--transition);
+    }
+    .org-node:hover, .org-node.selected { transform: translateY(-4px) scale(1.03); border-color: var(--gold); box-shadow: 0 12px 30px rgba(245,196,81,0.22); }
+
+    .alert-item {
+      padding: 0.85rem; border-radius: 14px; border: 1px solid rgba(251,113,133,0.45);
+      background: rgba(251,113,133,0.08); margin-bottom: 0.7rem;
+    }
+    .alert-item.medium { border-color: rgba(245,196,81,0.45); background: rgba(245,196,81,0.08); }
+
+    /* Pancha AI Official Video Avatar */
+    .pancha-fab {
+      position: fixed; right: 24px; bottom: 24px; z-index: 50;
+      display: flex; align-items: center; gap: 0.65rem; padding: 0.42rem 0.95rem 0.42rem 0.42rem;
+      border-radius: 999px; border: 1.5px solid rgba(52,211,153,0.7);
+      background: rgba(7, 22, 17, 0.85); backdrop-filter: blur(18px); color: var(--text);
+      cursor: pointer; box-shadow: 0 16px 40px rgba(0,0,0,0.55); transition: all var(--transition);
+    }
+    .pancha-fab:hover { transform: scale(1.04); box-shadow: 0 0 28px rgba(52,211,153,0.45); }
+    .pancha-video-ring {
+      width: 54px; height: 54px; border-radius: 50%; overflow: hidden;
+      border: 2px solid var(--emerald); flex-shrink: 0; background: #000;
+    }
+    .pancha-video-ring video { width: 100%; height: 100%; object-fit: cover; }
+    .pancha-drawer {
+      position: fixed; right: 24px; bottom: 94px; width: min(415px, calc(100vw - 32px)); z-index: 55;
+      background: rgba(8, 22, 17, 0.94); backdrop-filter: blur(24px);
+      border: 1px solid rgba(52,211,153,0.45); border-radius: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      display: none; flex-direction: column; overflow: hidden;
+    }
+    .pancha-drawer.open { display: flex; animation: fadeSlide 220ms ease both; }
+    .pancha-head {
+      display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--glass-border); background: rgba(52,211,153,0.09);
+    }
+    .pancha-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; max-height: 360px; overflow-y: auto; }
+    .bubble { padding: 0.75rem 0.9rem; border-radius: 14px; font-size: 0.83rem; line-height: 1.45; }
+    .bubble.ai { background: rgba(255,255,255,0.07); border: 1px solid var(--glass-border); }
+    .bubble.user { background: rgba(52,211,153,0.18); border: 1px solid rgba(52,211,153,0.4); align-self: flex-end; }
+    .approval-card {
+      background: rgba(245, 196, 81, 0.11); border: 1px solid rgba(245, 196, 81, 0.55);
+      border-radius: 14px; padding: 0.85rem; font-size: 0.82rem;
+    }
+    @media (max-width: 920px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="../../../Base/social_networks/brand_assets/dagrobi-logo-official.png" alt="Logo DagroBI" />
+        <div>
+          <h1>DagroBI &amp; StatsFirmCo</h1>
+          <span>PROTOTIPO IHC v3.1 · RBAC BPMN</span>
+        </div>
+      </div>
+
+      <div class="workspace-switcher">
+        <label for="role-select">Simular Rol / Espacio BPMN</label>
+        <select id="role-select">
+          <option value="DIR">DIR — Director General (ADMIN · Ve Todo)</option>
+          <option value="DA">DA — Director Comercial (Área Comercial)</option>
+          <option value="PF">PF — Procesos y FinOps (Área Procesos)</option>
+          <option value="DS">DS — Data Steward (Área Gobierno Datos)</option>
+          <option value="DO">DO — DataOps &amp; Plataforma (Ingeniería)</option>
+          <option value="CI">CI — Ciencia de Datos &amp; SW (Ingeniería)</option>
+          <option value="BI">BI — Analítica BI &amp; IHC (Producto/UX)</option>
+          <option value="HR-FIN">HR-FIN — Finanzas, Talento y Legal</option>
+        </select>
+      </div>
+
+      <div class="nav-group">Módulos Permitidos por Rol</div>
+      <button class="nav-btn active" data-view="dashboard" data-roles="DIR,DA,PF,DS,DO,CI,BI,HR-FIN">Dashboard de Entregables <span class="pill">IHC-07</span></button>
+      <button class="nav-btn" data-view="accounting" data-roles="DIR,PF,DO,HR-FIN">Contabilidad (Desarrollo + Apps) <span class="pill">IHC-01</span></button>
+      <button class="nav-btn" data-view="invoice" data-roles="DIR,DA,HR-FIN">Facturación Auto + Wompi <span class="pill">IHC-02</span></button>
+      <button class="nav-btn" data-view="ops" data-roles="DIR,DA,PF,DS,DO,CI,BI">CRM · Jira DAG · Linear <span class="pill">IHC-03</span></button>
+      <button class="nav-btn" data-view="diagrams" data-roles="DIR,DA,PF,DS,DO,CI,BI,HR-FIN">Procesos BPMN &amp; Organigrama <span class="pill">IHC-04</span></button>
+      <button class="nav-btn" data-view="mail-alerts" data-roles="DIR,DA,PF,DS,DO,CI,BI,HR-FIN">Correos &amp; Alertas IA <span class="pill warn">3</span></button>
+      <button class="nav-btn" data-view="legal" data-roles="DIR,HR-FIN,DS">App y Archivos Legales &amp; ISO <span class="pill">IHC-08</span></button>
+
+      <!-- REQUIRED FOOTER: USER NAME, ROLE & AREA -->
+      <div class="sidebar-user-footer">
+        <div class="avatar-initials" id="footer-initials">AS</div>
+        <div class="user-meta">
+          <strong id="footer-user-name">Adán Sánchez</strong>
+          <div class="role-line" id="footer-user-role">ROL: DIR (ADMIN TOTAL)</div>
+          <div class="area-line" id="footer-user-area">Área: Dirección General</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <strong style="font-size:1.05rem;">Hub Corporativo Unificado v3.1 — Prototipo IHC Interactivo</strong>
+          <div class="muted" id="active-context-label">Espacio activo: DIR (ADMIN) · Visibilidad total de procesos BPMN y módulos</div>
+        </div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <span class="badge ok" id="role-bpmn-badge">BPMN: Todos (P-EST / P-MIS / P-APO)</span>
+          <span class="badge dag">Jira: DAG</span>
+          <span class="badge crm">Jira: CRM (Solo CRM)</span>
+          <span class="badge lin">Linear CRUD</span>
+        </div>
+      </header>
+
+      <!-- IHC-07: DASHBOARD DE ENTREGABLES -->
+      <section id="view-dashboard" class="view active">
+        <div class="grid-4" style="margin-bottom:1.1rem;">
+          <div class="glass-card">
+            <div class="muted">Avance Global Entregables</div>
+            <div class="kpi" style="color:var(--emerald);">78%</div>
+            <div class="progress-track"><div class="progress-fill" style="width:78%;"></div></div>
+          </div>
+          <div class="glass-card">
+            <div class="muted">Tareas Jira DAG / Linear</div>
+            <div class="kpi">14 <span style="font-size:0.85rem;color:var(--sky);">activas</span></div>
+            <span class="badge dag">6 IHC sincronizadas en DAG</span>
+          </div>
+          <div class="glass-card">
+            <div class="muted">Alertas IA (Jira / GitHub)</div>
+            <div class="kpi" style="color:var(--danger);">3</div>
+            <span class="badge err">Requieren atención</span>
+          </div>
+          <div class="glass-card">
+            <div class="muted">Facturación Mes (Único + Rec.)</div>
+            <div class="kpi" id="dash-revenue">$0</div>
+            <span class="badge ok">Wompi + PUC al día</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="glass-card">
+            <h2 style="margin-top:0;font-family:'Fraunces',serif;">Estado de Entregables por Proyecto</h2>
+            <table>
+              <thead><tr><th>Entregable / Proyecto</th><th>Rol</th><th>Avance</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td>Refactorización Hub v3.1 (Épica <code>DAG-2</code>)</td><td>BI / CI / DO</td><td><div class="progress-track"><div class="progress-fill" style="width:45%;"></div></div></td><td><span class="badge dag">En Curso</span></td></tr>
+                <tr><td>AgroStatsApp Producción (Despliegue Cloud Run)</td><td>DO / CI</td><td><div class="progress-track"><div class="progress-fill" style="width:92%;"></div></div></td><td><span class="badge ok">Estable</span></td></tr>
+                <tr><td>Suite Contable + Wompi + Costos Apps</td><td>HR-FIN / PF</td><td><div class="progress-track"><div class="progress-fill" style="width:70%;"></div></div></td><td><span class="badge crm">Validación</span></td></tr>
+                <tr><td>Cierre Legal Ley 1581 + Matriz 7 Normas ISO</td><td>HR-FIN / DS</td><td><div class="progress-track"><div class="progress-fill" style="width:80%;"></div></div></td><td><span class="badge ok">En Revisión</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="glass-card">
+            <h2 style="margin-top:0;font-family:'Fraunces',serif;">Advertencias Recientes de Pancha AI</h2>
+            <div class="alert-item">
+              <strong>⚠️ Jira DAG-5 — Sin actualización hace 72h</strong>
+              <div class="muted">Incumple SLA del proceso <code>P-MIS-03</code>. Responsable: Equipo Ingeniería (DO/CI).</div>
+            </div>
+            <div class="alert-item medium">
+              <strong>⚠️ GitHub PR #42 — Sin revisión ni pruebas unitarias</strong>
+              <div class="muted">Falta Quality Gate CI (&gt;80% cobertura) antes de merge a <code>main</code>.</div>
+            </div>
+            <button class="btn" onclick="switchView('mail-alerts')">Ver buzón completo y alertas IA →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- IHC-01: CONTABILIDAD (DESARROLLO PAGO ÚNICO + MANTENIMIENTO MENSUAL) -->
+      <section id="view-accounting" class="view">
+        <div class="grid-4" style="margin-bottom:1.1rem;">
+          <div class="glass-card">
+            <div class="muted">Desarrollo / Consultoría (PAGO ÚNICO)</div>
+            <div class="kpi" id="kpi-onetime" style="color:var(--sky);">$0</div>
+            <span class="badge dag" id="kpi-bundle-badge">Sin descuento paquete</span>
+          </div>
+          <div class="glass-card">
+            <div class="muted">Mantenimiento / SaaS (MENSUAL)</div>
+            <div class="kpi" id="kpi-monthly" style="color:var(--gold);">$0</div>
+            <span class="badge crm">Recurrente cada mes</span>
+          </div>
+          <div class="glass-card">
+            <div class="muted">Costo Operativo Mensual App</div>
+            <div class="kpi" id="kpi-cost">$0</div>
+            <span class="badge">Rubros editables PUC</span>
+          </div>
+          <div class="glass-card">
+            <div class="muted">Margen Neto Mantenimiento</div>
+            <div class="kpi" id="kpi-margin" style="color:var(--emerald);">$0</div>
+            <span class="badge ok" id="kpi-pct">0% margen</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="glass-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+              <h2 style="margin:0;font-family:'Fraunces',serif;">1. Botones de Servicios Ofrecidos (Pago Único S1–S6)</h2>
+              <span class="badge ok">App Contable Independiente + Hub</span>
+            </div>
+            <p class="muted">Haz clic en los botones para elegir los servicios ofrecidos (se genera el código contable <code id="acc-code-badge">CONT-2026-0042</code>). Desarrollo se cobra <strong>una sola vez</strong>.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.75rem;" id="onetime-services">
+              <button type="button" class="btn btn-primary svc-toggle active" data-code="SF-S6-STD" data-family="S6" data-name="[STATSFIRMCO] S6 · Ingeniería de Software (Estándar)" data-price="4440000">✓ S6 · Desarrollo SW ($4.440.000 · Único)</button>
+              <button type="button" class="btn svc-toggle" data-code="SF-S1-EXP" data-family="S1" data-name="[STATSFIRMCO] S1 · Procesos BPMN 2.0 (Express)" data-price="1054500">+ S1 · BPMN 2.0 ($1.054.500 · Único)</button>
+              <button type="button" class="btn svc-toggle" data-code="SF-S2-EXP" data-family="S2" data-name="[STATSFIRMCO] S2 · Ciencia de Datos ML (Express)" data-price="1609500">+ S2 · Ciencia de Datos ($1.609.500 · Único)</button>
+              <button type="button" class="btn svc-toggle" data-code="DG-S3-STD" data-family="S3" data-name="[DAGROBI] S3 · Analítica BI Nacional (Estándar)" data-price="2100000">+ S3 · Analítica BI ($2.100.000 · Único)</button>
+              <button type="button" class="btn svc-toggle" data-code="SF-S4-EXP" data-family="S4" data-name="[STATSFIRMCO] S4 · Curaduría DAMA-BOK 2 (Express)" data-price="1221000">+ S4 · DAMA-BOK ($1.221.000 · Único)</button>
+              <button type="button" class="btn svc-toggle" data-code="SF-S5-EXP" data-family="S5" data-name="[STATSFIRMCO] S5 · FinOps Operativa (Express)" data-price="1332000">+ S5 · FinOps ($1.332.000 · Único)</button>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h2 style="margin-top:0;font-family:'Fraunces',serif;">2. Costos de Mantenimiento App Desplegada (Mensual)</h2>
+            <p class="muted">Rubros rellenables al desplegar una app + tarifa mensual de mantenimiento.</p>
+            <div class="grid-2" style="margin-top:0.75rem;gap:0.7rem;">
+              <div><label class="muted">App Desplegada</label><input id="app-name" type="text" value="[DAGROBI] AgroStatsApp Producción" /></div>
+              <div><label class="muted">Tarifa Mantenimiento Cliente (Mensual)</label><input id="cost-fee" type="number" min="0" step="10000" value="1400000" /></div>
+              <div><label class="muted">Cloud (Cloud Run / SQL / Storage)</label><input id="cost-cloud" type="number" min="0" step="5000" value="240000" /></div>
+              <div><label class="muted">Dominio, DNS y SSL</label><input id="cost-domain" type="number" min="0" step="5000" value="35000" /></div>
+              <div><label class="muted">APIs / LLM (DeepSeek / Databricks)</label><input id="cost-api" type="number" min="0" step="5000" value="110000" /></div>
+              <div><label class="muted">Soporte, Monitoreo y Horas</label><input id="cost-support" type="number" min="0" step="5000" value="280000" /></div>
+              <div><label class="muted">Licencias Terceros (Jira/Linear/Mail)</label><input id="cost-lic" type="number" min="0" step="5000" value="85000" /></div>
+              <div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" onclick="switchView('invoice')">Generar Factura + Wompi →</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- IHC-02: FACTURA AUTOMÁTICA CON PAGO ÚNICO vs MENSUAL + LOGO + QR WOMPI -->
+      <section id="view-invoice" class="view">
+        <div class="invoice-sheet">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;border-bottom:2px solid #0f172a;padding-bottom:1rem;">
+            <div style="display:flex;align-items:center;gap:0.9rem;">
+              <img src="../../../Base/social_networks/brand_assets/dagrobi-logo-official.png" alt="DagroBI Oficial" style="height:56px;object-fit:contain;" />
+              <div>
+                <h2 style="margin:0;font-family:'Fraunces',serif;">DagroBI &amp; StatsFirmCo</h2>
+                <div style="font-size:0.82rem;color:#475569;">NIT 1019606600-1 · Bogotá D.C., Colombia · Régimen Ordinario</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="mono" style="font-weight:700;font-size:1rem;color:#059669;" id="inv-doc-title">PRE-FACTURA · CONT-2026-0042</div>
+              <div style="font-size:0.8rem;color:#475569;" id="inv-doc-status">Bloqueada hasta verificar pago del 100%</div>
+            </div>
+          </div>
+
+          <table style="margin-top:1rem;">
+            <thead>
+              <tr><th>Concepto</th><th>Periodicidad</th><th>Subtotal</th></tr>
+            </thead>
+            <tbody id="invoice-lines-body"></tbody>
+          </table>
+
+          <!-- ABONOS PARCIALES & VERIFICACIÓN DE PAGO TOTAL -->
+          <div style="margin-top:1rem;padding:1rem;border-radius:14px;background:#f8fafc;border:1px solid #cbd5e1;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+              <div>
+                <strong style="color:#0f172a;">Control de Abonos y Verificación de Pago Total (P-MIS-04)</strong>
+                <div style="font-size:0.82rem;color:#475569;">Abonado: <strong id="paid-so-far">$0</strong> · Saldo pendiente: <strong id="balance-due" style="color:#dc2626;">$0</strong></div>
+              </div>
+              <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
+                <input id="abono-input" type="number" min="1000" step="50000" placeholder="Monto abono COP" style="width:165px;background:#fff;color:#0f172a;border-color:#94a3b8;" />
+                <button class="btn" style="background:#0f172a;color:#fff;" onclick="registerInstallment()">+ Registrar Abono</button>
+                <button class="btn" style="background:#059669;color:#fff;" onclick="payRemainingFull()">Verificar Pago 100%</button>
+                <button id="emit-official-btn" class="btn btn-primary" disabled style="opacity:0.45;cursor:not-allowed;" onclick="emitOfficialInvoice()">🔒 Emitir Factura Oficial</button>
+              </div>
+            </div>
+            <div id="abonos-log" style="margin-top:0.6rem;font-size:0.8rem;color:#334155;">Sin abonos registrados aún.</div>
+          </div>
+
+          <div class="wompi-box">
+            <div>
+              <strong style="color:#065f46;font-size:1rem;">Pago inmediato con Wompi (PSE · Tarjeta · Nequi · Bancolombia)</strong>
+              <p style="margin:0.35rem 0 0.65rem;font-size:0.83rem;color:#334155;">
+                Escanea el código QR oficial o abre el botón seguro de Wompi para liquidar esta factura.
+              </p>
+              <a class="btn btn-primary" href="https://checkout.wompi.co/l/VPOS_RzGW6s" target="_blank" rel="noopener">Pagar ahora en Wompi ↗</a>
+            </div>
+            <img src="../../../Base/social_networks/brand_assets/wompi-qr-pago.png" alt="QR de pago Wompi DagroBI" />
+          </div>
+        </div>
+      </section>
+
+      <!-- IHC-03: OPERACIÓN SEPARADA CRM vs JIRA DAG vs LINEAR -->
+      <section id="view-ops" class="view">
+        <div class="glass-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.8rem;margin-bottom:1rem;">
+            <div>
+              <h2 style="margin:0;font-family:'Fraunces',serif;">Separación Estricta: CRM · Jira DAG · Linear</h2>
+              <div class="muted">Solo los tickets del CRM llevan código <code>CRM</code>. Todo desarrollo, refactorización e IHC vive en <code>DAG</code> y Linear.</div>
+            </div>
+            <div style="display:flex;gap:0.45rem;">
+              <button class="btn" onclick="filterOps('ALL')">Todos</button>
+              <button class="btn" onclick="filterOps('CRM')">Solo CRM</button>
+              <button class="btn" onclick="filterOps('DAG')">Jira DAG</button>
+              <button class="btn" onclick="filterOps('LINEAR')">Linear</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Origen</th><th>Código</th><th>Título</th><th>Estado</th><th>Rol BPMN</th></tr></thead>
+            <tbody id="ops-tbody">
+              <tr data-src="CRM"><td><span class="badge crm">GitHub CRM → Jira CRM</span></td><td class="mono">CRM-14</td><td>[DEAL] [DAGROBI] Comercializadora XYZ — Propuesta S3</td><td>En Progreso</td><td>DA</td></tr>
+              <tr data-src="DAG"><td><span class="badge dag">Jira Ingeniería</span></td><td class="mono">DAG-3</td><td>[IHC-01] Contabilidad: Desarrollo Pago Único + Costos Apps</td><td>Por hacer</td><td>HR-FIN / PF</td></tr>
+              <tr data-src="DAG"><td><span class="badge dag">Jira Ingeniería</span></td><td class="mono">DAG-4</td><td>[IHC-02] Facturación Automática + QR Wompi</td><td>En Curso</td><td>HR-FIN / DA</td></tr>
+              <tr data-src="LINEAR"><td><span class="badge lin">Linear GraphQL</span></td><td class="mono">LIN-48</td><td>Motor Pancha AI Business (DeepSeek V3 + Alertas Jira/GitHub)</td><td>In Progress</td><td>CI / DO</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- IHC-04: VISOR BPMN SEPARADO POR CADA PROCESO + ORGANIGRAMA -->
+      <section id="view-diagrams" class="view">
+        <div class="glass-card" style="margin-bottom:1rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.9rem;">
+            <div>
+              <h2 style="margin:0;font-family:'Fraunces',serif;">Procesos BPMN 2.0 Separados por Proceso &amp; Organigrama</h2>
+              <div class="muted">Selecciona una categoría y luego cada uno de los 10 procesos fundamentales o el Organigrama interactivo.</div>
+            </div>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="selectProcessCategory('EST')">Estratégicos (2)</button>
+              <button class="btn" onclick="selectProcessCategory('MIS')">Misionales (4)</button>
+              <button class="btn" onclick="selectProcessCategory('APO')">De Apoyo (4)</button>
+              <button class="btn" onclick="selectProcessCategory('ORG')">Organigrama (8 Roles)</button>
+            </div>
+          </div>
+
+          <div id="bpmn-panel">
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.9rem;" id="process-pills"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;flex-wrap:wrap;gap:0.5rem;">
+              <div>
+                <strong id="proc-title" style="font-size:1rem;"></strong>
+                <div class="muted" id="proc-meta"></div>
+              </div>
+              <div style="display:flex;gap:0.4rem;">
+                <button class="btn" onclick="zoomFlow(-0.1)">− Zoom</button>
+                <button class="btn" onclick="zoomFlow(0)">100%</button>
+                <button class="btn" onclick="zoomFlow(0.1)">+ Zoom</button>
+              </div>
+            </div>
+            <div class="canvas-stage">
+              <div class="bpmn-flow" id="bpmn-flow"></div>
+            </div>
+          </div>
+
+          <div id="org-panel" style="display:none;">
+            <div class="grid-2" style="grid-template-columns: 2fr 1fr;">
+              <div class="canvas-stage">
+                <div class="org-tree">
+                  <div class="org-node selected" onclick="selectOrg('DIR', this)"><strong>DIR</strong><div class="muted">Dirección General (ADMIN)</div></div>
+                  <div class="org-row">
+                    <div class="org-node" onclick="selectOrg('DA', this)"><strong>DA</strong><div class="muted">Director Comercial</div></div>
+                    <div class="org-node" onclick="selectOrg('PF', this)"><strong>PF</strong><div class="muted">Procesos &amp; FinOps</div></div>
+                    <div class="org-node" onclick="selectOrg('DS', this)"><strong>DS</strong><div class="muted">Data Steward</div></div>
+                  </div>
+                  <div class="org-row">
+                    <div class="org-node" onclick="selectOrg('DO', this)"><strong>DO</strong><div class="muted">DataOps &amp; Cloud</div></div>
+                    <div class="org-node" onclick="selectOrg('CI', this)"><strong>CI</strong><div class="muted">Datos &amp; Software</div></div>
+                    <div class="org-node" onclick="selectOrg('BI', this)"><strong>BI</strong><div class="muted">Analítica &amp; IHC</div></div>
+                    <div class="org-node" onclick="selectOrg('HR-FIN', this)"><strong>HR-FIN</strong><div class="muted">Finanzas &amp; Legal</div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="glass-card" style="margin:0;">
+                <span class="badge ok">Permisos BPMN del Rol</span>
+                <h3 id="org-title" style="margin:0.6rem 0 0.3rem;">DIR — Director General</h3>
+                <p class="muted" id="org-desc">Control total (ADMIN), P-EST-01, P-EST-02, aprobaciones estratégicas y auditoría global.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- IHC-05: CORREOS CORPORATIVOS Y ADVERTENCIAS PROACTIVAS IA (JIRA/GITHUB) -->
+      <section id="view-mail-alerts" class="view">
+        <div class="grid-2">
+          <div class="glass-card">
+            <h2 style="margin-top:0;font-family:'Fraunces',serif;">Buzón Corporativo (Recibir y Enviar)</h2>
+            <p class="muted">Arquitectura <code>EmailProviderPort</code> lista para conectar tu proveedor corporativo.</p>
+            <div style="display:flex;flex-direction:column;gap:0.6rem;margin-top:0.7rem;">
+              <input type="text" placeholder="Para: cliente@empresa.com" />
+              <input type="text" value="Factura #DG-2026-0042 — DagroBI & StatsFirmCo (Wompi)" />
+              <textarea rows="3">Adjuntamos tu factura con enlace directo de pago Wompi: https://checkout.wompi.co/l/VPOS_RzGW6s</textarea>
+              <button class="btn btn-primary" onclick="alert('Prototipo IHC: correo en cola de EmailProviderPort.')">Enviar Correo</button>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h2 style="margin-top:0;font-family:'Fraunces',serif;">Advertencias Proactivas de Pancha AI (Jira &amp; GitHub)</h2>
+            <p class="muted">Detección automática de incumplimientos de procesos BPMN en Jira y desarrollos en GitHub.</p>
+            <div class="alert-item">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>🚨 Incumplimiento Jira (DAG-5)</strong><span class="badge err">Alta</span>
+              </div>
+              <div class="muted" style="margin-top:0.25rem;">Ticket lleva 3 días sin transición ni comentario. Viola SLA del proceso <code>P-MIS-03</code>.</div>
+            </div>
+            <div class="alert-item medium">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>⚠️ Incumplimiento GitHub (PR #42)</strong><span class="badge crm">Media</span>
+              </div>
+              <div class="muted" style="margin-top:0.25rem;">Branch <code>feat/wompi-adapter</code> sin pruebas unitarias (&lt;80%) ni revisor asignado.</div>
+            </div>
+            <div class="alert-item medium">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>⚠️ Incumplimiento CRM (CRM-14)</strong><span class="badge crm">Media</span>
+              </div>
+              <div class="muted" style="margin-top:0.25rem;">Lead sin seguimiento comercial hace 5 días (regla <code>P-MIS-01</code>).</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- IHC-08: MENÚ DEDICADO APP Y ARCHIVOS LEGALES + 7 NORMAS ISO -->
+      <section id="view-legal" class="view">
+        <div class="grid-2">
+          <div class="glass-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;">
+              <h2 style="margin:0;font-family:'Fraunces',serif;">App y Repositorio de Archivos Legales</h2>
+              <a class="btn btn-primary" href="../../../Base/docs/10-legal/INDEX.md" target="_blank" rel="noopener">Abrir Índice Legal ↗</a>
+            </div>
+            <p class="muted" style="margin-top:0.45rem;">Acceso controlado (<code>DIR</code>, <code>HR-FIN</code>, <code>DS</code>) a contratos B2B, RUT, Ley 1581 y bóveda cifrada.</p>
+            <table>
+              <thead><tr><th>ID</th><th>Documento Legal</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">LEG-001</td><td>RUT Oficial (NIT 1019606600-1)</td><td><span class="badge ok">Activo</span></td></tr>
+                <tr><td class="mono">LEG-002</td><td>Resolución Facturación DIAN + Wompi</td><td><span class="badge crm">En Trámite</span></td></tr>
+                <tr><td class="mono">LEG-003</td><td>Certificado Cámara de Comercio</td><td><span class="badge ok">Activo</span></td></tr>
+                <tr><td class="mono">LEG-004</td><td>Política de Privacidad Ley 1581 + T&amp;C</td><td><span class="badge dag">Completar v3</span></td></tr>
+                <tr><td class="mono">LEG-005</td><td>Contratos Marco B2B, NDA y SLA Mantenimiento</td><td><span class="badge dag">Completar v3</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="glass-card">
+            <h2 style="margin-top:0;font-family:'Fraunces',serif;">Matriz Auditable — 7 Normas ISO</h2>
+            <table>
+              <thead><tr><th>Norma</th><th>Cobertura en el Sistema</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">ISO 9001:2015</td><td>10 Procesos BPMN + Dashboard Entregables</td><td><span class="badge ok">Mapeado</span></td></tr>
+                <tr><td class="mono">ISO/IEC 25010</td><td>Clean Architecture + SOLID + Tests &gt;80%</td><td><span class="badge ok">Mapeado</span></td></tr>
+                <tr><td class="mono">ISO/IEC 25012</td><td>Cero datos sintéticos + Partida doble PUC</td><td><span class="badge ok">Mapeado</span></td></tr>
+                <tr><td class="mono">ISO/IEC 27001</td><td>RBAC por BPMN + PBKDF2 + Ley 1581</td><td><span class="badge ok">Mapeado</span></td></tr>
+                <tr><td class="mono">ISO 9241-210</td><td>Prototipos IHC + Glassmorphism WCAG AA</td><td><span class="badge ok">Activo</span></td></tr>
+                <tr><td class="mono">ISO/IEC 42001</td><td>Pancha AI Business + Permiso HITL</td><td><span class="badge crm">En Diseño</span></td></tr>
+                <tr><td class="mono">ISO/IEC 29148</td><td>SRS IEEE 830 v3.1 trazado a Jira DAG</td><td><span class="badge ok">Completado</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- PANCHA AI BUSINESS CON VIDEO OFICIAL -->
+  <button class="pancha-fab" id="pancha-toggle" type="button" title="Abrir Pancha AI Business">
+    <div class="pancha-video-ring">
+      <video src="../../../Base/social_networks/brand_assets/pancha-ai-avatar.mp4" autoplay loop muted playsinline></video>
+    </div>
+    <div style="text-align:left;">
+      <div style="font-weight:700;font-size:0.86rem;">Pancha AI Business</div>
+      <div style="font-size:0.7rem;color:var(--emerald);">DeepSeek V3 · HITL Activo</div>
+    </div>
+  </button>
+
+  <section class="pancha-drawer" id="pancha-drawer" aria-label="Pancha AI Business">
+    <div class="pancha-head">
+      <div style="display:flex;align-items:center;gap:0.65rem;">
+        <div class="pancha-video-ring" style="width:42px;height:42px;">
+          <video src="../../../Base/social_networks/brand_assets/pancha-ai-avatar.mp4" autoplay loop muted playsinline></video>
+        </div>
+        <div>
+          <strong>Pancha AI Business</strong>
+          <div style="font-size:0.72rem;color:var(--muted);">ISO/IEC 42001 · Pide permiso antes de actuar</div>
+        </div>
+      </div>
+      <button class="btn" style="padding:0.25rem 0.6rem;" onclick="togglePancha()">✕</button>
+    </div>
+    <div class="pancha-body">
+      <div class="bubble ai">Hola, soy <strong>Pancha AI Business</strong>. Superviso tus procesos BPMN en Jira y GitHub, y <strong>siempre te pediré permiso</strong> antes de ejecutar acciones.</div>
+      <div class="bubble user">Notifica al equipo de Ingeniería sobre el PR #42 y crea tarea de corrección en DAG.</div>
+      <div class="approval-card" id="hitl-card">
+        <strong>🔐 Solicitud de Permiso (Human-in-the-Loop)</strong>
+        <p style="margin:0.4rem 0;">Acción: <code>POST /admin-api/jira/issues</code> + alerta correo<br/>Proyecto: <strong>DAG</strong> (sin código CRM)<br/>Título: <em>Corregir cobertura de pruebas en PR #42</em></p>
+        <div style="display:flex;gap:0.5rem;margin-top:0.55rem;">
+          <button class="btn btn-primary" onclick="decideHitl(true)">Aprobar ejecución</button>
+          <button class="btn btn-danger" onclick="decideHitl(false)">Rechazar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const fmtCop = (n) => new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(n);
+
+    const ROLE_PROFILES = {
+      DIR: { name: "Adán Sánchez", initials: "AS", roleLabel: "ROL: DIR (ADMIN TOTAL)", area: "Área: Dirección General", bpmn: "Todos (P-EST / P-MIS / P-APO)" },
+      DA: { name: "Laura Gómez", initials: "LG", roleLabel: "ROL: DA (Comercial)", area: "Área: Dirección Comercial", bpmn: "P-MIS-01 (CRM y Propuestas)" },
+      PF: { name: "Carlos Ruiz", initials: "CR", roleLabel: "ROL: PF (FinOps)", area: "Área: Procesos y FinOps", bpmn: "P-MIS-02 (S1/S5) y SLAs" },
+      DS: { name: "Sofía Castro", initials: "SC", roleLabel: "ROL: DS (Data Steward)", area: "Área: Gobierno de Datos", bpmn: "P-MIS-02 (S4) y P-APO-04" },
+      DO: { name: "Mateo Vargas", initials: "MV", roleLabel: "ROL: DO (DataOps)", area: "Área: Ingeniería y Plataforma", bpmn: "P-MIS-03, P-APO-01 y P-APO-03" },
+      CI: { name: "Daniela Ríos", initials: "DR", roleLabel: "ROL: CI (Datos & SW)", area: "Área: Ciencia de Datos y SW", bpmn: "P-MIS-02 (S2) y P-MIS-03 (S6)" },
+      BI: { name: "Camila Torres", initials: "CT", roleLabel: "ROL: BI (Analítica/IHC)", area: "Área: Analítica BI e IHC", bpmn: "P-MIS-02 (S3) y Diseño IHC" },
+      "HR-FIN": { name: "Valentina Díaz", initials: "VD", roleLabel: "ROL: HR-FIN (Finanzas/Legal)", area: "Área: Talento, Finanzas y Legal", bpmn: "P-MIS-04, P-APO-01/02/04" }
+    };
+
+    function switchView(id) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === id));
+      document.getElementById("view-" + id)?.classList.add("active");
+    }
+    document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
+
+    function applyRoleRbac() {
+      const role = document.getElementById("role-select").value;
+      const p = ROLE_PROFILES[role];
+      document.getElementById("footer-initials").textContent = p.initials;
+      document.getElementById("footer-user-name").textContent = p.name;
+      document.getElementById("footer-user-role").textContent = p.roleLabel;
+      document.getElementById("footer-user-area").textContent = p.area;
+      document.getElementById("role-bpmn-badge").textContent = "BPMN: " + p.bpmn;
+      document.getElementById("active-context-label").textContent =
+        role === "DIR"
+          ? "Espacio activo: DIR (ADMIN) · Visibilidad total de todos los módulos y equipos"
+          : `Espacio segmentado: ${role} · Solo módulos autorizados por BPMN (${p.bpmn})`;
+
+      let activeStillVisible = false;
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const allowed = btn.dataset.roles.split(",");
+        const canSee = role === "DIR" || allowed.includes(role);
+        btn.classList.toggle("locked", !canSee);
+        if (canSee && btn.classList.contains("active")) activeStillVisible = true;
+      });
+      if (!activeStillVisible) switchView("dashboard");
+    }
+    document.getElementById("role-select").addEventListener("change", applyRoleRbac);
+
+    let currentTotalWithIva = 0;
+    let totalPaidCents = 0;
+    let installments = [];
+
+    function recalcBilling() {
+      const checked = Array.from(document.querySelectorAll(".svc-toggle.active"));
+      const families = new Set(checked.map(c => c.dataset.family));
+      const discMap = { 0: 0, 1: 0, 2: 0.12, 3: 0.20, 4: 0.28, 5: 0.35 };
+      const discRate = discMap[Math.min(5, families.size)] || 0;
+      const rawOneTime = checked.reduce((acc, c) => acc + Number(c.dataset.price), 0);
+      const discAmount = Math.round(rawOneTime * discRate);
+      const netOneTime = rawOneTime - discAmount;
+
+      const feeMonthly = Number(document.getElementById("cost-fee").value) || 0;
+      const totalCost = ["cost-cloud", "cost-domain", "cost-api", "cost-support", "cost-lic"]
+        .reduce((acc, id) => acc + (Number(document.getElementById(id).value) || 0), 0);
+      const margin = feeMonthly - totalCost;
+      const pct = feeMonthly > 0 ? ((margin / feeMonthly) * 100).toFixed(1) : "0.0";
+
+      document.getElementById("kpi-onetime").textContent = fmtCop(netOneTime);
+      document.getElementById("kpi-bundle-badge").textContent = discRate > 0 ? `Descuento paquete -${Math.round(discRate * 100)}%` : "Pago único estándar";
+      document.getElementById("kpi-monthly").textContent = fmtCop(feeMonthly);
+      document.getElementById("kpi-cost").textContent = fmtCop(totalCost);
+      document.getElementById("kpi-margin").textContent = fmtCop(margin);
+      document.getElementById("kpi-pct").textContent = `${pct}% margen`;
+      document.getElementById("dash-revenue").textContent = fmtCop(netOneTime + feeMonthly);
+
+      const tbody = document.getElementById("invoice-lines-body");
+      let rows = "";
+      checked.forEach(c => {
+        rows += `<tr><td><code>${c.dataset.code}</code> · ${c.dataset.name}</td><td><strong>Pago Único</strong></td><td>${fmtCop(Number(c.dataset.price))}</td></tr>`;
+      });
+      if (discAmount > 0) {
+        rows += `<tr><td>Descuento Paquete Multi-Servicio (${Math.round(discRate * 100)}%)</td><td>Pago Único</td><td style="color:#059669;">-${fmtCop(discAmount)}</td></tr>`;
+      }
+      if (feeMonthly > 0) {
+        rows += `<tr><td>Mantenimiento &amp; Operación: ${document.getElementById("app-name").value}</td><td><strong>Mensual (Recurrente)</strong></td><td>${fmtCop(feeMonthly)}</td></tr>`;
+      }
+      const subTotal = netOneTime + feeMonthly;
+      const iva = Math.round(subTotal * 0.19);
+      currentTotalWithIva = subTotal + iva;
+      rows += `<tr><td><strong>Subtotal Neto</strong></td><td>Único + Mes 1</td><td><strong>${fmtCop(subTotal)}</strong></td></tr>`;
+      rows += `<tr><td>IVA 19% (Normativa DIAN)</td><td>Impuesto</td><td>${fmtCop(iva)}</td></tr>`;
+      rows += `<tr style="font-weight:700;font-size:1rem;"><td colspan="2">TOTAL A PAGAR EN WOMPI (COP)</td><td style="color:#059669;">${fmtCop(currentTotalWithIva)}</td></tr>`;
+      tbody.innerHTML = rows;
+      refreshPaymentGate();
+    }
+
+    function refreshPaymentGate() {
+      const remaining = Math.max(0, currentTotalWithIva - totalPaidCents);
+      document.getElementById("paid-so-far").textContent = fmtCop(totalPaidCents);
+      document.getElementById("balance-due").textContent = fmtCop(remaining);
+      document.getElementById("balance-due").style.color = remaining === 0 && currentTotalWithIva > 0 ? "#059669" : "#dc2626";
+      const btn = document.getElementById("emit-official-btn");
+      const paidFull = currentTotalWithIva > 0 && remaining === 0;
+      btn.disabled = !paidFull;
+      btn.style.opacity = paidFull ? "1" : "0.45";
+      btn.style.cursor = paidFull ? "pointer" : "not-allowed";
+      btn.textContent = paidFull ? "✅ Emitir Factura Oficial" : "🔒 Emitir Factura Oficial";
+      document.getElementById("inv-doc-title").textContent = paidFull ? "LISTA PARA EMISIÓN · CONT-2026-0042" : "PRE-FACTURA · CONT-2026-0042";
+      document.getElementById("inv-doc-status").textContent = paidFull
+        ? "Pago 100% verificado · Habilitada emisión oficial + asiento PUC"
+        : `Pendiente saldo de ${fmtCop(remaining)} (admite abonos parciales)`;
+      document.getElementById("abonos-log").innerHTML = installments.length
+        ? installments.map((ab, i) => `Abono #${i + 1}: <strong>${fmtCop(ab.amount)}</strong> (${ab.method})`).join(" · ")
+        : "Sin abonos registrados aún.";
+    }
+    function registerInstallment() {
+      const val = Number(document.getElementById("abono-input").value) || 0;
+      if (val <= 0) return;
+      totalPaidCents += val;
+      installments.push({ amount: val, method: "Wompi / Abono" });
+      document.getElementById("abono-input").value = "";
+      refreshPaymentGate();
+    }
+    function payRemainingFull() {
+      const rem = Math.max(0, currentTotalWithIva - totalPaidCents);
+      if (rem > 0) {
+        totalPaidCents += rem;
+        installments.push({ amount: rem, method: "Wompi Pago Total" });
+      }
+      refreshPaymentGate();
+    }
+    function emitOfficialInvoice() {
+      document.getElementById("inv-doc-title").textContent = "FACTURA OFICIAL #DG-2026-0042 (EMITIDA)";
+      document.getElementById("inv-doc-status").textContent = "✅ Emitida tras verificación del 100% pagado · Asiento PUC cuadrado";
+      alert("Factura Oficial #DG-2026-0042 emitida con código CONT-2026-0042 tras verificar el pago total del 100%.");
+    }
+    document.querySelectorAll(".svc-toggle").forEach(btn => btn.addEventListener("click", () => {
+      btn.classList.toggle("active");
+      btn.classList.toggle("btn-primary", btn.classList.contains("active"));
+      recalcBilling();
+    }));
+    ["app-name","cost-fee","cost-cloud","cost-domain","cost-api","cost-support","cost-lic"].forEach(id => document.getElementById(id).addEventListener("input", recalcBilling));
+
+    function filterOps(src) {
+      document.querySelectorAll("#ops-tbody tr").forEach(tr => {
+        tr.style.display = (src === "ALL" || tr.dataset.src === src) ? "" : "none";
+      });
+    }
+
+    // 10 REAL BPMN PROCESSES FROM Base/docs/08-processes/README.md
+    const PROCESSES = {
+      EST: [
+        { code: "P-EST-01", name: "Planeación Estratégica y Presupuesto", roles: "DIR · HR-FIN · PF", steps: ["1. Definir metas anuales", "2. Presupuesto FinOps", "3. Aprobar hoja de ruta", "4. Revisión trimestral KPIs"] },
+        { code: "P-EST-02", name: "Gobierno de Riesgos, Legal y Cumplimiento", roles: "DIR · HR-FIN · DS", steps: ["1. Matriz 7 Normas ISO", "2. Auditoría Ley 1581", "3. Revisión vigencias legales", "4. Plan de mitigación"] }
+      ],
+      MIS: [
+        { code: "P-MIS-01", name: "Captación, Calificación y Propuesta (CRM)", roles: "DA · DIR", steps: ["1. Lead en GitHub CRM", "2. Calificación B2B", "3. Propuesta S1–S6", "4. Cierre y Handoff a DAG"] },
+        { code: "P-MIS-02", name: "Entrega Consultoría S1–S5 (PDCO)", roles: "PF · DS · CI · BI", steps: ["1. Levantamiento AS-IS", "2. Modelado/Analítica", "3. Auditoría DS (ISO 25012)", "4. Acta de aceptación"] },
+        { code: "P-MIS-03", name: "Entrega Ingeniería de Software S6", roles: "CI · DO · BI", steps: ["1. SRS & Prototipo IHC (DAG)", "2. Arquitectura SOLID", "3. Código + Tests >80%", "4. Despliegue Cloud Run"] },
+        { code: "P-MIS-04", name: "Facturación, Abonos, Verificación Wompi y PUC", roles: "HR-FIN · DA", steps: ["1. Botones Servicio → Código CONT", "2. Pre-Factura + QR Wompi / Abonos", "3. Verificar Pago 100% (Saldo = 0)", "4. Emitir Factura Oficial + Asiento PUC"] }
+      ],
+      APO: [
+        { code: "P-APO-01", name: "Contratación, Onboarding y Accesos", roles: "HR-FIN · DO", steps: ["1. Contrato y NDA", "2. Alta usuario RBAC", "3. Asignar Rol BPMN", "4. Capacitación inicial"] },
+        { code: "P-APO-02", name: "Compras, Gastos y Tesorería", roles: "HR-FIN · DIR", steps: ["1. Solicitud gasto/cloud", "2. Aprobación SoD (>1M DIR)", "3. Registro PUC", "4. Conciliación bancaria"] },
+        { code: "P-APO-03", name: "Soporte Postventa, Incidentes y Despliegues", roles: "DO · CI", steps: ["1. Ticket CRM Soporte", "2. Diagnóstico SLA", "3. Parche & Despliegue", "4. Cierre con evidencia"] },
+        { code: "P-APO-04", name: "Protección de Datos y PQRs ARCO (Ley 1581)", roles: "DS · HR-FIN", steps: ["1. Recepción PQR ARCO", "2. Validación titular", "3. Ejecución/Respuesta", "4. Log auditable sin PII en Git"] }
+      ]
+    };
+
+    let flowScale = 1;
+    function zoomFlow(delta) {
+      flowScale = delta === 0 ? 1 : Math.min(1.35, Math.max(0.7, flowScale + delta));
+      document.getElementById("bpmn-flow").style.transform = `scale(${flowScale})`;
+    }
+    function renderProcess(proc) {
+      document.getElementById("proc-title").textContent = `${proc.code} — ${proc.name}`;
+      document.getElementById("proc-meta").textContent = `Roles responsables BPMN: ${proc.roles}`;
+      const flow = document.getElementById("bpmn-flow");
+      flow.innerHTML = proc.steps.map((s, idx) =>
+        `<div class="bpmn-step"><span class="badge ok">${proc.code}</span><div style="margin-top:0.45rem;font-weight:600;">${s}</div></div>` +
+        (idx < proc.steps.length - 1 ? `<div class="bpmn-arrow">→</div>` : "")
+      ).join("");
+    }
+    function selectProcessCategory(cat) {
+      const isOrg = cat === "ORG";
+      document.getElementById("bpmn-panel").style.display = isOrg ? "none" : "block";
+      document.getElementById("org-panel").style.display = isOrg ? "block" : "none";
+      if (isOrg) return;
+      const list = PROCESSES[cat];
+      const pills = document.getElementById("process-pills");
+      pills.innerHTML = list.map((p, i) => `<button class="btn ${i === 0 ? "btn-primary" : ""}" data-pidx="${i}">${p.code}: ${p.name}</button>`).join("");
+      pills.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+        pills.querySelectorAll("button").forEach(x => x.classList.remove("btn-primary"));
+        b.classList.add("btn-primary");
+        renderProcess(list[Number(b.dataset.pidx)]);
+      }));
+      renderProcess(list[0]);
+    }
+
+    const orgInfo = {
+      DIR: ["DIR — Director General (ADMIN)", "Visibilidad total de todos los espacios, P-EST-01, P-EST-02, aprobaciones >$1M y gobierno ISO."],
+      DA: ["DA — Director Comercial", "Solo CRM aislado (P-MIS-01), propuestas comerciales y coordinación de cobro Wompi."],
+      PF: ["PF — Procesos y FinOps", "Procesos BPMN (P-MIS-02 S1/S5), rentabilidad de costos de despliegue y SLAs."],
+      DS: ["DS — Data Steward / PO Datos", "Gobierno DAMA-DMBOK 2 (P-MIS-02 S4), Ley 1581 (P-APO-04) y auditoría ISO 42001."],
+      DO: ["DO — DataOps y Plataforma", "Despliegues Cloud Run, Jira DAG/Linear (P-MIS-03), accesos (P-APO-01) y soporte (P-APO-03)."],
+      CI: ["CI — Ciencia de Datos y SW", "Desarrollo SOLID/PEP8 (P-MIS-03 S6), modelos ML (S2) y pruebas unitarias >80%."],
+      BI: ["BI — Analítica BI e IHC", "Tableros S3, prototipos IHC (ISO 9241-210) y experiencia visual del portal."],
+      "HR-FIN": ["HR-FIN — Finanzas, Talento y Legal", "Contabilidad PUC, facturación Wompi (P-MIS-04), gastos (P-APO-02) y App/Archivos Legales."]
+    };
+    function selectOrg(code, el) {
+      document.querySelectorAll(".org-node").forEach(n => n.classList.remove("selected"));
+      el.classList.add("selected");
+      document.getElementById("org-title").textContent = orgInfo[code][0];
+      document.getElementById("org-desc").textContent = orgInfo[code][1];
+    }
+
+    function togglePancha() { document.getElementById("pancha-drawer").classList.toggle("open"); }
+    document.getElementById("pancha-toggle").addEventListener("click", togglePancha);
+    function decideHitl(approved) {
+      const card = document.getElementById("hitl-card");
+      card.innerHTML = approved
+        ? "<strong>✅ Permiso concedido</strong><div style='margin-top:0.35rem;'>Acción registrada en log ISO 42001 y enviada al adaptador Jira <code>DAG</code>.</div>"
+        : "<strong>⛔ Acción rechazada</strong><div style='margin-top:0.35rem;'>No se realizó ningún cambio externo. Decisión auditada.</div>";
+    }
+
+    applyRoleRbac();
+    recalcBilling();
+    selectProcessCategory("EST");
+  </script>
+</body>
+</html>

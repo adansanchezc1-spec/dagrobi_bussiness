@@ -1,12 +1,17 @@
-"""DagroBI & StatsFirmCo Unified Hub — FastAPI Backend-for-Frontend (BFF) with RBAC Auth.
+"""DagroBI & StatsolBI Unified Hub — FastAPI Backend-for-Frontend (BFF) v3.1.
 
-Serves:
-  - /admin-api/auth/*  -> PBKDF2 + HMAC-SHA256 Auth & RBAC User Management
-  - /admin-api/crm/*   -> Protected GitHub Issues CRM Adapter
-  - /admin-api/jira/*  -> Protected Jira Cloud REST API v3 Adapter
-  - /accounting/       -> Embedded Accounting & Invoicing Suite (Same-Origin)
-  - /Base/             -> 58 Mermaid Diagrams Viewer
-  - /admin/ & /portal/ -> Lovable-style Unified Hub Frontend
+Hexagonal Architecture (Ports & Adapters) serving:
+  - /admin-api/auth/*        -> PBKDF2 + HMAC-SHA256 Auth & 8-Role BPMN RBAC
+  - /admin-api/dashboard/*   -> Deliverables Progress & Executive KPIs
+  - /admin-api/crm/*         -> Strictly Isolated GitHub CRM Adapter (crm:* only)
+  - /admin-api/jira/*        -> Multi-Project Jira Cloud Adapter (DAG vs CRM)
+  - /admin-api/linear/*      -> Full CRUD Linear GraphQL Adapter
+  - /admin-api/mail/*        -> Corporate Email Adapter (EmailProviderPort)
+  - /admin-api/alerts/*      -> Proactive AI Compliance Monitor (Jira & GitHub)
+  - /admin-api/pancha/*      -> Pancha AI Business (DeepSeek/Qwen + HITL ISO 42001)
+  - /accounting/             -> Dual Accounting & Invoicing Suite (Same-Origin)
+  - /Base/                   -> Brand Assets, BPMN Processes & Legal Index
+  - /admin/ & /portal/       -> Glassmorphism Unified Hub Frontend
 """
 
 from __future__ import annotations
@@ -17,13 +22,20 @@ import urllib.error
 from pathlib import Path
 from typing import Any, Callable
 
-from fastapi import Depends, FastAPI, Header, HTTPException, status
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response, status
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from portal.bff.adapters.compliance_monitor import ComplianceMonitor
+from portal.bff.adapters.document_editor_adapter import DocumentEditorAdapter
+from portal.bff.adapters.email_adapter import CorporateEmailAdapter
 from portal.bff.adapters.github_crm_adapter import GitHubCrmAdapter
 from portal.bff.adapters.jira_cloud_adapter import JiraCloudAdapter
+from portal.bff.adapters.linear_adapter import LinearGraphQLAdapter
+from portal.bff.adapters.meta_business_adapter import MetaBusinessAdapter
+from portal.bff.adapters.pancha_ai_adapter import DeepSeekLlmAdapter, PanchaOrchestrator
+from portal.bff.adapters.wompi_checkout_adapter import WompiCheckoutAdapter
 from portal.bff.auth import AuthenticatedUser, HubAuthStore
 from portal.bff.config import BffSettings, load_settings
 
@@ -49,7 +61,7 @@ class CreateUserDTO(BaseModel):
     full_name: str = Field(min_length=2, max_length=120)
     email: str = Field(min_length=5, max_length=160)
     password: str = Field(min_length=8, max_length=128)
-    role: str = Field(default="COMERCIAL")
+    role: str = Field(default="DA")
 
 
 class ToggleUserDTO(BaseModel):
@@ -73,6 +85,8 @@ class JiraIssueCreateDTO(BaseModel):
     summary: str = Field(min_length=2, max_length=250)
     description: str = Field(default="")
     labels: list[str] = Field(default_factory=list)
+    project_key: str = Field(default="DAG")
+    issue_type: str | None = Field(default=None)
 
 
 class JiraCommentDTO(BaseModel):
@@ -83,6 +97,79 @@ class JiraTransitionDTO(BaseModel):
     transition_id: str = Field(min_length=1, max_length=40)
 
 
+class LinearIssueCreateDTO(BaseModel):
+    team_id: str = Field(min_length=1, max_length=120)
+    title: str = Field(min_length=2, max_length=250)
+    description: str = Field(default="")
+    priority: int = Field(default=2, ge=0, le=4)
+
+
+class LinearCommentDTO(BaseModel):
+    body: str = Field(min_length=1, max_length=3000)
+
+
+class LinearStateDTO(BaseModel):
+    state_id: str = Field(min_length=1, max_length=120)
+
+
+class SendEmailDTO(BaseModel):
+    to_email: str = Field(min_length=5, max_length=180)
+    subject: str = Field(min_length=2, max_length=200)
+    body: str = Field(min_length=1, max_length=10000)
+
+
+class PanchaChatDTO(BaseModel):
+    message: str = Field(min_length=1, max_length=3000)
+    history: list[dict[str, str]] = Field(default_factory=list)
+
+
+class MetaPostCreateDTO(BaseModel):
+    message: str = Field(min_length=2, max_length=5000)
+    link: str = Field(default="")
+
+
+class MetaWhatsAppSendDTO(BaseModel):
+    to_phone: str = Field(min_length=10, max_length=20)
+    text: str = Field(min_length=1, max_length=2000)
+
+
+class DocumentSectionDTO(BaseModel):
+    heading: str = Field(default="", max_length=200)
+    body: str = Field(default="", max_length=15000)
+    bullets: list[str] = Field(default_factory=list)
+
+
+class DocumentSaveDTO(BaseModel):
+    code: str = Field(default="", max_length=40)
+    title: str = Field(min_length=2, max_length=200)
+    subtitle: str = Field(default="", max_length=240)
+    version: str = Field(default="2.0", max_length=20)
+    date: str = Field(default="2026-12-27", max_length=20)
+    standards: str = Field(default="", max_length=240)
+    include_wompi: bool = Field(default=False)
+    include_signatures: bool = Field(default=True)
+    left_party: str = Field(default="POR STATSOLBI & DAGROBI", max_length=120)
+    right_party: str = Field(default="POR EL CLIENTE", max_length=120)
+    sections: list[DocumentSectionDTO] = Field(default_factory=list)
+
+
+class WompiCheckoutSessionDTO(BaseModel):
+    reference: str = Field(min_length=2, max_length=64)
+    amount_in_cents: int = Field(gt=0, le=99_999_999_999)
+    currency: str = Field(default="COP", max_length=6)
+    redirect_url: str = Field(default="", max_length=400)
+    customer_email: str = Field(default="", max_length=160)
+    customer_name: str = Field(default="", max_length=160)
+    customer_nit: str = Field(default="", max_length=40)
+    customer_phone: str = Field(default="", max_length=40)
+
+
+class WompiConfigUpdateDTO(BaseModel):
+    public_key: str = Field(min_length=10, max_length=160)
+    integrity_secret: str = Field(min_length=10, max_length=200)
+    redirect_url: str = Field(default="", max_length=400)
+
+
 def _resolve_auth_db_path() -> Path:
     custom_path = os.getenv("HUB_AUTH_DB_PATH", "").strip()
     if custom_path:
@@ -90,16 +177,46 @@ def _resolve_auth_db_path() -> Path:
     return DEFAULT_AUTH_DB
 
 
+def _serialize_user(user: AuthenticatedUser) -> dict[str, Any]:
+    return {
+        "id": user.id,
+        "full_name": user.full_name,
+        "email": user.email,
+        "role": user.role,
+        "area": user.area,
+        "team": user.team,
+        "allowed_modules": list(user.allowed_modules),
+        "bpmn_processes": list(user.bpmn_processes),
+        "permissions": list(user.permissions),
+    }
+
+
 def create_app(
     settings: BffSettings | None = None,
     auth_store: HubAuthStore | None = None,
+    doc_editor: DocumentEditorAdapter | None = None,
 ) -> FastAPI:
     cfg = settings or load_settings()
     auth = auth_store or HubAuthStore(_resolve_auth_db_path())
+    docs_adapter = doc_editor or DocumentEditorAdapter()
+    mail_adapter = CorporateEmailAdapter(
+        smtp_host=cfg.mail_smtp_host,
+        smtp_port=cfg.mail_smtp_port,
+        user=cfg.mail_user,
+        password=cfg.mail_password,
+    )
+    pancha = PanchaOrchestrator(
+        DeepSeekLlmAdapter(
+            api_key=cfg.llm_api_key,
+            base_url=cfg.llm_base_url,
+            model=cfg.llm_model,
+            fallback_model=cfg.llm_fallback_model,
+        )
+    )
 
     app = FastAPI(
-        title="DagroBI & StatsFirmCo Unified Hub BFF",
-        version="2.1.0",
+        title="DagroBI & StatsolBI Unified Hub BFF",
+        version="3.1.0",
         docs_url="/admin-api/docs",
         openapi_url="/admin-api/openapi.json",
     )
@@ -152,13 +269,31 @@ def create_app(
             api_token=cfg.jira_api_token,
             project_key=cfg.jira_project_key,
             issue_type=cfg.jira_issue_type,
+            engineering_project_key=cfg.jira_engineering_project_key,
+        )
+
+    def _linear() -> LinearGraphQLAdapter:
+        fresh_cfg = load_settings(reload_llm=True) if settings is None else cfg
+        if not fresh_cfg.linear_configured:
+            raise HTTPException(
+                status_code=503,
+                detail="LINEAR_API_KEY no configurado en portal/bff/.env.",
+            )
+        return LinearGraphQLAdapter(fresh_cfg.linear_api_key)
+
+    def _wompi() -> WompiCheckoutAdapter:
+        fresh_cfg = load_settings(reload_llm=True) if settings is None else cfg
+        return WompiCheckoutAdapter(
+            public_key=fresh_cfg.wompi_public_key,
+            integrity_secret=fresh_cfg.wompi_integrity_secret,
+            default_redirect_url=fresh_cfg.wompi_redirect_url,
         )
 
     @app.get("/admin-api/health")
     def health() -> dict[str, str]:
-        return {"status": "ok", "service": "dagrobi-hub-bff"}
+        return {"status": "ok", "service": "dagrobi-hub-bff", "version": "3.1.0"}
 
-    # -------------------- AUTH & RBAC ENDPOINTS --------------------
+    # -------------------- AUTH & BPMN RBAC ENDPOINTS --------------------
     @app.get("/admin-api/auth/bootstrap-status")
     def bootstrap_status() -> dict[str, bool]:
         return {"needs_bootstrap": not auth.has_any_users()}
@@ -172,16 +307,7 @@ def create_app(
                 password=payload.password,
             )
             user, token = auth.authenticate(payload.email, payload.password)
-            return {
-                "access_token": token,
-                "user": {
-                    "id": user.id,
-                    "full_name": user.full_name,
-                    "email": user.email,
-                    "role": user.role,
-                    "permissions": list(user.permissions),
-                },
-            }
+            return {"access_token": token, "user": _serialize_user(user)}
         except PermissionError as err:
             raise HTTPException(status_code=409, detail=str(err)) from err
         except ValueError as err:
@@ -193,26 +319,11 @@ def create_app(
             user, token = auth.authenticate(payload.email, payload.password)
         except PermissionError as err:
             raise HTTPException(status_code=401, detail=str(err)) from err
-        return {
-            "access_token": token,
-            "user": {
-                "id": user.id,
-                "full_name": user.full_name,
-                "email": user.email,
-                "role": user.role,
-                "permissions": list(user.permissions),
-            },
-        }
+        return {"access_token": token, "user": _serialize_user(user)}
 
     @app.get("/admin-api/auth/me")
     def me(user: AuthenticatedUser = Depends(get_current_user)) -> dict[str, Any]:
-        return {
-            "id": user.id,
-            "full_name": user.full_name,
-            "email": user.email,
-            "role": user.role,
-            "permissions": list(user.permissions),
-        }
+        return _serialize_user(user)
 
     @app.get("/admin-api/auth/users")
     def list_users(
@@ -249,27 +360,77 @@ def create_app(
         auth.set_user_active(user_id, payload.is_active)
         return {"id": user_id, "is_active": payload.is_active}
 
-    # -------------------- STATUS (PROTECTED) --------------------
+    # -------------------- STATUS & DELIVERABLES DASHBOARD --------------------
     @app.get("/admin-api/status")
     def bff_status(
         user: AuthenticatedUser = Depends(require_permission("hub:read")),
     ) -> dict[str, Any]:
         return {
             "status": "online",
+            "version": "3.1.0",
             "user_role": user.role,
+            "user_area": user.area,
             "github_configured": cfg.github_configured,
             "jira_configured": cfg.jira_configured,
+            "linear_configured": cfg.linear_configured,
+            "llm_configured": cfg.llm_configured,
+            "mail_configured": cfg.mail_configured,
             "github_repo": cfg.github_repo,
             "jira_project_key": cfg.jira_project_key,
+            "jira_engineering_project_key": cfg.jira_engineering_project_key,
         }
 
-    # -------------------- CRM ENDPOINTS (PROTECTED) --------------------
+    @app.get("/admin-api/dashboard/deliverables")
+    def deliverables_dashboard(
+        user: AuthenticatedUser = Depends(require_permission("dashboard:read")),
+    ) -> dict[str, Any]:
+        jira_items: list[dict[str, Any]] = []
+        crm_items: list[dict[str, Any]] = []
+        linear_items: list[dict[str, Any]] = []
+        if cfg.jira_configured:
+            try:
+                jira_items = _jira().list_issues(max_results=50, project_key="ALL")
+            except Exception:
+                jira_items = []
+        if cfg.github_configured:
+            try:
+                crm_items = _github().list_issues(crm_only=True)
+            except Exception:
+                crm_items = []
+        if cfg.linear_configured:
+            try:
+                linear_items = _linear().list_issues(limit=30)
+            except Exception:
+                linear_items = []
+
+        done_names = {"listo", "done", "cerrado", "closed", "finalizado", "completed"}
+        jira_done = sum(1 for i in jira_items if str(i.get("status", "")).lower() in done_names)
+        dag_items = [i for i in jira_items if i.get("project_key") == cfg.jira_engineering_project_key]
+        crm_jira = [i for i in jira_items if i.get("project_key") == cfg.jira_project_key]
+        progress_pct = round((jira_done / len(jira_items)) * 100, 1) if jira_items else 0.0
+
+        return {
+            "role": user.role,
+            "area": user.area,
+            "summary": {
+                "total_jira": len(jira_items),
+                "jira_dag_count": len(dag_items),
+                "jira_crm_count": len(crm_jira),
+                "jira_done_count": jira_done,
+                "deliverables_progress_pct": progress_pct,
+                "github_crm_open": len(crm_items),
+                "linear_open": len(linear_items),
+            },
+            "recent_dag": dag_items[:8],
+        }
+
+    # -------------------- CRM ENDPOINTS (STRICT crm:* ISOLATION) --------------------
     @app.get("/admin-api/crm/issues")
     def list_crm_issues(
         _user: AuthenticatedUser = Depends(require_permission("crm:read")),
     ) -> dict[str, Any]:
         try:
-            items = _github().list_issues()
+            items = _github().list_issues(crm_only=True)
             return {"items": items, "count": len(items)}
         except urllib.error.HTTPError as err:
             raise HTTPException(status_code=502, detail=f"GitHub API HTTP {err.code}") from err
@@ -302,14 +463,25 @@ def create_app(
         except urllib.error.HTTPError as err:
             raise HTTPException(status_code=502, detail=f"GitHub API HTTP {err.code}") from err
 
-    # -------------------- JIRA ENDPOINTS (PROTECTED) --------------------
-    @app.get("/admin-api/jira/issues")
-    def list_jira_issues(
+    # -------------------- JIRA MULTI-PROJECT ENDPOINTS (DAG vs CRM) --------------------
+    @app.get("/admin-api/jira/projects")
+    def list_jira_projects(
         _user: AuthenticatedUser = Depends(require_permission("jira:read")),
     ) -> dict[str, Any]:
         try:
-            items = _jira().list_issues()
+            items = _jira().list_projects()
             return {"items": items, "count": len(items)}
+        except urllib.error.HTTPError as err:
+            raise HTTPException(status_code=502, detail=f"Jira API HTTP {err.code}") from err
+
+    @app.get("/admin-api/jira/issues")
+    def list_jira_issues(
+        project_key: str = Query(default="ALL"),
+        _user: AuthenticatedUser = Depends(require_permission("jira:read")),
+    ) -> dict[str, Any]:
+        try:
+            items = _jira().list_issues(project_key=project_key)
+            return {"items": items, "count": len(items), "project_key": project_key}
         except urllib.error.HTTPError as err:
             raise HTTPException(status_code=502, detail=f"Jira API HTTP {err.code}") from err
 
@@ -323,6 +495,8 @@ def create_app(
                 summary=payload.summary,
                 description=payload.description,
                 labels=payload.labels,
+                project_key=payload.project_key,
+                issue_type=payload.issue_type,
             )
         except urllib.error.HTTPError as err:
             raise HTTPException(status_code=502, detail=f"Jira API HTTP {err.code}") from err
@@ -360,6 +534,449 @@ def create_app(
             return _jira().transition_issue(issue_key, payload.transition_id)
         except urllib.error.HTTPError as err:
             raise HTTPException(status_code=502, detail=f"Jira API HTTP {err.code}") from err
+
+    # -------------------- LINEAR FULL CRUD ENDPOINTS --------------------
+    @app.get("/admin-api/linear/teams")
+    def list_linear_teams(
+        _user: AuthenticatedUser = Depends(require_permission("linear:read")),
+    ) -> dict[str, Any]:
+        try:
+            items = _linear().list_teams()
+            return {"items": items, "count": len(items)}
+        except Exception as err:
+            raise HTTPException(status_code=502, detail=str(err)) from err
+
+    @app.get("/admin-api/linear/issues")
+    def list_linear_issues(
+        team_key: str | None = Query(default=None),
+        _user: AuthenticatedUser = Depends(require_permission("linear:read")),
+    ) -> dict[str, Any]:
+        try:
+            items = _linear().list_issues(team_key=team_key)
+            return {"items": items, "count": len(items)}
+        except Exception as err:
+            raise HTTPException(status_code=502, detail=str(err)) from err
+
+    @app.post("/admin-api/linear/issues", status_code=201)
+    def create_linear_issue(
+        payload: LinearIssueCreateDTO,
+        _user: AuthenticatedUser = Depends(require_permission("linear:write")),
+    ) -> dict[str, Any]:
+        try:
+            return _linear().create_issue(
+                team_id=payload.team_id,
+                title=payload.title,
+                description=payload.description,
+                priority=payload.priority,
+            )
+        except Exception as err:
+            raise HTTPException(status_code=502, detail=str(err)) from err
+
+    @app.post("/admin-api/linear/issues/{issue_id}/comments")
+    def comment_linear_issue(
+        issue_id: str,
+        payload: LinearCommentDTO,
+        _user: AuthenticatedUser = Depends(require_permission("linear:write")),
+    ) -> dict[str, Any]:
+        try:
+            return _linear().add_comment(issue_id, payload.body)
+        except Exception as err:
+            raise HTTPException(status_code=502, detail=str(err)) from err
+
+    @app.patch("/admin-api/linear/issues/{issue_id}/state")
+    def update_linear_state(
+        issue_id: str,
+        payload: LinearStateDTO,
+        _user: AuthenticatedUser = Depends(require_permission("linear:write")),
+    ) -> dict[str, Any]:
+        try:
+            return _linear().update_issue_state(issue_id, payload.state_id)
+        except Exception as err:
+            raise HTTPException(status_code=502, detail=str(err)) from err
+
+    def _meta() -> MetaBusinessAdapter:
+        fresh_cfg = load_settings(reload_llm=True) if settings is None else cfg
+        if not fresh_cfg.meta_configured:
+            raise HTTPException(
+                status_code=503,
+                detail="META_ACCESS_TOKEN y META_PAGE_ID no configurados en portal/bff/.env.",
+            )
+        return MetaBusinessAdapter(
+            access_token=fresh_cfg.meta_access_token,
+            page_id=fresh_cfg.meta_page_id,
+            ig_business_id=fresh_cfg.meta_ig_business_id,
+            ad_account_id=fresh_cfg.meta_ad_account_id,
+            whatsapp_phone_id=fresh_cfg.meta_whatsapp_phone_id,
+        )
+
+    @app.get("/admin-api/meta/overview")
+    def meta_overview(
+        _user: AuthenticatedUser = Depends(require_permission("meta:read")),
+    ) -> dict[str, Any]:
+        adapter = _meta()
+        try:
+            page = adapter.get_page_profile()
+            ig = adapter.get_instagram_profile()
+            posts = adapter.list_posts(limit=10)
+            campaigns = adapter.list_ad_campaigns(limit=12)
+            return {
+                "configured": True,
+                "page": page,
+                "instagram": ig,
+                "posts": posts,
+                "campaigns": campaigns,
+            }
+        except urllib.error.HTTPError as err:
+            raise HTTPException(status_code=502, detail=f"Meta Graph API HTTP {err.code}") from err
+
+    @app.post("/admin-api/meta/posts", status_code=201)
+    def meta_publish_post(
+        payload: MetaPostCreateDTO,
+        _user: AuthenticatedUser = Depends(require_permission("meta:write")),
+    ) -> dict[str, Any]:
+        try:
+            return _meta().publish_post(message=payload.message, link=payload.link)
+        except urllib.error.HTTPError as err:
+            raise HTTPException(status_code=502, detail=f"Meta Graph API HTTP {err.code}") from err
+
+    @app.post("/admin-api/meta/whatsapp", status_code=201)
+    def meta_send_whatsapp(
+        payload: MetaWhatsAppSendDTO,
+        _user: AuthenticatedUser = Depends(require_permission("meta:write")),
+    ) -> dict[str, Any]:
+        try:
+            return _meta().send_whatsapp_text(to_phone=payload.to_phone, text=payload.text)
+        except ValueError as err:
+            raise HTTPException(status_code=400, detail=str(err)) from err
+        except urllib.error.HTTPError as err:
+            raise HTTPException(status_code=502, detail=f"WhatsApp Cloud API HTTP {err.code}") from err
+
+    # -------------------- CORPORATE EMAIL & PROACTIVE AI ALERTS --------------------
+    def _mail() -> CorporateEmailAdapter:
+        fresh_cfg = load_settings(reload_llm=True) if settings is None else cfg
+        mail_adapter.reconfigure(
+            smtp_host=fresh_cfg.mail_smtp_host,
+            smtp_port=fresh_cfg.mail_smtp_port,
+            user=fresh_cfg.mail_user,
+            password=fresh_cfg.mail_password,
+        )
+        return mail_adapter
+
+    @app.get("/admin-api/mail/messages")
+    def list_mail_messages(
+        _user: AuthenticatedUser = Depends(require_permission("mail:access")),
+    ) -> dict[str, Any]:
+        adapter = _mail()
+        items = adapter.list_messages()
+        return {
+            "configured": adapter.is_configured,
+            "items": items,
+            "count": len(items),
+        }
+
+    @app.post("/admin-api/mail/send", status_code=201)
+    def send_corporate_email(
+        payload: SendEmailDTO,
+        user: AuthenticatedUser = Depends(require_permission("mail:access")),
+    ) -> dict[str, Any]:
+        try:
+            return _mail().send_email(
+                sender_name=user.full_name,
+                to_email=payload.to_email,
+                subject=payload.subject,
+                body=payload.body,
+            )
+        except Exception as err:
+            raise HTTPException(status_code=502, detail=f"Error enviando correo: {err}") from err
+
+    @app.get("/admin-api/alerts/compliance")
+    def get_compliance_alerts(
+        _user: AuthenticatedUser = Depends(require_permission("alerts:read")),
+    ) -> dict[str, Any]:
+        alerts: list[dict[str, Any]] = []
+        if cfg.jira_configured:
+            try:
+                alerts.extend(ComplianceMonitor.evaluate_jira_issues(_jira().list_issues(project_key="ALL")))
+            except Exception:
+                pass
+        if cfg.github_configured:
+            try:
+                alerts.extend(ComplianceMonitor.evaluate_github_prs(_github().list_dev_pull_requests()))
+            except Exception:
+                pass
+        return {"items": alerts, "count": len(alerts)}
+
+    # -------------------- PANCHA AI BUSINESS (DEEPSEEK/QWEN + HITL) --------------------
+    @app.post("/admin-api/pancha/chat")
+    def pancha_chat(
+        payload: PanchaChatDTO,
+        user: AuthenticatedUser = Depends(require_permission("pancha:use")),
+    ) -> dict[str, Any]:
+        # Hot-reload LLM credentials from .env if updated while server is running
+        fresh_cfg = load_settings(reload_llm=True) if settings is None else cfg
+        pancha.update_llm(
+            DeepSeekLlmAdapter(
+                api_key=fresh_cfg.llm_api_key,
+                base_url=fresh_cfg.llm_base_url,
+                model=fresh_cfg.llm_model,
+                fallback_model=fresh_cfg.llm_fallback_model,
+            )
+        )
+
+        # Gather real-time authorized operational context (Jira DAG/CRM, GitHub CRM, Alerts)
+        jira_lines: list[str] = []
+        crm_lines: list[str] = []
+        alert_lines: list[str] = []
+        if fresh_cfg.jira_configured and user.has_permission("jira:read"):
+            try:
+                j_items = _jira().list_issues(max_results=15, project_key="ALL")
+                jira_lines = [
+                    f"- {i['key']} [{i['status']}] ({i['assignee']}): {i['summary']}"
+                    for i in j_items[:12]
+                ]
+                alert_lines.extend(
+                    f"- [{a['severity']}] {a['title']}"
+                    for a in ComplianceMonitor.evaluate_jira_issues(j_items)[:6]
+                )
+            except Exception:
+                pass
+        if fresh_cfg.github_configured and user.has_permission("crm:read"):
+            try:
+                c_items = _github().list_issues(crm_only=True, limit=10)
+                crm_lines = [f"- #{c['number']} {c['title']}" for c in c_items[:8]]
+            except Exception:
+                pass
+
+        context_parts = [
+            f"Tareas Jira activas ({len(jira_lines)}):\n" + ("\n".join(jira_lines) if jira_lines else "Ninguna"),
+            f"Leads/CRM GitHub ({len(crm_lines)}):\n" + ("\n".join(crm_lines) if crm_lines else "Ninguno"),
+            f"Alertas de cumplimiento ({len(alert_lines)}):\n" + ("\n".join(alert_lines) if alert_lines else "Sin alertas"),
+        ]
+        live_context = "\n\n".join(context_parts)
+        local_fallback = PanchaOrchestrator.build_smart_local_reply(
+            message=payload.message,
+            user_name=user.full_name,
+            user_role=user.role,
+            live_data={
+                "jira_lines": jira_lines,
+                "crm_lines": crm_lines,
+                "alert_lines": alert_lines,
+            },
+        )
+        return pancha.handle_prompt(
+            user_email=user.email,
+            user_role=user.role,
+            user_area=user.area,
+            message=payload.message,
+            context_summary=live_context,
+            local_fallback=local_fallback,
+            history=payload.history,
+        )
+
+    @app.post("/admin-api/pancha/actions/{action_id}/approve")
+    def approve_pancha_action(
+        action_id: str,
+        user: AuthenticatedUser = Depends(require_permission("pancha:use")),
+    ) -> dict[str, Any]:
+        def _execute(action: dict[str, Any]) -> dict[str, Any]:
+            atype = action["action_type"]
+            data = action["payload"]
+            if atype == "create_jira_issue":
+                if not user.has_permission("jira:write"):
+                    raise PermissionError("Tu rol no tiene permiso jira:write.")
+                return _jira().create_issue(
+                    summary=data["summary"],
+                    description=data["description"],
+                    labels=data.get("labels", ["pancha-ai"]),
+                    project_key=data.get("project_key", cfg.jira_engineering_project_key),
+                )
+            if atype == "send_corporate_email":
+                if not user.has_permission("mail:access"):
+                    raise PermissionError("Tu rol no tiene permiso mail:access.")
+                return mail_adapter.send_email(
+                    sender_name=user.full_name,
+                    to_email=data["to_email"],
+                    subject=data["subject"],
+                    body=data["body"],
+                )
+            return {"status": "acknowledged", "action_type": atype}
+
+        try:
+            return pancha.approve_action(
+                action_id=action_id,
+                approver_email=user.email,
+                executor=_execute,
+            )
+        except KeyError as err:
+            raise HTTPException(status_code=404, detail=str(err)) from err
+        except PermissionError as err:
+            raise HTTPException(status_code=403, detail=str(err)) from err
+        except ValueError as err:
+            raise HTTPException(status_code=400, detail=str(err)) from err
+
+    @app.post("/admin-api/pancha/actions/{action_id}/reject")
+    def reject_pancha_action(
+        action_id: str,
+        user: AuthenticatedUser = Depends(require_permission("pancha:use")),
+    ) -> dict[str, Any]:
+        try:
+            return pancha.reject_action(action_id=action_id, approver_email=user.email)
+        except KeyError as err:
+            raise HTTPException(status_code=404, detail=str(err)) from err
+        except ValueError as err:
+            raise HTTPException(status_code=400, detail=str(err)) from err
+
+    @app.get("/admin-api/pancha/audit")
+    def pancha_audit(
+        _user: AuthenticatedUser = Depends(require_permission("pancha:use")),
+    ) -> dict[str, Any]:
+        logs = pancha.list_audit_log()
+        return {"items": logs, "count": len(logs)}
+
+    # -------------------- DOCUMENT EDITOR & WORD (.DOCX) ENDPOINTS --------------------
+    @app.get("/admin-api/documents")
+    def list_editable_documents(
+        _user: AuthenticatedUser = Depends(require_permission("legal:read")),
+    ) -> dict[str, Any]:
+        items = docs_adapter.list_documents()
+        return {"items": items, "count": len(items)}
+
+    @app.get("/admin-api/documents/{doc_id}")
+    def get_editable_document(
+        doc_id: str,
+        _user: AuthenticatedUser = Depends(require_permission("legal:read")),
+    ) -> dict[str, Any]:
+        try:
+            return docs_adapter.get_document(doc_id)
+        except ValueError as err:
+            raise HTTPException(status_code=400, detail=str(err)) from err
+        except FileNotFoundError as err:
+            raise HTTPException(status_code=404, detail=str(err)) from err
+
+    @app.put("/admin-api/documents/{doc_id}")
+    def save_editable_document(
+        doc_id: str,
+        payload: DocumentSaveDTO,
+        user: AuthenticatedUser = Depends(require_permission("legal:read")),
+    ) -> dict[str, Any]:
+        if user.role not in {"ADMIN", "DIR", "HR-FIN", "DA"}:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"El rol {user.role} tiene acceso de solo lectura en el Editor de Documentos.",
+            )
+        try:
+            return docs_adapter.save_document(
+                doc_id=doc_id,
+                payload=payload.model_dump(),
+                updated_by=user.email,
+            )
+        except ValueError as err:
+            raise HTTPException(status_code=400, detail=str(err)) from err
+        except FileNotFoundError as err:
+            raise HTTPException(status_code=404, detail=str(err)) from err
+
+    @app.post("/admin-api/documents/{doc_id}/export-docx")
+    def export_editable_document_docx(
+        doc_id: str,
+        _user: AuthenticatedUser = Depends(require_permission("legal:read")),
+    ) -> Response:
+        try:
+            filename, raw_bytes = docs_adapter.render_docx(doc_id)
+        except ValueError as err:
+            raise HTTPException(status_code=400, detail=str(err)) from err
+        except FileNotFoundError as err:
+            raise HTTPException(status_code=404, detail=str(err)) from err
+        return Response(
+            content=raw_bytes,
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+
+    # -------------------- WOMPI EXACT-AMOUNT WEB CHECKOUT & WIDGET --------------------
+    @app.get("/admin-api/wompi/config")
+    def wompi_config_status() -> dict[str, Any]:
+        adapter = _wompi()
+        return {
+            "configured": adapter.configured,
+            "environment": adapter.environment,
+            "public_key": adapter.public_key if adapter.configured else "",
+            "redirect_url": adapter.default_redirect_url,
+        }
+
+    @app.post("/admin-api/wompi/checkout-session")
+    def create_wompi_checkout_session(payload: WompiCheckoutSessionDTO) -> dict[str, Any]:
+        adapter = _wompi()
+        if not adapter.configured:
+            raise HTTPException(
+                status_code=503,
+                detail=(
+                    "Configura WOMPI_PUBLIC_KEY (pub_prod_... o pub_test_...) y "
+                    "WOMPI_INTEGRITY_SECRET (prod_integrity_... o test_integrity_...) "
+                    "para habilitar pagos con monto exacto en Wompi."
+                ),
+            )
+        try:
+            return adapter.create_checkout_session(
+                reference=payload.reference,
+                amount_in_cents=payload.amount_in_cents,
+                currency=payload.currency,
+                redirect_url=payload.redirect_url,
+                customer_email=payload.customer_email,
+                customer_name=payload.customer_name,
+                customer_nit=payload.customer_nit,
+                customer_phone=payload.customer_phone,
+            )
+        except ValueError as err:
+            raise HTTPException(status_code=400, detail=str(err)) from err
+
+    @app.put("/admin-api/wompi/config")
+    def update_wompi_config(
+        payload: WompiConfigUpdateDTO,
+        user: AuthenticatedUser = Depends(require_permission("accounting:access")),
+    ) -> dict[str, Any]:
+        if user.role not in {"ADMIN", "DIR", "HR-FIN"}:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Solo ADMIN, DIR o HR-FIN pueden configurar las llaves de Wompi.",
+            )
+        pub = payload.public_key.strip()
+        sec = payload.integrity_secret.strip()
+        red = payload.redirect_url.strip()
+        if not (pub.startswith("pub_prod_") or pub.startswith("pub_test_")):
+            raise HTTPException(
+                status_code=400,
+                detail="La Llave Pública de Wompi debe iniciar con 'pub_prod_' o 'pub_test_'.",
+            )
+        env_path = PORTAL_DIR / "bff" / ".env"
+        existing_lines = env_path.read_text(encoding="utf-8").splitlines() if env_path.exists() else []
+        updates = {
+            "WOMPI_PUBLIC_KEY": pub,
+            "WOMPI_INTEGRITY_SECRET": sec,
+            "WOMPI_REDIRECT_URL": red,
+        }
+        new_lines: list[str] = []
+        seen: set[str] = set()
+        for line in existing_lines:
+            stripped = line.strip()
+            if stripped and not stripped.startswith("#") and "=" in stripped:
+                k = stripped.split("=", 1)[0].strip()
+                if k in updates:
+                    new_lines.append(f"{k}={updates[k]}")
+                    seen.add(k)
+                    continue
+            new_lines.append(line)
+        for k, v in updates.items():
+            if k not in seen:
+                new_lines.append(f"{k}={v}")
+        env_path.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
+        os.environ["WOMPI_PUBLIC_KEY"] = pub
+        os.environ["WOMPI_INTEGRITY_SECRET"] = sec
+        os.environ["WOMPI_REDIRECT_URL"] = red
+        return {
+            "configured": True,
+            "environment": "production" if pub.startswith("pub_prod_") else "sandbox",
+            "public_key": pub,
+        }
 
     # -------------------- UNIFIED STATIC MOUNTS --------------------
     if ACCOUNTING_PUBLIC_DIR.exists():

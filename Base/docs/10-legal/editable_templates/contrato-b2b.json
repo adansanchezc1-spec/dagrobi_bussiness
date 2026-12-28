@@ -1,0 +1,39 @@
+{
+  "id": "contrato-b2b",
+  "group": "PAQUETE_CLIENTES",
+  "code": "SB-CTR-B2B-2026",
+  "title": "Contrato Marco de Prestación de Servicios Profesionales B2B",
+  "subtitle": "Ingeniería de Procesos, Analítica BI, Ciencia de Datos y Desarrollo de Software",
+  "version": "2.0",
+  "date": "2026-12-27",
+  "unit": "STATSOLBI & DAGROBI",
+  "category": "Contrato Comercial B2B",
+  "standards": "Código de Comercio · Código Civil · Ley 527 de 1999 · Ley 1581 de 2012",
+  "client_facing": true,
+  "include_wompi": true,
+  "include_signatures": true,
+  "left_party": "EL CONTRATISTA — STATSOLBI & DAGROBI",
+  "right_party": "EL CONTRATANTE — EL CLIENTE",
+  "sections": [
+    {
+      "heading": "CLÁUSULA PRIMERA — OBJETO",
+      "body": "EL CONTRATISTA se obliga para con EL CONTRATANTE a prestar de manera autónoma e independiente los servicios profesionales de datos, inteligencia de negocios (BI), automatización y/o ingeniería de software detallados en la Orden de Servicio anexa.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA SEGUNDA — VALOR, IMPUESTOS Y FORMA DE PAGO",
+      "body": "El valor total del contrato corresponderá al estipulado en la Cotización u Orden de Servicio aprobada por las partes.\n\nRégimen Tributario y Retenciones: StatsolBI & DagroBI (NIT 1019606600-1) actúa actualmente como No Responsable de IVA (tarifa IVA 0%) mientras su beneficio neto anual sin impuestos no exceda los $54.000.000 COP; únicamente en caso de superarse dicho umbral se aplicará IVA del 19% conforme al Estatuto Tributario. Los valores facturados incorporan el ajuste del 11% correspondiente a las retenciones de ley (10% Retención en la Fuente y 1% ReteICA).",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA TERCERA — PROPIEDAD INTELECTUAL Y CONFIDENCIALIDAD",
+      "body": "Una vez cancelado el 100% del valor pactado, los derechos patrimoniales sobre los entregables desarrollados a la medida se ceden a EL CONTRATANTE. Las herramientas base, librerías previas y know-how general permanecen bajo titularidad de EL CONTRATISTA. Ambas partes mantendrán estricta reserva sobre la información confidencial durante la vigencia del contrato y tres (3) años adicionales.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA CUARTA — PROTECCIÓN DE DATOS PERSONALES Y JURISDICCIÓN",
+      "body": "El tratamiento de datos personales se regirá estrictamente por la Ley 1581 de 2012 y el Decreto 1377 de 2013. Para todos los efectos legales se fija como domicilio contractual la ciudad de Bogotá D.C., República de Colombia.",
+      "bullets": []
+    }
+  ]
+}

@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DagroBI · Suite Contable PUC y Facturación B2B</title>
+  <title>StatsolBI &amp; DagroBI · Suite Contable PUC y Facturación B2B</title>
   <link rel="stylesheet" href="./styles.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+  <script src="https://checkout.wompi.co/widget.js" async></script>
 </head>
 <body>
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
@@ -13,7 +14,7 @@
   <!-- AUTH / BOOTSTRAP SCREEN -->
   <main id="auth-screen" class="auth-screen">
     <section class="auth-card">
-      <div class="brand-badge">DagroBI &amp; StatsFirmCo · NIT 1019606600-1</div>
+      <div class="brand-badge">StatsolBI &amp; DagroBI · NIT 1019606600-1</div>
       <h1>Suite Contable &amp; Facturación B2B</h1>
       <p class="muted">
         Contabilidad colombiana por partida doble (PUC Decreto 2650 / NIIF PyMEs), motor de rebajas multi-servicio S1–S5, base de datos relacional SQLite 3 y autenticación PBKDF2-SHA256.
@@ -76,7 +77,8 @@
 
       <nav class="nav-menu" id="nav-menu">
         <button class="nav-item active" data-view="dashboard">Dashboard KPIs</button>
-        <button class="nav-item" data-view="invoicing">Facturación S1–S6</button>
+        <button class="nav-item" data-view="invoicing">Facturación S1–S6 &amp; Wompi</button>
+        <button class="nav-item" data-view="maintenance">Costos Apps Desplegadas</button>
         <button class="nav-item" data-view="parties">Terceros (NIT DIAN)</button>
         <button class="nav-item" data-view="expenses">Gastos y Egresos</button>
         <button class="nav-item" data-view="journal">Libro Diario</button>
@@ -97,7 +99,7 @@
         <header class="view-header">
           <div>
             <h2>Dashboard Financiero Ejecutivo</h2>
-            <p class="muted">DagroBI · StatsFirm Colombia (`NIT 1019606600-1`) — Datos en tiempo real desde SQLite 3</p>
+            <p class="muted">StatsolBI &amp; DagroBI (`NIT 1019606600-1`) — Datos en tiempo real desde SQLite 3</p>
           </div>
           <div class="header-actions">
             <button id="seed-demo-btn" class="btn btn-outline">Cargar Escenario Demo DagroBI</button>
@@ -123,8 +125,8 @@
       <section id="view-invoicing" class="view hidden">
         <header class="view-header">
           <div>
-            <h2>Facturación de Servicios DagroBI &amp; StatsFirmCo (`S1–S6` + Personalizados)</h2>
-            <p class="muted">Distingue servicios por prefijo <strong>[DAGROBI]</strong> y <strong>[STATSFIRMCO]</strong>, aplica rebajas multi-servicio (-12% a -35%), IVA 19% y asiento PUC automático.</p>
+            <h2>Facturación de Servicios StatsolBI &amp; DagroBI (`S1–S6` + Personalizados)</h2>
+            <p class="muted">Distingue servicios por prefijo <strong>[STATSOLBI]</strong> y <strong>[DAGROBI]</strong>, aplica rebajas multi-servicio (-12% a -35%), adición +11% por retenciones (10% ReteFuente + 1% ReteICA) y control automático de No Responsable de IVA hasta $54M anuales.</p>
           </div>
           <div class="header-actions">
             <button id="export-invoices-csv" class="btn btn-outline">Exportar Facturas CSV</button>
@@ -151,17 +153,18 @@
 
             <div class="line-builder-box">
               <div class="flex-between">
-                <h4>Servicios y Conceptos</h4>
+                <h4>Botones de Servicios Ofrecidos (Pago Único S1–S6 vs. Mensual SaaS/IA)</h4>
                 <div class="inline-controls">
                   <select id="inv-brand-filter" title="Filtrar por unidad de negocio">
                     <option value="ALL">Todas las unidades</option>
+                    <option value="STATSOLBI">[STATSOLBI]</option>
                     <option value="DAGROBI">[DAGROBI]</option>
-                    <option value="STATSFIRMCO">[STATSFIRMCO]</option>
                   </select>
                   <select id="inv-service-picker"></select>
                   <button type="button" id="inv-add-service-btn" class="btn btn-secondary btn-sm">+ Agregar Servicio</button>
                 </div>
               </div>
+              <div id="inv-service-buttons" class="service-btn-grid"></div>
               <table class="data-table">
                 <thead>
                   <tr>
@@ -177,34 +180,38 @@
               </table>
             </div>
 
+            <div id="inv-iva-threshold-banner" class="alert-info"></div>
+
             <div class="grid-4">
               <label class="checkbox-label">
                 <input type="checkbox" id="inv-auto-bundle" checked />
                 Aplicar rebaja multi-servicio automática (-12% a -35%)
               </label>
               <label>
-                IVA (%)
+                IVA (%) — Se suma solo si > $54M
                 <select id="inv-iva-rate">
-                  <option value="0.19" selected>19% (Tarifa General)</option>
+                  <option value="0" selected>0% (No Responsable IVA — ≤ $54M anuales)</option>
+                  <option value="0.19">19% (Solo si beneficio anual > $54M)</option>
                   <option value="0.05">5% (Tarifa Reducida)</option>
-                  <option value="0">0% (Exento / Exterior)</option>
                 </select>
               </label>
               <label>
-                ReteFuente (%)
+                ReteFuente (%) — Se suma
                 <select id="inv-retefuente-rate">
-                  <option value="0" selected>0% (Sin retención)</option>
-                  <option value="0.04">4% (Servicios declarantes)</option>
-                  <option value="0.06">6% (Servicios / Consultoría)</option>
-                  <option value="0.11">11% (Honorarios personas jurídicas)</option>
+                  <option value="0.10" selected>+10% (Retención en la Fuente estándar)</option>
+                  <option value="0.11">+11% (Honorarios personas jurídicas)</option>
+                  <option value="0.04">+4% (Servicios declarantes)</option>
+                  <option value="0.035">+3.5% (Licenciamiento software)</option>
+                  <option value="0">0% (Sin retención)</option>
                 </select>
               </label>
               <label>
-                ReteICA (%)
+                ReteICA (%) — Se suma
                 <select id="inv-reteica-rate">
-                  <option value="0" selected>0%</option>
-                  <option value="0.00966">0.966% (Bogotá Servicios)</option>
-                  <option value="0.01104">1.104% (Consultoría)</option>
+                  <option value="0.01" selected>+1% (ReteICA 10×1000 estándar)</option>
+                  <option value="0.00966">+0.966% (Bogotá Servicios)</option>
+                  <option value="0.008">+0.8% (Consultoría 8×1000)</option>
+                  <option value="0">0% (Sin ReteICA)</option>
                 </select>
               </label>
             </div>
@@ -217,21 +224,21 @@
             <div id="inv-live-summary" class="summary-box"></div>
 
             <div class="flex-end">
-              <button type="submit" class="btn btn-primary">Emitir Factura y Contabilizar en PUC</button>
+              <button type="submit" class="btn btn-primary">Generar Código Contable (Pre-Factura + Wompi)</button>
             </div>
           </form>
         </div>
 
         <div class="card" id="custom-service-card">
-          <h3>Crear Nuevo Servicio Facturable ([DAGROBI] / [STATSFIRMCO])</h3>
-          <p class="small muted">El sistema antepone automáticamente la palabra clave <code>[DAGROBI]</code> o <code>[STATSFIRMCO]</code> y guarda el servicio en SQLite para facturarlo cuando quieras.</p>
+          <h3>Crear Nuevo Servicio Facturable ([STATSOLBI] / [DAGROBI])</h3>
+          <p class="small muted">El sistema antepone automáticamente la palabra clave <code>[STATSOLBI]</code> o <code>[DAGROBI]</code> y guarda el servicio en SQLite para facturarlo cuando quieras.</p>
           <form id="custom-service-form" class="stack">
             <div class="grid-4">
               <label>
                 Unidad / Subempresa *
                 <select id="csvc-brand" required>
+                  <option value="STATSOLBI">[STATSOLBI] Datos, BI y Software</option>
                   <option value="DAGROBI">[DAGROBI] Plataforma &amp; Analítica Agro</option>
-                  <option value="STATSFIRMCO">[STATSFIRMCO] Consultoría, Datos &amp; Software</option>
                 </select>
               </label>
               <label>
@@ -270,6 +277,56 @@
         <div class="card">
           <h3>Historial de Facturas</h3>
           <div id="invoices-table-container"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: DEPLOYED APP MAINTENANCE COSTS -->
+      <section id="view-maintenance" class="view hidden">
+        <header class="view-header">
+          <div>
+            <h2>Costos de Mantenimiento por Aplicación Desplegada</h2>
+            <p class="muted">Registra y edita rubros mensuales reales de tus apps desplegadas (Cloud, Dominio/SSL, APIs/LLM, Soporte, Licencias) para controlar margen neto y facturar mantenimiento.</p>
+          </div>
+        </header>
+
+        <div class="card">
+          <h3 id="maint-form-title">Registrar / Editar Costo de Mantenimiento de App</h3>
+          <form id="maintenance-form" class="stack">
+            <input type="hidden" id="maint-id" value="" />
+            <div class="grid-4">
+              <label>Nombre de la App Desplegada * <input type="text" id="maint-app-name" required placeholder="Ej. AgroStatsApp Producción" /></label>
+              <label>Unidad *
+                <select id="maint-unit">
+                  <option value="DAGROBI">[DAGROBI]</option>
+                  <option value="STATSOLBI">[STATSOLBI]</option>
+                </select>
+              </label>
+              <label>Cliente / Cuenta <input type="text" id="maint-client" placeholder="Ej. Comercializadora XYZ" /></label>
+              <label>Período (YYYY-MM) * <input type="month" id="maint-period" required /></label>
+            </div>
+            <div class="grid-3">
+              <label>Infraestructura Cloud (COP) <input type="number" id="maint-cloud" min="0" step="1000" value="0" /></label>
+              <label>Dominio, DNS y SSL (COP) <input type="number" id="maint-domain" min="0" step="1000" value="0" /></label>
+              <label>APIs / LLM / Tokens (COP) <input type="number" id="maint-apis" min="0" step="1000" value="0" /></label>
+              <label>Soporte, Monitoreo y Horas (COP) <input type="number" id="maint-support" min="0" step="1000" value="0" /></label>
+              <label>Licencias de Terceros (COP) <input type="number" id="maint-licenses" min="0" step="1000" value="0" /></label>
+              <label>Otros Costos (COP) <input type="number" id="maint-other" min="0" step="1000" value="0" /></label>
+            </div>
+            <div class="grid-2">
+              <label>Tarifa de Mantenimiento Cobrada al Cliente (Mensual COP) <input type="number" id="maint-fee" min="0" step="10000" value="0" /></label>
+              <label>Notas / Observaciones FinOps <input type="text" id="maint-notes" placeholder="Cloud Run + Cloud SQL + DeepSeek V3" /></label>
+            </div>
+            <div id="maint-live-summary" class="summary-box"></div>
+            <div class="flex-end" style="gap:0.5rem;">
+              <button type="button" id="maint-reset-btn" class="btn btn-outline">Limpiar</button>
+              <button type="submit" class="btn btn-primary">Guardar Costo de Mantenimiento</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card mt-1">
+          <h3>Apps Desplegadas y Rentabilidad Mensual</h3>
+          <div id="maintenance-table-container"></div>
         </div>
       </section>
 
@@ -570,6 +627,28 @@
                 <div class="inline-controls">
                   <button type="submit" class="btn btn-secondary btn-sm">Guardar Config</button>
                   <button type="button" id="sb-test-btn" class="btn btn-outline btn-sm">Probar Conexión</button>
+                </div>
+              </form>
+
+              <hr />
+              <h4>Wompi Colombia — Checkout con Monto Exacto (Inicio Rápido)</h4>
+              <p class="small muted">Firma SHA-256 oficial (<code>reference + amountInCents + COP + integritySecret</code>) para abrir Wompi desde cada factura con el valor exacto bloqueado.</p>
+              <form id="wompi-config-form" class="stack">
+                <label>
+                  Llave Pública Wompi (<code>pub_prod_...</code> o <code>pub_test_...</code>) *
+                  <input type="text" id="wompi-pub-key" required placeholder="pub_prod_..." />
+                </label>
+                <label>
+                  Secreto de Integridad (<code>prod_integrity_...</code> o <code>test_integrity_...</code>) *
+                  <input type="password" id="wompi-integrity-secret" required placeholder="prod_integrity_..." />
+                </label>
+                <label>
+                  URL de Retorno Opcional (<code>redirect-url</code>)
+                  <input type="url" id="wompi-redirect-url" placeholder="https://dagrobi.com" />
+                </label>
+                <div class="inline-controls">
+                  <button type="submit" class="btn btn-primary btn-sm">Guardar Llaves Wompi</button>
+                  <span id="wompi-config-status-badge" class="small muted"></span>
                 </div>
               </form>
             </div>

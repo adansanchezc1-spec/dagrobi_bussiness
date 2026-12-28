@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_P05_Indicadores_SGI" targetNamespace="https://advancedgear.com.co/bpmn" exporter="Camunda Modeler" exporterVersion="5.46.1">
+  <bpmn:collaboration id="Collaboration_P05_Indicadores_SGI">
+    <bpmn:participant id="Participant_P05_Indicadores_SGI" name="P05 — Gestión de Indicadores SGI y Business Intelligence" processRef="P05_Indicadores_SGI" />
+  </bpmn:collaboration>
+  <bpmn:process id="P05_Indicadores_SGI" name="P05 — Gestión de Indicadores SGI y Business Intelligence" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_P05_Indicadores_SGI">
+      <bpmn:lane id="Lane_P05_Indicadores_SGI_1" name="Motor BI / Plataforma">
+        <bpmn:flowNodeRef>Start_P05</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T05_Rec</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW05_CalM</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T05_Cal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW05_Dat</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T05_Calc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T05_Pub</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW05_Meta</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T05_Alert</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_P05_Indicadores_SGI_2" name="Dueño del Proceso">
+        <bpmn:flowNodeRef>T05_Man</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T05_Plan</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_P05_Indicadores_SGI_3" name="QHSE / Gerencia">
+        <bpmn:flowNodeRef>T05_Rev</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW05_EndM</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_P05_Ok</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_P05" name="Cierre de periodo de medición">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="EvDef_Start_P05" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="T05_Rec" name="Recopilar datos de fuentes oficiales">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW05_CalM">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:businessRuleTask id="T05_Cal" name="Validar completitud y calidad de datos">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:exclusiveGateway id="GW05_Dat" name="¿Datos completos y válidos?">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T05_Man" name="Completar dato manual y adjuntar evidencia">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="T05_Calc" name="Calcular fórmula oficial validada (QHSE-F-71)">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T05_Pub" name="Publicar tablero BI y comparar metas (QHSE-F-21)">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW05_Meta" name="¿Cumple meta / umbral?">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="T05_Alert" name="Notificar desviación a Dueño y Gerencia">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:callActivity id="T05_Plan" name="Ejecutar plan de acción correctiva (P06 / QHSE-F-11)" calledElement="P06_QHSE_Hallazgos">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:userTask id="T05_Rev" name="Validar plan y seguimiento gerencial">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW05_EndM">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_P05_Ok" name="Periodo medido y gestionado">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_P05" targetRef="T05_Rec" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="T05_Rec" targetRef="GW05_CalM" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="GW05_CalM" targetRef="T05_Cal" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="T05_Cal" targetRef="GW05_Dat" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="GW05_Dat" targetRef="T05_Man" name="No" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="T05_Man" targetRef="GW05_CalM" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="GW05_Dat" targetRef="T05_Calc" name="Sí" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="T05_Calc" targetRef="T05_Pub" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="T05_Pub" targetRef="GW05_Meta" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="GW05_Meta" targetRef="GW05_EndM" name="Sí" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="GW05_Meta" targetRef="T05_Alert" name="No" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="T05_Alert" targetRef="T05_Plan" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="T05_Plan" targetRef="T05_Rev" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="T05_Rev" targetRef="GW05_EndM" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="GW05_EndM" targetRef="End_P05_Ok" />
+    <bpmn:textAnnotation id="Ann_P05_1">
+      <bpmn:text>QHSE-F-21 (Metas) · QHSE-F-71 (Fórmulas validadas)</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_Ann_P05_1" sourceRef="T05_Calc" targetRef="Ann_P05_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P05_Indicadores_SGI">
+    <bpmndi:BPMNPlane id="BPMNPlane_P05_Indicadores_SGI" bpmnElement="Collaboration_P05_Indicadores_SGI">
+      <bpmndi:BPMNShape id="Shape_Participant_P05_Indicadores_SGI" bpmnElement="Participant_P05_Indicadores_SGI" isHorizontal="true" bioc:stroke="#1e293b" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#1e293b">
+        <dc:Bounds x="140" y="60" width="2625" height="570" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_P05_Indicadores_SGI_1" bpmnElement="Lane_P05_Indicadores_SGI_1" isHorizontal="true" bioc:stroke="#64748b" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#64748b">
+        <dc:Bounds x="170" y="60" width="2595" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_P05_Indicadores_SGI_2" bpmnElement="Lane_P05_Indicadores_SGI_2" isHorizontal="true" bioc:stroke="#64748b" bioc:fill="#f8fafc" color:background-color="#f8fafc" color:border-color="#64748b">
+        <dc:Bounds x="170" y="250" width="2595" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_P05_Indicadores_SGI_3" bpmnElement="Lane_P05_Indicadores_SGI_3" isHorizontal="true" bioc:stroke="#64748b" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#64748b">
+        <dc:Bounds x="170" y="440" width="2595" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_P05" bpmnElement="Start_P05" bioc:stroke="#1b5e20" bioc:fill="#e8f5e9" color:background-color="#e8f5e9" color:border-color="#1b5e20">
+        <dc:Bounds x="237" y="137" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="201" y="179" width="108" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T05_Rec" bpmnElement="T05_Rec" bioc:stroke="#283593" bioc:fill="#e8eaf6" color:background-color="#e8eaf6" color:border-color="#283593">
+        <dc:Bounds x="374" y="118" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW05_CalM" bpmnElement="GW05_CalM" bioc:stroke="#f57f17" bioc:fill="#fffde7" color:background-color="#fffde7" color:border-color="#f57f17" isMarkerVisible="true">
+        <dc:Bounds x="600" y="130" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T05_Cal" bpmnElement="T05_Cal" bioc:stroke="#e65100" bioc:fill="#fff3e0" color:background-color="#fff3e0" color:border-color="#e65100">
+        <dc:Bounds x="744" y="118" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW05_Dat" bpmnElement="GW05_Dat" bioc:stroke="#f57f17" bioc:fill="#fffde7" color:background-color="#fffde7" color:border-color="#f57f17" isMarkerVisible="true">
+        <dc:Bounds x="970" y="130" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="934" y="186" width="122" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T05_Man" bpmnElement="T05_Man" bioc:stroke="#1565c0" bioc:fill="#e3f2fd" color:background-color="#e3f2fd" color:border-color="#1565c0">
+        <dc:Bounds x="929" y="308" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T05_Calc" bpmnElement="T05_Calc" bioc:stroke="#283593" bioc:fill="#e8eaf6" color:background-color="#e8eaf6" color:border-color="#283593">
+        <dc:Bounds x="1114" y="118" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T05_Pub" bpmnElement="T05_Pub" bioc:stroke="#283593" bioc:fill="#e8eaf6" color:background-color="#e8eaf6" color:border-color="#283593">
+        <dc:Bounds x="1299" y="118" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW05_Meta" bpmnElement="GW05_Meta" bioc:stroke="#f57f17" bioc:fill="#fffde7" color:background-color="#fffde7" color:border-color="#f57f17" isMarkerVisible="true">
+        <dc:Bounds x="1525" y="130" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1489" y="186" width="122" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T05_Alert" bpmnElement="T05_Alert" bioc:stroke="#00695c" bioc:fill="#e0f2f1" color:background-color="#e0f2f1" color:border-color="#00695c">
+        <dc:Bounds x="1669" y="118" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T05_Plan" bpmnElement="T05_Plan" bioc:stroke="#4a148c" bioc:fill="#f3e5f5" color:background-color="#f3e5f5" color:border-color="#4a148c">
+        <dc:Bounds x="1854" y="308" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T05_Rev" bpmnElement="T05_Rev" bioc:stroke="#1565c0" bioc:fill="#e3f2fd" color:background-color="#e3f2fd" color:border-color="#1565c0">
+        <dc:Bounds x="2039" y="498" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW05_EndM" bpmnElement="GW05_EndM" bioc:stroke="#f57f17" bioc:fill="#fffde7" color:background-color="#fffde7" color:border-color="#f57f17" isMarkerVisible="true">
+        <dc:Bounds x="2265" y="510" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_P05_Ok" bpmnElement="End_P05_Ok" bioc:stroke="#111827" bioc:fill="#f3f4f6" color:background-color="#f3f4f6" color:border-color="#111827">
+        <dc:Bounds x="2457" y="517" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2421" y="559" width="108" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Ann_P05_1" bpmnElement="Ann_P05_1" bioc:stroke="#475569" bioc:fill="#f8fafc" color:background-color="#f8fafc" color:border-color="#475569">
+        <dc:Bounds x="1114" y="56" width="210" height="34" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_1" bpmnElement="Flow_1">
+        <di:waypoint x="273" y="155" />
+        <di:waypoint x="374" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_2" bpmnElement="Flow_2">
+        <di:waypoint x="506" y="155" />
+        <di:waypoint x="600" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_3" bpmnElement="Flow_3">
+        <di:waypoint x="650" y="155" />
+        <di:waypoint x="744" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_4" bpmnElement="Flow_4">
+        <di:waypoint x="876" y="155" />
+        <di:waypoint x="970" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_5" bpmnElement="Flow_5">
+        <di:waypoint x="995" y="180" />
+        <di:waypoint x="995" y="308" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="970" y="228" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_6" bpmnElement="Flow_6">
+        <di:waypoint x="995" y="308" />
+        <di:waypoint x="995" y="106" />
+        <di:waypoint x="625" y="106" />
+        <di:waypoint x="625" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_7" bpmnElement="Flow_7">
+        <di:waypoint x="1020" y="155" />
+        <di:waypoint x="1114" y="155" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1042" y="139" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_8" bpmnElement="Flow_8">
+        <di:waypoint x="1246" y="155" />
+        <di:waypoint x="1299" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_9" bpmnElement="Flow_9">
+        <di:waypoint x="1431" y="155" />
+        <di:waypoint x="1525" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_10" bpmnElement="Flow_10">
+        <di:waypoint x="1575" y="155" />
+        <di:waypoint x="1920" y="155" />
+        <di:waypoint x="1920" y="535" />
+        <di:waypoint x="2265" y="535" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1895" y="329" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_11" bpmnElement="Flow_11">
+        <di:waypoint x="1575" y="155" />
+        <di:waypoint x="1669" y="155" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1597" y="139" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_12" bpmnElement="Flow_12">
+        <di:waypoint x="1801" y="155" />
+        <di:waypoint x="1827" y="155" />
+        <di:waypoint x="1827" y="345" />
+        <di:waypoint x="1854" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_13" bpmnElement="Flow_13">
+        <di:waypoint x="1986" y="345" />
+        <di:waypoint x="2012" y="345" />
+        <di:waypoint x="2012" y="535" />
+        <di:waypoint x="2039" y="535" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_14" bpmnElement="Flow_14">
+        <di:waypoint x="2171" y="535" />
+        <di:waypoint x="2265" y="535" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_15" bpmnElement="Flow_15">
+        <di:waypoint x="2315" y="535" />
+        <di:waypoint x="2457" y="535" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Assoc_Ann_P05_1" bpmnElement="Assoc_Ann_P05_1">
+        <di:waypoint x="1180" y="118" />
+        <di:waypoint x="1219" y="90" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

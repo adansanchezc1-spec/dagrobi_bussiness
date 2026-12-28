@@ -1,0 +1,33 @@
+{
+  "id": "politica-ley-1581",
+  "group": "PAQUETE_CLIENTES",
+  "code": "SB-DAT-1581",
+  "title": "Política de Tratamiento de Datos Personales (Ley 1581 de 2012)",
+  "subtitle": "Aviso de Privacidad y Procedimiento de Derechos ARCO en Colombia",
+  "version": "2.0",
+  "date": "2026-12-27",
+  "unit": "STATSOLBI & DAGROBI",
+  "category": "Protección de Datos",
+  "standards": "Constitución Art. 15 · Ley 1581 de 2012 · Decreto 1377 de 2013",
+  "client_facing": true,
+  "include_wompi": false,
+  "include_signatures": false,
+  "left_party": "RESPONSABLE DEL TRATAMIENTO — STATSOLBI & DAGROBI",
+  "right_party": "REPRESENTACIÓN LEGAL",
+  "sections": [
+    {
+      "heading": "1. RESPONSABLE DEL TRATAMIENTO",
+      "body": "StatsolBI & DagroBI, identificado con NIT 1019606600-1, domiciliado en Bogotá D.C., Colombia, correo oficial de atención de peticiones ARCO: contacto@dagrobi.com.",
+      "bullets": []
+    },
+    {
+      "heading": "2. FINALIDADES Y DERECHOS DEL TITULAR",
+      "body": "Los datos personales recolectados se tratan exclusivamente para la gestión comercial, contractual, contable, soporte técnico y cumplimiento de obligaciones legales en Colombia.",
+      "bullets": [
+        "Conocer, actualizar y rectificar sus datos personales en cualquier momento.",
+        "Solicitar prueba de la autorización otorgada y revocarla o solicitar supresión cuando proceda.",
+        "Consultas atendidas en máximo diez (10) días hábiles; reclamos en máximo quince (15) días hábiles."
+      ]
+    }
+  ]
+}

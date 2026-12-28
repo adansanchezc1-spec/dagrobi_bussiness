@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_SP04_Integracion_Idempotente_Outbox" targetNamespace="https://advancedgear.com.co/bpmn" exporter="Camunda Modeler" exporterVersion="5.46.1">
+  <bpmn:collaboration id="Collaboration_SP04_Integracion_Idempotente_Outbox">
+    <bpmn:participant id="Participant_SP04_Integracion_Idempotente_Outbox" name="SP-04 — Integración Idempotente de Datos (Transactional Outbox → RabbitMQ)" processRef="SP04_Integracion_Idempotente_Outbox" />
+  </bpmn:collaboration>
+  <bpmn:process id="SP04_Integracion_Idempotente_Outbox" name="SP-04 — Integración Idempotente de Datos (Transactional Outbox → RabbitMQ)" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_SP04_Integracion_Idempotente_Outbox">
+      <bpmn:lane id="Lane_SP04_Integracion_Idempotente_Outbox_1" name="Backend / Transactional Outbox (PostgreSQL)">
+        <bpmn:flowNodeRef>Start_SP04</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_SP04_Idem</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_SP04_Dup</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_SP04_Dup</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_SP04_Pub</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_SP04_Conf</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_SP04_Ok</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_SP04_Integracion_Idempotente_Outbox_2" name="Broker RabbitMQ &amp; Worker de Integración">
+        <bpmn:flowNodeRef>GW_SP04_RetM</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_SP04_Call</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_SP04_Ok</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_SP04_Max</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_SP04_Wait</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_SP04_DLQ</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_SP04_Integracion_Idempotente_Outbox_3" name="Soporte Técnico / Observabilidad">
+        <bpmn:flowNodeRef>T_SP04_Alert</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_SP04_DLQ</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_SP04" name="Evento de dominio persistido en Outbox">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:businessRuleTask id="T_SP04_Idem" name="Verificar idempotencyKey y correlationId">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:exclusiveGateway id="GW_SP04_Dup" name="¿Evento ya procesado?">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_SP04_Dup" name="Duplicado descartado (idempotente)">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="T_SP04_Pub" name="Publicar mensaje durable en RabbitMQ">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_SP04_RetM">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_SP04_Call" name="Invocar API externa (Odoo / M365 / WhatsApp)">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_SP04_Ok" name="¿Integración exitosa (2xx)?">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_SP04_Conf" name="Confirmar ACK y marcar Outbox como PROCESSED">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_SP04_Ok" name="Integración completada">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="GW_SP04_Max" name="¿Reintentos agotados?">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:intermediateCatchEvent id="T_SP04_Wait" name="Espera backoff exponencial">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="EvDef_T_SP04_Wait" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:serviceTask id="T_SP04_DLQ" name="Enviar a cola DLQ y registrar traza de error">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:callActivity id="T_SP04_Alert" name="Alertar fallo de integración a Soporte (SP-02)" calledElement="SP02_Notificaciones_Multicanal">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:endEvent id="End_SP04_DLQ" name="Evento en DLQ para reproceso manual">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_SP04" targetRef="T_SP04_Idem" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="T_SP04_Idem" targetRef="GW_SP04_Dup" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="GW_SP04_Dup" targetRef="End_SP04_Dup" name="Sí" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="GW_SP04_Dup" targetRef="T_SP04_Pub" name="No" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="T_SP04_Pub" targetRef="GW_SP04_RetM" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="GW_SP04_RetM" targetRef="T_SP04_Call" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="T_SP04_Call" targetRef="GW_SP04_Ok" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="GW_SP04_Ok" targetRef="T_SP04_Conf" name="Sí" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="T_SP04_Conf" targetRef="End_SP04_Ok" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="GW_SP04_Ok" targetRef="GW_SP04_Max" name="No" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="GW_SP04_Max" targetRef="T_SP04_Wait" name="No" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="T_SP04_Wait" targetRef="GW_SP04_RetM" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="GW_SP04_Max" targetRef="T_SP04_DLQ" name="Sí" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="T_SP04_DLQ" targetRef="T_SP04_Alert" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="T_SP04_Alert" targetRef="End_SP04_DLQ" />
+    <bpmn:textAnnotation id="Ann_SP04_1">
+      <bpmn:text>ADR-003: Garantía at-least-once · Backoff + DLQ</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_Ann_SP04_1" sourceRef="T_SP04_Pub" targetRef="Ann_SP04_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_SP04_Integracion_Idempotente_Outbox">
+    <bpmndi:BPMNPlane id="BPMNPlane_SP04_Integracion_Idempotente_Outbox" bpmnElement="Collaboration_SP04_Integracion_Idempotente_Outbox">
+      <bpmndi:BPMNShape id="Shape_Participant_SP04_Integracion_Idempotente_Outbox" bpmnElement="Participant_SP04_Integracion_Idempotente_Outbox" isHorizontal="true" bioc:stroke="#1e293b" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#1e293b">
+        <dc:Bounds x="140" y="60" width="2255" height="570" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_SP04_Integracion_Idempotente_Outbox_1" bpmnElement="Lane_SP04_Integracion_Idempotente_Outbox_1" isHorizontal="true" bioc:stroke="#64748b" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#64748b">
+        <dc:Bounds x="170" y="60" width="2225" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_SP04_Integracion_Idempotente_Outbox_2" bpmnElement="Lane_SP04_Integracion_Idempotente_Outbox_2" isHorizontal="true" bioc:stroke="#64748b" bioc:fill="#f8fafc" color:background-color="#f8fafc" color:border-color="#64748b">
+        <dc:Bounds x="170" y="250" width="2225" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_SP04_Integracion_Idempotente_Outbox_3" bpmnElement="Lane_SP04_Integracion_Idempotente_Outbox_3" isHorizontal="true" bioc:stroke="#64748b" bioc:fill="#ffffff" color:background-color="#ffffff" color:border-color="#64748b">
+        <dc:Bounds x="170" y="440" width="2225" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_SP04" bpmnElement="Start_SP04" bioc:stroke="#1b5e20" bioc:fill="#e8f5e9" color:background-color="#e8f5e9" color:border-color="#1b5e20">
+        <dc:Bounds x="237" y="137" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="201" y="179" width="108" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_SP04_Idem" bpmnElement="T_SP04_Idem" bioc:stroke="#e65100" bioc:fill="#fff3e0" color:background-color="#fff3e0" color:border-color="#e65100">
+        <dc:Bounds x="374" y="118" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_SP04_Dup" bpmnElement="GW_SP04_Dup" bioc:stroke="#f57f17" bioc:fill="#fffde7" color:background-color="#fffde7" color:border-color="#f57f17" isMarkerVisible="true">
+        <dc:Bounds x="600" y="130" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="564" y="186" width="122" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_SP04_Dup" bpmnElement="End_SP04_Dup" bioc:stroke="#111827" bioc:fill="#f3f4f6" color:background-color="#f3f4f6" color:border-color="#111827">
+        <dc:Bounds x="607" y="85" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="571" y="127" width="108" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_SP04_Pub" bpmnElement="T_SP04_Pub" bioc:stroke="#283593" bioc:fill="#e8eaf6" color:background-color="#e8eaf6" color:border-color="#283593">
+        <dc:Bounds x="744" y="118" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_SP04_RetM" bpmnElement="GW_SP04_RetM" bioc:stroke="#f57f17" bioc:fill="#fffde7" color:background-color="#fffde7" color:border-color="#f57f17" isMarkerVisible="true">
+        <dc:Bounds x="970" y="320" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_SP04_Call" bpmnElement="T_SP04_Call" bioc:stroke="#283593" bioc:fill="#e8eaf6" color:background-color="#e8eaf6" color:border-color="#283593">
+        <dc:Bounds x="1114" y="308" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_SP04_Ok" bpmnElement="GW_SP04_Ok" bioc:stroke="#f57f17" bioc:fill="#fffde7" color:background-color="#fffde7" color:border-color="#f57f17" isMarkerVisible="true">
+        <dc:Bounds x="1340" y="320" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1304" y="376" width="122" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_SP04_Conf" bpmnElement="T_SP04_Conf" bioc:stroke="#283593" bioc:fill="#e8eaf6" color:background-color="#e8eaf6" color:border-color="#283593">
+        <dc:Bounds x="1484" y="118" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_SP04_Ok" bpmnElement="End_SP04_Ok" bioc:stroke="#111827" bioc:fill="#f3f4f6" color:background-color="#f3f4f6" color:border-color="#111827">
+        <dc:Bounds x="1717" y="137" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1681" y="179" width="108" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_SP04_Max" bpmnElement="GW_SP04_Max" bioc:stroke="#f57f17" bioc:fill="#fffde7" color:background-color="#fffde7" color:border-color="#f57f17" isMarkerVisible="true">
+        <dc:Bounds x="1525" y="320" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1489" y="376" width="122" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_SP04_Wait" bpmnElement="T_SP04_Wait" bioc:stroke="#0277bd" bioc:fill="#e1f5fe" color:background-color="#e1f5fe" color:border-color="#0277bd">
+        <dc:Bounds x="1347" y="383" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1311" y="425" width="108" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_SP04_DLQ" bpmnElement="T_SP04_DLQ" bioc:stroke="#283593" bioc:fill="#e8eaf6" color:background-color="#e8eaf6" color:border-color="#283593">
+        <dc:Bounds x="1669" y="308" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T_SP04_Alert" bpmnElement="T_SP04_Alert" bioc:stroke="#4a148c" bioc:fill="#f3e5f5" color:background-color="#f3e5f5" color:border-color="#4a148c">
+        <dc:Bounds x="1854" y="498" width="132" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_SP04_DLQ" bpmnElement="End_SP04_DLQ" bioc:stroke="#c62828" bioc:fill="#ffebee" color:background-color="#ffebee" color:border-color="#c62828">
+        <dc:Bounds x="2087" y="517" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2051" y="559" width="108" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Ann_SP04_1" bpmnElement="Ann_SP04_1" bioc:stroke="#475569" bioc:fill="#f8fafc" color:background-color="#f8fafc" color:border-color="#475569">
+        <dc:Bounds x="744" y="56" width="210" height="34" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_1" bpmnElement="Flow_1">
+        <di:waypoint x="273" y="155" />
+        <di:waypoint x="374" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_2" bpmnElement="Flow_2">
+        <di:waypoint x="506" y="155" />
+        <di:waypoint x="600" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_3" bpmnElement="Flow_3">
+        <di:waypoint x="625" y="130" />
+        <di:waypoint x="625" y="121" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="600" y="109" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_4" bpmnElement="Flow_4">
+        <di:waypoint x="650" y="155" />
+        <di:waypoint x="744" y="155" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="672" y="139" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_5" bpmnElement="Flow_5">
+        <di:waypoint x="876" y="155" />
+        <di:waypoint x="923" y="155" />
+        <di:waypoint x="923" y="345" />
+        <di:waypoint x="970" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_6" bpmnElement="Flow_6">
+        <di:waypoint x="1020" y="345" />
+        <di:waypoint x="1114" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_7" bpmnElement="Flow_7">
+        <di:waypoint x="1246" y="345" />
+        <di:waypoint x="1340" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_8" bpmnElement="Flow_8">
+        <di:waypoint x="1390" y="345" />
+        <di:waypoint x="1437" y="345" />
+        <di:waypoint x="1437" y="155" />
+        <di:waypoint x="1484" y="155" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1412" y="234" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_9" bpmnElement="Flow_9">
+        <di:waypoint x="1616" y="155" />
+        <di:waypoint x="1717" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_10" bpmnElement="Flow_10">
+        <di:waypoint x="1390" y="345" />
+        <di:waypoint x="1525" y="345" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1432" y="329" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_11" bpmnElement="Flow_11">
+        <di:waypoint x="1550" y="320" />
+        <di:waypoint x="1550" y="296" />
+        <di:waypoint x="1365" y="296" />
+        <di:waypoint x="1365" y="383" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1432" y="335" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_12" bpmnElement="Flow_12">
+        <di:waypoint x="1365" y="383" />
+        <di:waypoint x="1365" y="296" />
+        <di:waypoint x="995" y="296" />
+        <di:waypoint x="995" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_13" bpmnElement="Flow_13">
+        <di:waypoint x="1575" y="345" />
+        <di:waypoint x="1669" y="345" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1597" y="329" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_14" bpmnElement="Flow_14">
+        <di:waypoint x="1801" y="345" />
+        <di:waypoint x="1827" y="345" />
+        <di:waypoint x="1827" y="535" />
+        <di:waypoint x="1854" y="535" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_15" bpmnElement="Flow_15">
+        <di:waypoint x="1986" y="535" />
+        <di:waypoint x="2087" y="535" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Assoc_Ann_SP04_1" bpmnElement="Assoc_Ann_SP04_1">
+        <di:waypoint x="810" y="118" />
+        <di:waypoint x="849" y="90" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -36,7 +36,7 @@ flowchart LR
 
 | Atributo / Entregable | **Plan `S2-A` · Express (1 Modelo)** | **Plan `S2-B` · Estándar (ML + Simplex)** *(Recomendado)* | **Plan `S2-C` · Corporativo Suite Científica** |
 |---|:---:|:---:|:---:|
-| **Precio de Lista Vigente (1 Servicio · `[STATSFIRMCO]` +11%)** | **`$1.609.500 COP + IVA`** | **`$3.274.500 COP + IVA`** | **`$6.937.500 COP + IVA`** |
+| **Precio de Lista Vigente (1 Servicio · `[STATSOLBI]` +11%)** | **`$1.609.500 COP + IVA`** | **`$3.274.500 COP + IVA`** | **`$6.937.500 COP + IVA`** |
 | **Costo Interno de Producción DagroBI** | `$1.180.000 COP` *(21 h)* | `$2.420.000 COP` *(43 h)* | `$5.150.000 COP` *(92 h)* |
 | **Margen Bruto (Sin Descuento)** | `26,7%` (`$429.500`) | `26,1%` (`$854.500`) | `25,8%` (`$1.787.500`) |
 | **Tiempo de Entrega Estimado** | **2 semanas** | **3 a 4 semanas** | **6 a 8 semanas** |

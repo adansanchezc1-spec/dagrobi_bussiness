@@ -1,4 +1,4 @@
-"""Jira Cloud REST API v3 Adapter (GoF Adapter Pattern + ADF formatting)."""
+"""Jira Cloud REST API v3 Adapter (GoF Adapter Pattern + Multi-Project DAG/CRM)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from typing import Any
 
 
 class JiraCloudAdapter:
-    """Encapsulates Jira Cloud REST v3 operations for the Unified Hub."""
+    """Encapsulates Jira Cloud REST v3 operations with strict DAG vs. CRM separation."""
 
     def __init__(
         self,
@@ -21,9 +21,11 @@ class JiraCloudAdapter:
         api_token: str,
         project_key: str,
         issue_type: str = "Tarea",
+        engineering_project_key: str = "DAG",
     ) -> None:
         self._base_url = base_url.rstrip("/")
         self._project_key = project_key
+        self._engineering_project_key = engineering_project_key
         self._issue_type = issue_type
         raw_auth = f"{user_email}:{api_token}".encode("utf-8")
         self._auth_header = f"Basic {base64.b64encode(raw_auth).decode('ascii')}"
@@ -54,7 +56,7 @@ class JiraCloudAdapter:
     def to_adf(text: str) -> dict[str, Any]:
         lines = [ln.strip() for ln in str(text or "").splitlines() if ln.strip()]
         if not lines:
-            lines = ["Creado desde Hub Corporativo DagroBI & StatsFirmCo."]
+            lines = ["Creado desde Hub Corporativo DagroBI & StatsolBI."]
         return {
             "type": "doc",
             "version": 1,
@@ -64,18 +66,47 @@ class JiraCloudAdapter:
             ],
         }
 
-    def list_issues(self, max_results: int = 30) -> list[dict[str, Any]]:
-        jql = urllib.parse.quote(f"project = {self._project_key} ORDER BY updated DESC")
-        path = f"/rest/api/3/search/jql?jql={jql}&maxResults={max_results}&fields=summary,status,labels,updated"
+    def list_projects(self) -> list[dict[str, str]]:
+        data = self._request("GET", "/rest/api/3/project/search")
+        return [
+            {
+                "key": str(p.get("key", "")),
+                "name": str(p.get("name", "")),
+                "type": str(p.get("projectTypeKey", "")),
+            }
+            for p in data.get("values", [])
+        ]
+
+    def list_issues(
+        self,
+        max_results: int = 40,
+        project_key: str | None = None,
+    ) -> list[dict[str, Any]]:
+        selected = (project_key or "ALL").strip().upper()
+        if selected == "ALL":
+            keys = sorted({self._engineering_project_key, self._project_key})
+            jql_raw = f"project in ({', '.join(keys)}) ORDER BY updated DESC"
+        else:
+            safe_proj = re.sub(r"[^A-Z0-9_-]", "", selected) or self._engineering_project_key
+            jql_raw = f"project = {safe_proj} ORDER BY updated DESC"
+        jql = urllib.parse.quote(jql_raw)
+        fields_param = "summary,status,labels,updated,issuetype,priority,assignee,project"
+        path = f"/rest/api/3/search/jql?jql={jql}&maxResults={max_results}&fields={fields_param}"
         data = self._request("GET", path)
         items: list[dict[str, Any]] = []
         for issue in data.get("issues", []):
             fields = issue.get("fields", {})
             key = str(issue["key"])
+            assignee = fields.get("assignee") or {}
+            project_obj = fields.get("project") or {}
             items.append(
                 {
                     "key": key,
+                    "project_key": str(project_obj.get("key") or key.split("-")[0]),
                     "summary": str(fields.get("summary", "")),
+                    "issue_type": str((fields.get("issuetype") or {}).get("name", "Tarea")),
+                    "priority": str((fields.get("priority") or {}).get("name", "Medium")),
+                    "assignee": str(assignee.get("displayName", "Sin asignar")),
                     "status": str((fields.get("status") or {}).get("name", "Por hacer")),
                     "labels": list(fields.get("labels") or []),
                     "updated": str(fields.get("updated", "")),
@@ -90,7 +121,14 @@ class JiraCloudAdapter:
         summary: str,
         description: str,
         labels: list[str] | None = None,
+        project_key: str | None = None,
+        issue_type: str | None = None,
     ) -> dict[str, Any]:
+        target_project = (
+            re.sub(r"[^A-Z0-9_-]", "", project_key.strip().upper())
+            if project_key
+            else self._engineering_project_key
+        )
         safe_labels = [
             re.sub(r"[^a-zA-Z0-9_-]", "-", lbl)
             for lbl in (labels or [])
@@ -98,16 +136,16 @@ class JiraCloudAdapter:
         ]
         payload = {
             "fields": {
-                "project": {"key": self._project_key},
+                "project": {"key": target_project},
                 "summary": summary[:250],
-                "issuetype": {"name": self._issue_type},
+                "issuetype": {"name": issue_type or self._issue_type},
                 "description": self.to_adf(description),
                 "labels": sorted(set(safe_labels + ["portal-hub"])),
             }
         }
         created = self._request("POST", "/rest/api/3/issue", payload)
         key = str(created["key"])
-        return {"key": key, "url": f"{self._base_url}/browse/{key}"}
+        return {"key": key, "project_key": target_project, "url": f"{self._base_url}/browse/{key}"}
 
     def add_comment(self, issue_key: str, text: str) -> dict[str, Any]:
         return self._request(

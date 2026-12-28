@@ -1,0 +1,32 @@
+{
+  "id": "acta-entrega",
+  "group": "PAQUETE_CLIENTES",
+  "code": "SB-ACTA-2026",
+  "title": "Acta de Entrega y Aceptación Final de Servicios",
+  "subtitle": "Constancia de Cumplimiento de Entregables y Cierre de Proyecto",
+  "version": "2.0",
+  "date": "2026-12-27",
+  "unit": "STATSOLBI & DAGROBI",
+  "category": "Acta Formal B2B",
+  "standards": "Código de Comercio · Ley 527 de 1999",
+  "client_facing": true,
+  "include_wompi": true,
+  "include_signatures": true,
+  "left_party": "ENTREGA — STATSOLBI & DAGROBI",
+  "right_party": "RECIBE A SATISFACCIÓN — EL CLIENTE",
+  "sections": [
+    {
+      "heading": "1. CONSTANCIA DE ENTREGA Y VERIFICACIÓN",
+      "body": "Por medio de la presente Acta, EL CLIENTE deja constancia de haber recibido, revisado y aceptado a plena satisfacción los entregables pactados en la Orden de Servicio, cumpliendo con el alcance técnico y funcional acordado.",
+      "bullets": [
+        "Entregable 1: [Describir entregable y evidencia].",
+        "Entregable 2: [Documentación técnica / repositorio / tablero]."
+      ]
+    },
+    {
+      "heading": "2. CIERRE COMERCIAL Y LIQUIDACIÓN",
+      "body": "Con la suscripción de esta Acta se habilita el cobro del saldo final acordado.\n\nRégimen Tributario y Retenciones: StatsolBI & DagroBI (NIT 1019606600-1) actúa actualmente como No Responsable de IVA (tarifa IVA 0%) mientras su beneficio neto anual sin impuestos no exceda los $54.000.000 COP; únicamente en caso de superarse dicho umbral se aplicará IVA del 19% conforme al Estatuto Tributario. Los valores facturados incorporan el ajuste del 11% correspondiente a las retenciones de ley (10% Retención en la Fuente y 1% ReteICA).",
+      "bullets": []
+    }
+  ]
+}

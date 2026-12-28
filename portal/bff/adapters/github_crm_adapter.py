@@ -1,4 +1,9 @@
-"""GitHub Issues CRM Adapter (GoF Adapter Pattern + SRP)."""
+"""GitHub Issues CRM Adapter (GoF Adapter Pattern + SRP).
+
+Strict CRM isolation (ADR-002):
+- list_issues(..., crm_only=True) returns ONLY issues carrying a `crm:*` label.
+- Technical issues and pull requests are queried separately for engineering compliance.
+"""
 
 from __future__ import annotations
 
@@ -15,7 +20,7 @@ TYPE_PREFIX_MAP: dict[str, str] = {
 
 
 class GitHubCrmAdapter:
-    """Encapsulates GitHub REST API v3 operations for DagroBI & StatsFirmCo CRM."""
+    """Encapsulates GitHub REST API v3 operations for DagroBI & StatsolBI CRM."""
 
     def __init__(self, token: str, repo: str) -> None:
         self._token = token
@@ -38,31 +43,62 @@ class GitHubCrmAdapter:
                 "Accept": "application/vnd.github+json",
                 "X-GitHub-Api-Version": "2022-11-28",
                 "Content-Type": "application/json",
-                "User-Agent": "DagroBI-Hub-BFF/2.0",
+                "User-Agent": "DagroBI-Hub-BFF/3.1",
             },
         )
         with urllib.request.urlopen(req, timeout=20) as resp:
             raw = resp.read().decode("utf-8")
             return json.loads(raw) if raw else {}
 
-    def list_issues(self, state: str = "open", limit: int = 40) -> list[dict[str, Any]]:
+    @staticmethod
+    def _is_crm_issue(labels: list[str]) -> bool:
+        return any(lbl.lower().startswith("crm:") for lbl in labels)
+
+    def list_issues(
+        self,
+        state: str = "open",
+        limit: int = 50,
+        crm_only: bool = True,
+    ) -> list[dict[str, Any]]:
         raw_items = self._request("GET", f"/issues?state={state}&per_page={limit}")
         result: list[dict[str, Any]] = []
         for item in raw_items:
             if "pull_request" in item:
                 continue
             labels = [str(lbl.get("name", "")) for lbl in item.get("labels", [])]
+            if crm_only and not self._is_crm_issue(labels):
+                continue
             result.append(
                 {
                     "number": item["number"],
                     "title": item["title"],
                     "state": item["state"],
                     "labels": labels,
+                    "is_crm": self._is_crm_issue(labels),
                     "html_url": item["html_url"],
                     "updated_at": item.get("updated_at", ""),
                 }
             )
         return result
+
+    def list_dev_pull_requests(self, state: str = "open", limit: int = 20) -> list[dict[str, Any]]:
+        """List open pull requests for AI compliance monitoring (kept strictly separate from CRM)."""
+        raw_prs = self._request("GET", f"/pulls?state={state}&per_page={limit}")
+        return [
+            {
+                "number": pr["number"],
+                "title": pr["title"],
+                "state": pr["state"],
+                "draft": bool(pr.get("draft", False)),
+                "user": (pr.get("user") or {}).get("login", "desconocido"),
+                "requested_reviewers": [
+                    r.get("login", "") for r in (pr.get("requested_reviewers") or [])
+                ],
+                "html_url": pr["html_url"],
+                "updated_at": pr.get("updated_at", ""),
+            }
+            for pr in raw_prs
+        ]
 
     def create_crm_issue(
         self,
@@ -75,7 +111,7 @@ class GitHubCrmAdapter:
         sync_jira: bool = False,
     ) -> dict[str, Any]:
         prefix = TYPE_PREFIX_MAP.get(issue_type, "[DEAL]")
-        clean_unit = "STATSFIRMCO" if str(unit).upper() == "STATSFIRMCO" else "DAGROBI"
+        clean_unit = "STATSOLBI" if str(unit).upper() == "STATSOLBI" else "DAGROBI"
         title = f"{prefix} [{clean_unit}] {company} — {subject}"
 
         labels = [issue_type]
@@ -88,7 +124,7 @@ class GitHubCrmAdapter:
             f"### Registro CRM — [{clean_unit}]\n"
             f"- **Empresa / Cliente:** {company}\n"
             f"- **Asunto / Servicio:** {subject}\n"
-            f"- **Origen:** Hub Corporativo DagroBI & StatsFirmCo\n\n"
+            f"- **Origen:** Hub Corporativo DagroBI & StatsolBI\n\n"
             f"{body or '_Sin notas adicionales._'}"
         )
         created = self._request(

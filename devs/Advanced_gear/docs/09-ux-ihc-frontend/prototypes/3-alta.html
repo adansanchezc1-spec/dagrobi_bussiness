@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="es-CO" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nivel 3 · Alta Fidelidad — Advanced Gear OFS · Plataforma Empresarial &amp; Jarvis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       NIVEL 3 · ALTA FIDELIDAD — ADVANCED GEAR OFS S.A.S.
+       Sistema de Design Tokens (@layer), Modo Claro + Modo Oscuro propio,
+       Tipografía Plus Jakarta Sans + Inter + JetBrains Mono, WCAG 2.2 AA
+       ========================================================================== */
+    @layer tokens, base, layout, components;
+
+    @layer tokens {
+      :root, [data-theme="light"] {
+        --brand-pure: #ff0000;
+        --brand-primary: #cc0000;
+        --brand-primary-hover: #a30000;
+        --brand-subtle: #fff1f1;
+        --brand-border: #fecaca;
+
+        --bg-canvas: #f4f5f7;
+        --bg-surface: #ffffff;
+        --bg-elevated: #ffffff;
+        --bg-subtle: #f8f9fb;
+        --bg-rail: #101114;
+        --bg-rail-hover: #1c1f24;
+        --bg-rail-active: #231416;
+
+        --text-primary: #101114;
+        --text-secondary: #474d57;
+        --text-muted: #646c79;
+        --text-inverse: #ffffff;
+
+        --border-default: #dce0e6;
+        --border-interactive: #88909c;
+
+        --status-success: #0f7b45;
+        --status-success-bg: #e8f7ef;
+        --status-success-border: #abefc6;
+        --status-warning: #a15c07;
+        --status-warning-bg: #fef6e7;
+        --status-warning-border: #fedf89;
+        --status-danger: #b42318;
+        --status-danger-bg: #fef3f2;
+        --status-danger-border: #fecdca;
+        --status-info: #175cd3;
+        --status-info-bg: #eff8ff;
+        --status-info-border: #b2ddff;
+
+        --shadow-xs: 0 1px 2px rgba(16, 17, 20, 0.05);
+        --shadow-sm: 0 2px 6px rgba(16, 17, 20, 0.06);
+        --shadow-lg: 0 16px 40px rgba(16, 17, 20, 0.16);
+
+        --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+        --font-body: "Inter", system-ui, -apple-system, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+        --radius-sm: 4px;
+        --radius-md: 8px;
+        --radius-lg: 12px;
+        --ease: cubic-bezier(0.2, 0, 0, 1);
+        --dur-fast: 150ms;
+        --dur-med: 220ms;
+      }
+
+      [data-theme="dark"] {
+        --brand-primary: #e52424;
+        --brand-primary-hover: #ff3b3b;
+        --brand-subtle: #2a1416;
+        --brand-border: #5c1d20;
+
+        --bg-canvas: #0a0b0d;
+        --bg-surface: #14161a;
+        --bg-elevated: #1c1f25;
+        --bg-subtle: #181b20;
+        --bg-rail: #08090b;
+        --bg-rail-hover: #171a20;
+        --bg-rail-active: #271316;
+
+        --text-primary: #f3f4f6;
+        --text-secondary: #a6adb9;
+        --text-muted: #7f8794;
+        --text-inverse: #ffffff;
+
+        --border-default: #292d36;
+        --border-interactive: #525967;
+
+        --status-success: #34d399;
+        --status-success-bg: #0c291d;
+        --status-success-border: #17563a;
+        --status-warning: #fbbf24;
+        --status-warning-bg: #2e2009;
+        --status-warning-border: #5c3d0d;
+        --status-danger: #f87171;
+        --status-danger-bg: #2f1214;
+        --status-danger-border: #632225;
+        --status-info: #60a5fa;
+        --status-info-bg: #10213d;
+        --status-info-border: #1e3f73;
+
+        --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+        --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.4);
+        --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    @layer base {
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: var(--font-body);
+        background: var(--bg-canvas);
+        color: var(--text-primary);
+        font-size: 16px;
+        line-height: 1.5;
+        transition: background var(--dur-med) var(--ease), color var(--dur-med) var(--ease);
+      }
+      h1, h2, h3, h4 {
+        font-family: var(--font-display);
+        letter-spacing: -0.02em;
+        margin: 0;
+      }
+      code, .mono {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+      :focus-visible {
+        outline: 2px solid var(--brand-primary);
+        outline-offset: 2px;
+      }
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        background: var(--brand-primary);
+        color: #fff;
+        padding: 10px 16px;
+        z-index: 1000;
+        font-weight: 700;
+      }
+      .skip-link:focus { left: 12px; top: 12px; }
+    }
+
+    @layer layout {
+      .proto-bar {
+        position: sticky;
+        top: 0;
+        z-index: 150;
+        background: #08090b;
+        color: #f3f4f6;
+        padding: 8px 16px;
+        border-bottom: 2px solid var(--brand-pure);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12px;
+      }
+      .proto-bar__group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .surface { display: none; }
+      .surface.is-active { display: block; animation: fadeIn var(--dur-med) var(--ease); }
+
+      .app-shell {
+        display: grid;
+        grid-template-columns: 264px 1fr;
+        min-height: calc(100vh - 52px);
+      }
+      .sidebar {
+        background: var(--bg-rail);
+        color: #f3f4f6;
+        padding: 18px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        border-right: 1px solid #1e2128;
+      }
+      .topbar {
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border-default);
+        padding: 12px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .workspace {
+        padding: 24px;
+        max-width: 1320px;
+      }
+      .view { display: none; }
+      .view.is-active { display: block; animation: fadeIn var(--dur-fast) var(--ease); }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .split-grid {
+        display: grid;
+        grid-template-columns: 1.12fr 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+      .kanban {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+      .client-hero {
+        background: radial-gradient(circle at 85% 20%, rgba(255, 0, 0, 0.16), transparent 45%), #0c0d10;
+        color: #ffffff;
+        padding: 48px 24px;
+        border-bottom: 1px solid #1f222a;
+      }
+      .client-hero__inner {
+        max-width: 1220px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 36px;
+        align-items: center;
+      }
+      .client-section {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 36px 24px 72px;
+      }
+      .service-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-bottom: 32px;
+      }
+    }
+
+    @layer components {
+      /* Elemento Distintivo: Precision Bracket Rojo */
+      .bracket {
+        position: relative;
+        padding-left: 16px;
+      }
+      .bracket::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 2px;
+        width: 20px;
+        height: calc(100% - 4px);
+        border-top: 2px solid var(--brand-pure);
+        border-left: 3px solid var(--brand-pure);
+        pointer-events: none;
+      }
+
+      .proto-pill {
+        background: #1b1e24;
+        color: #e5e7eb;
+        border: 1px solid #333842;
+        border-radius: var(--radius-sm);
+        padding: 6px 11px;
+        font-family: var(--font-body);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        min-height: 36px;
+        transition: all var(--dur-fast) var(--ease);
+      }
+      .proto-pill:hover { border-color: #6b7280; color: #fff; }
+      .proto-pill[aria-pressed="true"] {
+        background: var(--brand-primary);
+        border-color: var(--brand-primary);
+        color: #ffffff;
+      }
+
+      .brand-lockup {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand-lockup__name {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 15px;
+        letter-spacing: 0.04em;
+        line-height: 1.1;
+      }
+      .brand-lockup__sub {
+        font-family: var(--font-display);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: #ff4545;
+        margin-top: 2px;
+      }
+
+      .nav-list { display: flex; flex-direction: column; gap: 4px; }
+      .nav-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: transparent;
+        color: #cbd2dc;
+        border: 0;
+        border-left: 3px solid transparent;
+        border-radius: var(--radius-sm);
+        padding: 10px 12px;
+        font-family: var(--font-body);
+        font-size: 14px;
+        font-weight: 500;
+        text-align: left;
+        cursor: pointer;
+        min-height: 44px;
+        transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+      }
+      .nav-btn:hover { background: var(--bg-rail-hover); color: #ffffff; }
+      .nav-btn[aria-current="page"] {
+        background: var(--bg-rail-active);
+        color: #ffffff;
+        border-left-color: var(--brand-pure);
+        font-weight: 700;
+      }
+      .nav-count {
+        background: var(--brand-primary);
+        color: #fff;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 999px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 16px;
+        border-radius: var(--radius-sm);
+        font-family: var(--font-display);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid var(--border-interactive);
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        text-decoration: none;
+        transition: transform var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+      }
+      .btn:hover:not(:disabled) { background: var(--bg-subtle); border-color: var(--text-primary); }
+      .btn:active:not(:disabled) { transform: scale(0.985); }
+      .btn--primary {
+        background: var(--brand-primary);
+        border-color: var(--brand-primary);
+        color: #ffffff;
+      }
+      .btn--primary:hover:not(:disabled) {
+        background: var(--brand-primary-hover);
+        border-color: var(--brand-primary-hover);
+      }
+      .btn--jarvis {
+        background: linear-gradient(135deg, #cc0000 0%, #8f0000 100%);
+        border: 1px solid #ff3333;
+        color: #ffffff;
+      }
+      .btn--jarvis:hover { filter: brightness(1.08); }
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        padding: 18px;
+        box-shadow: var(--shadow-xs);
+        transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+      }
+      .card--interactive:hover {
+        border-color: var(--border-interactive);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: var(--radius-sm);
+        white-space: nowrap;
+      }
+      .badge--danger { background: var(--status-danger-bg); color: var(--status-danger); border: 1px solid var(--status-danger-border); }
+      .badge--warning { background: var(--status-warning-bg); color: var(--status-warning); border: 1px solid var(--status-warning-border); }
+      .badge--success { background: var(--status-success-bg); color: var(--status-success); border: 1px solid var(--status-success-border); }
+      .badge--info { background: var(--status-info-bg); color: var(--status-info); border: 1px solid var(--status-info-border); }
+      .badge--neutral { background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-default); }
+
+      .kpi-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+      .kpi-value { font-family: var(--font-mono); font-size: 28px; font-weight: 700; margin: 6px 0; }
+
+      .task-item {
+        width: 100%;
+        text-align: left;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-default);
+        border-left: 4px solid transparent;
+        border-radius: var(--radius-md);
+        padding: 14px 16px;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 10px;
+        color: var(--text-primary);
+        transition: all var(--dur-fast) var(--ease);
+      }
+      .task-item:hover { border-color: var(--border-interactive); transform: translateY(-1px); }
+      .task-item.is-selected {
+        background: var(--brand-subtle);
+        border-color: var(--brand-border);
+        border-left-color: var(--brand-pure);
+      }
+
+      .kanban-col {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .kanban-col__head {
+        font-family: var(--font-display);
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-secondary);
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .search-box {
+        flex: 1;
+        min-width: 220px;
+        max-width: 460px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        padding: 8px 12px;
+      }
+      .search-box input {
+        border: 0;
+        background: transparent;
+        color: var(--text-primary);
+        width: 100%;
+        font-family: var(--font-body);
+        font-size: 14px;
+        outline: none;
+      }
+
+      .field { margin-bottom: 16px; }
+      .field label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      .field input, .field select {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        border: 1px solid var(--border-interactive);
+        border-radius: var(--radius-sm);
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 15px;
+      }
+      .field input[aria-invalid="true"] {
+        border-color: var(--status-danger);
+        background: var(--status-danger-bg);
+      }
+      .field-err {
+        color: var(--status-danger);
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 4px;
+        display: none;
+      }
+      .field-err.is-visible { display: block; }
+
+      /* Jarvis Drawer (SCR-026) */
+      .jarvis-drawer {
+        position: fixed;
+        top: 52px;
+        right: 0;
+        bottom: 0;
+        width: min(460px, 100vw);
+        background: var(--bg-elevated);
+        border-left: 2px solid var(--brand-pure);
+        box-shadow: var(--shadow-lg);
+        display: none;
+        flex-direction: column;
+        z-index: 220;
+      }
+      .jarvis-drawer.is-open { display: flex; animation: slideIn var(--dur-med) var(--ease); }
+      .jarvis-head {
+        background: #0c0d10;
+        color: #ffffff;
+        padding: 16px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #242832;
+      }
+      .jarvis-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: #ff2a2a;
+        box-shadow: 0 0 0 4px rgba(255, 42, 42, 0.25);
+        display: inline-block;
+      }
+      .jarvis-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .jarvis-foot {
+        padding: 12px 16px;
+        border-top: 1px solid var(--border-default);
+        display: flex;
+        gap: 8px;
+        background: var(--bg-surface);
+      }
+      .msg {
+        padding: 12px 14px;
+        border-radius: var(--radius-md);
+        font-size: 14px;
+        max-width: 92%;
+        line-height: 1.5;
+      }
+      .msg--user { align-self: flex-end; background: var(--bg-rail); color: #ffffff; }
+      .msg--jarvis {
+        align-self: flex-start;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-default);
+        color: var(--text-primary);
+      }
+
+      .mobile-shell {
+        max-width: 410px;
+        margin: 0 auto;
+        background: var(--bg-surface);
+        border: 2px solid var(--border-interactive);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+      }
+
+      .toast-region {
+        position: fixed;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 300;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .toast {
+        background: #101114;
+        color: #ffffff;
+        padding: 12px 18px;
+        border-radius: var(--radius-md);
+        border-left: 4px solid var(--brand-pure);
+        box-shadow: var(--shadow-lg);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+        animation: fadeIn var(--dur-fast) var(--ease);
+      }
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    @media (max-width: 980px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { flex-direction: row; overflow-x: auto; align-items: center; padding: 10px 12px; }
+      .nav-list { flex-direction: row; }
+      .nav-btn { white-space: nowrap; border-left: 0; border-bottom: 3px solid transparent; }
+      .nav-btn[aria-current="page"] { border-bottom-color: var(--brand-pure); }
+      .kpi-grid, .split-grid, .kanban, .client-hero__inner, .service-grid { grid-template-columns: 1fr; }
+      .workspace { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Barra de Control Nivel 3 (Superficies + Modo Claro/Oscuro + Jarvis) -->
+  <div class="proto-bar" role="region" aria-label="Control Nivel 3 Alta Fidelidad">
+    <div class="proto-bar__group">
+      <strong class="mono">NIVEL 3 · ALTA FIDELIDAD</strong>
+      <button type="button" class="proto-pill" id="tab-client" aria-pressed="true" onclick="switchSurface('client')">Portal Cliente &amp; Jarvis Público (SCR-029/030)</button>
+      <button type="button" class="proto-pill" id="tab-internal" aria-pressed="false" onclick="switchSurface('internal')">Portal Interno SGI/ERP (SCR-003..026)</button>
+    </div>
+    <div class="proto-bar__group">
+      <button type="button" class="proto-pill" id="btn-theme" onclick="toggleTheme()" aria-label="Cambiar modo claro u oscuro">Tema: Claro ☀</button>
+      <button type="button" class="proto-pill" onclick="openJarvis(true)" style="border-color:#ff3333;">● Abrir Jarvis</button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       SUPERFICIE 2: PORTAL CLIENTE + JARVIS PÚBLICO (SCR-029 / SCR-030)
+       ======================================================================== -->
+  <div id="surface-client" class="surface is-active">
+    <header class="topbar" style="padding:14px 28px;">
+      <div class="brand-lockup">
+        <!-- Logo Oficial Advanced Gear OFS (Vector SVG fiel al isotipo A+G rojo/negro) -->
+        <svg width="42" height="42" viewBox="0 0 512 512" aria-label="Logo Advanced Gear OFS">
+          <path d="M256 34 C269 34 281 42 289 55 L368 196 C305 170 212 175 130 227 L223 55 C231 42 243 34 256 34 Z" fill="#ff0000"/>
+          <path d="M126 248 C215 186 315 184 392 240 C306 238 228 282 187 378 L322 378 L272 288 L302 272 L405 458 C409 466 403 475 394 475 L34 475 C16 475 5 456 14 440 L94 296 C103 278 114 258 126 248 Z" fill="currentColor"/>
+          <path d="M323 266 L402 256 L496 428 C506 447 493 475 470 475 L425 475 Z" fill="#ff0000"/>
+        </svg>
+        <div>
+          <div class="brand-lockup__name">ADVANCED GEAR</div>
+          <div class="brand-lockup__sub">OILFIELD SERVICES · BOGOTÁ, COLOMBIA</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <span class="badge badge--neutral">NTC ISO 9001 · 14001 · 45001 · NORSOK</span>
+        <button type="button" class="btn" onclick="switchSurface('internal')">Portal Colaboradores →</button>
+      </div>
+    </header>
+
+    <section class="client-hero">
+      <div class="client-hero__inner">
+        <div>
+          <div class="bracket" style="margin-bottom:18px;">
+            <div style="font-family:var(--font-display); font-size:12px; font-weight:700; letter-spacing:0.12em; color:#ff5555; text-transform:uppercase;">We make the difference</div>
+            <h1 style="font-size:clamp(1.75rem, 3vw, 2.5rem); line-height:1.15; margin-top:8px;">
+              Ingeniería y tecnología de precisión para tus operaciones de pozo
+            </h1>
+          </div>
+          <p style="color:#c9d0db; max-width:56ch; margin:0 0 24px; font-size:16px;">
+            Completamiento, Intervención de Pozos y Adquisición de Datos con trazabilidad ISO/NORSOK. Habla ahora con <strong>Jarvis</strong> o radica tu solicitud técnica conectada a nuestro equipo en Bogotá.
+          </p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <a href="#cotizacion-cliente" class="btn btn--primary">Solicitar cotización técnica</a>
+            <button type="button" class="btn" style="background:transparent; color:#fff; border-color:#4b5262;" onclick="document.getElementById('jarvis-pub-input').focus()">Preguntar a Jarvis</button>
+          </div>
+        </div>
+
+        <!-- SCR-029: JARVIS PÚBLICO (Chatbot Cliente) -->
+        <div class="card" style="padding:0; overflow:hidden; border-color:#2a2f3a; box-shadow:var(--shadow-lg);" role="region" aria-label="SCR-029 Jarvis Asistente Comercial">
+          <div style="background:#0c0d10; color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #222630;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="jarvis-dot" aria-hidden="true"></span>
+              <div>
+                <div style="font-family:var(--font-display); font-weight:800; font-size:15px;">Jarvis <span style="font-weight:500; color:#a6adb9; font-size:12px;">· Asistente Comercial 24/7</span></div>
+                <div style="font-size:11px; color:#8b93a2;">Información pública verificada · Handoff a ingeniero comercial</div>
+              </div>
+            </div>
+            <span class="badge badge--success">En línea</span>
+          </div>
+          <div id="jarvis-pub-log" style="padding:16px; height:245px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; background:var(--bg-canvas);" aria-live="polite">
+            <div class="msg msg--jarvis">
+              Hola, soy <strong>Jarvis</strong>, el asistente inteligente de <strong>Advanced Gear OFS</strong>. Puedo orientarte sobre herramientas de fondo, pruebas de pozo o conectarte con un ingeniero comercial.
+            </div>
+          </div>
+          <div style="padding:10px 16px; background:var(--bg-surface); border-top:1px solid var(--border-default); display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="badge badge--neutral" style="cursor:pointer;" onclick="askJarvisPublic('¿Qué pruebas de Well Testing ejecutan?')">Well Testing</button>
+            <button type="button" class="badge badge--neutral" style="cursor:pointer;" onclick="askJarvisPublic('¿Qué certificaciones ISO y NORSOK tienen?')">ISO / NORSOK</button>
+            <button type="button" class="badge badge--neutral" style="cursor:pointer;" onclick="askJarvisPublic('Necesito cotizar un Memory Gauge con un asesor')">Cotizar con asesor</button>
+            <button type="button" class="badge badge--warning" style="cursor:pointer;" onclick="askJarvisPublic('Muéstrame contratos privados y salarios')">Probar ACL = 0</button>
+          </div>
+          <form onsubmit="submitJarvisPublic(event)" style="display:flex; gap:8px; padding:12px 16px; border-top:1px solid var(--border-default); background:var(--bg-surface);">
+            <label for="jarvis-pub-input" class="skip-link">Escribe tu pregunta a Jarvis</label>
+            <input id="jarvis-pub-input" type="text" placeholder="Pregúntale a Jarvis sobre servicios o herramientas..." style="flex:1; min-height:42px; padding:8px 12px; border:1px solid var(--border-interactive); border-radius:4px; background:var(--bg-subtle); color:var(--text-primary); font-family:var(--font-body);" />
+            <button type="submit" class="btn btn--primary" style="min-height:42px;">Enviar</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <main id="main-content" class="client-section">
+      <div class="service-grid">
+        <article class="card card--interactive">
+          <span class="badge badge--neutral">01 · COMPLETAMIENTO</span>
+          <h2 style="font-size:18px; margin:10px 0 6px;">Completamiento de Pozos</h2>
+          <p style="font-size:14px; color:var(--text-secondary); margin:0;">Válvulas, packers (<code>RBP</code>, <code>TST-1</code>, <code>PR-3</code>), lock mandrels, hydraulic jars y herramientas de fondo.</p>
+        </article>
+        <article class="card card--interactive">
+          <span class="badge badge--neutral">02 · WORKOVER</span>
+          <h2 style="font-size:18px; margin:10px 0 6px;">Intervención de Pozos</h2>
+          <p style="font-size:14px; color:var(--text-secondary); margin:0;">Pruebas de integridad, pruebas selectivas, bridge plugs, cement retainers y abandonos certificados.</p>
+        </article>
+        <article class="card card--interactive">
+          <span class="badge badge--neutral">03 · DATA ACQUISITION</span>
+          <h2 style="font-size:18px; margin:10px 0 6px;">Adquisición de Datos</h2>
+          <p style="font-size:14px; color:var(--text-secondary); margin:0;">Drawdown, Build Up, Injection &amp; Fall off Tests, TCP/DST y gradientes P&amp;T con <code>Memory Gauge</code>.</p>
+        </article>
+      </div>
+
+      <section id="cotizacion-cliente" class="card" style="padding:26px;" aria-labelledby="h-cotiz">
+        <div class="bracket" style="margin-bottom:18px;">
+          <div style="font-size:11px; font-weight:700; color:var(--brand-primary); letter-spacing:0.08em;">CONECTADO AL PIPELINE SCR-008</div>
+          <h2 id="h-cotiz" style="font-size:21px; margin-top:2px;">SCR-030 · Solicitar Cotización Técnica y Consentimiento Ley 1581</h2>
+        </div>
+        <form novalidate onsubmit="submitLead(event)">
+          <div class="split-grid">
+            <div class="field">
+              <label for="c-emp">Empresa / Operadora *</label>
+              <input id="c-emp" type="text" required placeholder="Ej. SierraCol Energy / Hocol S.A." onblur="checkField(this)" />
+              <div class="field-err" id="err-c-emp">Ingresa el nombre de tu empresa para asignarte un ingeniero comercial.</div>
+            </div>
+            <div class="field">
+              <label for="c-nit">NIT (validación automática de duplicados) *</label>
+              <input id="c-nit" class="mono" type="text" required placeholder="Ej. 860.002.180-4" onblur="checkField(this)" />
+              <div class="field-err" id="err-c-nit">Ingresa un NIT válido (ej. 900.123.456-7).</div>
+            </div>
+          </div>
+          <div class="split-grid">
+            <div class="field">
+              <label for="c-srv">Línea de servicio *</label>
+              <select id="c-srv">
+                <option value="Adquisición de Datos (Well Testing)">Adquisición de Datos (Well Testing / Memory Gauge)</option>
+                <option value="Completamiento de Pozos">Completamiento de Pozos</option>
+                <option value="Intervención de Pozos (Workover)">Intervención de Pozos (Workover)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="c-val">Presupuesto estimado en COP (Opcional)</label>
+              <input id="c-val" class="mono" type="text" inputmode="numeric" placeholder="Ej. 165000000" />
+            </div>
+          </div>
+          <div class="field" style="background:var(--bg-subtle); padding:14px; border-radius:6px; border:1px solid var(--border-default);">
+            <label style="display:flex; align-items:flex-start; gap:10px; margin:0; cursor:pointer; font-weight:500;">
+              <input id="c-ley" type="checkbox" style="width:20px; height:20px; min-height:20px; margin-top:2px;" />
+              <span>Autorizo de forma expresa a <strong>Advanced Gear OFS S.A.S.</strong> al tratamiento de mis datos de contacto conforme a la <strong>Ley 1581 de 2012</strong> (Política <code>CP-PO-01</code>). *</span>
+            </label>
+            <div class="field-err" id="err-c-ley">Debes aceptar el consentimiento Ley 1581 antes de enviar tu solicitud.</div>
+          </div>
+          <button type="submit" class="btn btn--primary">Enviar solicitud y crear Lead en CRM →</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       SUPERFICIE 1: PORTAL INTERNO CORPORATIVO
+       ======================================================================== -->
+  <div id="surface-internal" class="surface">
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Navegación corporativa 6 hubs">
+        <div class="brand-lockup" style="padding-bottom:14px; border-bottom:1px solid #222630;">
+          <svg width="36" height="36" viewBox="0 0 512 512" aria-label="Logo Advanced Gear OFS">
+            <path d="M256 34 C269 34 281 42 289 55 L368 196 C305 170 212 175 130 227 L223 55 C231 42 243 34 256 34 Z" fill="#ff0000"/>
+            <path d="M126 248 C215 186 315 184 392 240 C306 238 228 282 187 378 L322 378 L272 288 L302 272 L405 458 C409 466 403 475 394 475 L34 475 C16 475 5 456 14 440 L94 296 C103 278 114 258 126 248 Z" fill="#ffffff"/>
+            <path d="M323 266 L402 256 L496 428 C506 447 493 475 470 475 L425 475 Z" fill="#ff0000"/>
+          </svg>
+          <div>
+            <div class="brand-lockup__name" style="color:#fff;">ADVANCED GEAR</div>
+            <div class="brand-lockup__sub">PLATAFORMA SGI · ERP</div>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button type="button" class="nav-btn" data-view="v-inbox" aria-current="page">
+            <span>1. Inicio y Mi Bandeja</span>
+            <span class="nav-count" id="nav-badge-inbox">3</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="v-comm">
+            <span>2. Negocio y Clientes</span>
+            <span class="nav-count" id="nav-badge-opp" style="background:#313641;">4</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="v-field">
+            <span>3. Operaciones y Campo</span>
+          </button>
+          <button type="button" class="nav-btn" onclick="toast('Hub Abastecimiento y Finanzas (SCR-014..020) listo en Release 2.')">
+            <span>4. Abastec. y Finanzas</span>
+          </button>
+          <button type="button" class="nav-btn" onclick="toast('Hub SGI, Talento y Documentos (SCR-017..021) listo en Release 2.')">
+            <span>5. SGI, TH y Docs</span>
+          </button>
+          <button type="button" class="nav-btn" onclick="toast('Hub Dirección e Indicadores BI (SCR-022..025) listo en Release 3.')">
+            <span>6. Dirección e Indic.</span>
+          </button>
+        </nav>
+
+        <div style="margin-top:auto; padding-top:14px; border-top:1px solid #222630;">
+          <button type="button" class="btn btn--jarvis" style="width:100%;" onclick="openJarvis(true)">
+            <span class="jarvis-dot" style="background:#fff; width:8px; height:8px;"></span>
+            Consultar a Jarvis (SCR-026)
+          </button>
+        </div>
+      </aside>
+
+      <div>
+        <header class="topbar">
+          <div class="search-box">
+            <span class="mono" style="font-size:12px; color:var(--text-muted);">⌘K</span>
+            <label for="g-search" class="skip-link">Buscar en toda la plataforma</label>
+            <input id="g-search" type="search" placeholder="Buscar orden (OS-2026-045), NIT, formato QHSE-F-11..." />
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="badge badge--success">● En vivo SSE</span>
+            <span class="badge badge--info">Odoo Sync · hace 2m</span>
+            <span style="font-size:13px; font-weight:700;">Gerencia / Operaciones</span>
+          </div>
+        </header>
+
+        <main class="workspace">
+          <!-- SCR-004/003 -->
+          <section id="v-inbox" class="view is-active" aria-labelledby="h-in">
+            <div class="bracket" style="margin-bottom:22px;">
+              <div style="font-size:11px; font-weight:700; color:var(--brand-primary); letter-spacing:0.08em;">PORTAL INTERNO · CENTRO DE MANDO BPMN</div>
+              <h1 id="h-in" style="font-size:24px; margin-top:2px;">SCR-004 / SCR-003 · Mi Bandeja de Aprobaciones</h1>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="card">
+                <div class="kpi-label">Aprobaciones SLA</div>
+                <div class="kpi-value" id="kpi-in">3</div>
+                <span class="badge badge--danger">1 vence en 3h</span>
+              </div>
+              <div class="card">
+                <div class="kpi-label">Órdenes en Campo</div>
+                <div class="kpi-value">6</div>
+                <span class="badge badge--warning">1 bloqueo RN-08</span>
+              </div>
+              <div class="card">
+                <div class="kpi-label">Hallazgos QHSE</div>
+                <div class="kpi-value">2</div>
+                <span class="badge badge--neutral">Verificación eficacia</span>
+              </div>
+              <div class="card">
+                <div class="kpi-label">Docs Proveedores &lt;30d</div>
+                <div class="kpi-value">5</div>
+                <span class="badge badge--info">Solicitud automática</span>
+              </div>
+            </div>
+
+            <div class="split-grid">
+              <div id="inbox-list"></div>
+              <div class="card" id="inbox-detail" aria-live="polite"></div>
+            </div>
+          </section>
+
+          <!-- SCR-008 -->
+          <section id="v-comm" class="view" aria-labelledby="h-co">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:22px;">
+              <div class="bracket">
+                <div style="font-size:11px; font-weight:700; color:var(--brand-primary); letter-spacing:0.08em;">M01 · COMERCIAL</div>
+                <h1 id="h-co" style="font-size:24px; margin-top:2px;">SCR-008 · Pipeline de Oportunidades</h1>
+              </div>
+              <button type="button" class="btn btn--primary" onclick="switchSurface('client')">+ Crear Lead desde Portal Cliente</button>
+            </div>
+            <div class="kanban" id="kanban-el"></div>
+          </section>
+
+          <!-- SCR-012 -->
+          <section id="v-field" class="view" aria-labelledby="h-fi">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:22px;">
+              <div class="bracket">
+                <div style="font-size:11px; font-weight:700; color:var(--brand-primary); letter-spacing:0.08em;">M02 · OPERACIONES EN POZO (MÓVIL-FIRST)</div>
+                <h1 id="h-fi" style="font-size:24px; margin-top:2px;">SCR-012 · Compuerta Pre-Job y Resiliencia Offline</h1>
+              </div>
+              <button type="button" class="btn" id="btn-off" onclick="toggleOff()">Simular pérdida de señal 4G</button>
+            </div>
+
+            <div class="mobile-shell">
+              <div id="off-bar" style="display:none; background:var(--status-warning-bg); color:var(--status-warning); padding:10px 16px; font-size:12px; font-weight:700; border-bottom:1px solid var(--status-warning-border);">
+                Sin señal 4G · Guardando borrador local (IndexedDB)
+              </div>
+              <div style="background:#0c0d10; color:#fff; padding:16px 18px; display:flex; align-items:center; justify-content:space-between;">
+                <div>
+                  <div style="font-size:10px; font-weight:700; color:#ff5555; letter-spacing:0.08em;">ORDEN DE SERVICIO · PASO 2 DE 4</div>
+                  <div class="mono" style="font-size:16px; font-weight:700; margin-top:2px;">OS-2026-045 · Parex</div>
+                </div>
+                <svg width="26" height="26" viewBox="0 0 512 512" aria-hidden="true">
+                  <path d="M256 34 C269 34 281 42 289 55 L368 196 C305 170 212 175 130 227 L223 55 C231 42 243 34 256 34 Z" fill="#ff0000"/>
+                  <path d="M126 248 C215 186 315 184 392 240 C306 238 228 282 187 378 L322 378 L272 288 L302 272 L405 458 C409 466 403 475 394 475 L34 475 C16 475 5 456 14 440 L94 296 C103 278 114 258 126 248 Z" fill="#ffffff"/>
+                  <path d="M323 266 L402 256 L496 428 C506 447 493 475 470 475 L425 475 Z" fill="#ff0000"/>
+                </svg>
+              </div>
+              <div style="padding:16px; display:flex; flex-direction:column; gap:12px;">
+                <div style="font-size:12px; font-weight:700; color:var(--text-secondary);">VALIDACIÓN OBLIGATORIA PRE-JOB (RN-08)</div>
+                <div class="card" style="padding:12px; display:flex; justify-content:space-between; align-items:center;">
+                  <div><strong style="font-size:14px;">Ing. Carlos Méndez</strong><div style="font-size:12px; color:var(--text-secondary);">Alturas &amp; H2S · Buk</div></div>
+                  <span class="badge badge--success">✔ Vigente</span>
+                </div>
+                <div class="card" id="rn08-card" style="padding:12px; background:var(--status-danger-bg); border-color:var(--status-danger-border);">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div><strong style="font-size:14px;" id="rn08-name">Téc. Andrés Rojas</strong><div style="font-size:12px; color:var(--status-danger);" id="rn08-desc">Trabajo Seguro VENCIDA (hace 4d)</div></div>
+                    <span class="badge badge--danger" id="rn08-badge">✖ Bloqueo</span>
+                  </div>
+                  <button type="button" class="btn" id="rn08-fix" style="width:100%; margin-top:10px;" onclick="fixRn08()">Reemplazar por Téc. Luisa Morales (Vigente)</button>
+                </div>
+                <div class="card" style="padding:12px; display:flex; justify-content:space-between; align-items:center;">
+                  <div><strong style="font-size:14px;">Memory Gauge #MG-14</strong><div style="font-size:12px; color:var(--text-secondary);">Calibración vigente · Odoo</div></div>
+                  <span class="badge badge--success">✔ Calibrado</span>
+                </div>
+                <button type="button" class="btn btn--primary" id="btn-go-field" style="width:100%; min-height:48px;" disabled onclick="toast('✔ Orden OS-2026-045 despachada a campo y publicada en Outbox.')">
+                  Despacho bloqueado (1 certificación vencida)
+                </button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCR-026: JARVIS INTERNO (DRAWER PERSISTENTE) -->
+  <aside id="jarvis-drawer" class="jarvis-drawer" role="dialog" aria-label="Jarvis Copiloto Interno SCR-026">
+    <div class="jarvis-head">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="jarvis-dot" aria-hidden="true"></span>
+        <div>
+          <div style="font-family:var(--font-display); font-weight:800; font-size:15px;">Jarvis <span style="font-weight:500; color:#a6adb9; font-size:12px;">· Copiloto Interno</span></div>
+          <div style="font-size:11px; color:#8b93a2;">ACL: Operaciones/Gerencia · RAG pgvector · RN-07</div>
+        </div>
+      </div>
+      <button type="button" class="proto-pill" onclick="openJarvis(false)" aria-label="Cerrar Jarvis">✕</button>
+    </div>
+    <div class="jarvis-body" id="jarvis-int-log" aria-live="polite">
+      <div class="msg msg--jarvis">
+        Hola, soy <strong>Jarvis</strong>. Consulto documentos controlados con citas exactas, APIs en vivo y preparo borradores sujetos a tu confirmación explícita.
+      </div>
+      <div class="msg msg--user">Jarvis, crea borrador de hallazgo QHSE por fuga menor en válvula del equipo B-12.</div>
+      <div class="msg msg--jarvis" id="jarvis-draft">
+        <div>Borrador listo siguiendo el procedimiento vigente:</div>
+        <div style="margin:6px 0;"><span class="badge badge--info">Cita RAG: QHSE-PR-04 v3 (2026)</span></div>
+        <div style="background:var(--bg-surface); border:1px dashed var(--border-interactive); padding:10px 12px; border-radius:6px; font-size:13px; margin:8px 0;">
+          <strong>BORRADOR DE ACCIÓN (Confirmación requerida · RN-07)</strong><br/>
+          • Formato: <code>QHSE-F-11</code> · Severidad: Media<br/>
+          • Equipo: <code>B-12</code> · Orden: <code>OS-2026-045</code>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn--primary" style="min-height:38px;" onclick="confirmJarvisDraft()">Confirmar y Guardar</button>
+          <button type="button" class="btn" style="min-height:38px;" onclick="toast('Jarvis descartó el borrador sin escribir en base de datos.')">Descartar</button>
+        </div>
+      </div>
+    </div>
+    <form class="jarvis-foot" onsubmit="submitJarvisInt(event)">
+      <label for="jarvis-int-in" class="skip-link">Preguntar a Jarvis</label>
+      <input id="jarvis-int-in" type="text" placeholder="Pregúntale a Jarvis (ej. documentos por vencer)..." style="flex:1; min-height:42px; padding:8px 12px; border:1px solid var(--border-interactive); border-radius:4px; background:var(--bg-subtle); color:var(--text-primary); font-family:var(--font-body);" />
+      <button type="submit" class="btn btn--primary" style="min-height:42px;">Enviar</button>
+    </form>
+  </aside>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script>
+    const app = {
+      tasks: [
+        { id: 'OC-2026-089', sla: 'Vence en 3h', kind: 'danger', proc: 'P03 Compras', title: 'Aprobar OC-2026-089 · Repuestos Memory Gauge', amt: 'COP $28.400.000', sub: 'Herramientas Petroleras S.A.S.', pts: ['Comparativo CP-F-07: 3 ofertas (ganador -8% presupuesto).', 'Documentos proveedor: RUT, Seg. Social e ISO 9001 VIGENTES.', 'Segregación RN-06: Solicitante ≠ Aprobador — VERIFICADO.'] },
+        { id: 'PROP-2026-014', sla: 'Hoy 17:00', kind: 'warning', proc: 'P01 Comercial', title: 'Aprobar Propuesta COM-F-06 · Pozo Rubiales-14', amt: 'COP $145.000.000', sub: 'Frontera Energy Colombia', pts: ['Margen proyectado: 31% (dentro de política comercial).', 'Supera umbral gerencial de COP $100.000.000.', 'Disponibilidad de Memory Gauges confirmada para enero.'] },
+        { id: 'QHSE-034', sla: 'En 2 días', kind: 'info', proc: 'P06 QHSE', title: 'Verificar eficacia Hallazgo QHSE-F-11 #034', amt: 'Severidad Alta', sub: 'Base Operativa Yopal', pts: ['Recalibración ejecutada y evidenciada en SharePoint.', 'Regla RN-10: requiere verificación formal de eficacia.'] }
+      ],
+      selected: 'OC-2026-089',
+      opps: [
+        { id: 'OPP-104', stage: 'Prospecto', client: 'Ecopetrol Castilla', srv: 'Adquisición de Datos', amt: 'COP $95.000.000', meta: 'Origen: Jarvis Web · Ley 1581 OK' },
+        { id: 'OPP-098', stage: 'Propuesta', client: 'GeoPark Llanos', srv: 'Completamiento', amt: 'COP $210.000.000', meta: 'Alerta SLA: 6d sin seguimiento' },
+        { id: 'OPP-095', stage: 'Aprobación', client: 'Frontera Energy', srv: 'Adquisición de Datos', amt: 'COP $145.000.000', meta: 'COM-F-06 v2 en revisión Gerencia' },
+        { id: 'OPP-089', stage: 'Ganada', client: 'Parex Resources', srv: 'Intervención de Pozos', amt: 'COP $180.000.000', meta: 'Contrato OK · Listo para OS' }
+      ],
+      offline: false
+    };
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      document.getElementById('btn-theme').textContent = next === 'light' ? 'Tema: Claro ☀' : 'Tema: Oscuro ☾';
+    }
+
+    function switchSurface(s) {
+      document.getElementById('surface-client').classList.toggle('is-active', s === 'client');
+      document.getElementById('surface-internal').classList.toggle('is-active', s === 'internal');
+      document.getElementById('tab-client').setAttribute('aria-pressed', s === 'client');
+      document.getElementById('tab-internal').setAttribute('aria-pressed', s === 'internal');
+      if (s === 'internal') { renderInbox(); renderKanban(); }
+    }
+
+    document.querySelectorAll('.nav-btn[data-view]').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('is-active'));
+        document.getElementById(b.dataset.view).classList.add('is-active');
+        document.querySelectorAll('.nav-btn[data-view]').forEach(x => x.removeAttribute('aria-current'));
+        b.setAttribute('aria-current', 'page');
+      });
+    });
+
+    function renderInbox() {
+      document.getElementById('nav-badge-inbox').textContent = app.tasks.length;
+      document.getElementById('kpi-in').textContent = app.tasks.length;
+      const list = document.getElementById('inbox-list');
+      const det = document.getElementById('inbox-detail');
+      if (!app.tasks.length) {
+        list.innerHTML = `<div class="card"><strong>Bandeja al día</strong><p style="font-size:14px; color:var(--text-secondary);">No hay aprobaciones BPMN pendientes en este momento.</p></div>`;
+        det.innerHTML = `<p style="color:var(--text-secondary);">Las nuevas tareas aparecerán aquí en tiempo real vía SSE.</p>`;
+        return;
+      }
+      if (!app.tasks.find(t => t.id === app.selected)) app.selected = app.tasks[0].id;
+      list.innerHTML = app.tasks.map(t => `
+        <button type="button" class="task-item ${t.id === app.selected ? 'is-selected' : ''}" onclick="app.selected='${t.id}'; renderInbox();">
+          <div style="display:flex; justify-content:space-between; width:100%;">
+            <span class="badge badge--${t.kind}">${t.sla}</span>
+            <span class="mono" style="font-size:11px; color:var(--text-muted);">${t.proc}</span>
+          </div>
+          <strong style="font-family:var(--font-display); font-size:15px;">${t.title}</strong>
+          <span style="font-size:13px; color:var(--text-secondary);">${t.sub} · <strong class="mono">${t.amt}</strong></span>
+        </button>
+      `).join('');
+      const a = app.tasks.find(t => t.id === app.selected);
+      det.innerHTML = `
+        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+          <span class="badge badge--${a.kind}">${a.sla}</span>
+          <span class="mono" style="font-size:12px; color:var(--text-muted);">${a.id}</span>
+        </div>
+        <h2 style="font-size:19px; margin-bottom:6px;">${a.title}</h2>
+        <p style="margin:0 0 14px; font-size:14px; color:var(--text-secondary);">${a.sub} · <strong class="mono">${a.amt}</strong></p>
+        <div style="background:var(--bg-subtle); border:1px solid var(--border-default); border-radius:6px; padding:14px; margin-bottom:18px;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-secondary); margin-bottom:8px;">Contexto verificado</div>
+          <ul style="margin:0; padding-left:18px; font-size:14px;">${a.pts.map(p => `<li style="margin-bottom:4px;">${p}</li>`).join('')}</ul>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn--primary" onclick="approve('${a.id}')">Aprobar ${a.id}</button>
+          <button type="button" class="btn" onclick="app.tasks=app.tasks.filter(x=>x.id!=='${a.id}'); renderInbox(); toast('Solicitud ${a.id} devuelta con motivo.');">Devolver</button>
+        </div>
+      `;
+    }
+
+    function approve(id) {
+      const item = app.tasks.find(t => t.id === id);
+      app.tasks = app.tasks.filter(t => t.id !== id);
+      renderInbox();
+      toast(`✔ ${id} aprobada y auditada.`, () => { app.tasks.unshift(item); app.selected = item.id; renderInbox(); });
+    }
+
+    function renderKanban() {
+      document.getElementById('nav-badge-opp').textContent = app.opps.length;
+      document.getElementById('kanban-el').innerHTML = ['Prospecto', 'Propuesta', 'Aprobación', 'Ganada'].map(st => {
+        const rows = app.opps.filter(o => o.stage === st);
+        return `<div class="kanban-col"><div class="kanban-col__head"><span>${st}</span><span class="mono">${rows.length}</span></div>${rows.map(o => `
+          <div class="card card--interactive" style="padding:13px;">
+            <div class="mono" style="font-size:11px; color:var(--text-muted);">${o.id}</div>
+            <strong style="font-family:var(--font-display); font-size:14px; display:block; margin:2px 0;">${o.client}</strong>
+            <div style="font-size:13px; color:var(--text-secondary);">${o.srv}</div>
+            <div class="mono" style="font-size:13px; font-weight:700; margin:6px 0;">${o.amt}</div>
+            <div style="font-size:11px; color:var(--text-muted);">${o.meta}</div>
+            ${st === 'Ganada' ? `<button type="button" class="btn btn--primary" style="width:100%; margin-top:10px; min-height:38px;" onclick="document.querySelector('[data-view=v-field]').click(); toast('Orden OS-2026-045 lista en Operaciones.');">Crear Orden →</button>` : ''}
+          </div>
+        `).join('')}</div>`;
+      }).join('');
+    }
+
+    function askJarvisPublic(q) {
+      const log = document.getElementById('jarvis-pub-log');
+      log.innerHTML += `<div class="msg msg--user">${q}</div>`;
+      let r = 'Soy <strong>Jarvis</strong>. He registrado tu interés técnico; completa tu empresa y NIT abajo para que un ingeniero comercial te envíe la propuesta.';
+      if (q.toLowerCase().includes('well testing')) r = '<strong>Jarvis:</strong> Ejecutamos pruebas Drawdown, Build Up, Injection, Fall off, TCP/DST y gradientes P&amp;T con Memory Gauges calibrados.';
+      else if (q.toLowerCase().includes('iso')) r = '<strong>Jarvis:</strong> Contamos con <strong>NTC ISO 9001, 14001, 45001</strong> y operación alineada al estándar <strong>NORSOK</strong>.';
+      else if (q.toLowerCase().includes('asesor')) r = '<strong>Jarvis:</strong> Listo para transferirte (handoff) a un ingeniero comercial en Bogotá. Diligencia el formulario abajo para asignar tu radicado.';
+      else if (q.toLowerCase().includes('salario')) r = '<strong>Jarvis (Filtro ACL activo):</strong> Como asistente público solo tengo acceso al portafolio autorizado. No consulto contratos confidenciales ni datos de talento humano.';
+      setTimeout(() => { log.innerHTML += `<div class="msg msg--jarvis">${r}</div>`; log.scrollTop = log.scrollHeight; }, 180);
+    }
+    function submitJarvisPublic(e) { e.preventDefault(); const i = document.getElementById('jarvis-pub-input'); if (!i.value.trim()) return; askJarvisPublic(i.value.trim()); i.value = ''; }
+
+    function checkField(el) {
+      const ok = el.value.trim().length >= 3;
+      el.setAttribute('aria-invalid', !ok);
+      document.getElementById('err-' + el.id).classList.toggle('is-visible', !ok);
+      return ok;
+    }
+    function submitLead(e) {
+      e.preventDefault();
+      const emp = document.getElementById('c-emp'), nit = document.getElementById('c-nit'), ley = document.getElementById('c-ley');
+      const ok1 = checkField(emp), ok2 = checkField(nit), ok3 = ley.checked;
+      document.getElementById('err-c-ley').classList.toggle('is-visible', !ok3);
+      if (!ok1 || !ok2 || !ok3) return;
+      const num = Number(document.getElementById('c-val').value.replace(/\D/g, ''));
+      app.opps.unshift({ id: 'OPP-' + (105 + app.opps.length), stage: 'Prospecto', client: emp.value.trim(), srv: document.getElementById('c-srv').value, amt: num ? `COP $${num.toLocaleString('es-CO')}` : 'Por cotizar', meta: `NIT ${nit.value.trim()} · Ley 1581 OK · vía Jarvis/Web` });
+      toast(`✔ Lead de ${emp.value.trim()} registrado en SCR-008.`);
+      emp.value = ''; nit.value = ''; document.getElementById('c-val').value = ''; ley.checked = false;
+      setTimeout(() => { switchSurface('internal'); document.querySelector('[data-view="v-comm"]').click(); }, 750);
+    }
+
+    function toggleOff() {
+      app.offline = !app.offline;
+      document.getElementById('off-bar').style.display = app.offline ? 'block' : 'none';
+      document.getElementById('btn-off').textContent = app.offline ? 'Restablecer señal 4G' : 'Simular pérdida de señal 4G';
+      toast(app.offline ? 'Modo offline activo (IndexedDB).' : 'Señal 4G restablecida.');
+    }
+    function fixRn08() {
+      const c = document.getElementById('rn08-card');
+      c.style.background = 'var(--status-success-bg)'; c.style.borderColor = 'var(--status-success-border)';
+      document.getElementById('rn08-name').textContent = 'Téc. Luisa Morales (Reemplazo)';
+      document.getElementById('rn08-desc').textContent = 'Trabajo Seguro & H2S VIGENTE · Buk';
+      document.getElementById('rn08-desc').style.color = 'var(--status-success)';
+      const b = document.getElementById('rn08-badge'); b.className = 'badge badge--success'; b.textContent = '✔ Vigente';
+      document.getElementById('rn08-fix').style.display = 'none';
+      const g = document.getElementById('btn-go-field'); g.disabled = false; g.textContent = 'Confirmar Pre-Job e Iniciar Ejecución →';
+      toast('✔ Bloqueo RN-08 resuelto. Despacho habilitado.');
+    }
+
+    function openJarvis(open) { document.getElementById('jarvis-drawer').classList.toggle('is-open', open); }
+    function confirmJarvisDraft() {
+      document.getElementById('jarvis-draft').innerHTML = `<span class="badge badge--success">✔ Confirmado y Auditado</span><div style="margin-top:6px;"><strong>Jarvis</strong> creó el hallazgo <code>QHSE-F-11 #035</code> en <code>OS-2026-045</code>.</div>`;
+      toast('✔ Jarvis registró el hallazgo QHSE-F-11 #035.');
+    }
+    function submitJarvisInt(e) {
+      e.preventDefault();
+      const inp = document.getElementById('jarvis-int-in');
+      if (!inp.value.trim()) return;
+      const log = document.getElementById('jarvis-int-log');
+      log.innerHTML += `<div class="msg msg--user">${inp.value.trim()}</div>`;
+      log.innerHTML += `<div class="msg msg--jarvis"><strong>Jarvis:</strong> Consulté <code>/api/v1/suppliers</code> con tus permisos: hay <strong>5 documentos de proveedores</strong> próximos a vencer (&lt;30 días) y 2 solicitudes automáticas enviadas hoy.</div>`;
+      inp.value = ''; log.scrollTop = log.scrollHeight;
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') openJarvis(false);
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); document.getElementById('g-search')?.focus(); }
+    });
+
+    function toast(msg, undo) {
+      const r = document.getElementById('toast-region');
+      const d = document.createElement('div');
+      d.className = 'toast';
+      d.innerHTML = `<span>${msg}</span>`;
+      if (undo) { const b = document.createElement('button'); b.className = 'proto-pill'; b.textContent = 'Deshacer'; b.onclick = () => { undo(); d.remove(); }; d.appendChild(b); }
+      r.appendChild(d);
+      setTimeout(() => d.remove(), 4800);
+    }
+
+    renderInbox(); renderKanban();
+  </script>
+</body>
+</html>

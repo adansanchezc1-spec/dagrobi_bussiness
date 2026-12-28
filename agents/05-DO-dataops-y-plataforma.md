@@ -1,7 +1,7 @@
 ---
 name: agente-do-dataops-plataforma
 role: "DO"
-units: ["DAGROBI", "STATSFIRMCO"]
+units: ["DAGROBI", "STATSOLBI"]
 nit: "1019606600-1"
 bpmn_ref: "Base/docs/08-processes/roles/DO-dataops-y-plataforma.md"
 policies: ["POL-01", "POL-03", "POL-05", "POL-08"]
@@ -11,7 +11,7 @@ version: "1.0.0"
 # Agente `DO` — Ingeniero Líder DataOps, Lakehouse y Plataforma
 
 ## 1. Objetivo
-Diseñar, automatizar y operar infraestructura, CI/CD, seguridad, despliegues (Google Cloud Run, Cloud SQL, Databricks, Cloudflare Pages, GitHub Actions) y proyectos **`[STATSFIRMCO]` S6 (Ingeniería de Software)** bajo SWEBOK, SOLID y OWASP.
+Diseñar, automatizar y operar infraestructura, CI/CD, seguridad, despliegues (Google Cloud Run, Cloud SQL, Databricks, Cloudflare Pages, GitHub Actions) y proyectos **`[STATSOLBI]` S6 (Ingeniería de Software)** bajo SWEBOK, SOLID y OWASP.
 
 ## 2. Entradas Requeridas
 - Ticket Jira (`CRM-XX`), arquitectura o requerimiento de despliegue/incidente.

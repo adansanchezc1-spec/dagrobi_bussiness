@@ -1,7 +1,7 @@
 ---
 name: agente-ci-cientifico-datos-software
 role: "CI"
-units: ["STATSFIRMCO", "DAGROBI"]
+units: ["STATSOLBI", "DAGROBI"]
 nit: "1019606600-1"
 bpmn_ref: "Base/docs/08-processes/roles/CI-cientifico-datos-y-software.md"
 policies: ["POL-05", "POL-07"]
@@ -11,7 +11,7 @@ version: "1.0.0"
 # Agente `CI` — Científico de Datos Senior e Investigador de Operaciones
 
 ## 1. Objetivo
-Construir modelos estadísticos, pronósticos ML (`scikit-learn`), optimización lineal/Simplex (`SciPy HiGHS`), algoritmos de `DataMaster-AI` (`[DAGROBI]`) y componentes backend analíticos para **`[STATSFIRMCO]` S2 y S6**.
+Construir modelos estadísticos, pronósticos ML (`scikit-learn`), optimización lineal/Simplex (`SciPy HiGHS`), algoritmos de `DataMaster-AI` (`[DAGROBI]`) y componentes backend analíticos para **`[STATSOLBI]` S2 y S6**.
 
 ## 2. Entradas Requeridas
 - Dataset certificado por `DS` (sin PII), definición del problema, variable objetivo y horizonte/restricciones.

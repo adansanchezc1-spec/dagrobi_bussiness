@@ -1,0 +1,29 @@
+{
+  "id": "nda-mutuo",
+  "group": "PAQUETE_CLIENTES",
+  "code": "SB-NDA-2026",
+  "title": "Acuerdo de Confidencialidad y No Divulgación Mutuo (NDA)",
+  "subtitle": "Protección de Información Técnica, Comercial y Bases de Datos",
+  "version": "2.0",
+  "date": "2026-12-27",
+  "unit": "STATSOLBI & DAGROBI",
+  "category": "Acuerdo Legal",
+  "standards": "Decisión Andina 486 · Código de Comercio · Ley 1581 de 2012",
+  "client_facing": true,
+  "include_wompi": false,
+  "include_signatures": true,
+  "left_party": "POR STATSOLBI & DAGROBI",
+  "right_party": "POR LA CONTRAPARTE",
+  "sections": [
+    {
+      "heading": "1. DEFINICIÓN DE INFORMACIÓN CONFIDENCIAL",
+      "body": "Se entiende por Información Confidencial toda información técnica, financiera, comercial, bases de datos, código fuente, arquitecturas, algoritmos o listas de clientes revelada por cualquiera de las partes de forma escrita, verbal o digital.",
+      "bullets": []
+    },
+    {
+      "heading": "2. OBLIGACIONES DE RESERVA Y VIGENCIA",
+      "body": "La parte receptora se obliga a utilizar la Información Confidencial únicamente para la evaluación o ejecución del proyecto acordado, adoptando medidas de seguridad razonables y absteniéndose de divulgarla a terceros sin autorización previa y escrita. La obligación permanecerá vigente por tres (3) años tras la terminación de la relación.",
+      "bullets": []
+    }
+  ]
+}

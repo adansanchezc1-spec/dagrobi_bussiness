@@ -36,7 +36,7 @@ flowchart LR
 
 | Atributo / Entregable | **Plan `S4-A` · Express (1 Base Crítica)** | **Plan `S4-B` · Estándar (Armonización Medallion)** *(Recomendado)* | **Plan `S4-C` · Corporativo (Gobierno DAMA-DMBOK 2)** |
 |---|:---:|:---:|:---:|
-| **Precio de Lista Vigente (1 Servicio · `[STATSFIRMCO]` +11%)** | **`$1.221.000 COP + IVA`** | **`$2.664.000 COP + IVA`** | **`$5.272.500 COP + IVA`** |
+| **Precio de Lista Vigente (1 Servicio · `[STATSOLBI]` +11%)** | **`$1.221.000 COP + IVA`** | **`$2.664.000 COP + IVA`** | **`$5.272.500 COP + IVA`** |
 | **Costo Interno de Producción DagroBI** | `$940.000 COP` *(18 h)* | `$2.040.000 COP` *(39 h)* | `$4.050.000 COP` *(78 h)* |
 | **Margen Bruto (Sin Descuento)** | `23,0%` (`$281.000`) | `23,4%` (`$624.000`) | `23,2%` (`$1.222.500`) |
 | **Tiempo de Entrega Estimado** | **1 a 2 semanas** | **3 a 4 semanas** | **5 a 8 semanas** |

@@ -181,6 +181,193 @@ class PortalBffUnitTests(unittest.TestCase):
             store2.set_user_active(user2["id"], False)
             self.assertIsNone(store2.verify_token(tok2))
 
+    def test_v3_crm_isolation_bpmn_roles_pancha_hitl_and_compliance(self) -> None:
+        from portal.bff.adapters.compliance_monitor import ComplianceMonitor
+        from portal.bff.adapters.pancha_ai_adapter import DeepSeekLlmAdapter, PanchaOrchestrator
+
+        # 1. GitHub CRM strictly filters out non-CRM technical issues
+        gh = GitHubCrmAdapter("fake", "adansanchezc1-spec/dagrobi_bussiness")
+        gh._request = MagicMock(
+            return_value=[
+                {"number": 1, "title": "Fix CSS", "state": "open", "labels": [{"name": "bug"}], "html_url": "u1"},
+                {"number": 2, "title": "[DEAL] Agro", "state": "open", "labels": [{"name": "crm:lead"}], "html_url": "u2"},
+            ]
+        )
+        crm_only = gh.list_issues(crm_only=True)
+        self.assertEqual(len(crm_only), 1)
+        self.assertEqual(crm_only[0]["number"], 2)
+
+        # 2. 8 BPMN roles enforce area & permissions
+        with tempfile.TemporaryDirectory() as tmp:
+            store = HubAuthStore(Path(tmp) / "bpmn.sqlite", secret_key="b" * 40)
+            store.create_user(full_name="Laura", email="da@dagrobi.com", password="StrongPassword#2026", role="DA")
+            store.create_user(full_name="Mateo", email="do@dagrobi.com", password="StrongPassword#2026", role="DO")
+            da_user, _ = store.authenticate("da@dagrobi.com", "StrongPassword#2026")
+            do_user, _ = store.authenticate("do@dagrobi.com", "StrongPassword#2026")
+            self.assertEqual(da_user.area, "Dirección Comercial")
+            self.assertTrue(da_user.has_permission("crm:write"))
+            self.assertFalse(da_user.has_permission("legal:read"))
+            self.assertTrue(do_user.has_permission("jira:write"))
+            self.assertTrue(do_user.has_permission("linear:write"))
+
+        # 3. Pancha AI Business enforces Human-in-the-Loop approval
+        pancha = PanchaOrchestrator(DeepSeekLlmAdapter(api_key="", base_url="https://api.deepseek.com/v1"))
+        reply = pancha.handle_prompt(
+            user_email="dir@dagrobi.com",
+            user_role="DIR",
+            user_area="Dirección General",
+            message="Crea una tarea en Jira DAG para revisar Wompi",
+        )
+        self.assertTrue(reply["requires_approval"])
+        action_id = reply["pending_action"]["action_id"]
+        self.assertEqual(reply["pending_action"]["payload"]["project_key"], "DAG")
+
+        approved = pancha.approve_action(
+            action_id=action_id,
+            approver_email="dir@dagrobi.com",
+            executor=lambda a: {"key": "DAG-99"},
+        )
+        self.assertEqual(approved["status"], "APPROVED_AND_EXECUTED")
+        self.assertEqual(approved["result"]["key"], "DAG-99")
+
+        # 4. LLM automatic fallback (gemini-2.5-pro -> gemini-2.5-flash)
+        llm = DeepSeekLlmAdapter(
+            api_key="AIzaFakeRealLengthKey12345",
+            base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+            model="gemini-2.5-pro",
+            fallback_model="gemini-2.5-flash",
+        )
+        llm._invoke_model = MagicMock(
+            side_effect=[
+                RuntimeError("HTTP 429 Quota Exceeded"),
+                {"choices": [{"message": {"content": "Respuesta desde Gemini Flash"}}]},
+            ]
+        )
+        fb_answer = llm.chat("sys", "hola")
+        self.assertEqual(fb_answer, "Respuesta desde Gemini Flash")
+        self.assertEqual(llm._invoke_model.call_count, 2)
+
+        # 5. Compliance monitor catches unassigned/stale Jira and unreviewed GitHub PR
+        jira_alerts = ComplianceMonitor.evaluate_jira_issues(
+            [{"key": "DAG-5", "project_key": "DAG", "summary": "Test", "status": "En curso", "assignee": "Sin asignar", "updated": "2020-01-01T00:00:00Z", "url": "u"}]
+        )
+        self.assertEqual(len(jira_alerts), 2)
+        pr_alerts = ComplianceMonitor.evaluate_github_prs(
+            [{"number": 42, "title": "Feat", "draft": False, "user": "dev", "requested_reviewers": [], "updated_at": "2020-01-01T00:00:00Z", "html_url": "u"}]
+        )
+        self.assertEqual(len(pr_alerts), 2)
+
+        # 5. New FastAPI v3.1 routes are mounted
+        with tempfile.TemporaryDirectory() as tmp:
+            store = HubAuthStore(Path(tmp) / "routes.sqlite", secret_key="r" * 40)
+            app = create_app(BffSettings("", "owner/repo", "", "", "", "CRM", "Tarea"), auth_store=store)
+            paths = {route.path for route in app.routes}
+            for expected in (
+                "/admin-api/dashboard/deliverables",
+                "/admin-api/jira/projects",
+                "/admin-api/linear/teams",
+                "/admin-api/linear/issues",
+                "/admin-api/meta/overview",
+                "/admin-api/meta/posts",
+                "/admin-api/meta/whatsapp",
+                "/admin-api/mail/messages",
+                "/admin-api/mail/send",
+                "/admin-api/alerts/compliance",
+                "/admin-api/pancha/chat",
+                "/admin-api/pancha/actions/{action_id}/approve",
+                "/admin-api/documents",
+                "/admin-api/documents/{doc_id}",
+                "/admin-api/documents/{doc_id}/export-docx",
+                "/admin-api/wompi/config",
+                "/admin-api/wompi/checkout-session",
+            ):
+                self.assertIn(expected, paths)
+
+        # 6. MetaBusinessAdapter parses page, IG & publish responses
+        from portal.bff.adapters.meta_business_adapter import MetaBusinessAdapter
+        meta = MetaBusinessAdapter(access_token="tok", page_id="12345", ad_account_id="act_999")
+        meta._request = MagicMock(
+            return_value={
+                "id": "12345",
+                "name": "DagroBI Oficial",
+                "followers_count": 450,
+                "instagram_business_account": {"id": "777"},
+            }
+        )
+        profile = meta.get_page_profile()
+        self.assertEqual(profile["name"], "DagroBI Oficial")
+        self.assertEqual(profile["ig_business_id"], "777")
+
+    def test_document_editor_adapter_crud_security_and_docx_export(self) -> None:
+        from portal.bff.adapters.document_editor_adapter import DocumentEditorAdapter
+
+        with tempfile.TemporaryDirectory() as tmp:
+            adapter = DocumentEditorAdapter(storage_dir=Path(tmp) / "editable_docs")
+            docs = adapter.list_documents()
+            self.assertGreaterEqual(len(docs), 8)
+
+            prop = adapter.get_document("propuesta-comercial")
+            self.assertIn("StatsolBI", prop["subtitle"])
+
+            updated = adapter.save_document(
+                "propuesta-comercial",
+                {
+                    **prop,
+                    "title": "Propuesta Comercial Actualizada StatsolBI",
+                    "version": "2.1",
+                },
+                updated_by="admin@statsolbi.com",
+            )
+            self.assertEqual(updated["title"], "Propuesta Comercial Actualizada StatsolBI")
+            self.assertEqual(updated["updated_by"], "admin@statsolbi.com")
+
+            filename, raw_docx = adapter.render_docx("propuesta-comercial")
+            self.assertTrue(filename.endswith("_StatsolBI.docx"))
+            # Valid OOXML ZIP header ("PK")
+            self.assertTrue(raw_docx.startswith(b"PK"))
+            self.assertGreater(len(raw_docx), 2000)
+
+            # OWASP Path Traversal rejection
+            with self.assertRaises(ValueError):
+                adapter.get_document("../secret")
+            with self.assertRaises(ValueError):
+                adapter.get_document("..\\windows\\system32")
+
+    def test_wompi_checkout_adapter_matches_official_sha256_integrity_spec(self) -> None:
+        from portal.bff.adapters.wompi_checkout_adapter import (
+            WompiCheckoutAdapter,
+            compute_wompi_integrity_signature,
+        )
+
+        # Official Wompi Colombia documentation test vector:
+        sig = compute_wompi_integrity_signature(
+            reference="sk8-438k4-xmxm392-sn2m",
+            amount_in_cents=2490000,
+            currency="COP",
+            integrity_secret="prod_integrity_Z5mMke9x0k8gpErbDqwrJXMqsI6SFli6",
+        )
+        self.assertEqual(sig, "37c8407747e595535433ef8f6a811d853cd943046624a0ec04662b17bbf33bf5")
+
+        adapter = WompiCheckoutAdapter(
+            public_key="pub_test_Q5yDA9xoKdePzhSGeVe9HAez7HgGORGf",
+            integrity_secret="test_integrity_secret123",
+            default_redirect_url="https://dagrobi.com/gracias",
+        )
+        self.assertTrue(adapter.configured)
+        self.assertEqual(adapter.environment, "sandbox")
+
+        session = adapter.create_checkout_session(
+            reference="CONT-2026-0001-AB12",
+            amount_in_cents=111000000,  # $1.110.000 COP exact
+            customer_email="pagos@cliente.co",
+            customer_name="Cliente B2B S.A.S.",
+            customer_nit="900.123.456-8",
+        )
+        self.assertEqual(session["amount_in_cents"], 111000000)
+        self.assertIn("amount-in-cents=111000000", session["checkout_url"])
+        self.assertIn("signature%3Aintegrity=", session["checkout_url"])
+        self.assertNotIn("test_integrity_secret123", str(session))
+
 
 if __name__ == "__main__":
     unittest.main()

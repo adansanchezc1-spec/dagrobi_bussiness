@@ -1,0 +1,362 @@
+"""Pancha AI Business Adapter & Human-in-the-Loop Orchestrator (ISO/IEC 42001).
+
+Uses an OpenAI-compatible REST client targeting low-cost high-reasoning Chinese LLMs
+(DeepSeek V3 / Qwen) via `PANCHA_LLM_BASE_URL` and `PANCHA_LLM_API_KEY`.
+CRITICAL GOVERNANCE RULE:
+- Read-only analysis executes immediately within the user's RBAC scope.
+- ANY write action (create Jira/Linear/CRM issue or send email) MUST return a
+  `PendingAiAction` requiring explicit user approval before execution.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import urllib.request
+import uuid
+from datetime import datetime, timezone
+from typing import Any, Callable
+
+
+class DeepSeekLlmAdapter:
+    """OpenAI-compatible REST adapter for DeepSeek V3 / Qwen models."""
+
+    def __init__(
+        self,
+        *,
+        api_key: str,
+        base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai",
+        model: str = "gemini-3-flash-preview",
+        fallback_model: str = "gemini-3.5-flash-lite",
+    ) -> None:
+        self._api_key = api_key.strip()
+        self._base_url = base_url.strip().rstrip("/")
+        self._model = model.strip() or "gemini-3-flash-preview"
+        self._fallback_model = fallback_model.strip()
+
+    @property
+    def is_configured(self) -> bool:
+        low = self._api_key.lower()
+        if not self._api_key or not self._base_url:
+            return False
+        if "tu-api-key" in low or "reemplaza" in low or len(self._api_key) < 12:
+            return False
+        return True
+
+    def _invoke_model(self, model_name: str, messages: list[dict[str, str]]) -> dict[str, Any]:
+        if "generativelanguage.googleapis.com" in self._base_url:
+            system_text = "\n".join(
+                m["content"] for m in messages if m.get("role") == "system" and m.get("content")
+            )
+            contents = [
+                {
+                    "role": "model" if m.get("role") == "assistant" else "user",
+                    "parts": [{"text": m["content"]}],
+                }
+                for m in messages
+                if m.get("role") != "system" and m.get("content")
+            ]
+            gem_payload: dict[str, Any] = {
+                "contents": contents,
+                "generationConfig": {"temperature": 0.3},
+            }
+            if system_text:
+                gem_payload["systemInstruction"] = {"parts": [{"text": system_text}]}
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(gem_payload).encode("utf-8"),
+                method="POST",
+                headers={
+                    "x-goog-api-key": self._api_key,
+                    "Content-Type": "application/json",
+                    "User-Agent": "DagroBI-PanchaAI/3.1",
+                },
+            )
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                raw = json.loads(resp.read().decode("utf-8"))
+            candidates = raw.get("candidates") or []
+            parts = ((candidates[0].get("content") or {}).get("parts") or []) if candidates else []
+            text = "".join(str(p.get("text", "")) for p in parts).strip()
+            return {"choices": [{"message": {"content": text}}]} if text else {"choices": []}
+
+        payload = {
+            "model": model_name,
+            "temperature": 0.3,
+            "messages": messages,
+        }
+        req = urllib.request.Request(
+            f"{self._base_url}/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            method="POST",
+            headers={
+                "Authorization": f"Bearer {self._api_key}",
+                "Content-Type": "application/json",
+                "User-Agent": "DagroBI-PanchaAI/3.1",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    def chat(
+        self,
+        system_prompt: str,
+        user_message: str,
+        history: list[dict[str, str]] | None = None,
+        local_fallback: str = "",
+    ) -> str:
+        if not self.is_configured:
+            if local_fallback:
+                return local_fallback
+            return (
+                "Pancha AI Business está en modo operativo local (pon tu clave real de Google Gemini en "
+                "`GEMINI_API_KEY` o `PANCHA_LLM_API_KEY` dentro de `portal/bff/.env`)."
+            )
+        messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
+        for turn in (history or [])[-10:]:
+            role = "assistant" if turn.get("role") == "assistant" else "user"
+            content = str(turn.get("content", "")).strip()
+            if content:
+                messages.append({"role": role, "content": content[:2000]})
+        messages.append({"role": "user", "content": user_message})
+
+        models_to_try = [self._model]
+        if self._fallback_model and self._fallback_model != self._model:
+            models_to_try.append(self._fallback_model)
+
+        last_err: Exception | None = None
+        for idx, model_name in enumerate(models_to_try):
+            try:
+                data = self._invoke_model(model_name, messages)
+                choices = data.get("choices") or []
+                if choices:
+                    content = str((choices[0].get("message") or {}).get("content", "")).strip()
+                    if content:
+                        return content
+            except Exception as err:
+                last_err = err
+                if idx < len(models_to_try) - 1:
+                    continue
+        return (
+            f"No pude conectar con el LLM ({', '.join(models_to_try)}): {last_err}.\n\n"
+            f"{local_fallback}"
+        ).strip()
+
+
+class PanchaOrchestrator:
+    """Command + Human-in-the-Loop orchestrator enforcing ISO/IEC 42001."""
+
+    def __init__(self, llm: DeepSeekLlmAdapter) -> None:
+        self._llm = llm
+        self._pending_actions: dict[str, dict[str, Any]] = {}
+        self._audit_log: list[dict[str, Any]] = []
+
+    @staticmethod
+    def detect_write_intent(message: str) -> dict[str, Any] | None:
+        lower = message.lower()
+        if any(k in lower for k in ("crea tarea", "crear tarea", "crea una tarea", "crear issue jira", "ticket jira")):
+            title = re.sub(r"(?i)^(crea|crear)\s+(una\s+)?(tarea|ticket|issue)\s*(en\s+jira\s*(dag|crm)?)?\s*(para|:)?\s*", "", message.strip())
+            project = "CRM" if " crm" in lower else "DAG"
+            return {
+                "action_type": "create_jira_issue",
+                "target": f"Jira proyecto {project}",
+                "payload": {
+                    "project_key": project,
+                    "summary": (title or message.strip())[:180],
+                    "description": f"Solicitado vía Pancha AI Business: {message.strip()}",
+                    "labels": ["pancha-ai"],
+                },
+            }
+        if any(k in lower for k in ("crea en linear", "crear en linear", "crear issue linear", "tarea linear")):
+            title = re.sub(r"(?i)^(crea|crear)\s+(una\s+)?(tarea|issue)\s*(en\s+linear)?\s*(para|:)?\s*", "", message.strip())
+            return {
+                "action_type": "create_linear_issue",
+                "target": "Linear GraphQL",
+                "payload": {
+                    "title": (title or message.strip())[:180],
+                    "description": f"Solicitado vía Pancha AI Business: {message.strip()}",
+                },
+            }
+        if any(k in lower for k in ("envia correo", "enviar correo", "manda correo", "mandar correo")):
+            return {
+                "action_type": "send_corporate_email",
+                "target": "Correo Corporativo (EmailProviderPort)",
+                "payload": {
+                    "to_email": "equipo@dagrobi.com",
+                    "subject": "Aviso Corporativo — Pancha AI Business",
+                    "body": message.strip(),
+                },
+            }
+        return None
+
+    def update_llm(self, llm: DeepSeekLlmAdapter) -> None:
+        self._llm = llm
+
+    @staticmethod
+    def build_smart_local_reply(
+        *,
+        message: str,
+        user_name: str,
+        user_role: str,
+        live_data: dict[str, Any] | None = None,
+    ) -> str:
+        low = message.lower().strip()
+        data = live_data or {}
+        jira_lines: list[str] = data.get("jira_lines", [])
+        crm_lines: list[str] = data.get("crm_lines", [])
+        alert_lines: list[str] = data.get("alert_lines", [])
+
+        if any(w in low for w in ("hola", "buenos dias", "buenas tardes", "buenas noches", "quien eres", "quién eres")):
+            return (
+                f"¡Hola {user_name}! Soy Pancha AI Business (tu asistente corporativa para el rol {user_role}).\n"
+                "Puedo consultar tus tareas de Jira (DAG/CRM), leads CRM, alertas de incumplimiento, tarifas S1–S6/Wompi, "
+                "procesos BPMN y crear tareas o correos siempre pidiéndote permiso primero."
+            )
+        if any(w in low for w in ("alerta", "incumpl", "sla", "vencid", "advertencia", "pr ")):
+            body = "\n".join(alert_lines) if alert_lines else "✅ No hay alertas de incumplimiento activas."
+            return f"Alertas proactivas detectadas ({len(alert_lines)}):\n{body}"
+        if any(w in low for w in ("crm", "lead", "deal", "cliente", "venta")):
+            body = "\n".join(crm_lines) if crm_lines else "No hay registros crm:* abiertos actualmente."
+            return f"Registros CRM aislados en GitHub ({len(crm_lines)}):\n{body}"
+        if any(w in low for w in ("tarea", "jira", "dag", "pendiente", "entregable", "issue")):
+            body = "\n".join(jira_lines) if jira_lines else "No hay tareas activas visibles en Jira."
+            return f"Tus tareas activas en Jira ({len(jira_lines)}):\n{body}"
+        if any(w in low for w in ("wompi", "factura", "abono", "precio", "tarifa", "s1", "s6", "contab", "mantenimiento")):
+            return (
+                "Contabilidad & Wompi (P-MIS-04):\n"
+                "- Servicios S1–S6 (Desarrollo/Consultoría): Pago Único con descuento paquete (-12% a -35%).\n"
+                "- SaaS / Mantenimiento Apps Desplegadas: Mensual editable con margen neto.\n"
+                "- Regla oficial: se admite abono parcial; la Factura Oficial solo se emite al verificar 100% pagado.\n"
+                "- Link Wompi oficial: https://checkout.wompi.co/l/VPOS_RzGW6s"
+            )
+        if any(w in low for w in ("bpmn", "proceso", "rol", "organigrama", "iso", "legal")):
+            return (
+                "Gobierno BPMN, Legal e ISO:\n"
+                "- 10 procesos activos: Estratégicos (P-EST-01..02), Misionales (P-MIS-01..04) y Apoyo (P-APO-01..04).\n"
+                "- 8 roles BPMN: DIR (Admin total), DA, PF, DS, DO, CI, BI y HR-FIN.\n"
+                "- 7 Normas ISO cubiertas: 9001, 25010, 25012, 27001, 9241-210, 42001 y 29148."
+            )
+        return (
+            f"Entendí tu consulta: \"{message}\".\n"
+            f"Actualmente tengo visibilidad de {len(jira_lines)} tareas Jira, {len(crm_lines)} registros CRM y {len(alert_lines)} alertas.\n"
+            "Para que pueda razonar libremente sobre cualquier tema con Google Gemini, pon tu API key real en "
+            "`GEMINI_API_KEY` o `PANCHA_LLM_API_KEY` dentro de `portal/bff/.env` (el BFF la toma al instante sin reiniciar)."
+        )
+
+    def handle_prompt(
+        self,
+        *,
+        user_email: str,
+        user_role: str,
+        user_area: str,
+        message: str,
+        context_summary: str = "",
+        local_fallback: str = "",
+        history: list[dict[str, str]] | None = None,
+    ) -> dict[str, Any]:
+        intent = self.detect_write_intent(message)
+        if intent is not None:
+            action_id = f"ACT-{uuid.uuid4().hex[:8].upper()}"
+            now = datetime.now(timezone.utc).isoformat()
+            pending = {
+                "action_id": action_id,
+                "requested_by": user_email,
+                "role": user_role,
+                "action_type": intent["action_type"],
+                "target": intent["target"],
+                "payload": intent["payload"],
+                "status": "PENDING",
+                "created_at": now,
+            }
+            self._pending_actions[action_id] = pending
+            self._audit_log.append(
+                {
+                    "event": "PROPOSED_ACTION",
+                    "action_id": action_id,
+                    "user": user_email,
+                    "action_type": intent["action_type"],
+                    "timestamp": now,
+                }
+            )
+            return {
+                "reply": (
+                    f"Preparé la acción **{intent['action_type']}** hacia **{intent['target']}**. "
+                    "Por política ISO/IEC 42001 necesito tu **permiso explícito** antes de ejecutarla."
+                ),
+                "requires_approval": True,
+                "pending_action": pending,
+            }
+
+        system_prompt = (
+            "Eres Pancha AI Business, asistente corporativa de DagroBI & StatsolBI (NIT 1019606600-1). "
+            f"Atiendes a un usuario con rol {user_role} del área {user_area}. "
+            "Responde en español claro, conciso, riguroso (ISO 9001/25010/27001/42001) y sin inventar datos. "
+            f"Contexto operativo actual: {context_summary}"
+        )
+        answer = self._llm.chat(
+            system_prompt,
+            message,
+            history=history,
+            local_fallback=local_fallback,
+        )
+        return {
+            "reply": answer,
+            "llm_connected": self._llm.is_configured,
+            "requires_approval": False,
+            "pending_action": None,
+        }
+
+    def approve_action(
+        self,
+        *,
+        action_id: str,
+        approver_email: str,
+        executor: Callable[[dict[str, Any]], dict[str, Any]],
+    ) -> dict[str, Any]:
+        action = self._pending_actions.get(action_id)
+        if not action:
+            raise KeyError("Acción pendiente no encontrada.")
+        if action["status"] != "PENDING":
+            raise ValueError(f"La acción {action_id} ya fue procesada ({action['status']}).")
+
+        result = executor(action)
+        now = datetime.now(timezone.utc).isoformat()
+        action["status"] = "APPROVED_AND_EXECUTED"
+        action["decided_by"] = approver_email
+        action["decided_at"] = now
+        action["result"] = result
+        self._audit_log.append(
+            {
+                "event": "APPROVED_AND_EXECUTED",
+                "action_id": action_id,
+                "user": approver_email,
+                "action_type": action["action_type"],
+                "timestamp": now,
+            }
+        )
+        return action
+
+    def reject_action(self, *, action_id: str, approver_email: str) -> dict[str, Any]:
+        action = self._pending_actions.get(action_id)
+        if not action:
+            raise KeyError("Acción pendiente no encontrada.")
+        if action["status"] != "PENDING":
+            raise ValueError(f"La acción {action_id} ya fue procesada ({action['status']}).")
+
+        now = datetime.now(timezone.utc).isoformat()
+        action["status"] = "REJECTED"
+        action["decided_by"] = approver_email
+        action["decided_at"] = now
+        self._audit_log.append(
+            {
+                "event": "REJECTED",
+                "action_id": action_id,
+                "user": approver_email,
+                "action_type": action["action_type"],
+                "timestamp": now,
+            }
+        )
+        return action
+
+    def list_audit_log(self) -> list[dict[str, Any]]:
+        return list(reversed(self._audit_log[-50:]))

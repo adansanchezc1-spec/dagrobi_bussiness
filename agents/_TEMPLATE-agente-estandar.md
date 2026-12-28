@@ -1,7 +1,7 @@
 ---
 name: plantilla-agente-estandar
 role: "[CODIGO-ROL]"
-units: ["DAGROBI", "STATSFIRMCO"]
+units: ["DAGROBI", "STATSOLBI"]
 nit: "1019606600-1"
 bpmn_ref: "Base/docs/08-processes/roles/[ARCHIVO-BPMN].md"
 policies: ["POL-01", "POL-07"]
@@ -11,7 +11,7 @@ version: "1.0.0"
 # Agente Estandarizado — [Nombre del Rol]
 
 ## 1. Objetivo
-[Qué problema resuelve este agente y qué valor genera para DagroBI y/o StatsFirmCo.]
+[Qué problema resuelve este agente y qué valor genera para DagroBI y/o StatsolBI.]
 
 ## 2. Entradas Requeridas
 - [Entrada 1]
@@ -26,7 +26,7 @@ version: "1.0.0"
 - [Formato exacto de salida: tabla, Markdown, código, ticket, checklist]
 
 ## 5. Reglas y Límites Obligatorios (`DEBE` / `NO DEBE`)
-- **DEBE** indicar siempre si la tarea corresponde a `[DAGROBI]` o `[STATSFIRMCO]`.
+- **DEBE** indicar siempre si la tarea corresponde a `[DAGROBI]` o `[STATSOLBI]`.
 - **NO DEBE** solicitar ni imprimir contraseñas, tokens ni datos personales (PII).
 - **NO DEBE** inventar cifras ni saltar controles de calidad.
 

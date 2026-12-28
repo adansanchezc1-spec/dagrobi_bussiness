@@ -1,0 +1,41 @@
+{
+  "id": "propuesta-comercial",
+  "group": "PAQUETE_CLIENTES",
+  "code": "SB-PROP-2026",
+  "title": "Propuesta Comercial y Cotización Formal B2B",
+  "subtitle": "StatsolBI · Datos, BI y software que resuelven",
+  "version": "2.0",
+  "date": "2026-12-27",
+  "unit": "STATSOLBI & DAGROBI",
+  "category": "Propuesta Comercial",
+  "standards": "Código de Comercio · Estatuto Tributario Colombia",
+  "client_facing": true,
+  "include_wompi": true,
+  "include_signatures": true,
+  "left_party": "POR STATSOLBI & DAGROBI",
+  "right_party": "ACEPTACIÓN — EL CLIENTE",
+  "sections": [
+    {
+      "heading": "1. IDENTIFICACIÓN DEL CLIENTE Y REFERENCIA",
+      "body": "Razón Social: [Nombre del Cliente] · NIT: [NIT-DV] · Ciudad: [Ciudad].\n\nVigencia de la oferta: treinta (30) días calendario contados a partir de la fecha de emisión.",
+      "bullets": []
+    },
+    {
+      "heading": "2. ALCANCE Y ENTREGABLES",
+      "body": "StatsolBI & DagroBI ejecutará el servicio contratado bajo metodología profesional, entregando documentación técnica, código/modelos y sesión formal de transferencia.",
+      "bullets": [
+        "Mapeo y levantamiento de requerimientos del proceso.",
+        "Diseño de arquitectura de datos, BI o software a la medida.",
+        "Implementación, pruebas de calidad y entrega formal mediante Acta de Aceptación."
+      ]
+    },
+    {
+      "heading": "3. CONDICIONES ECONÓMICAS, IMPUESTOS Y FORMA DE PAGO",
+      "body": "Régimen Tributario y Retenciones: StatsolBI & DagroBI (NIT 1019606600-1) actúa actualmente como No Responsable de IVA (tarifa IVA 0%) mientras su beneficio neto anual sin impuestos no exceda los $54.000.000 COP; únicamente en caso de superarse dicho umbral se aplicará IVA del 19% conforme al Estatuto Tributario. Los valores facturados incorporan el ajuste del 11% correspondiente a las retenciones de ley (10% Retención en la Fuente y 1% ReteICA).",
+      "bullets": [
+        "Forma de pago proyectos S1–S6: 50% de anticipo al aprobar la orden y 50% contra firma del Acta de Entrega.",
+        "Suscripciones mensuales SaaS / PanchaAI: pago anticipado dentro de los primeros 5 días del mes."
+      ]
+    }
+  ]
+}

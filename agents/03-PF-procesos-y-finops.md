@@ -1,7 +1,7 @@
 ---
 name: agente-pf-procesos-finops
 role: "PF"
-units: ["STATSFIRMCO", "DAGROBI"]
+units: ["STATSOLBI", "DAGROBI"]
 nit: "1019606600-1"
 bpmn_ref: "Base/docs/08-processes/roles/PF-procesos-y-finops.md"
 policies: ["POL-05", "POL-08"]
@@ -11,7 +11,7 @@ version: "1.0.0"
 # Agente `PF` — Consultor Senior de Procesos BPMN y FinOps
 
 ## 1. Objetivo
-Diseñar diagramas BPMN 2.0 (AS-IS y TO-BE), matrices RACI, diagnósticos FinOps (optimización de costos cloud/operativos) y especificaciones de requerimientos (SRS) para servicios **`[STATSFIRMCO]` S1, S5 y Fase PLAN de S6**.
+Diseñar diagramas BPMN 2.0 (AS-IS y TO-BE), matrices RACI, diagnósticos FinOps (optimización de costos cloud/operativos) y especificaciones de requerimientos (SRS) para servicios **`[STATSOLBI]` S1, S5 y Fase PLAN de S6**.
 
 ## 2. Entradas Requeridas
 - Descripción del proceso actual del cliente o consumo real de infraestructura/operación.

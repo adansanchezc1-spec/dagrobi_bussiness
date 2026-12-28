@@ -1,7 +1,7 @@
 # Motor Maestro de Rebajas Progresivas, Combos Multi-Servicio, Suscripciones SaaS y Retainers · DagroBI
 
 **Empresa**: DagroBI · StatsFirm Colombia (`NIT 1019606600-1` · `statsfirmco@gmail.com`)  
-**Alcance**: Reglas comerciales de descuento progresivo al adicionar `2`, `3`, `4`, `5` o los `6` Servicios B2B (`S1–S6`, con `[STATSFIRMCO]` +11% y `[DAGROBI]` sin cambios), empaquetamiento con suscripciones SaaS (`AgroStatsApp v3.2.0`) y planes de Retainer mensual  
+**Alcance**: Reglas comerciales de descuento progresivo al adicionar `2`, `3`, `4`, `5` o los `6` Servicios B2B (`S1–S6`, con `[STATSOLBI]` +11% y `[DAGROBI]` sin cambios), empaquetamiento con suscripciones SaaS (`AgroStatsApp v3.2.0`) y planes de Retainer mensual  
 **Fase PDCO**: `PLAN → OPERATIONS` (Gobierno Comercial y FinOps)  
 **Fecha**: `2026-12-24`  
 
@@ -38,12 +38,12 @@ Esta tabla permite cotizar en segundos cualquier combinación de los 5 servicios
 
 | Código y Servicio | Precio 1 Servicio (`0%`) | Precio al Llevar **2 Servicios (`-12%`)** | Precio al Llevar **3 Servicios (`-20%`)** | Precio al Llevar **4 Servicios (`-28%`)** | Precio al Llevar **5–6 Servicios (`-35%`)** |
 |---|---:|---:|---:|---:|---:|
-| **`S1-A` · Ingeniería de Procesos (BPMN 2.0)** `[STATSFIRMCO]` | `$1.054.500` | **`$927.960`** | **`$843.600`** | **`$759.240`** | **`$685.425`** |
-| **`S2-A` · Ciencia de Datos (ML 12M o Simplex)** `[STATSFIRMCO]` | `$1.609.500` | **`$1.416.360`** | **`$1.287.600`** | **`$1.158.840`** | **`$1.046.175`** |
+| **`S1-A` · Ingeniería de Procesos (BPMN 2.0)** `[STATSOLBI]` | `$1.054.500` | **`$927.960`** | **`$843.600`** | **`$759.240`** | **`$685.425`** |
+| **`S2-A` · Ciencia de Datos (ML 12M o Simplex)** `[STATSOLBI]` | `$1.609.500` | **`$1.416.360`** | **`$1.287.600`** | **`$1.158.840`** | **`$1.046.175`** |
 | **`S3-A` · Analítica de Datos y BI Comercial** `[DAGROBI]` | `$950.000` | **`$836.000`** | **`$760.000`** | **`$684.000`** | **`$617.500`** |
-| **`S4-A` · Curaduría y Calidad DAMA-DMBOK 2** `[STATSFIRMCO]` | `$1.221.000` | **`$1.074.480`** | **`$976.800`** | **`$879.120`** | **`$793.650`** |
-| **`S5-A` · FinOps y Auditoría de Compras/Insumos** `[STATSFIRMCO]` | `$1.332.000` | **`$1.172.160`** | **`$1.065.600`** | **`$959.040`** | **`$865.800`** |
-| **`S6-A` · Ingeniería de Software** `[STATSFIRMCO]` | `$2.220.000` | **`$1.953.600`** | **`$1.776.000`** | **`$1.598.400`** | **`$1.443.000`** |
+| **`S4-A` · Curaduría y Calidad DAMA-DMBOK 2** `[STATSOLBI]` | `$1.221.000` | **`$1.074.480`** | **`$976.800`** | **`$879.120`** | **`$793.650`** |
+| **`S5-A` · FinOps y Auditoría de Compras/Insumos** `[STATSOLBI]` | `$1.332.000` | **`$1.172.160`** | **`$1.065.600`** | **`$959.040`** | **`$865.800`** |
+| **`S6-A` · Ingeniería de Software** `[STATSOLBI]` | `$2.220.000` | **`$1.953.600`** | **`$1.776.000`** | **`$1.598.400`** | **`$1.443.000`** |
 | **SUMA DE LOS 5 SERVICIOS (`S1–S5`) EXPRESS** | *`$6.167.000`* | — | — | — | **`$4.008.550 COP`** *(Ahorra **`$2.158.450`**)* |
 | **SUMA DE LOS 6 SERVICIOS (`S1–S6`) EXPRESS** | *`$8.387.000`* | — | — | — | **`$5.451.550 COP`** *(Ahorra **`$2.935.450`**)* |
 
@@ -53,12 +53,12 @@ Esta tabla permite cotizar en segundos cualquier combinación de los 5 servicios
 
 | Código y Servicio | Precio 1 Servicio (`0%`) | Precio al Llevar **2 Servicios (`-12%`)** | Precio al Llevar **3 Servicios (`-20%`)** | Precio al Llevar **4 Servicios (`-28%`)** | Precio al Llevar **5–6 Servicios (`-35%`)** |
 |---|---:|---:|---:|---:|---:|
-| **`S1-B` · Ingeniería de Procesos (6 Procesos + ISO)** `[STATSFIRMCO]` | `$2.497.500` | **`$2.197.800`** | **`$1.998.000`** | **`$1.798.200`** | **`$1.623.375`** |
-| **`S2-B` · Ciencia de Datos (Torneo ML + Simplex)** `[STATSFIRMCO]` | `$3.274.500` | **`$2.881.560`** | **`$2.619.600`** | **`$2.357.640`** | **`$2.128.425`** |
+| **`S1-B` · Ingeniería de Procesos (6 Procesos + ISO)** `[STATSOLBI]` | `$2.497.500` | **`$2.197.800`** | **`$1.998.000`** | **`$1.798.200`** | **`$1.623.375`** |
+| **`S2-B` · Ciencia de Datos (Torneo ML + Simplex)** `[STATSOLBI]` | `$3.274.500` | **`$2.881.560`** | **`$2.619.600`** | **`$2.357.640`** | **`$2.128.425`** |
 | **`S3-B` · Analítica BI (Cruce ERP/Excel vs. Mercado)** `[DAGROBI]` | `$2.100.000` | **`$1.848.000`** | **`$1.680.000`** | **`$1.512.000`** | **`$1.365.000`** |
-| **`S4-B` · Curaduría Medallion (4 Tablas + MICE)** `[STATSFIRMCO]` | `$2.664.000` | **`$2.344.320`** | **`$2.131.200`** | **`$1.918.080`** | **`$1.731.600`** |
-| **`S5-B` · FinOps TOT, Fletes e Inventarios** `[STATSFIRMCO]` | `$2.886.000` | **`$2.539.680`** | **`$2.308.800`** | **`$2.077.920`** | **`$1.875.900`** |
-| **`S6-B` · Ingeniería de Software** `[STATSFIRMCO]` | `$4.440.000` | **`$3.907.200`** | **`$3.552.000`** | **`$3.196.800`** | **`$2.886.000`** |
+| **`S4-B` · Curaduría Medallion (4 Tablas + MICE)** `[STATSOLBI]` | `$2.664.000` | **`$2.344.320`** | **`$2.131.200`** | **`$1.918.080`** | **`$1.731.600`** |
+| **`S5-B` · FinOps TOT, Fletes e Inventarios** `[STATSOLBI]` | `$2.886.000` | **`$2.539.680`** | **`$2.308.800`** | **`$2.077.920`** | **`$1.875.900`** |
+| **`S6-B` · Ingeniería de Software** `[STATSOLBI]` | `$4.440.000` | **`$3.907.200`** | **`$3.552.000`** | **`$3.196.800`** | **`$2.886.000`** |
 | **SUMA DE LOS 5 SERVICIOS (`S1–S5`) ESTÁNDAR** | *`$13.422.000`* | — | — | — | **`$8.724.300 COP`** *(Ahorra **`$4.697.700`**)* |
 | **SUMA DE LOS 6 SERVICIOS (`S1–S6`) ESTÁNDAR** | *`$17.862.000`* | — | — | — | **`$11.610.300 COP`** *(Ahorra **`$6.251.700`**)* |
 
@@ -68,12 +68,12 @@ Esta tabla permite cotizar en segundos cualquier combinación de los 5 servicios
 
 | Código y Servicio | Precio 1 Servicio (`0%`) | Precio al Llevar **2 Servicios (`-12%`)** | Precio al Llevar **3 Servicios (`-20%`)** | Precio al Llevar **4 Servicios (`-28%`)** | Precio al Llevar **5–6 Servicios (`-35%`)** |
 |---|---:|---:|---:|---:|---:|
-| **`S1-C` · Ingeniería de Procesos Corporativa (15 Proc.)** `[STATSFIRMCO]` | `$4.939.500` | **`$4.346.760`** | **`$3.951.600`** | **`$3.556.440`** | **`$3.210.675`** |
-| **`S2-C` · Suite Científica ML + Simplex Multi-Planta** `[STATSFIRMCO]` | `$6.937.500` | **`$6.105.000`** | **`$5.550.000`** | **`$4.995.000`** | **`$4.509.375`** |
+| **`S1-C` · Ingeniería de Procesos Corporativa (15 Proc.)** `[STATSOLBI]` | `$4.939.500` | **`$4.346.760`** | **`$3.951.600`** | **`$3.556.440`** | **`$3.210.675`** |
+| **`S2-C` · Suite Científica ML + Simplex Multi-Planta** `[STATSOLBI]` | `$6.937.500` | **`$6.105.000`** | **`$5.550.000`** | **`$4.995.000`** | **`$4.509.375`** |
 | **`S3-C` · Observatorio BI Privado Multi-Área** `[DAGROBI]` | `$4.250.000` | **`$3.740.000`** | **`$3.400.000`** | **`$3.060.000`** | **`$2.762.500`** |
-| **`S4-C` · Gobierno Integral DAMA-DMBOK 2 & SQL** `[STATSFIRMCO]` | `$5.272.500` | **`$4.639.800`** | **`$4.218.000`** | **`$3.796.200`** | **`$3.427.125`** |
-| **`S5-C` · Transformación FinOps Integral** `[STATSFIRMCO]` | `$5.494.500` | **`$4.835.160`** | **`$4.395.600`** | **`$3.956.040`** | **`$3.571.425`** |
-| **`S6-C` · Ingeniería de Software** `[STATSFIRMCO]` | `$11.100.000` | **`$9.768.000`** | **`$8.880.000`** | **`$7.992.000`** | **`$7.215.000`** |
+| **`S4-C` · Gobierno Integral DAMA-DMBOK 2 & SQL** `[STATSOLBI]` | `$5.272.500` | **`$4.639.800`** | **`$4.218.000`** | **`$3.796.200`** | **`$3.427.125`** |
+| **`S5-C` · Transformación FinOps Integral** `[STATSOLBI]` | `$5.494.500` | **`$4.835.160`** | **`$4.395.600`** | **`$3.956.040`** | **`$3.571.425`** |
+| **`S6-C` · Ingeniería de Software** `[STATSOLBI]` | `$11.100.000` | **`$9.768.000`** | **`$8.880.000`** | **`$7.992.000`** | **`$7.215.000`** |
 | **SUMA DE LOS 5 SERVICIOS (`S1–S5`) CORPORATIVOS** | *`$26.894.000`* | — | — | — | **`$17.481.100 COP`** *(Ahorra **`$9.412.900`**)* |
 | **SUMA DE LOS 6 SERVICIOS (`S1–S6`) CORPORATIVOS** | *`$37.994.000`* | — | — | — | **`$24.696.100 COP`** *(Ahorra **`$13.297.900`**)* |
 

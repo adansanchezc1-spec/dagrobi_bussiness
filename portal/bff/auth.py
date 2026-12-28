@@ -1,11 +1,13 @@
-"""PBKDF2-SHA256 + HMAC-SHA256 Token Auth & RBAC Store for the Unified Corporate Hub.
+"""PBKDF2-SHA256 + HMAC-SHA256 Token Auth & BPMN-Driven RBAC Store.
 
-Security controls (OWASP ASVS / POL-01 / POL-03 / POL-06):
+Security controls (OWASP ASVS / ISO 27001 / POL-01 / POL-03 / POL-06):
 - Zero hardcoded passwords (first-run ADMIN bootstrap only when 0 users exist).
 - PBKDF2-HMAC-SHA256 with 200,000 iterations and 16-byte random salt per user.
 - Constant-time digest comparison via hmac.compare_digest.
 - Signed stateless tokens (HMAC-SHA256) with explicit expiration (TTL 8 hours).
-- Strict Role-Based Access Control (ADMIN, COMERCIAL, INGENIERIA, FINANZAS, AUDITOR).
+- Strict BPMN Role-Based Access Control for the 8 corporate roles:
+  DIR (ADMIN total), DA, PF, DS, DO, CI, BI, HR-FIN
+  (plus backwards-compatible aliases ADMIN, COMERCIAL, INGENIERIA, FINANZAS, AUDITOR).
 """
 
 from __future__ import annotations
@@ -32,42 +34,122 @@ PBKDF2_ITERATIONS = 200_000
 TOKEN_TTL_SECONDS = 8 * 60 * 60  # 8 hours
 MIN_SECRET_LENGTH = 32
 
-ROLE_PERMISSIONS: dict[str, set[str]] = {
-    "ADMIN": {
-        "hub:read",
-        "crm:read",
-        "crm:write",
-        "jira:read",
-        "jira:write",
-        "accounting:access",
-        "legal:read",
-        "users:manage",
+ALL_PERMISSIONS: set[str] = {
+    "hub:read",
+    "dashboard:read",
+    "crm:read",
+    "crm:write",
+    "jira:read",
+    "jira:write",
+    "linear:read",
+    "linear:write",
+    "accounting:access",
+    "mail:access",
+    "alerts:read",
+    "pancha:use",
+    "meta:read",
+    "meta:write",
+    "legal:read",
+    "users:manage",
+}
+
+ROLE_METADATA: dict[str, dict[str, Any]] = {
+    "DIR": {
+        "area": "Dirección General",
+        "team": "DIRECCION",
+        "bpmn": ("P-EST-01", "P-EST-02", "ALL"),
+        "modules": ("dashboard", "accounting", "crm", "jira", "linear", "meta", "diagrams", "mail", "legal", "roles", "policies", "agents", "pricing", "users"),
+        "permissions": ALL_PERMISSIONS,
     },
+    "ADMIN": {
+        "area": "Dirección General",
+        "team": "DIRECCION",
+        "bpmn": ("P-EST-01", "P-EST-02", "ALL"),
+        "modules": ("dashboard", "accounting", "crm", "jira", "linear", "meta", "diagrams", "mail", "legal", "roles", "policies", "agents", "pricing", "users"),
+        "permissions": ALL_PERMISSIONS,
+    },
+    "DA": {
+        "area": "Dirección Comercial",
+        "team": "COMERCIAL",
+        "bpmn": ("P-MIS-01", "P-MIS-04"),
+        "modules": ("dashboard", "crm", "jira", "meta", "diagrams", "mail", "pricing", "policies"),
+        "permissions": {"hub:read", "dashboard:read", "crm:read", "crm:write", "jira:read", "meta:read", "meta:write", "mail:access", "alerts:read", "pancha:use"},
+    },
+    "PF": {
+        "area": "Procesos y FinOps",
+        "team": "INGENIERIA_DATOS",
+        "bpmn": ("P-MIS-02", "P-EST-01"),
+        "modules": ("dashboard", "accounting", "jira", "linear", "diagrams", "mail", "policies", "pricing"),
+        "permissions": {"hub:read", "dashboard:read", "accounting:access", "jira:read", "jira:write", "linear:read", "linear:write", "mail:access", "alerts:read", "pancha:use"},
+    },
+    "DS": {
+        "area": "Gobierno de Datos (DAMA-BOK)",
+        "team": "INGENIERIA_DATOS",
+        "bpmn": ("P-MIS-02", "P-APO-04"),
+        "modules": ("dashboard", "jira", "linear", "diagrams", "mail", "legal", "policies", "agents"),
+        "permissions": {"hub:read", "dashboard:read", "jira:read", "linear:read", "mail:access", "alerts:read", "legal:read", "pancha:use"},
+    },
+    "DO": {
+        "area": "Ingeniería DataOps y Plataforma",
+        "team": "INGENIERIA_DATOS",
+        "bpmn": ("P-MIS-03", "P-APO-01", "P-APO-03"),
+        "modules": ("dashboard", "accounting", "jira", "linear", "diagrams", "mail", "policies", "agents"),
+        "permissions": {"hub:read", "dashboard:read", "accounting:access", "crm:read", "jira:read", "jira:write", "linear:read", "linear:write", "mail:access", "alerts:read", "pancha:use"},
+    },
+    "CI": {
+        "area": "Ciencia de Datos e Ing. Software",
+        "team": "INGENIERIA_DATOS",
+        "bpmn": ("P-MIS-02", "P-MIS-03"),
+        "modules": ("dashboard", "jira", "linear", "diagrams", "mail", "policies", "agents"),
+        "permissions": {"hub:read", "dashboard:read", "jira:read", "jira:write", "linear:read", "linear:write", "mail:access", "alerts:read", "pancha:use"},
+    },
+    "BI": {
+        "area": "Analítica BI e IHC",
+        "team": "INGENIERIA_DATOS",
+        "bpmn": ("P-MIS-02", "P-MIS-03"),
+        "modules": ("dashboard", "jira", "linear", "meta", "diagrams", "mail", "policies"),
+        "permissions": {"hub:read", "dashboard:read", "jira:read", "jira:write", "linear:read", "linear:write", "meta:read", "mail:access", "alerts:read", "pancha:use"},
+    },
+    "HR-FIN": {
+        "area": "Talento, Finanzas y Legal",
+        "team": "FINANZAS_LEGAL",
+        "bpmn": ("P-MIS-04", "P-APO-01", "P-APO-02", "P-APO-04"),
+        "modules": ("dashboard", "accounting", "diagrams", "mail", "legal", "policies", "pricing"),
+        "permissions": {"hub:read", "dashboard:read", "crm:read", "accounting:access", "mail:access", "alerts:read", "legal:read", "pancha:use"},
+    },
+    # Legacy aliases preserved for full backwards compatibility
     "COMERCIAL": {
-        "hub:read",
-        "crm:read",
-        "crm:write",
-        "jira:read",
+        "area": "Dirección Comercial",
+        "team": "COMERCIAL",
+        "bpmn": ("P-MIS-01",),
+        "modules": ("dashboard", "crm", "jira", "diagrams", "mail", "pricing"),
+        "permissions": {"hub:read", "dashboard:read", "crm:read", "crm:write", "jira:read", "mail:access", "alerts:read", "pancha:use"},
     },
     "INGENIERIA": {
-        "hub:read",
-        "crm:read",
-        "crm:write",
-        "jira:read",
-        "jira:write",
+        "area": "Ingeniería y Plataforma",
+        "team": "INGENIERIA_DATOS",
+        "bpmn": ("P-MIS-03", "P-APO-03"),
+        "modules": ("dashboard", "crm", "jira", "linear", "diagrams", "mail"),
+        "permissions": {"hub:read", "dashboard:read", "crm:read", "crm:write", "jira:read", "jira:write", "linear:read", "linear:write", "mail:access", "alerts:read", "pancha:use"},
     },
     "FINANZAS": {
-        "hub:read",
-        "crm:read",
-        "accounting:access",
-        "legal:read",
+        "area": "Finanzas y Legal",
+        "team": "FINANZAS_LEGAL",
+        "bpmn": ("P-MIS-04", "P-APO-02"),
+        "modules": ("dashboard", "accounting", "diagrams", "mail", "legal", "pricing"),
+        "permissions": {"hub:read", "dashboard:read", "crm:read", "accounting:access", "mail:access", "alerts:read", "legal:read", "pancha:use"},
     },
     "AUDITOR": {
-        "hub:read",
-        "crm:read",
-        "jira:read",
-        "legal:read",
+        "area": "Auditoría y Cumplimiento",
+        "team": "FINANZAS_LEGAL",
+        "bpmn": ("P-EST-02", "P-APO-04"),
+        "modules": ("dashboard", "diagrams", "legal", "policies"),
+        "permissions": {"hub:read", "dashboard:read", "crm:read", "jira:read", "linear:read", "alerts:read", "legal:read"},
     },
+}
+
+ROLE_PERMISSIONS: dict[str, set[str]] = {
+    role: set(meta["permissions"]) for role, meta in ROLE_METADATA.items()
 }
 
 VALID_ROLES = tuple(ROLE_PERMISSIONS.keys())
@@ -80,9 +162,29 @@ class AuthenticatedUser:
     email: str
     role: str
     permissions: tuple[str, ...]
+    area: str = "Dirección General"
+    team: str = "DIRECCION"
+    allowed_modules: tuple[str, ...] = ()
+    bpmn_processes: tuple[str, ...] = ()
 
     def has_permission(self, permission: str) -> bool:
         return permission in self.permissions
+
+
+def _build_authenticated_user(row: Any) -> AuthenticatedUser:
+    role = str(row["role"]).upper()
+    meta = ROLE_METADATA.get(role, ROLE_METADATA["AUDITOR"])
+    return AuthenticatedUser(
+        id=int(row["id"]),
+        full_name=str(row["full_name"]),
+        email=str(row["email"]),
+        role=role,
+        permissions=tuple(sorted(meta["permissions"])),
+        area=str(meta["area"]),
+        team=str(meta["team"]),
+        allowed_modules=tuple(meta["modules"]),
+        bpmn_processes=tuple(meta["bpmn"]),
+    )
 
 
 def hash_password(password: str) -> str:
@@ -112,11 +214,7 @@ def verify_password(password: str, stored_hash: str) -> bool:
 
 
 class HubAuthStore:
-    """SQLite or JSON-backed user directory + HMAC-SHA256 session token authority.
-
-    Use a `.json` path (e.g. `/data/hub_users.json` on a Cloud Run GCS FUSE volume)
-    for stateless container deployments where SQLite file locking is unsupported.
-    """
+    """SQLite or JSON-backed user directory + HMAC-SHA256 session token authority."""
 
     def __init__(self, db_path: Path, secret_key: str | None = None) -> None:
         self._db_path = db_path
@@ -190,12 +288,39 @@ class HubAuthStore:
                     full_name TEXT NOT NULL,
                     email TEXT NOT NULL UNIQUE,
                     password_hash TEXT NOT NULL,
-                    role TEXT NOT NULL CHECK (role IN ('ADMIN','COMERCIAL','INGENIERIA','FINANZAS','AUDITOR')),
+                    role TEXT NOT NULL,
                     is_active INTEGER NOT NULL DEFAULT 1,
                     created_at TEXT NOT NULL
                 )
                 """
             )
+            # Migrate legacy SQLite table with restrictive 5-role CHECK if present
+            row = conn.execute(
+                "SELECT sql FROM sqlite_master WHERE type='table' AND name='hub_users'"
+            ).fetchone()
+            if row and "CHECK" in str(row["sql"]):
+                conn.execute("ALTER TABLE hub_users RENAME TO hub_users_legacy")
+                conn.execute(
+                    """
+                    CREATE TABLE hub_users (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        full_name TEXT NOT NULL,
+                        email TEXT NOT NULL UNIQUE,
+                        password_hash TEXT NOT NULL,
+                        role TEXT NOT NULL,
+                        is_active INTEGER NOT NULL DEFAULT 1,
+                        created_at TEXT NOT NULL
+                    )
+                    """
+                )
+                conn.execute(
+                    """
+                    INSERT INTO hub_users (id, full_name, email, password_hash, role, is_active, created_at)
+                    SELECT id, full_name, email, password_hash, role, is_active, created_at
+                    FROM hub_users_legacy
+                    """
+                )
+                conn.execute("DROP TABLE hub_users_legacy")
             conn.commit()
 
     def has_any_users(self) -> bool:
@@ -265,11 +390,14 @@ class HubAuthStore:
                 )
                 conn.commit()
                 user_id = int(cur.lastrowid)
+        meta = ROLE_METADATA[clean_role]
         return {
             "id": user_id,
             "full_name": clean_name,
             "email": clean_email,
             "role": clean_role,
+            "area": meta["area"],
+            "team": meta["team"],
             "is_active": True,
             "created_at": now,
         }
@@ -284,6 +412,8 @@ class HubAuthStore:
                     "full_name": str(r["full_name"]),
                     "email": str(r["email"]),
                     "role": str(r["role"]),
+                    "area": ROLE_METADATA.get(str(r["role"]).upper(), {}).get("area", "General"),
+                    "team": ROLE_METADATA.get(str(r["role"]).upper(), {}).get("team", "GENERAL"),
                     "is_active": bool(r["is_active"]),
                     "created_at": str(r["created_at"]),
                 }
@@ -299,6 +429,8 @@ class HubAuthStore:
                 "full_name": str(r["full_name"]),
                 "email": str(r["email"]),
                 "role": str(r["role"]),
+                "area": ROLE_METADATA.get(str(r["role"]).upper(), {}).get("area", "General"),
+                "team": ROLE_METADATA.get(str(r["role"]).upper(), {}).get("team", "GENERAL"),
                 "is_active": bool(r["is_active"]),
                 "created_at": str(r["created_at"]),
             }
@@ -342,14 +474,7 @@ class HubAuthStore:
         if not verify_password(password, str(row["password_hash"])):
             raise PermissionError("Correo o contraseña incorrectos.")
 
-        role = str(row["role"])
-        user = AuthenticatedUser(
-            id=int(row["id"]),
-            full_name=str(row["full_name"]),
-            email=str(row["email"]),
-            role=role,
-            permissions=tuple(sorted(ROLE_PERMISSIONS.get(role, set()))),
-        )
+        user = _build_authenticated_user(row)
         return user, self.issue_token(user)
 
     def issue_token(self, user: AuthenticatedUser) -> str:
@@ -375,7 +500,9 @@ class HubAuthStore:
         if not hmac.compare_digest(provided_sig, expected_sig):
             return None
         try:
-            payload = json.loads(base64.urlsafe_b64decode(payload_b64.encode("ascii")).decode("utf-8"))
+            payload = json.loads(
+                base64.urlsafe_b64decode(payload_b64.encode("ascii")).decode("utf-8")
+            )
         except Exception:
             return None
         if int(payload.get("exp", 0)) < int(time.time()):
@@ -397,11 +524,4 @@ class HubAuthStore:
                 ).fetchone()
         if row is None or not bool(row["is_active"]):
             return None
-        role = str(row["role"])
-        return AuthenticatedUser(
-            id=int(row["id"]),
-            full_name=str(row["full_name"]),
-            email=str(row["email"]),
-            role=role,
-            permissions=tuple(sorted(ROLE_PERMISSIONS.get(role, set()))),
-        )
+        return _build_authenticated_user(row)

@@ -1,0 +1,26 @@
+{
+  "id": "autorizacion-datos",
+  "group": "PAQUETE_CLIENTES",
+  "code": "SB-AUT-1581",
+  "title": "Autorización Previa y Expresa de Tratamiento de Datos Personales",
+  "subtitle": "Consentimiento Informado conforme a la Ley 1581 de 2012",
+  "version": "2.0",
+  "date": "2026-12-27",
+  "unit": "STATSOLBI & DAGROBI",
+  "category": "Protección de Datos",
+  "standards": "Ley 1581 de 2012 · Decreto 1377 de 2013",
+  "client_facing": true,
+  "include_wompi": false,
+  "include_signatures": true,
+  "left_party": "RESPONSABLE — STATSOLBI & DAGROBI",
+  "right_party": "EL TITULAR DE LOS DATOS",
+  "sections": [
+    {
+      "heading": "DECLARACIÓN DE AUTORIZACIÓN",
+      "body": "Autorizo de manera previa, expresa e informada a StatsolBI & DagroBI (NIT 1019606600-1) para recolectar, almacenar, usar y administrar mis datos personales con fines comerciales, contractuales, de facturación y soporte técnico, conforme a la Política de Tratamiento de Datos Personales y a la Ley 1581 de 2012. Declaro conocer mis derechos a consultar, actualizar, rectificar y suprimir mis datos a través de contacto@dagrobi.com.",
+      "bullets": []
+    }
+  ],
+  "updated_at": "2026-12-27T22:24:15.991458+00:00",
+  "updated_by": "statsfirmco@gmail.com"
+}

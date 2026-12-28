@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>DagroBI &amp; StatsFirmCo · Hub Corporativo Interno</title>
+  <title>StatsolBI &amp; DagroBI · Hub Corporativo Interno</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 </head>
@@ -15,13 +15,13 @@
   <!-- LOGIN & ADMIN BOOTSTRAP GATE (SIEMPRE ACTIVO — NINGÚN ANÓNIMO ENTRA) -->
   <div id="admin-auth-gate" style="min-height:100vh;display:grid;place-items:center;padding:1.5rem;background:var(--gradient-canopy);">
     <section class="card" style="max-width:440px;width:100%;padding:2rem;">
-      <div style="display:flex;gap:0.45rem;margin-bottom:0.85rem;">
+      <div style="display:flex;gap:0.45rem;margin-bottom:0.85rem;align-items:center;">
+        <span class="badge badge-sb">[STATSOLBI]</span>
         <span class="badge badge-dagrobi">[DAGROBI]</span>
-        <span class="badge badge-sf">[STATSFIRMCO]</span>
         <span class="badge badge-both">RBAC Protegido</span>
       </div>
-      <h2 id="auth-gate-title" style="font-family:var(--font-display);margin:0 0 0.35rem;">Acceso Corporativo · /admin</h2>
-      <p id="auth-gate-sub" class="small muted" style="margin:0 0 1.15rem;">Autenticación obligatoria para empleados de DagroBI &amp; StatsFirmCo (`NIT 1019606600-1`).</p>
+      <h2 id="auth-gate-title" style="font-family:var(--font-display);margin:0 0 0.35rem;">Acceso Corporativo · StatsolBI</h2>
+      <p id="auth-gate-sub" class="small muted" style="margin:0 0 1.15rem;">Datos, BI y software que resuelven · StatsolBI &amp; DagroBI (`NIT 1019606600-1`).</p>
 
       <!-- First-run ADMIN Bootstrap Form -->
       <form id="admin-bootstrap-form" class="hidden" style="display:flex;flex-direction:column;gap:0.85rem;">
@@ -71,111 +71,143 @@
     <aside class="hub-sidebar">
       <div class="sidebar-brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
-            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
-          </svg>
+          <img src="./assets/statsolbi-symbol.png" alt="StatsolBI" />
         </div>
         <div>
-          <div class="brand-name"><em>DagroBI</em> &amp; StatsFirmCo</div>
-          <div class="brand-sub">Portal Interno de Trabajo</div>
+          <div class="brand-name">StatsolBI <em>&amp; DagroBI</em></div>
+          <div class="brand-sub">Datos, BI y software que resuelven</div>
         </div>
       </div>
 
       <nav aria-label="Principal">
         <div class="nav-group-label">Operación en Vivo</div>
-        <button class="nav-link-btn" data-view="accounting">
+        <button class="nav-link-btn active" data-view="dashboard" data-module="dashboard">
+          <span class="nav-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            Dashboard Entregables
+          </span>
+          <span class="nav-pill-count nav-pill-live">KPI</span>
+        </button>
+        <button class="nav-link-btn" data-view="accounting" data-module="accounting">
           <span class="nav-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h4M7 16h10"/></svg>
-            Contabilidad y Facturas
+            Contabilidad y Wompi
           </span>
           <span class="nav-pill-count nav-pill-live">APP</span>
         </button>
-        <button class="nav-link-btn" data-view="crm">
+        <button class="nav-link-btn" data-view="crm" data-module="crm">
           <span class="nav-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            CRM en Vivo
+            CRM Aislado (crm:*)
           </span>
-          <span class="nav-pill-count nav-pill-live" id="badge-crm-count">LIVE</span>
+          <span class="nav-pill-count nav-pill-live" id="badge-crm-count">CRM</span>
         </button>
-        <button class="nav-link-btn" data-view="jira">
+        <button class="nav-link-btn" data-view="jira" data-module="jira">
           <span class="nav-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="6" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="16" y="4" width="5" height="14" rx="1"/></svg>
-            Jira en Vivo
+            Jira Multi-Proyecto
           </span>
-          <span class="nav-pill-count nav-pill-live" id="badge-jira-count">CRM</span>
+          <span class="nav-pill-count nav-pill-live" id="badge-jira-count">DAG</span>
+        </button>
+        <button class="nav-link-btn" data-view="linear" data-module="linear">
+          <span class="nav-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M7 15l8-8M10 17l7-7"/></svg>
+            Linear CRUD
+          </span>
+          <span class="nav-pill-count nav-pill-live" id="badge-linear-count">LIN</span>
+        </button>
+        <button class="nav-link-btn" data-view="meta" data-module="meta">
+          <span class="nav-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            Meta Business Suite
+          </span>
+          <span class="nav-pill-count nav-pill-live" id="badge-meta-count">META</span>
+        </button>
+        <button class="nav-link-btn" data-view="mail" data-module="mail">
+          <span class="nav-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+            Correos &amp; Alertas IA
+          </span>
+          <span class="nav-pill-count nav-pill-live" id="badge-alerts-count">IA</span>
         </button>
 
-        <div class="nav-group-label">Operación Diaria</div>
-        <button class="nav-link-btn active" data-view="home">
+        <div class="nav-group-label">Procesos y Gobierno</div>
+        <button class="nav-link-btn" data-view="processes" data-module="diagrams">
+          <span class="nav-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.5 7.5 15.5 16.5"/><circle cx="18" cy="6" r="3"/><path d="M9 6h6"/></svg>
+            10 BPMN &amp; Organigrama
+          </span>
+          <span class="nav-pill-count">10</span>
+        </button>
+        <button class="nav-link-btn" data-view="documents" data-module="legal">
+          <span class="nav-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            Editor de Documentos
+          </span>
+          <span class="nav-pill-count nav-pill-live">DOCX</span>
+        </button>
+        <button class="nav-link-btn" data-view="legal" data-module="legal">
+          <span class="nav-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            App Legal &amp; 7 ISO
+          </span>
+          <span class="nav-pill-count">ISO</span>
+        </button>
+        <button class="nav-link-btn" data-view="home" data-module="dashboard">
           <span class="nav-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
             Centro de enlaces
           </span>
           <span class="nav-pill-count">9</span>
         </button>
-        <button class="nav-link-btn" data-view="roles">
+        <button class="nav-link-btn" data-view="roles" data-module="roles">
           <span class="nav-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            Mi rol
+            Mi rol BPMN
           </span>
           <span class="nav-pill-count">8</span>
         </button>
-        <button class="nav-link-btn" data-view="processes">
-          <span class="nav-left">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.5 7.5 15.5 16.5"/><circle cx="18" cy="6" r="3"/><path d="M9 6h6"/></svg>
-            Procesos BPMN
-          </span>
-        </button>
-
-        <div class="nav-group-label">Gobierno y Estándares</div>
-        <button class="nav-link-btn" data-view="policies">
+        <button class="nav-link-btn" data-view="policies" data-module="policies">
           <span class="nav-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            Políticas y reglas
+            Políticas (POL-01..08)
           </span>
           <span class="nav-pill-count">8</span>
         </button>
-        <button class="nav-link-btn" data-view="agents">
+        <button class="nav-link-btn" data-view="agents" data-module="agents">
           <span class="nav-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg>
-            Agentes
+            Agentes Markdown
           </span>
           <span class="nav-pill-count">10</span>
         </button>
-        <button class="nav-link-btn" data-view="legal">
-          <span class="nav-left">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            Documentación legal
-          </span>
-          <span class="nav-pill-count">7</span>
-        </button>
 
-        <div class="nav-group-label">Comercial y Gerencia</div>
-        <button class="nav-link-btn" data-view="pricing">
+        <div class="nav-group-label">Comercial y Admin</div>
+        <button class="nav-link-btn" data-view="pricing" data-module="pricing">
           <span class="nav-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
             Tarifario S1–S6
           </span>
         </button>
-        <button class="nav-link-btn" data-view="tech">
+        <button class="nav-link-btn" data-view="tech" data-module="diagrams">
           <span class="nav-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
             Gerencia técnica
           </span>
         </button>
-        <button class="nav-link-btn hidden" id="nav-users-btn" data-view="users">
+        <button class="nav-link-btn hidden" id="nav-users-btn" data-view="users" data-module="users">
           <span class="nav-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
-            Usuarios y Roles
+            Usuarios y Roles BPMN
           </span>
-          <span class="nav-pill-count nav-pill-live">ADMIN</span>
+          <span class="nav-pill-count nav-pill-live">DIR</span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
         <div id="sidebar-user-name"><strong>Acceso privado interno</strong></div>
-        <div id="sidebar-user-role" class="mono" style="margin-top:2px;font-size:0.7rem;color:var(--mint);">NIT 1019606600-1</div>
+        <div id="sidebar-user-role" class="mono" style="margin-top:2px;font-size:0.72rem;color:var(--mint);">ROL: —</div>
+        <div id="sidebar-user-area" class="small" style="margin-top:2px;font-size:0.72rem;opacity:0.85;">Área: —</div>
         <button id="admin-logout-btn" class="btn btn-outline btn-sm" style="margin-top:0.55rem;width:100%;background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.2);">Cerrar Sesión</button>
       </div>
     </aside>
@@ -194,21 +226,44 @@
       </header>
 
       <main class="hub-main">
+        <!-- VIEW: DELIVERABLES DASHBOARD (DEFAULT) -->
+        <section id="view-dashboard" class="view">
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Hub Unificado v3.1 · Cumplimiento ISO 9001 / 25010 / 42001</div>
+              <h1>Dashboard de Entregables y Operación</h1>
+              <p id="dash-role-subtitle">Seguimiento en vivo de entregables Jira (`DAG` vs `CRM`), Linear, GitHub CRM y advertencias proactivas de Pancha AI.</p>
+            </div>
+            <button id="dash-refresh-btn" class="btn btn-primary btn-sm">Actualizar Métricas</button>
+          </div>
+          <div id="dash-kpis-grid" class="grid-4" style="margin-bottom:1rem;"></div>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Entregables Recientes (Jira `DAG` — Ingeniería &amp; IHC)</h3>
+              <div id="dash-recent-dag"></div>
+            </div>
+            <div class="card">
+              <h3>Advertencias Proactivas IA (Jira &amp; GitHub)</h3>
+              <div id="dash-alerts-preview"></div>
+            </div>
+          </div>
+        </section>
+
         <!-- VIEW: HOME / LINKS -->
-        <section id="view-home" class="view">
+        <section id="view-home" class="view hidden">
           <div class="hero-card">
             <div class="hero-pills">
+              <span class="hero-pill">statsolbi.com</span>
               <span class="hero-pill">dagrobi.com</span>
-              <span class="hero-pill">dagrobi.com/statsfirmco</span>
-              <span class="hero-pill">Hub Unificado v2.0</span>
+              <span class="hero-pill">Hub Unificado v4.0</span>
             </div>
-            <h1>Administración Unificada — DagroBI &amp; StatsFirmCo</h1>
+            <h1>Administración Unificada — StatsolBI &amp; DagroBI</h1>
             <p>
-              Opera <strong>Contabilidad</strong>, <strong>GitHub CRM</strong> y <strong>Jira Cloud</strong> desde un solo lugar, junto a los procesos BPMN por rol, políticas obligatorias, agentes Markdown, control legal y tarifario S1–S6.
+              <strong>Datos, BI y software que resuelven.</strong> Opera <strong>Contabilidad</strong>, <strong>Editor de Documentos</strong>, <strong>GitHub CRM</strong> y <strong>Jira Cloud</strong> desde un solo lugar, junto a los procesos BPMN por rol, políticas obligatorias, agentes Markdown y tarifario S1–S6.
             </p>
             <div class="hero-kpis">
-              <div class="hero-kpi"><strong>2 Unidades</strong><span>[DAGROBI] + [STATSFIRMCO]</span></div>
-              <div class="hero-kpi"><strong>3 Módulos Live</strong><span>Contabilidad · CRM · Jira</span></div>
+              <div class="hero-kpi"><strong>2 Unidades</strong><span>[STATSOLBI] + [DAGROBI]</span></div>
+              <div class="hero-kpi"><strong>4 Módulos Live</strong><span>Contabilidad · Docs · CRM · Jira</span></div>
               <div class="hero-kpi"><strong>1019606600-1</strong><span>NIT Oficial DIAN Mód-11</span></div>
             </div>
           </div>
@@ -225,7 +280,7 @@
             <div class="segmented" id="link-unit-filter">
               <button class="seg-btn active" data-unit="ALL">Todas</button>
               <button class="seg-btn" data-unit="DAGROBI">DagroBI</button>
-              <button class="seg-btn" data-unit="STATSFIRMCO">StatsFirmCo</button>
+              <button class="seg-btn" data-unit="STATSOLBI">StatsolBI</button>
               <button class="seg-btn" data-unit="BOTH">Ambas</button>
             </div>
           </div>
@@ -238,7 +293,7 @@
             <div>
               <div class="page-eyebrow">Operación en Vivo · PUC Decreto 2650</div>
               <h1>Suite Contable y Facturación Integrada</h1>
-              <p>Facturación `[DAGROBI]` y `[STATSFIRMCO]` (S1–S6 + servicios propios), SQLite 3 WASM y Estados Financieros en el mismo origen.</p>
+              <p>Facturación `[STATSOLBI]` y `[DAGROBI]` (S1–S6 + servicios propios), retenciones 11% (10%+1%), control umbral IVA $54M y SQLite 3 WASM en el mismo origen.</p>
             </div>
             <div style="display:flex;gap:0.5rem;">
               <button id="reload-accounting-btn" class="btn btn-outline btn-sm">Recargar Módulo</button>
@@ -246,7 +301,7 @@
             </div>
           </div>
           <div class="accounting-frame-wrap">
-            <iframe id="accounting-iframe" class="accounting-frame" title="Suite Contable DagroBI & StatsFirmCo"></iframe>
+            <iframe id="accounting-iframe" class="accounting-frame" title="Suite Contable StatsolBI & DagroBI"></iframe>
           </div>
         </section>
 
@@ -255,7 +310,7 @@
           <div class="page-header">
             <div>
               <div class="page-eyebrow">Operación en Vivo · GitHub CRM Adapter</div>
-              <h1>CRM Comercial Integrado (DagroBI &amp; StatsFirmCo)</h1>
+              <h1>CRM Comercial Integrado (StatsolBI &amp; DagroBI)</h1>
               <p>Crea Cuentas, Leads/Deals y Soporte, avanza etapas, envía a Jira (`sync:jira`) o factura directamente en Contabilidad.</p>
             </div>
             <div style="display:flex;gap:0.5rem;">
@@ -281,7 +336,7 @@
                 <label class="small">Unidad
                   <select id="crm-unit">
                     <option value="DAGROBI">[DAGROBI]</option>
-                    <option value="STATSFIRMCO">[STATSFIRMCO]</option>
+                    <option value="STATSOLBI">[STATSOLBI]</option>
                   </select>
                 </label>
                 <label class="small">Empresa / Cliente *
@@ -313,15 +368,20 @@
           <div id="crm-issues-container"></div>
         </section>
 
-        <!-- VIEW: LIVE JIRA -->
+        <!-- VIEW: LIVE JIRA MULTI-PROJECT -->
         <section id="view-jira" class="view hidden">
           <div class="page-header">
             <div>
               <div class="page-eyebrow">Operación en Vivo · Jira Cloud REST v3</div>
-              <h1>Tablero Jira Integrado (Proyecto `CRM`)</h1>
-              <p>Consulta tickets `CRM-XX`, crea nuevas tareas, mueve estados y comenta directamente sin salir del portal.</p>
+              <h1>Tablero Jira Multi-Proyecto (`DAG` Ingeniería vs. `CRM` Comercial)</h1>
+              <p>Los issues técnicos/IHC se crean en <code>DAG</code> sin código CRM; <code>CRM</code> queda reservado exclusivamente al CRM.</p>
             </div>
-            <div style="display:flex;gap:0.5rem;">
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+              <select id="jira-project-filter" class="pill-input" style="width:auto;padding:0.35rem 0.7rem;">
+                <option value="ALL">Todos (DAG + CRM)</option>
+                <option value="DAG" selected>Solo DAG (Ingeniería/IHC)</option>
+                <option value="CRM">Solo CRM (Comercial/Soporte)</option>
+              </select>
               <button id="jira-refresh-btn" class="btn btn-outline btn-sm">Actualizar Jira</button>
               <button id="jira-toggle-form-btn" class="btn btn-primary btn-sm">+ Nueva Tarea Jira</button>
             </div>
@@ -330,12 +390,18 @@
           <div id="jira-bff-notice" class="callout-gold hidden"></div>
 
           <div id="jira-create-card" class="card hidden">
-            <h3>Crear Nueva Tarea en Jira Cloud (`dagrobi.atlassian.net` · Proyecto `CRM`)</h3>
+            <h3>Crear Nueva Tarea en Jira Cloud (`dagrobi.atlassian.net`)</h3>
             <form id="jira-create-form" style="display:flex;flex-direction:column;gap:0.85rem;">
-              <div class="grid-3">
+              <div class="grid-4">
+                <label class="small">Proyecto Jira *
+                  <select id="jira-project-key">
+                    <option value="DAG" selected>DAG (Ingeniería / Producto / IHC)</option>
+                    <option value="CRM">CRM (Solo origen CRM)</option>
+                  </select>
+                </label>
                 <label class="small">Unidad
                   <select id="jira-unit">
-                    <option value="STATSFIRMCO">[STATSFIRMCO]</option>
+                    <option value="STATSOLBI">[STATSOLBI]</option>
                     <option value="DAGROBI">[DAGROBI]</option>
                   </select>
                 </label>
@@ -346,7 +412,7 @@
                   <input id="jira-labels" type="text" value="portal-hub,dagrobi" />
                 </label>
               </div>
-              <textarea id="jira-description" rows="3" placeholder="Alcance, criterios de aceptación y enlace a Issue CRM…"></textarea>
+              <textarea id="jira-description" rows="3" placeholder="Alcance, criterios de aceptación y evidencia…"></textarea>
               <div style="display:flex;justify-content:flex-end;">
                 <button type="submit" class="btn btn-primary btn-sm">Crear Tarea en Jira</button>
               </div>
@@ -354,6 +420,120 @@
           </div>
 
           <div id="jira-board-container"></div>
+        </section>
+
+        <!-- VIEW: LINEAR CRUD -->
+        <section id="view-linear" class="view hidden">
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Operación en Vivo · Linear GraphQL API</div>
+              <h1>Menú Linear Integrado (CRUD Completo)</h1>
+              <p>Consulta equipos/issues, crea incidencias, comenta y actualiza estados directamente desde el portal.</p>
+            </div>
+            <div style="display:flex;gap:0.5rem;">
+              <button id="linear-refresh-btn" class="btn btn-outline btn-sm">Actualizar Linear</button>
+              <button id="linear-toggle-form-btn" class="btn btn-primary btn-sm">+ Nuevo Issue Linear</button>
+            </div>
+          </div>
+          <div id="linear-notice" class="callout-gold hidden"></div>
+          <div id="linear-create-card" class="card hidden">
+            <h3>Crear Issue en Linear</h3>
+            <form id="linear-create-form" style="display:flex;flex-direction:column;gap:0.8rem;">
+              <div class="grid-3">
+                <label class="small">Equipo Linear * <select id="linear-team-select" required></select></label>
+                <label class="small">Título * <input id="linear-title" type="text" required placeholder="Ej. Optimizar pipeline Medallion" /></label>
+                <label class="small">Prioridad
+                  <select id="linear-priority">
+                    <option value="1">Urgente</option>
+                    <option value="2" selected>Alta</option>
+                    <option value="3">Media</option>
+                    <option value="4">Baja</option>
+                  </select>
+                </label>
+              </div>
+              <textarea id="linear-desc" rows="2" placeholder="Descripción técnica y criterios de aceptación…"></textarea>
+              <div style="display:flex;justify-content:flex-end;"><button type="submit" class="btn btn-primary btn-sm">Crear en Linear</button></div>
+            </form>
+          </div>
+          <div id="linear-issues-container"></div>
+        </section>
+
+        <!-- VIEW: META BUSINESS SUITE -->
+        <section id="view-meta" class="view hidden">
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Marketing &amp; Canales · Meta Graph API v21.0</div>
+              <h1>Meta Business Suite (Facebook · Instagram · Ads · WhatsApp)</h1>
+              <p>Administra tu página corporativa, publica contenido, consulta Instagram Business, campañas Meta Ads y WhatsApp Cloud API.</p>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <a class="btn btn-outline btn-sm" href="https://business.facebook.com/" target="_blank" rel="noopener">Abrir Meta Business ↗</a>
+              <button id="meta-refresh-btn" class="btn btn-primary btn-sm">Actualizar Meta</button>
+            </div>
+          </div>
+
+          <div id="meta-notice" class="callout-gold hidden"></div>
+          <div id="meta-kpis-grid" class="grid-4" style="margin-bottom:1rem;"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Publicar en Página de Facebook</h3>
+              <form id="meta-post-form" style="display:flex;flex-direction:column;gap:0.7rem;">
+                <textarea id="meta-post-msg" rows="3" required placeholder="Escribe la publicación oficial de StatsolBI / DagroBI…"></textarea>
+                <input id="meta-post-link" type="url" placeholder="Enlace opcional (ej. https://dagrobi.com)" />
+                <button type="submit" class="btn btn-primary btn-sm">Publicar en Facebook Page</button>
+              </form>
+            </div>
+            <div class="card">
+              <h3>Enviar Mensaje WhatsApp Business (Cloud API)</h3>
+              <form id="meta-wa-form" style="display:flex;flex-direction:column;gap:0.7rem;">
+                <input id="meta-wa-phone" type="text" required placeholder="Teléfono con indicativo (ej. 573001234567)" />
+                <textarea id="meta-wa-text" rows="3" required placeholder="Mensaje corporativo o enlace de pago Wompi…"></textarea>
+                <button type="submit" class="btn btn-primary btn-sm">Enviar por WhatsApp Cloud</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:1rem;">
+            <div class="card">
+              <h3>Publicaciones Recientes</h3>
+              <div id="meta-posts-container"></div>
+            </div>
+            <div class="card">
+              <h3>Campañas Meta Ads</h3>
+              <div id="meta-campaigns-container"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: CORPORATE MAIL & PROACTIVE AI ALERTS -->
+        <section id="view-mail" class="view hidden">
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Automatización &amp; Gobierno · EmailProviderPort + ISO 42001</div>
+              <h1>Correos Corporativos &amp; Advertencias Proactivas IA</h1>
+              <p>Envía/recibe correos corporativos y atiende las alertas automáticas que Pancha AI detecta sobre Jira y GitHub.</p>
+            </div>
+            <button id="mail-refresh-btn" class="btn btn-outline btn-sm">Refrescar Buzón y Alertas</button>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Redactar / Enviar Correo Corporativo</h3>
+              <div id="mail-provider-status" class="small muted" style="margin-bottom:0.6rem;"></div>
+              <form id="mail-send-form" style="display:flex;flex-direction:column;gap:0.7rem;">
+                <input id="mail-to" type="email" required placeholder="Para: cliente@empresa.com" />
+                <input id="mail-subject" type="text" required placeholder="Asunto: Factura DagroBI + Link Wompi" />
+                <textarea id="mail-body" rows="4" required placeholder="Mensaje corporativo (puedes incluir https://checkout.wompi.co/l/VPOS_RzGW6s)…"></textarea>
+                <button type="submit" class="btn btn-primary btn-sm">Enviar Correo / Guardar Borrador</button>
+              </form>
+              <h4 style="margin-top:1.1rem;">Enviados / Borradores Recientes</h4>
+              <div id="mail-list-container"></div>
+            </div>
+            <div class="card">
+              <h3>🚨 Advertencias Proactivas IA (Incumplimientos Jira &amp; GitHub)</h3>
+              <div id="alerts-full-container"></div>
+            </div>
+          </div>
         </section>
 
         <!-- VIEW: ROLES -->
@@ -369,18 +549,19 @@
           <div id="role-detail-panel"></div>
         </section>
 
-        <!-- VIEW: PROCESSES -->
+        <!-- VIEW: PROCESSES (10 BPMN SEPARADOS + ORGANIGRAMA INTERACTIVO) -->
         <section id="view-processes" class="view hidden">
           <div class="page-header">
             <div>
-              <div class="page-eyebrow">Operación Diaria · ISO 9001</div>
-              <h1>Procesos BPMN 2.0 por Tipo</h1>
-              <p>Flujos Estratégicos, Misionales y de Apoyo de DagroBI &amp; StatsFirmCo.</p>
+              <div class="page-eyebrow">Operación Diaria · ISO 9001 &amp; BPMN 2.0</div>
+              <h1>Visor Interactivo: 10 Procesos BPMN &amp; Organigrama Empresarial</h1>
+              <p>Explora cada uno de los 10 procesos fundamentales con controles de zoom y el organigrama interactivo por rol.</p>
             </div>
             <div class="segmented" id="process-type-tabs">
-              <button class="seg-btn active" data-ptype="ESTRATEGICO">Estratégicos</button>
-              <button class="seg-btn" data-ptype="MISIONAL">Misionales</button>
-              <button class="seg-btn" data-ptype="APOYO">De apoyo</button>
+              <button class="seg-btn active" data-ptype="ESTRATEGICO">Estratégicos (2)</button>
+              <button class="seg-btn" data-ptype="MISIONAL">Misionales (4)</button>
+              <button class="seg-btn" data-ptype="APOYO">De apoyo (4)</button>
+              <button class="seg-btn" data-ptype="ORGANIGRAMA">Organigrama (8 Roles)</button>
             </div>
           </div>
           <div id="processes-container"></div>
@@ -392,7 +573,7 @@
             <div>
               <div class="page-eyebrow">Gobierno y Estándares</div>
               <h1>Políticas y reglas corporativas (`POL-01`–`POL-08`)</h1>
-              <p>Normas obligatorias (`DEBE` / `NO DEBE`) para DagroBI &amp; StatsFirmCo (`NIT 1019606600-1`).</p>
+              <p>Normas obligatorias (`DEBE` / `NO DEBE`) para StatsolBI &amp; DagroBI (`NIT 1019606600-1`).</p>
             </div>
           </div>
           <div id="policies-grid" class="grid-2"></div>
@@ -414,6 +595,44 @@
           <div id="agents-grid" class="grid-2"></div>
         </section>
 
+        <!-- VIEW: DOCUMENT EDITOR (LEGAL & COMMERCIAL DOCX BUILDER) -->
+        <section id="view-documents" class="view hidden">
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Gestión Documental · Kit StatsolBI &amp; Marco Legal Colombia</div>
+              <h1>Editor de Documentos Legales y Comerciales</h1>
+              <p>Edita cláusulas legales, datos del cliente y condiciones tributarias (No Responsable de IVA ≤ $54M · Retenciones 10% + 1%) y descarga el Word (<code>.docx</code>) profesional listo para firma.</p>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button id="docs-refresh-btn" class="btn btn-outline btn-sm">Recargar Catálogo</button>
+              <button id="docs-save-btn" class="btn btn-outline btn-sm">Guardar Cambios</button>
+              <button id="docs-export-docx-btn" class="btn btn-primary btn-sm">Descargar Word (.docx) Oficial</button>
+            </div>
+          </div>
+
+          <div id="docs-editor-notice" class="callout-gold hidden"></div>
+
+          <div class="doc-editor-grid">
+            <aside class="card" style="padding:1rem;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+                <h3 style="margin:0;">Documentos Editables</h3>
+                <select id="docs-unit-filter" class="pill-input" style="width:auto;padding:0.25rem 0.5rem;font-size:0.78rem;">
+                  <option value="ALL">Todos</option>
+                  <option value="PAQUETE_CLIENTES">Clientes B2B</option>
+                  <option value="LEGAL_TRIBUTARIO">Legal &amp; Tributario</option>
+                </select>
+              </div>
+              <div id="docs-catalog-list"></div>
+            </aside>
+
+            <div class="card" style="padding:1.2rem;">
+              <div id="docs-editor-workspace">
+                <p class="muted">Selecciona un documento de la izquierda para editarlo y generar su versión Word profesional.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- VIEW: LEGAL -->
         <section id="view-legal" class="view hidden">
           <div class="page-header">
@@ -427,13 +646,29 @@
             <strong>Custodia `POL-01 / POL-02`:</strong> Los PDF originales con firmas o datos personales se guardan exclusivamente en el Drive Corporativo Legal Privado. En Git solo se conserva este índice y plantillas sin PII.
           </div>
           <div class="card">
-            <h3>Tabla maestra de vigencias (`LEG-001`–`LEG-007`)</h3>
+            <h3>Tabla maestra de vigencias (`LEG-001`–`LEG-009`) y Acceso a Archivos Legales</h3>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.8rem;">
+              <a class="btn btn-primary btn-sm" href="/Base/docs/10-legal/INDEX.md" target="_blank" rel="noopener">Índice Legal Maestro ↗</a>
+              <a class="btn btn-outline btn-sm" href="/Base/docs/10-legal/constitucion/ficha-societaria-y-registro-mercantil.md" target="_blank" rel="noopener">Ficha Societaria ↗</a>
+              <a class="btn btn-outline btn-sm" href="/Base/docs/10-legal/tributario/ficha-tributaria-rut-y-resolucion-dian.md" target="_blank" rel="noopener">Ficha RUT/DIAN ↗</a>
+              <a class="btn btn-outline btn-sm" href="/Base/docs/10-legal/contratos-clientes/contrato-marco-b2b-y-sla-mantenimiento.md" target="_blank" rel="noopener">Contrato B2B + SLA ↗</a>
+              <a class="btn btn-outline btn-sm" href="/Base/docs/10-legal/plantillas/acuerdo-confidencialidad-nda.md" target="_blank" rel="noopener">NDA Mutuo ↗</a>
+              <a class="btn btn-outline btn-sm" href="/Base/docs/10-legal/plantillas/acta-entrega-y-aceptacion-b2b.md" target="_blank" rel="noopener">Acta de Entrega ↗</a>
+              <a class="btn btn-outline btn-sm" href="/Base/docs/10-legal/contratos-laborales/contrato-prestacion-servicios-equipo.md" target="_blank" rel="noopener">Contrato Equipo ↗</a>
+              <a class="btn btn-outline btn-sm" href="/Base/docs/10-legal/proteccion-datos/politica-privacidad-ley-1581.md" target="_blank" rel="noopener">Política Ley 1581 ↗</a>
+              <a class="btn btn-outline btn-sm" href="/Base/docs/10-legal/proteccion-datos/autorizacion-tratamiento-datos-ley-1581.md" target="_blank" rel="noopener">Autorización 1581 ↗</a>
+              <a class="btn btn-outline btn-sm" href="/Base/docs/10-legal/plantillas/terminos-condiciones-y-politica-ia-iso-42001.md" target="_blank" rel="noopener">T&amp;C + IA ISO 42001 ↗</a>
+            </div>
             <div id="legal-table-wrap" class="table-wrap"></div>
+          </div>
+          <div class="card">
+            <h3>Matriz Auditable de Cumplimiento — 7 Normas ISO</h3>
+            <div id="iso-matrix-wrap" class="table-wrap"></div>
           </div>
           <div class="card">
             <h3>Checklist obligatorio antes de firmar un contrato B2B</h3>
             <ul class="small">
-              <li>Indicar explícitamente unidad <code>[DAGROBI]</code>, <code>[STATSFIRMCO]</code> o ambas bajo <code>NIT 1019606600-1</code>.</li>
+              <li>Indicar explícitamente unidad <code>[STATSOLBI]</code>, <code>[DAGROBI]</code> o ambas bajo <code>NIT 1019606600-1</code>.</li>
               <li>NIT del cliente verificado bajo DIAN Módulo-11 y régimen tributario confirmado.</li>
               <li>Alcance, entregables, tarifas vigentes (`S1–S6`) y forma de pago (50/50) especificados.</li>
               <li>Propiedad Intelectual, NDA y Ley 1581 revisados por asesor legal antes de la firma.</li>
@@ -492,13 +727,16 @@
                   <input id="hub-usr-email" type="email" required placeholder="comercial@dagrobi.com" />
                 </label>
                 <div class="grid-2">
-                  <label class="small">Rol RBAC *
+                  <label class="small">Rol RBAC BPMN *
                     <select id="hub-usr-role">
-                      <option value="COMERCIAL">COMERCIAL (CRM + Tarifas)</option>
-                      <option value="INGENIERIA">INGENIERIA (Jira + CRM + BPMN)</option>
-                      <option value="FINANZAS">FINANZAS (Contabilidad + Legal)</option>
-                      <option value="AUDITOR">AUDITOR (Solo Lectura)</option>
-                      <option value="ADMIN">ADMIN (Acceso Total)</option>
+                      <option value="DIR">DIR — Director General (ADMIN Total)</option>
+                      <option value="DA">DA — Director Comercial (CRM / Propuestas)</option>
+                      <option value="PF">PF — Procesos BPMN y FinOps</option>
+                      <option value="DS">DS — Data Steward / Gobierno Datos</option>
+                      <option value="DO">DO — DataOps y Plataforma</option>
+                      <option value="CI">CI — Ciencia de Datos e Ing. Software</option>
+                      <option value="BI">BI — Analítica BI e IHC</option>
+                      <option value="HR-FIN">HR-FIN — Talento, Finanzas y Legal</option>
                     </select>
                   </label>
                   <label class="small">Contraseña (mín. 8 chars) *
@@ -517,6 +755,42 @@
       </main>
     </div>
   </div>
+
+  <!-- PANCHA AI BUSINESS FLOATING VIDEO AVATAR & HITL DRAWER -->
+  <button id="pancha-fab" class="pancha-fab hidden" type="button" title="Abrir Pancha AI Business">
+    <span class="pancha-video-ring">
+      <video src="/Base/social_networks/brand_assets/pancha-ai-avatar.mp4" autoplay loop muted playsinline></video>
+    </span>
+    <span style="text-align:left;">
+      <strong style="display:block;font-size:0.84rem;">Pancha AI Business</strong>
+      <span style="font-size:0.68rem;color:#6ee7b7;">Gemini 3 Flash · HITL ISO 42001</span>
+    </span>
+  </button>
+
+  <section id="pancha-drawer" class="pancha-drawer hidden" aria-label="Pancha AI Business">
+    <div class="pancha-head">
+      <div style="display:flex;align-items:center;gap:0.6rem;">
+        <span class="pancha-video-ring" style="width:40px;height:40px;">
+          <video src="/Base/social_networks/brand_assets/pancha-ai-avatar.mp4" autoplay loop muted playsinline></video>
+        </span>
+        <div>
+          <strong>Pancha AI Business</strong>
+          <div style="font-size:0.7rem;opacity:0.8;">Pide permiso antes de ejecutar acciones</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.35rem;align-items:center;">
+        <button id="pancha-clear-btn" class="btn btn-outline btn-sm" type="button" title="Borrar conversación" style="color:#fff;border-color:rgba(255,255,255,0.22);background:rgba(255,255,255,0.08);">🗑️ Borrar</button>
+        <button id="pancha-close-btn" class="btn btn-outline btn-sm" type="button" style="color:#fff;border-color:rgba(255,255,255,0.22);background:rgba(255,255,255,0.08);">✕</button>
+      </div>
+    </div>
+    <div id="pancha-messages" class="pancha-body">
+      <div class="pancha-bubble ai">Hola, soy <strong>Pancha AI Business</strong>. Pregúntame sobre entregables, Jira <code>DAG</code>, Linear o alertas; si me pides crear o enviar algo, <strong>te pediré permiso primero</strong>.</div>
+    </div>
+    <form id="pancha-form" class="pancha-input-row">
+      <input id="pancha-input" type="text" required placeholder="Ej. Crea tarea en Jira DAG para revisar SLA…" />
+      <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
+    </form>
+  </section>
 
   <!-- CTRL+K COMMAND PALETTE -->
   <div id="cmd-overlay" class="cmd-overlay hidden" role="dialog" aria-modal="true" aria-label="Búsqueda rápida">

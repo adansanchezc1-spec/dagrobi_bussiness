@@ -5,6 +5,18 @@
  */
 
 import {
+  DEFAULT_RETEFUENTE_RATE,
+  DEFAULT_RETEICA_RATE,
+  DEFAULT_RETENTION_SURCHARGE_RATE,
+  evaluateAnnualIvaStatus,
+} from "../domain/ivaThresholdPolicy.js";
+import {
+  assertCanEmitOfficialInvoice,
+  buildAccountingCode,
+  evaluateInvoiceGate,
+} from "../domain/invoiceLifecycle.js";
+import { computeMaintenanceCostSummary } from "../domain/maintenanceCostEngine.js";
+import {
   buildExpenseJournalLines,
   buildPaymentJournalLines,
   buildSalesInvoiceJournalLines,
@@ -17,6 +29,7 @@ import {
   DAGROBI_SERVICES,
   findServiceByCode,
   formatServiceNameWithBrand,
+  normalizeBrandKey,
 } from "../domain/serviceCatalog.js";
 import { resolveTaxStrategy } from "../domain/taxEngine.js";
 
@@ -63,16 +76,16 @@ export class AccountingFacade {
     return { entryId, entryNumber };
   }
 
-  // -------------------- CUSTOM SERVICES (DAGROBI / STATSFIRMCO) --------------------
+  // -------------------- CUSTOM SERVICES (DAGROBI / STATSOLBI) --------------------
   listCustomServices() {
     const rows = this.store.queryAll("SELECT * FROM custom_services ORDER BY id DESC");
     return rows.map((r) => ({
       id: r.id,
       code: r.code,
-      brand: r.brand,
+      brand: normalizeBrandKey(r.brand),
       family: r.family,
       tier: r.tier,
-      name: r.name,
+      name: formatServiceNameWithBrand(r.brand, r.name),
       priceCop: Number(r.price_cop),
       pucRevenueCode: r.puc_revenue_code,
       bundleEligible: Number(r.bundle_eligible) === 1,
@@ -83,7 +96,8 @@ export class AccountingFacade {
   listAllServices(brandFilter = "ALL") {
     const all = [...DAGROBI_SERVICES, ...this.listCustomServices()];
     if (!brandFilter || brandFilter === "ALL") return all;
-    return all.filter((s) => s.brand === brandFilter);
+    const normalizedFilter = normalizeBrandKey(brandFilter);
+    return all.filter((s) => normalizeBrandKey(s.brand) === normalizedFilter);
   }
 
   async createCustomService({
@@ -96,11 +110,12 @@ export class AccountingFacade {
     bundleEligible = false,
   }) {
     this.auth.assertPermission("create_invoice");
-    const cleanBrand = String(brand || "").toUpperCase();
-    if (cleanBrand !== "DAGROBI" && cleanBrand !== "STATSFIRMCO") {
-      throw new Error("La unidad de negocio debe ser DAGROBI o STATSFIRMCO.");
+    const rawBrand = String(brand || "").toUpperCase();
+    if (rawBrand !== "DAGROBI" && rawBrand !== "STATSOLBI" && rawBrand !== "STATSFIRMCO") {
+      throw new Error("La unidad de negocio debe ser STATSOLBI o DAGROBI.");
     }
-    const prefixCode = cleanBrand === "DAGROBI" ? "DG" : "SF";
+    const cleanBrand = normalizeBrandKey(rawBrand);
+    const prefixCode = cleanBrand === "DAGROBI" ? "DG" : "SB";
     const rawCode = String(code || "")
       .trim()
       .toUpperCase()
@@ -154,7 +169,7 @@ export class AccountingFacade {
           String(legalName || "").trim(),
           cleanNit,
           dv,
-          taxRegime || "RESPONSABLE_IVA",
+          taxRegime || "NO_RESPONSABLE_IVA",
           String(email || "").trim(),
           String(phone || "").trim(),
           String(city || "").trim(),
@@ -176,6 +191,37 @@ export class AccountingFacade {
     return this.store.queryAll("SELECT * FROM third_parties ORDER BY id DESC");
   }
 
+  // -------------------- ANNUAL IVA THRESHOLD ($54M COP) --------------------
+  getAnnualIvaThresholdStatus(year = null) {
+    const fiscalYear = String(year || new Date().toISOString().slice(0, 4));
+    const yearPrefix = `${fiscalYear}-%`;
+    const revRow = this.store.queryOne(
+      `SELECT COALESCE(SUM(
+                CASE WHEN i.internal_net_retained_cents > 0 THEN i.internal_net_retained_cents
+                     ELSE i.subtotal_cents
+                END
+              ), 0) AS net_invoiced_cents
+         FROM invoices i
+        WHERE i.status != 'ANULADA'
+          AND i.issue_date LIKE ?`,
+      [yearPrefix]
+    );
+    const expRow = this.store.queryOne(
+      `SELECT COALESCE(SUM(base_cents), 0) AS exp_base_cents
+         FROM expenses
+        WHERE expense_date LIKE ?`,
+      [yearPrefix]
+    );
+    const annualNetProfitWithoutTaxCents = Math.max(
+      0,
+      Number(revRow?.net_invoiced_cents || 0) - Number(expRow?.exp_base_cents || 0)
+    );
+    return {
+      fiscalYear,
+      ...evaluateAnnualIvaStatus({ annualNetProfitWithoutTaxCents }),
+    };
+  }
+
   // -------------------- INVOICING --------------------
   async createInvoice({
     customerId,
@@ -183,9 +229,11 @@ export class AccountingFacade {
     dueDate,
     items,
     autoBundleDiscount = true,
-    ivaRate = 0.19,
-    retefuenteRate = 0,
-    reteicaRate = 0,
+    ivaRate = null,
+    retefuenteRate = DEFAULT_RETEFUENTE_RATE,
+    reteicaRate = DEFAULT_RETEICA_RATE,
+    addRetentionSurcharge = true,
+    retentionSurchargeRate = DEFAULT_RETENTION_SURCHARGE_RATE,
     notes = "",
   }) {
     this.auth.assertPermission("create_invoice");
@@ -194,22 +242,34 @@ export class AccountingFacade {
       throw new Error("Debes seleccionar un cliente válido.");
     }
 
-    const pricing = priceInvoiceItems(items, autoBundleDiscount);
-    const strategy = resolveTaxStrategy(customer.tax_regime);
-    const tax = strategy.calculate({
-      subtotalCents: pricing.subtotalCents,
-      ivaRate,
-      retefuenteRate,
-      reteicaRate,
-    });
-
     const today = issueDate || new Date().toISOString().slice(0, 10);
     const due = dueDate || today;
+    const ivaStatus = this.getAnnualIvaThresholdStatus(today.slice(0, 4));
+    const pricing = priceInvoiceItems(items, autoBundleDiscount);
+    const strategy = resolveTaxStrategy(customer.tax_regime, {
+      isIvaResponsible: ivaStatus.isIvaResponsible,
+    });
+    const effectiveIvaRate = ivaStatus.isIvaResponsible
+      ? (ivaRate !== null && ivaRate !== undefined ? Number(ivaRate) : ivaStatus.applicableIvaRate)
+      : 0;
+
+    const tax = strategy.calculate({
+      subtotalCents: pricing.subtotalCents,
+      ivaRate: effectiveIvaRate,
+      retefuenteRate,
+      reteicaRate,
+      addRetentionSurcharge,
+      retentionSurchargeRate,
+    });
+
     const now = new Date().toISOString();
     const email = this.auth.currentUser.email;
 
     return this.store.transaction(() => {
-      const invoiceNumber = this._nextCode("invoices", "invoice_number", "FE");
+      const seqRow = this.store.queryOne("SELECT COUNT(*) AS cnt FROM invoices");
+      const nextSeq = Number(seqRow?.cnt || 0) + 1;
+      const invoiceNumber = `FE-${String(nextSeq).padStart(4, "0")}`;
+      const accountingCode = buildAccountingCode(nextSeq, Number(today.slice(0, 4)));
       const journalLines = buildSalesInvoiceJournalLines({
         invoiceNumber,
         pricedItems: pricing.items,
@@ -218,7 +278,7 @@ export class AccountingFacade {
 
       const { entryId, entryNumber } = this._insertJournalEntry({
         entryDate: today,
-        description: `Facturación servicios DagroBI — ${invoiceNumber} (${customer.legal_name})`,
+        description: `Pre-Factura / Facturación StatsolBI & DagroBI — ${accountingCode} / ${invoiceNumber} (${customer.legal_name})`,
         sourceType: "INVOICE",
         sourceRef: invoiceNumber,
         lines: journalLines,
@@ -226,20 +286,25 @@ export class AccountingFacade {
 
       const invoiceId = this.store.run(
         `INSERT INTO invoices (
-          invoice_number, customer_id, issue_date, due_date, status,
-          gross_cents, discount_cents, bundle_discount_rate, subtotal_cents,
-          iva_rate, iva_cents, retefuente_rate, retefuente_cents,
-          reteica_rate, reteica_cents, total_receivable_cents, paid_cents,
+          invoice_number, accounting_code, official_emitted, customer_id, issue_date, due_date, status,
+          gross_cents, discount_cents, bundle_discount_rate,
+          base_subtotal_cents, retention_surcharge_rate, retention_surcharge_cents,
+          subtotal_cents, iva_rate, iva_cents, retefuente_rate, retefuente_cents,
+          reteica_rate, reteica_cents, total_receivable_cents, internal_net_retained_cents, paid_cents,
           journal_entry_id, notes, created_by_email, created_at
-        ) VALUES (?, ?, ?, ?, 'EMITIDA', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)`,
+        ) VALUES (?, ?, 0, ?, ?, ?, 'EMITIDA', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)`,
         [
           invoiceNumber,
+          accountingCode,
           customer.id,
           today,
           due,
           pricing.grossCents,
           pricing.discountCents,
           pricing.bundleDiscountRate,
+          tax.baseSubtotalCents,
+          tax.retentionSurchargeRate,
+          tax.retentionSurchargeCents,
           tax.subtotalCents,
           tax.ivaRate,
           tax.ivaCents,
@@ -248,6 +313,7 @@ export class AccountingFacade {
           tax.reteicaRate,
           tax.reteicaCents,
           tax.totalReceivableCents,
+          tax.internalNetRetainedCents,
           entryId,
           notes,
           email,
@@ -276,12 +342,164 @@ export class AccountingFacade {
       }
 
       this._audit(
-        "CREATE_INVOICE",
+        "CREATE_PRE_INVOICE",
         "invoices",
-        invoiceNumber,
-        `Cliente ${customer.legal_name} · Asiento ${entryNumber}`
+        accountingCode,
+        `Cliente ${customer.legal_name} · ${invoiceNumber} · Asiento ${entryNumber}`
       );
-      return { invoiceId, invoiceNumber, entryNumber };
+      return { invoiceId, invoiceNumber, accountingCode, entryNumber };
+    });
+  }
+
+  async emitOfficialInvoice(invoiceId) {
+    this.auth.assertPermission("create_invoice");
+    const invoice = this.store.queryOne("SELECT * FROM invoices WHERE id = ?", [Number(invoiceId)]);
+    if (!invoice) throw new Error("Factura no encontrada.");
+
+    assertCanEmitOfficialInvoice({
+      totalReceivableCents: invoice.total_receivable_cents,
+      paidCents: invoice.paid_cents,
+      officialEmitted: Number(invoice.official_emitted) === 1,
+      status: invoice.status,
+    });
+
+    const now = new Date().toISOString();
+    return this.store.transaction(() => {
+      this.store.run(
+        "UPDATE invoices SET official_emitted = 1, official_emitted_at = ?, status = 'PAGADA' WHERE id = ?",
+        [now, invoice.id]
+      );
+      this._audit(
+        "EMIT_OFFICIAL_INVOICE",
+        "invoices",
+        invoice.invoice_number,
+        `Pago 100% verificado (${invoice.accounting_code || invoice.invoice_number}) · Factura Oficial emitida`
+      );
+      return {
+        invoiceId: invoice.id,
+        invoiceNumber: invoice.invoice_number,
+        accountingCode: invoice.accounting_code || invoice.invoice_number,
+        officialEmittedAt: now,
+      };
+    });
+  }
+
+  getInvoiceGateStatus(invoice) {
+    return evaluateInvoiceGate({
+      totalReceivableCents: invoice.total_receivable_cents,
+      paidCents: invoice.paid_cents,
+      officialEmitted: Number(invoice.official_emitted) === 1,
+      status: invoice.status,
+    });
+  }
+
+  // -------------------- DEPLOYED APP MAINTENANCE COSTS --------------------
+  listAppMaintenanceCosts() {
+    return this.store.queryAll("SELECT * FROM app_maintenance_costs ORDER BY period DESC, id DESC");
+  }
+
+  async saveAppMaintenanceCost({
+    id = null,
+    appName,
+    unit = "DAGROBI",
+    clientName = "",
+    period,
+    cloudCop = 0,
+    domainSslCop = 0,
+    apisLlmCop = 0,
+    supportHoursCop = 0,
+    thirdPartyLicensesCop = 0,
+    otherCop = 0,
+    clientFeeCop = 0,
+    notes = "",
+  }) {
+    this.auth.assertPermission("create_expense");
+    const summary = computeMaintenanceCostSummary({
+      appName,
+      unit,
+      period,
+      cloudCop,
+      domainSslCop,
+      apisLlmCop,
+      supportHoursCop,
+      thirdPartyLicensesCop,
+      otherCop,
+      clientFeeCop,
+    });
+    const now = new Date().toISOString();
+    const email = this.auth.currentUser.email;
+
+    return this.store.transaction(() => {
+      if (id) {
+        this.store.run(
+          `UPDATE app_maintenance_costs
+              SET app_name = ?, unit = ?, client_name = ?, period = ?,
+                  cloud_cents = ?, domain_ssl_cents = ?, apis_llm_cents = ?,
+                  support_hours_cents = ?, third_party_licenses_cents = ?, other_cents = ?,
+                  total_cost_cents = ?, client_fee_cents = ?, net_margin_cents = ?,
+                  notes = ?, updated_at = ?
+            WHERE id = ?`,
+          [
+            summary.appName,
+            summary.unit,
+            String(clientName || "").trim(),
+            summary.period,
+            summary.cloudCents,
+            summary.domainSslCents,
+            summary.apisLlmCents,
+            summary.supportHoursCents,
+            summary.thirdPartyLicensesCents,
+            summary.otherCents,
+            summary.totalCostCents,
+            summary.clientFeeCents,
+            summary.netMarginCents,
+            String(notes || "").trim(),
+            now,
+            Number(id),
+          ]
+        );
+        this._audit("UPDATE_APP_MAINT_COST", "app_maintenance_costs", id, `${summary.appName} (${summary.period})`);
+        return { id: Number(id), ...summary };
+      }
+
+      const newId = this.store.run(
+        `INSERT INTO app_maintenance_costs (
+          app_name, unit, client_name, period,
+          cloud_cents, domain_ssl_cents, apis_llm_cents,
+          support_hours_cents, third_party_licenses_cents, other_cents,
+          total_cost_cents, client_fee_cents, net_margin_cents,
+          notes, created_by_email, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          summary.appName,
+          summary.unit,
+          String(clientName || "").trim(),
+          summary.period,
+          summary.cloudCents,
+          summary.domainSslCents,
+          summary.apisLlmCents,
+          summary.supportHoursCents,
+          summary.thirdPartyLicensesCents,
+          summary.otherCents,
+          summary.totalCostCents,
+          summary.clientFeeCents,
+          summary.netMarginCents,
+          String(notes || "").trim(),
+          email,
+          now,
+        ]
+      );
+      this._audit("CREATE_APP_MAINT_COST", "app_maintenance_costs", newId, `${summary.appName} (${summary.period})`);
+      return { id: newId, ...summary };
+    });
+  }
+
+  async deleteAppMaintenanceCost(id) {
+    this.auth.assertPermission("create_expense");
+    return this.store.transaction(() => {
+      this.store.run("DELETE FROM app_maintenance_costs WHERE id = ?", [Number(id)]);
+      this._audit("DELETE_APP_MAINT_COST", "app_maintenance_costs", id, "Registro eliminado");
+      return { deleted: true };
     });
   }
 
@@ -626,6 +844,7 @@ export class AccountingFacade {
       ivaPayableCents: Number(ivaNetRow?.iva_payable_cents || 0),
       invoicesCount: Number(invStats?.total_count || 0),
       equationBalanced: bs.equationBalanced,
+      ivaThresholdStatus: this.getAnnualIvaThresholdStatus(),
     };
   }
 

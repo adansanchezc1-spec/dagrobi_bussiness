@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" id="Definitions_P09_Gestion_Documental" targetNamespace="https://advancedgear.com.co/bpmn" exporter="Advanced Gear Engineering Suite" exporterVersion="1.0">
+  <bpmn:collaboration id="Collaboration_P09_Gestion_Documental">
+    <bpmn:participant id="Participant_P09_Gestion_Documental" name="P09 — Gestión Documental y Control de Versiones" processRef="P09_Gestion_Documental"/>
+  </bpmn:collaboration>
+  <bpmn:process id="P09_Gestion_Documental" name="P09 — Gestión Documental y Control de Versiones" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_P09_Gestion_Documental">
+      <bpmn:lane id="Lane_P09_Gestion_Documental_1" name="Propietario Documental">
+        <bpmn:flowNodeRef>Start_P09</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T09_Meta</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_P09_Gestion_Documental_2" name="QHSE / Revisor">
+        <bpmn:flowNodeRef>T09_Rev</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW09_Rev</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_P09_Gestion_Documental_3" name="Aprobador">
+        <bpmn:flowNodeRef>T09_Apr</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW09_Apr</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_P09_Gestion_Documental_4" name="Motor BPM / SharePoint &amp; RAG">
+        <bpmn:flowNodeRef>T09_Pub</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T09_RAG</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T09_Not</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T09_Vig</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_P09_Ok</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_P09" name="Documento nuevo o solicitud de revisión">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="T09_Meta" name="Registrar metadatos y clasificar (ADM-PO-03)">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T09_Rev" name="Revisar contenido técnico y cumplimiento SGI">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW09_Rev" name="¿Revisión conforme?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T09_Apr" name="Aprobar nueva versión documental">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW09_Apr" name="¿Aprobado?">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T09_Pub" name="Publicar en SharePoint y retirar obsoleto">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T09_RAG" name="Actualizar ACL e indexar en RAG (si aplica)">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="T09_Not" name="Notificar nueva versión a roles autorizados">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:serviceTask id="T09_Vig" name="Programar monitoreo de vigencia y retención">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_P09_Ok" name="Documento controlado y vigente">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_P09" targetRef="T09_Meta"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="T09_Meta" targetRef="T09_Rev"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="T09_Rev" targetRef="GW09_Rev"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="GW09_Rev" targetRef="T09_Meta" name="No"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="GW09_Rev" targetRef="T09_Apr" name="Sí"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="T09_Apr" targetRef="GW09_Apr"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="GW09_Apr" targetRef="T09_Meta" name="No"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="GW09_Apr" targetRef="T09_Pub" name="Sí"/>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="T09_Pub" targetRef="T09_RAG"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="T09_RAG" targetRef="T09_Not"/>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="T09_Not" targetRef="T09_Vig"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="T09_Vig" targetRef="End_P09_Ok"/>
+    <bpmn:textAnnotation id="Ann_P09_1">
+      <bpmn:text>Política ADM-PO-03 · Binario en SharePoint</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_Ann_P09_1" sourceRef="T09_Pub" targetRef="Ann_P09_1"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P09_Gestion_Documental">
+    <bpmndi:BPMNPlane id="BPMNPlane_P09_Gestion_Documental" bpmnElement="Collaboration_P09_Gestion_Documental">
+      <bpmndi:BPMNShape id="Shape_Participant_P09_Gestion_Documental" bpmnElement="Participant_P09_Gestion_Documental" isHorizontal="true" bioc:stroke="#1e293b" bioc:fill="#ffffff" color:border-color="#1e293b" color:background-color="#ffffff">
+        <dc:Bounds x="140" y="60" width="2118" height="740"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_P09_Gestion_Documental_1" bpmnElement="Lane_P09_Gestion_Documental_1" isHorizontal="true" bioc:stroke="#64748b" bioc:fill="#ffffff" color:border-color="#64748b" color:background-color="#ffffff">
+        <dc:Bounds x="170" y="60" width="2088" height="185"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_P09_Gestion_Documental_2" bpmnElement="Lane_P09_Gestion_Documental_2" isHorizontal="true" bioc:stroke="#64748b" bioc:fill="#f8fafc" color:border-color="#64748b" color:background-color="#f8fafc">
+        <dc:Bounds x="170" y="245" width="2088" height="185"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_P09_Gestion_Documental_3" bpmnElement="Lane_P09_Gestion_Documental_3" isHorizontal="true" bioc:stroke="#64748b" bioc:fill="#ffffff" color:border-color="#64748b" color:background-color="#ffffff">
+        <dc:Bounds x="170" y="430" width="2088" height="185"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_P09_Gestion_Documental_4" bpmnElement="Lane_P09_Gestion_Documental_4" isHorizontal="true" bioc:stroke="#64748b" bioc:fill="#f8fafc" color:border-color="#64748b" color:background-color="#f8fafc">
+        <dc:Bounds x="170" y="615" width="2088" height="185"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_P09" bpmnElement="Start_P09" bioc:stroke="#1b5e20" bioc:fill="#e8f5e9" color:border-color="#1b5e20" color:background-color="#e8f5e9">
+        <dc:Bounds x="232" y="134" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="200" y="176" width="100" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T09_Meta" bpmnElement="T09_Meta" bioc:stroke="#1565c0" bioc:fill="#e3f2fd" color:border-color="#1565c0" color:background-color="#e3f2fd">
+        <dc:Bounds x="377" y="115" width="126" height="74"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T09_Rev" bpmnElement="T09_Rev" bioc:stroke="#1565c0" bioc:fill="#e3f2fd" color:border-color="#1565c0" color:background-color="#e3f2fd">
+        <dc:Bounds x="567" y="300" width="126" height="74"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW09_Rev" bpmnElement="GW09_Rev" bioc:stroke="#f57f17" bioc:fill="#fffde7" color:border-color="#f57f17" color:background-color="#fffde7" isMarkerVisible="true">
+        <dc:Bounds x="795" y="312" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="763" y="368" width="114" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T09_Apr" bpmnElement="T09_Apr" bioc:stroke="#1565c0" bioc:fill="#e3f2fd" color:border-color="#1565c0" color:background-color="#e3f2fd">
+        <dc:Bounds x="947" y="485" width="126" height="74"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW09_Apr" bpmnElement="GW09_Apr" bioc:stroke="#f57f17" bioc:fill="#fffde7" color:border-color="#f57f17" color:background-color="#fffde7" isMarkerVisible="true">
+        <dc:Bounds x="1175" y="497" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1143" y="553" width="114" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T09_Pub" bpmnElement="T09_Pub" bioc:stroke="#283593" bioc:fill="#e8eaf6" color:border-color="#283593" color:background-color="#e8eaf6">
+        <dc:Bounds x="1327" y="670" width="126" height="74"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T09_RAG" bpmnElement="T09_RAG" bioc:stroke="#283593" bioc:fill="#e8eaf6" color:border-color="#283593" color:background-color="#e8eaf6">
+        <dc:Bounds x="1517" y="670" width="126" height="74"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T09_Not" bpmnElement="T09_Not" bioc:stroke="#00695c" bioc:fill="#e0f2f1" color:border-color="#00695c" color:background-color="#e0f2f1">
+        <dc:Bounds x="1707" y="670" width="126" height="74"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T09_Vig" bpmnElement="T09_Vig" bioc:stroke="#283593" bioc:fill="#e8eaf6" color:border-color="#283593" color:background-color="#e8eaf6">
+        <dc:Bounds x="1897" y="670" width="126" height="74"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_P09_Ok" bpmnElement="End_P09_Ok" bioc:stroke="#111827" bioc:fill="#f3f4f6" color:border-color="#111827" color:background-color="#f3f4f6">
+        <dc:Bounds x="2132" y="689" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2100" y="731" width="100" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Ann_P09_1" bpmnElement="Ann_P09_1" bioc:stroke="#475569" bioc:fill="#f8fafc" color:border-color="#475569" color:background-color="#f8fafc">
+        <dc:Bounds x="1307" y="621" width="166" height="48"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_1" bpmnElement="Flow_1">
+        <di:waypoint x="268" y="152"/>
+        <di:waypoint x="377" y="152"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_2" bpmnElement="Flow_2">
+        <di:waypoint x="503" y="152"/>
+        <di:waypoint x="535" y="152"/>
+        <di:waypoint x="535" y="337"/>
+        <di:waypoint x="567" y="337"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_3" bpmnElement="Flow_3">
+        <di:waypoint x="693" y="337"/>
+        <di:waypoint x="795" y="337"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_4" bpmnElement="Flow_4">
+        <di:waypoint x="820" y="312"/>
+        <di:waypoint x="820" y="91"/>
+        <di:waypoint x="440" y="91"/>
+        <di:waypoint x="440" y="115"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="798" y="183" width="64" height="18"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_5" bpmnElement="Flow_5">
+        <di:waypoint x="845" y="337"/>
+        <di:waypoint x="896" y="337"/>
+        <di:waypoint x="896" y="522"/>
+        <di:waypoint x="947" y="522"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="848" y="319" width="64" height="18"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_6" bpmnElement="Flow_6">
+        <di:waypoint x="1073" y="522"/>
+        <di:waypoint x="1175" y="522"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_7" bpmnElement="Flow_7">
+        <di:waypoint x="1200" y="497"/>
+        <di:waypoint x="1200" y="91"/>
+        <di:waypoint x="440" y="91"/>
+        <di:waypoint x="440" y="115"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1178" y="276" width="64" height="18"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_8" bpmnElement="Flow_8">
+        <di:waypoint x="1225" y="522"/>
+        <di:waypoint x="1276" y="522"/>
+        <di:waypoint x="1276" y="707"/>
+        <di:waypoint x="1327" y="707"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1228" y="504" width="64" height="18"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_9" bpmnElement="Flow_9">
+        <di:waypoint x="1453" y="707"/>
+        <di:waypoint x="1517" y="707"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_10" bpmnElement="Flow_10">
+        <di:waypoint x="1643" y="707"/>
+        <di:waypoint x="1707" y="707"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_11" bpmnElement="Flow_11">
+        <di:waypoint x="1833" y="707"/>
+        <di:waypoint x="1897" y="707"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_12" bpmnElement="Flow_12">
+        <di:waypoint x="2023" y="707"/>
+        <di:waypoint x="2132" y="707"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Assoc_Ann_P09_1" bpmnElement="Assoc_Ann_P09_1">
+        <di:waypoint x="1390" y="670"/>
+        <di:waypoint x="1390" y="669"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

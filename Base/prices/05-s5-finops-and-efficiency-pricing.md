@@ -36,7 +36,7 @@ flowchart LR
 
 | Atributo / Entregable | **Plan `S5-A` · Express (Auditoría de Compras e Insumos)** | **Plan `S5-B` · Estándar (Tablero FinOps & Inventarios)** *(Recomendado)* | **Plan `S5-C` · Corporativo (Transformación FinOps)** |
 |---|:---:|:---:|:---:|
-| **Precio de Lista Vigente (1 Servicio · `[STATSFIRMCO]` +11%)** | **`$1.332.000 COP + IVA`** | **`$2.886.000 COP + IVA`** | **`$5.494.500 COP + IVA`** |
+| **Precio de Lista Vigente (1 Servicio · `[STATSOLBI]` +11%)** | **`$1.332.000 COP + IVA`** | **`$2.886.000 COP + IVA`** | **`$5.494.500 COP + IVA`** |
 | **Opción Alternativa por Éxito Compartido** | — | — | **`$2.750.000 COP` fijos + `15%`** sobre ahorro contable verificado en el 1er semestre |
 | **Costo Interno de Producción DagroBI** | `$1.020.000 COP` *(20 h)* | `$2.210.000 COP` *(43 h)* | `$4.220.000 COP` *(82 h)* |
 | **Margen Bruto (Sin Descuento)** | `23,4%` (`$312.000`) | `23,4%` (`$676.000`) | `23,2%` (`$1.274.500`) |

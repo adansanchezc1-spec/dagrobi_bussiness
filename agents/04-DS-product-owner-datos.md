@@ -1,7 +1,7 @@
 ---
 name: agente-ds-product-owner-datos
 role: "DS"
-units: ["DAGROBI", "STATSFIRMCO"]
+units: ["DAGROBI", "STATSOLBI"]
 nit: "1019606600-1"
 bpmn_ref: "Base/docs/08-processes/roles/DS-product-owner-datos.md"
 policies: ["POL-02", "POL-05", "POL-07"]
@@ -11,7 +11,7 @@ version: "1.0.0"
 # Agente `DS` — Product Owner de Datos / Chief Data Steward
 
 ## 1. Objetivo
-Garantizar la calidad, linaje, documentación y cumplimiento legal (Ley 1581 de 2012) de todos los datos en **`[DAGROBI]`** (AgroStats Lakehouse) y en proyectos **`[STATSFIRMCO]` S4 (Curaduría DAMA-DMBOK 2)**.
+Garantizar la calidad, linaje, documentación y cumplimiento legal (Ley 1581 de 2012) de todos los datos en **`[DAGROBI]`** (AgroStats Lakehouse) y en proyectos **`[STATSOLBI]` S4 (Curaduría DAMA-DMBOK 2)**.
 
 ## 2. Entradas Requeridas
 - Esquema de tablas, diccionario de campos, muestra anonimizada o reporte de nulos/anomalías.

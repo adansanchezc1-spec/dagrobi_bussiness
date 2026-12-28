@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" id="Definitions_P02_Gestion_Operativa" targetNamespace="https://advancedgear.com.co/bpmn" exporter="Advanced Gear Engineering Suite" exporterVersion="1.0">
+  <bpmn:collaboration id="Collaboration_P02_Gestion_Operativa">
+    <bpmn:participant id="Participant_P02_Gestion_Operativa" name="P02 — Gestión Operativa (Planificación, Ejecución y Cierre)" processRef="P02_Gestion_Operativa"/>
+  </bpmn:collaboration>
+  <bpmn:process id="P02_Gestion_Operativa" name="P02 — Gestión Operativa (Planificación, Ejecución y Cierre)" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_P02_Gestion_Operativa">
+      <bpmn:lane id="Lane_P02_Gestion_Operativa_1" name="Coordinación de Operaciones">
+        <bpmn:flowNodeRef>Start_P02</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T02_Plan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T02_Reprog</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T02_Check</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_P02_Gestion_Operativa_2" name="Motor BPM / Activos &amp; Odoo">
+        <bpmn:flowNodeRef>T02_Ver</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW02_Disp</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T02_MatOut</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T02_Cierre</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_P02_Ok</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_P02_Gestion_Operativa_3" name="Personal de Campo">
+        <bpmn:flowNodeRef>T02_PreJob</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T02_Ejec</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T02_PostJob</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_P02_Gestion_Operativa_4" name="QHSE / Mantenimiento">
+        <bpmn:flowNodeRef>T02_Insp</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW02_Mant</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T02_Mant</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_P02" name="Orden de servicio recibida">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_Start_P02"/>
+    </bpmn:startEvent>
+    <bpmn:userTask id="T02_Plan" name="Validar alcance y planificar cronograma">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="T02_Ver" name="Verificar disponibilidad personal y activos">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW02_Disp" name="¿Recursos competentes y disponibles?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T02_Reprog" name="Reprogramar o gestionar recurso alterno">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T02_Insp" name="Validar inspecciones y documentos pre-despacho">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="T02_MatOut" name="Registrar salida de materiales (Odoo)">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="T02_PreJob" name="Realizar reunión y acta Pre-Job">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T02_Ejec" name="Ejecutar operación y registrar evidencias">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T02_PostJob" name="Realizar reunión Post-Job y retorno materiales">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW02_Mant" name="¿Requiere mantenimiento de equipo?">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T02_Mant" name="Ejecutar mantenimiento y actualizar activo">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T02_Check" name="Verificar checklist documental Post-Job">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="T02_Cierre" name="Cerrar orden y notificar Comercial/Finanzas">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_P02_Ok" name="Operación cerrada y conforme">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_P02" targetRef="T02_Plan"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="T02_Plan" targetRef="T02_Ver"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="T02_Ver" targetRef="GW02_Disp"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="GW02_Disp" targetRef="T02_Reprog" name="No"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="T02_Reprog" targetRef="T02_Ver"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="GW02_Disp" targetRef="T02_Insp" name="Sí"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="T02_Insp" targetRef="T02_MatOut"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="T02_MatOut" targetRef="T02_PreJob"/>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="T02_PreJob" targetRef="T02_Ejec"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="T02_Ejec" targetRef="T02_PostJob"/>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="T02_PostJob" targetRef="GW02_Mant"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="GW02_Mant" targetRef="T02_Mant" name="Sí"/>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="T02_Mant" targetRef="T02_Check"/>
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="GW02_Mant" targetRef="T02_Check" name="No"/>
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="T02_Check" targetRef="T02_Cierre"/>
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="T02_Cierre" targetRef="End_P02_Ok"/>
+    <bpmn:textAnnotation id="Ann_P02_1">
+      <bpmn:text>Formatos: OP-F-15 / OP-F-16 (Materiales)</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_Ann_P02_1" sourceRef="T02_MatOut" targetRef="Ann_P02_1"/>
+    <bpmn:textAnnotation id="Ann_P02_2">
+      <bpmn:text>Formatos: OP-F-05 (Informe) · OP-F-42 (Mant.)</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_Ann_P02_2" sourceRef="T02_Ejec" targetRef="Ann_P02_2"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P02_Gestion_Operativa">
+    <bpmndi:BPMNPlane id="BPMNPlane_P02_Gestion_Operativa" bpmnElement="Collaboration_P02_Gestion_Operativa">
+      <bpmndi:BPMNShape id="Shape_Participant_P02_Gestion_Operativa" bpmnElement="Participant_P02_Gestion_Operativa" isHorizontal="true" bioc:stroke="#1e293b" bioc:fill="#ffffff" color:border-color="#1e293b" color:background-color="#ffffff">
+        <dc:Bounds x="140" y="60" width="2688" height="740"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_P02_Gestion_Operativa_1" bpmnElement="Lane_P02_Gestion_Operativa_1" isHorizontal="true" bioc:stroke="#64748b" bioc:fill="#ffffff" color:border-color="#64748b" color:background-color="#ffffff">
+        <dc:Bounds x="170" y="60" width="2658" height="185"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_P02_Gestion_Operativa_2" bpmnElement="Lane_P02_Gestion_Operativa_2" isHorizontal="true" bioc:stroke="#64748b" bioc:fill="#f8fafc" color:border-color="#64748b" color:background-color="#f8fafc">
+        <dc:Bounds x="170" y="245" width="2658" height="185"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_P02_Gestion_Operativa_3" bpmnElement="Lane_P02_Gestion_Operativa_3" isHorizontal="true" bioc:stroke="#64748b" bioc:fill="#ffffff" color:border-color="#64748b" color:background-color="#ffffff">
+        <dc:Bounds x="170" y="430" width="2658" height="185"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_P02_Gestion_Operativa_4" bpmnElement="Lane_P02_Gestion_Operativa_4" isHorizontal="true" bioc:stroke="#64748b" bioc:fill="#f8fafc" color:border-color="#64748b" color:background-color="#f8fafc">
+        <dc:Bounds x="170" y="615" width="2658" height="185"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_P02" bpmnElement="Start_P02" bioc:stroke="#1b5e20" bioc:fill="#e8f5e9" color:border-color="#1b5e20" color:background-color="#e8f5e9">
+        <dc:Bounds x="232" y="134" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="200" y="176" width="100" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T02_Plan" bpmnElement="T02_Plan" bioc:stroke="#1565c0" bioc:fill="#e3f2fd" color:border-color="#1565c0" color:background-color="#e3f2fd">
+        <dc:Bounds x="377" y="115" width="126" height="74"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T02_Ver" bpmnElement="T02_Ver" bioc:stroke="#283593" bioc:fill="#e8eaf6" color:border-color="#283593" color:background-color="#e8eaf6">
+        <dc:Bounds x="567" y="300" width="126" height="74"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW02_Disp" bpmnElement="GW02_Disp" bioc:stroke="#f57f17" bioc:fill="#fffde7" color:border-color="#f57f17" color:background-color="#fffde7" isMarkerVisible="true">
+        <dc:Bounds x="795" y="312" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="763" y="368" width="114" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T02_Reprog" bpmnElement="T02_Reprog" bioc:stroke="#1565c0" bioc:fill="#e3f2fd" color:border-color="#1565c0" color:background-color="#e3f2fd">
+        <dc:Bounds x="757" y="115" width="126" height="74"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T02_Insp" bpmnElement="T02_Insp" bioc:stroke="#1565c0" bioc:fill="#e3f2fd" color:border-color="#1565c0" color:background-color="#e3f2fd">
+        <dc:Bounds x="947" y="670" width="126" height="74"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T02_MatOut" bpmnElement="T02_MatOut" bioc:stroke="#283593" bioc:fill="#e8eaf6" color:border-color="#283593" color:background-color="#e8eaf6">
+        <dc:Bounds x="1137" y="300" width="126" height="74"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T02_PreJob" bpmnElement="T02_PreJob" bioc:stroke="#1565c0" bioc:fill="#e3f2fd" color:border-color="#1565c0" color:background-color="#e3f2fd">
+        <dc:Bounds x="1327" y="485" width="126" height="74"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T02_Ejec" bpmnElement="T02_Ejec" bioc:stroke="#1565c0" bioc:fill="#e3f2fd" color:border-color="#1565c0" color:background-color="#e3f2fd">
+        <dc:Bounds x="1517" y="485" width="126" height="74"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T02_PostJob" bpmnElement="T02_PostJob" bioc:stroke="#1565c0" bioc:fill="#e3f2fd" color:border-color="#1565c0" color:background-color="#e3f2fd">
+        <dc:Bounds x="1707" y="485" width="126" height="74"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW02_Mant" bpmnElement="GW02_Mant" bioc:stroke="#f57f17" bioc:fill="#fffde7" color:border-color="#f57f17" color:background-color="#fffde7" isMarkerVisible="true">
+        <dc:Bounds x="1935" y="682" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1903" y="738" width="114" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T02_Mant" bpmnElement="T02_Mant" bioc:stroke="#1565c0" bioc:fill="#e3f2fd" color:border-color="#1565c0" color:background-color="#e3f2fd">
+        <dc:Bounds x="2087" y="670" width="126" height="74"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T02_Check" bpmnElement="T02_Check" bioc:stroke="#1565c0" bioc:fill="#e3f2fd" color:border-color="#1565c0" color:background-color="#e3f2fd">
+        <dc:Bounds x="2277" y="115" width="126" height="74"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_T02_Cierre" bpmnElement="T02_Cierre" bioc:stroke="#283593" bioc:fill="#e8eaf6" color:border-color="#283593" color:background-color="#e8eaf6">
+        <dc:Bounds x="2467" y="300" width="126" height="74"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_P02_Ok" bpmnElement="End_P02_Ok" bioc:stroke="#111827" bioc:fill="#f3f4f6" color:border-color="#111827" color:background-color="#f3f4f6">
+        <dc:Bounds x="2702" y="319" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2670" y="361" width="100" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Ann_P02_1" bpmnElement="Ann_P02_1" bioc:stroke="#475569" bioc:fill="#f8fafc" color:border-color="#475569" color:background-color="#f8fafc">
+        <dc:Bounds x="1117" y="251" width="166" height="48"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Ann_P02_2" bpmnElement="Ann_P02_2" bioc:stroke="#475569" bioc:fill="#f8fafc" color:border-color="#475569" color:background-color="#f8fafc">
+        <dc:Bounds x="1497" y="436" width="166" height="48"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_1" bpmnElement="Flow_1">
+        <di:waypoint x="268" y="152"/>
+        <di:waypoint x="377" y="152"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_2" bpmnElement="Flow_2">
+        <di:waypoint x="503" y="152"/>
+        <di:waypoint x="535" y="152"/>
+        <di:waypoint x="535" y="337"/>
+        <di:waypoint x="567" y="337"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_3" bpmnElement="Flow_3">
+        <di:waypoint x="693" y="337"/>
+        <di:waypoint x="795" y="337"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_4" bpmnElement="Flow_4">
+        <di:waypoint x="820" y="312"/>
+        <di:waypoint x="820" y="189"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="798" y="232" width="64" height="18"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_5" bpmnElement="Flow_5">
+        <di:waypoint x="820" y="115"/>
+        <di:waypoint x="820" y="91"/>
+        <di:waypoint x="630" y="91"/>
+        <di:waypoint x="630" y="300"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_6" bpmnElement="Flow_6">
+        <di:waypoint x="845" y="337"/>
+        <di:waypoint x="896" y="337"/>
+        <di:waypoint x="896" y="707"/>
+        <di:waypoint x="947" y="707"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="848" y="319" width="64" height="18"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_7" bpmnElement="Flow_7">
+        <di:waypoint x="1073" y="707"/>
+        <di:waypoint x="1105" y="707"/>
+        <di:waypoint x="1105" y="337"/>
+        <di:waypoint x="1137" y="337"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_8" bpmnElement="Flow_8">
+        <di:waypoint x="1263" y="337"/>
+        <di:waypoint x="1295" y="337"/>
+        <di:waypoint x="1295" y="522"/>
+        <di:waypoint x="1327" y="522"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_9" bpmnElement="Flow_9">
+        <di:waypoint x="1453" y="522"/>
+        <di:waypoint x="1517" y="522"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_10" bpmnElement="Flow_10">
+        <di:waypoint x="1643" y="522"/>
+        <di:waypoint x="1707" y="522"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_11" bpmnElement="Flow_11">
+        <di:waypoint x="1833" y="522"/>
+        <di:waypoint x="1884" y="522"/>
+        <di:waypoint x="1884" y="707"/>
+        <di:waypoint x="1935" y="707"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_12" bpmnElement="Flow_12">
+        <di:waypoint x="1985" y="707"/>
+        <di:waypoint x="2087" y="707"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2014" y="689" width="64" height="18"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_13" bpmnElement="Flow_13">
+        <di:waypoint x="2213" y="707"/>
+        <di:waypoint x="2245" y="707"/>
+        <di:waypoint x="2245" y="152"/>
+        <di:waypoint x="2277" y="152"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_14" bpmnElement="Flow_14">
+        <di:waypoint x="1985" y="707"/>
+        <di:waypoint x="2131" y="707"/>
+        <di:waypoint x="2131" y="152"/>
+        <di:waypoint x="2277" y="152"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2036" y="689" width="64" height="18"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_15" bpmnElement="Flow_15">
+        <di:waypoint x="2403" y="152"/>
+        <di:waypoint x="2435" y="152"/>
+        <di:waypoint x="2435" y="337"/>
+        <di:waypoint x="2467" y="337"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_16" bpmnElement="Flow_16">
+        <di:waypoint x="2593" y="337"/>
+        <di:waypoint x="2702" y="337"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Assoc_Ann_P02_1" bpmnElement="Assoc_Ann_P02_1">
+        <di:waypoint x="1200" y="300"/>
+        <di:waypoint x="1200" y="299"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Assoc_Ann_P02_2" bpmnElement="Assoc_Ann_P02_2">
+        <di:waypoint x="1580" y="485"/>
+        <di:waypoint x="1580" y="484"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

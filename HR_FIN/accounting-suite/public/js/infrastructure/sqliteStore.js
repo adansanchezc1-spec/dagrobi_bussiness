@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS third_parties (
   legal_name TEXT NOT NULL,
   nit_digits TEXT NOT NULL UNIQUE,
   nit_dv TEXT NOT NULL,
-  tax_regime TEXT NOT NULL DEFAULT 'RESPONSABLE_IVA',
+  tax_regime TEXT NOT NULL DEFAULT 'NO_RESPONSABLE_IVA',
   email TEXT,
   phone TEXT,
   city TEXT,
@@ -94,11 +94,11 @@ CREATE TABLE IF NOT EXISTS invoices (
   discount_cents INTEGER NOT NULL DEFAULT 0,
   bundle_discount_rate REAL NOT NULL DEFAULT 0,
   subtotal_cents INTEGER NOT NULL,
-  iva_rate REAL NOT NULL DEFAULT 0.19,
+  iva_rate REAL NOT NULL DEFAULT 0,
   iva_cents INTEGER NOT NULL DEFAULT 0,
-  retefuente_rate REAL NOT NULL DEFAULT 0,
+  retefuente_rate REAL NOT NULL DEFAULT 0.10,
   retefuente_cents INTEGER NOT NULL DEFAULT 0,
-  reteica_rate REAL NOT NULL DEFAULT 0,
+  reteica_rate REAL NOT NULL DEFAULT 0.01,
   reteica_cents INTEGER NOT NULL DEFAULT 0,
   total_receivable_cents INTEGER NOT NULL,
   paid_cents INTEGER NOT NULL DEFAULT 0,
@@ -154,7 +154,7 @@ CREATE TABLE IF NOT EXISTS expenses (
 CREATE TABLE IF NOT EXISTS custom_services (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   code TEXT NOT NULL UNIQUE,
-  brand TEXT NOT NULL CHECK (brand IN ('DAGROBI','STATSFIRMCO')),
+  brand TEXT NOT NULL CHECK (brand IN ('DAGROBI','STATSOLBI','STATSFIRMCO')),
   family TEXT NOT NULL,
   tier TEXT NOT NULL,
   name TEXT NOT NULL,
@@ -163,6 +163,26 @@ CREATE TABLE IF NOT EXISTS custom_services (
   bundle_eligible INTEGER NOT NULL DEFAULT 0,
   created_by_email TEXT NOT NULL,
   created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS app_maintenance_costs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  app_name TEXT NOT NULL,
+  unit TEXT NOT NULL CHECK (unit IN ('DAGROBI','STATSOLBI','STATSFIRMCO')),
+  client_name TEXT,
+  period TEXT NOT NULL,
+  cloud_cents INTEGER NOT NULL DEFAULT 0,
+  domain_ssl_cents INTEGER NOT NULL DEFAULT 0,
+  apis_llm_cents INTEGER NOT NULL DEFAULT 0,
+  support_hours_cents INTEGER NOT NULL DEFAULT 0,
+  third_party_licenses_cents INTEGER NOT NULL DEFAULT 0,
+  other_cents INTEGER NOT NULL DEFAULT 0,
+  total_cost_cents INTEGER NOT NULL DEFAULT 0,
+  client_fee_cents INTEGER NOT NULL DEFAULT 0,
+  net_margin_cents INTEGER NOT NULL DEFAULT 0,
+  notes TEXT,
+  created_by_email TEXT NOT NULL,
+  updated_at TEXT NOT NULL
 );
 `;
 
@@ -218,8 +238,34 @@ export class SqliteStore {
     const savedBytes = await readBytesFromIdb();
     this.db = savedBytes ? new this.SQL.Database(savedBytes) : new this.SQL.Database();
     this.db.run(SCHEMA_SQL);
+    this._ensureV3Columns();
     this._seedPucAccounts();
     await this.persist();
+  }
+
+  _ensureV3Columns() {
+    const cols = this.queryAll("PRAGMA table_info(invoices)").map((c) => c.name);
+    if (!cols.includes("accounting_code")) {
+      this.db.run("ALTER TABLE invoices ADD COLUMN accounting_code TEXT");
+    }
+    if (!cols.includes("official_emitted")) {
+      this.db.run("ALTER TABLE invoices ADD COLUMN official_emitted INTEGER NOT NULL DEFAULT 0");
+    }
+    if (!cols.includes("official_emitted_at")) {
+      this.db.run("ALTER TABLE invoices ADD COLUMN official_emitted_at TEXT");
+    }
+    if (!cols.includes("base_subtotal_cents")) {
+      this.db.run("ALTER TABLE invoices ADD COLUMN base_subtotal_cents INTEGER NOT NULL DEFAULT 0");
+    }
+    if (!cols.includes("retention_surcharge_rate")) {
+      this.db.run("ALTER TABLE invoices ADD COLUMN retention_surcharge_rate REAL NOT NULL DEFAULT 0.11");
+    }
+    if (!cols.includes("retention_surcharge_cents")) {
+      this.db.run("ALTER TABLE invoices ADD COLUMN retention_surcharge_cents INTEGER NOT NULL DEFAULT 0");
+    }
+    if (!cols.includes("internal_net_retained_cents")) {
+      this.db.run("ALTER TABLE invoices ADD COLUMN internal_net_retained_cents INTEGER NOT NULL DEFAULT 0");
+    }
   }
 
   _seedPucAccounts() {

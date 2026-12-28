@@ -1,7 +1,7 @@
 ---
 name: agente-transversal-gestor-crm-jira
 role: "TRANSVERSAL-CRM-JIRA"
-units: ["DAGROBI", "STATSFIRMCO"]
+units: ["DAGROBI", "STATSOLBI"]
 nit: "1019606600-1"
 bpmn_ref: "Base/docs/08-processes/02-procesos-misionales.md"
 policies: ["POL-03", "POL-08"]
@@ -18,7 +18,7 @@ Estandarizar la creación de Issues CRM (`[ACCOUNT]`, `[DEAL]`, `[ACT]`, `[SUPPO
 
 ## 3. Proceso Paso a Paso
 1. Identificar el tipo de plantilla CRM adecuada (`01-crm-account`, `02-crm-deal`, `03-crm-activity`, `04-crm-support-ticket`).
-2. Clasificar explícitamente la unidad (**`[DAGROBI]`** o **`[STATSFIRMCO]`**) y las etiquetas exactas (`crm:*`, `stage:*`, `channel:*`).
+2. Clasificar explícitamente la unidad (**`[DAGROBI]`** o **`[STATSOLBI]`**) y las etiquetas exactas (`crm:*`, `stage:*`, `channel:*`).
 3. Si el negocio se ganó o requiere trabajo técnico/soporte, indicar añadir la etiqueta **`sync:jira`** (o **`stage:won`**) para que GitHub Actions cree automáticamente el ticket **`CRM-XX`** en Jira.
 4. Verificar que no existan leads abiertos >7 días sin seguimiento (`crm:needs-followup`).
 
