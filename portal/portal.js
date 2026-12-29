@@ -965,6 +965,7 @@ function initHub() {
   document.getElementById("docs-unit-filter")?.addEventListener("change", renderDocumentCatalogList);
   document.getElementById("docs-save-btn")?.addEventListener("click", saveActiveDocument);
   document.getElementById("docs-export-docx-btn")?.addEventListener("click", exportActiveDocumentDocx);
+  document.getElementById("pancha-document-fill-form")?.addEventListener("submit", fillDocumentWithPancha);
   document.getElementById("jira-project-filter")?.addEventListener("change", loadJiraIssues);
   document.getElementById("dash-refresh-btn")?.addEventListener("click", loadDashboardDeliverables);
   document.getElementById("linear-refresh-btn")?.addEventListener("click", loadLinearIssues);
@@ -1799,6 +1800,14 @@ function renderDocumentCatalogList() {
   const listEl = document.getElementById("docs-catalog-list");
   const filter = document.getElementById("docs-unit-filter")?.value || "ALL";
   if (!listEl) return;
+  const templateSelect = document.getElementById("pancha-doc-template");
+  if (templateSelect) {
+    const selectedId = docEditorState.activeDoc?.id || templateSelect.value;
+    templateSelect.innerHTML = docEditorState.items
+      .map((d) => `<option value="${esc(d.id)}">${esc(d.code)} · ${esc(d.title)}</option>`)
+      .join("");
+    if (docEditorState.items.some((d) => d.id === selectedId)) templateSelect.value = selectedId;
+  }
   const filtered = docEditorState.items.filter((d) => filter === "ALL" || d.group === filter);
   if (!filtered.length) {
     listEl.innerHTML = `<p class="small muted">No hay documentos en esta categoría.</p>`;
@@ -2077,6 +2086,66 @@ function renderDocumentEditorForm() {
   });
 
   renderDocumentLivePreview();
+}
+
+async function fillDocumentWithPancha(e) {
+  e.preventDefault();
+  const status = document.getElementById("pancha-doc-fill-status");
+  const button = document.getElementById("pancha-doc-fill-btn");
+  const fileInput = document.getElementById("pancha-doc-file");
+  const file = fileInput?.files?.[0];
+  const docId = document.getElementById("pancha-doc-template")?.value;
+  if (!file || !docId) return;
+  if (file.size > 10 * 1024 * 1024) {
+    status.textContent = "El archivo supera el límite de 10 MB.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Analizando documento…";
+  status.textContent = "Extrayendo datos para completar la plantilla…";
+  try {
+    const formData = new FormData();
+    formData.append("doc_id", docId);
+    formData.append("instructions", document.getElementById("pancha-doc-instructions").value.trim());
+    formData.append("external_processing_confirmed", String(document.getElementById("pancha-doc-consent").checked));
+    formData.append("file", file);
+    const headers = bffHeaders();
+    delete headers["Content-Type"];
+    const res = await fetch("/admin-api/pancha/fill-document", {
+      method: "POST",
+      headers,
+      body: formData,
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+
+    if (docEditorState.activeDoc?.id !== data.doc_id) {
+      await openEditableDocument(data.doc_id);
+      if (docEditorState.activeDoc?.id !== data.doc_id) throw new Error("No se pudo abrir la plantilla seleccionada.");
+    }
+    const current = collectDocumentFormState() || docEditorState.activeDoc;
+    current.variables = { ...(current.variables || {}), ...data.variables };
+    docEditorState.activeDoc = current;
+    renderDocumentCatalogList();
+    renderDocumentEditorForm();
+
+    const missing = data.unfilled || [];
+    status.textContent = missing.length
+      ? `Borrador listo. Revisa el documento; ${missing.length} campo(s) siguen sin datos en la fuente.`
+      : "Borrador listo. Revisa los datos antes de guardar o exportar.";
+    const notice = document.getElementById("docs-editor-notice");
+    notice.textContent = `Pancha rellenó un borrador usando “${data.filename}”. Revisa la vista previa y completa los campos pendientes antes de guardar.`;
+    notice.classList.remove("hidden");
+    fileInput.value = "";
+    document.getElementById("pancha-doc-instructions").value = "";
+    document.getElementById("pancha-doc-consent").checked = false;
+  } catch (err) {
+    status.textContent = `No se pudo rellenar la plantilla: ${err.message}`;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Rellenar plantilla";
+  }
 }
 
 async function saveActiveDocument() {

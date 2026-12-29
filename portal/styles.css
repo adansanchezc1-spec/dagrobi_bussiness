@@ -723,6 +723,40 @@ th {
   margin-bottom: 0.75rem;
 }
 
+.pancha-doc-fill {
+  display: grid;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+}
+
+.pancha-doc-fill-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.7rem;
+  align-items: end;
+}
+
+.pancha-doc-fill-form label {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.pancha-doc-fill-form input[type="file"],
+.pancha-doc-fill-form textarea {
+  width: 100%;
+}
+
+.pancha-doc-consent {
+  grid-column: 1 / -1;
+  display: flex !important;
+  align-items: flex-start;
+}
+
+.pancha-doc-consent input {
+  margin-top: 0.2rem;
+}
+
 .doc-preview-sheet {
   background: #FFFFFF;
   border: 1px solid #D9DBDE;

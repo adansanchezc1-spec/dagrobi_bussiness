@@ -275,6 +275,7 @@ class PortalBffUnitTests(unittest.TestCase):
                 "/admin-api/mail/send",
                 "/admin-api/alerts/compliance",
                 "/admin-api/pancha/chat",
+                "/admin-api/pancha/fill-document",
                 "/admin-api/pancha/actions/{action_id}/approve",
                 "/admin-api/documents",
                 "/admin-api/documents/lead-close-package",
@@ -300,6 +301,116 @@ class PortalBffUnitTests(unittest.TestCase):
         profile = meta.get_page_profile()
         self.assertEqual(profile["name"], "DagroBI Oficial")
         self.assertEqual(profile["ig_business_id"], "777")
+
+    def test_pancha_fills_document_template_from_uploaded_source(self) -> None:
+        import io
+        import json
+        from unittest.mock import patch
+
+        from docx import Document
+        from fastapi.testclient import TestClient
+
+        from portal.bff.adapters.document_editor_adapter import DocumentEditorAdapter
+        from portal.bff.adapters.pancha_ai_adapter import (
+            DeepSeekLlmAdapter,
+            PanchaOrchestrator,
+            extract_document_text,
+        )
+
+        docx_buffer = io.BytesIO()
+        docx = Document()
+        docx.add_paragraph("Cliente: Agro S.A.S.")
+        docx.add_paragraph("Proyecto: Implementación de analítica")
+        docx.save(docx_buffer)
+        extracted_text = extract_document_text("soporte.docx", docx_buffer.getvalue())
+        self.assertIn("Agro S.A.S.", extracted_text)
+        self.assertIn("Implementación de analítica", extracted_text)
+        with self.assertRaisesRegex(ValueError, "Formato no compatible"):
+            extract_document_text("soporte.exe", b"contenido")
+
+        llm = DeepSeekLlmAdapter(api_key="AIzaFakeRealLengthKey12345")
+        llm._invoke_model = MagicMock(
+            return_value={
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {"variables": {"cliente_razon_social": "Agro S.A.S.", "cliente_nit": ""}}
+                            )
+                        }
+                    }
+                ]
+            }
+        )
+        orchestrator = PanchaOrchestrator(llm)
+        result = orchestrator.fill_document_variables(
+            document={
+                "title": "Contrato",
+                "variables": {
+                    "cliente_razon_social": "",
+                    "cliente_nit": "",
+                    "cliente_ciudad": "Bogotá D.C.",
+                },
+            },
+            source_text=extracted_text,
+        )
+        self.assertEqual(result["variables"], {"cliente_razon_social": "Agro S.A.S."})
+        self.assertEqual(result["unfilled"], ["cliente_nit"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = HubAuthStore(Path(tmp) / "pancha.sqlite", secret_key="p" * 40)
+            store.bootstrap_admin(full_name="Admin", email="admin@dagrobi.com", password="StrongPassword#2026")
+            _, token = store.authenticate("admin@dagrobi.com", "StrongPassword#2026")
+            store.create_user(
+                full_name="Procesos",
+                email="pf@dagrobi.com",
+                password="StrongPassword#2026",
+                role="PF",
+            )
+            _, pf_token = store.authenticate("pf@dagrobi.com", "StrongPassword#2026")
+            app = create_app(
+                BffSettings(
+                    "", "owner/repo", "", "", "", "CRM", "Tarea",
+                    llm_api_key="AIzaFakeRealLengthKey12345",
+                ),
+                auth_store=store,
+                doc_editor=DocumentEditorAdapter(storage_dir=Path(tmp) / "docs"),
+            )
+            client = TestClient(app)
+            route = "/admin-api/pancha/fill-document"
+            headers = {"Authorization": f"Bearer {token}"}
+            form_data = {"doc_id": "carta-proyecto", "external_processing_confirmed": "false"}
+            with patch.object(
+                PanchaOrchestrator,
+                "fill_document_variables",
+                return_value={"variables": {"cliente_razon_social": "Agro S.A.S."}, "unfilled": []},
+            ) as fill_mock:
+                rejected = client.post(
+                    route,
+                    headers=headers,
+                    data=form_data,
+                    files={"file": ("soporte.txt", b"Cliente: Agro S.A.S.", "text/plain")},
+                )
+                self.assertEqual(rejected.status_code, 400)
+                fill_mock.assert_not_called()
+
+                accepted = client.post(
+                    route,
+                    headers=headers,
+                    data={**form_data, "external_processing_confirmed": "true"},
+                    files={"file": ("soporte.txt", b"Cliente: Agro S.A.S.", "text/plain")},
+                )
+            self.assertEqual(accepted.status_code, 200, accepted.text)
+            self.assertEqual(accepted.json()["variables"], {"cliente_razon_social": "Agro S.A.S."})
+            self.assertEqual(fill_mock.call_args.kwargs["source_text"], "Cliente: Agro S.A.S.")
+            self.assertEqual(fill_mock.call_args.kwargs["document"]["id"], "carta-proyecto")
+            denied = client.post(
+                route,
+                headers={"Authorization": f"Bearer {pf_token}"},
+                data={**form_data, "external_processing_confirmed": "true"},
+                files={"file": ("soporte.txt", b"Cliente: Agro S.A.S.", "text/plain")},
+            )
+            self.assertEqual(denied.status_code, 403)
 
     def test_document_editor_adapter_crud_security_and_docx_export(self) -> None:
         from portal.bff.adapters.document_editor_adapter import DocumentEditorAdapter

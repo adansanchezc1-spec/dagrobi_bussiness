@@ -692,6 +692,33 @@
 
           <div id="docs-editor-notice" class="callout-gold hidden"></div>
 
+          <div class="card pancha-doc-fill">
+            <div>
+              <h3 style="margin:0 0 0.3rem;">Rellenar desde documentación con Pancha</h3>
+              <p class="small muted" style="margin:0;">Carga un PDF, Word (.docx), TXT o Markdown y Pancha completará los campos de la plantilla elegida. El borrador se mostrará en el editor para que lo revises; no se guarda automáticamente.</p>
+              <p class="small" style="margin:0.45rem 0;color:#8a4b08;"><strong>Privacidad:</strong> el texto extraído se envía al proveedor Gemini configurado. No cargues información personal, credenciales ni documentos confidenciales sin autorización.</p>
+            </div>
+            <form id="pancha-document-fill-form" class="pancha-doc-fill-form">
+              <label class="small">Plantilla destino
+                <select id="pancha-doc-template" required></select>
+              </label>
+              <label class="small">Documento de referencia (máx. 10 MB)
+                <input id="pancha-doc-file" type="file" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown" required />
+              </label>
+              <label class="small">Instrucciones adicionales (opcional)
+                <textarea id="pancha-doc-instructions" rows="2" maxlength="3000" placeholder="Ej. Usa los datos del cliente y del proyecto; no completes valores que no aparezcan."></textarea>
+              </label>
+              <label class="small pancha-doc-consent">
+                <input id="pancha-doc-consent" type="checkbox" required />
+                Confirmo que tengo autorización para enviar este contenido a Gemini para su procesamiento.
+              </label>
+              <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                <button id="pancha-doc-fill-btn" class="btn btn-primary btn-sm" type="submit">Rellenar plantilla</button>
+                <span id="pancha-doc-fill-status" class="small muted" role="status" aria-live="polite"></span>
+              </div>
+            </form>
+          </div>
+
           <div class="doc-editor-grid">
             <aside class="card" style="padding:1rem;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">

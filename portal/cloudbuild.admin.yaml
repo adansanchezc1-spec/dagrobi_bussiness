@@ -2,8 +2,8 @@
 # Sirve: /admin/ (Lovable Hub UI), /accounting/ (Contabilidad), /Base/ (58 Diagramas) y /admin-api/* (CRM + Jira BFF)
 # Ejecutar desde la raíz de dagrobi_bussiness:
 #   gcloud builds submit --config portal/cloudbuild.admin.yaml --project dagrobi
-# Nota de seguridad (POL-01): configurar GITHUB_TOKEN y JIRA_API_TOKEN en Google Secret Manager
-# y enlazarlos en Cloud Run (dagrobi-admin) mediante --set-secrets.
+# Nota de seguridad (POL-01): los secretos de integraciones se administran en Google Secret Manager.
+# Pancha recibe la versión vigente de dagrobi-gemini-api-key en runtime.
 steps:
   - name: gcr.io/cloud-builders/docker
     args:
@@ -34,6 +34,7 @@ steps:
       - --min=0
       - --max=2
       - --update-env-vars=GITHUB_REPO=adansanchezc1-spec/dagrobi_bussiness,JIRA_BASE_URL=https://dagrobi.atlassian.net,JIRA_PROJECT_KEY=CRM,JIRA_ISSUE_TYPE=Tarea
+      - --update-secrets=PANCHA_LLM_API_KEY=dagrobi-gemini-api-key:latest
       - --quiet
 options:
   logging: CLOUD_LOGGING_ONLY

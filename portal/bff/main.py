@@ -22,7 +22,7 @@ import urllib.error
 from pathlib import Path
 from typing import Any, Callable
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response, status
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Response, UploadFile, status
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -34,7 +34,11 @@ from portal.bff.adapters.github_crm_adapter import GitHubCrmAdapter
 from portal.bff.adapters.jira_cloud_adapter import JiraCloudAdapter
 from portal.bff.adapters.linear_adapter import LinearGraphQLAdapter
 from portal.bff.adapters.meta_business_adapter import MetaBusinessAdapter
-from portal.bff.adapters.pancha_ai_adapter import DeepSeekLlmAdapter, PanchaOrchestrator
+from portal.bff.adapters.pancha_ai_adapter import (
+    DeepSeekLlmAdapter,
+    PanchaOrchestrator,
+    extract_document_text,
+)
 from portal.bff.adapters.wompi_checkout_adapter import WompiCheckoutAdapter
 from portal.bff.auth import AuthenticatedUser, HubAuthStore
 from portal.bff.config import BffSettings, load_settings
@@ -44,6 +48,7 @@ PORTAL_DIR = REPO_ROOT / "portal"
 ACCOUNTING_PUBLIC_DIR = REPO_ROOT / "HR_FIN" / "accounting-suite" / "public"
 BASE_DIR = REPO_ROOT / "Base"
 DEFAULT_AUTH_DB = PORTAL_DIR / "bff" / "hub_users.sqlite"
+MAX_PANCHA_UPLOAD_BYTES = 10 * 1024 * 1024
 
 
 class BootstrapAdminDTO(BaseModel):
@@ -807,6 +812,60 @@ def create_app(
             local_fallback=local_fallback,
             history=payload.history,
         )
+
+    @app.post("/admin-api/pancha/fill-document")
+    def fill_pancha_document(
+        doc_id: str = Form(min_length=2, max_length=65),
+        instructions: str = Form(default="", max_length=3000),
+        external_processing_confirmed: bool = Form(default=False),
+        file: UploadFile = File(...),
+        user: AuthenticatedUser = Depends(require_permission("pancha:use")),
+    ) -> dict[str, Any]:
+        if not user.has_permission("legal:read"):
+            raise HTTPException(status_code=403, detail="Tu rol no tiene permiso para gestionar documentos.")
+        if not external_processing_confirmed:
+            raise HTTPException(
+                status_code=400,
+                detail="Confirma que autorizas el procesamiento del documento con Gemini.",
+            )
+        raw_bytes = file.file.read(MAX_PANCHA_UPLOAD_BYTES + 1)
+        if len(raw_bytes) > MAX_PANCHA_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="El archivo supera el límite de 10 MB.")
+        if not file.filename:
+            raise HTTPException(status_code=400, detail="Selecciona un archivo para rellenar el documento.")
+        try:
+            source_text = extract_document_text(file.filename, raw_bytes)
+            template = docs_adapter.get_document(doc_id)
+            fresh_cfg = load_settings(reload_llm=True) if settings is None else cfg
+            if not fresh_cfg.llm_configured:
+                raise HTTPException(
+                    status_code=503,
+                    detail="Gemini no está configurado. Revisa GEMINI_API_KEY o PANCHA_LLM_API_KEY.",
+                )
+            pancha.update_llm(
+                DeepSeekLlmAdapter(
+                    api_key=fresh_cfg.llm_api_key,
+                    base_url=fresh_cfg.llm_base_url,
+                    model=fresh_cfg.llm_model,
+                    fallback_model=fresh_cfg.llm_fallback_model,
+                )
+            )
+            result = pancha.fill_document_variables(
+                document=template,
+                source_text=source_text,
+                instructions=instructions,
+            )
+        except ValueError as err:
+            raise HTTPException(status_code=400, detail=str(err)) from err
+        except FileNotFoundError as err:
+            raise HTTPException(status_code=404, detail=str(err)) from err
+        except RuntimeError as err:
+            raise HTTPException(status_code=502, detail=str(err)) from err
+        return {
+            "doc_id": doc_id,
+            "filename": Path(file.filename).name,
+            **result,
+        }
 
     @app.post("/admin-api/pancha/actions/{action_id}/approve")
     def approve_pancha_action(
