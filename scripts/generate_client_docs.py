@@ -11,8 +11,9 @@ Zero internal jargon (no Git/Drive/POL/BPMN/HR-FIN internal references).
 from __future__ import annotations
 
 from pathlib import Path
+import json
 
-from legal_docx_engine import BrandAssets, CorporateDocBuilder, DocumentMeta
+from legal_docx_engine import BrandAssets, CorporateDocBuilder, DocumentMeta, build_docx_from_spec
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "Base" / "docs" / "10-legal" / "paquete-clientes"
@@ -21,7 +22,7 @@ ASSETS = BrandAssets(
     isotipo=ROOT / "Base" / "social_networks" / "brand_assets" / "statsolbi-symbol.png",
     wompi_qr=ROOT / "Base" / "social_networks" / "brand_assets" / "wompi-qr-pago.png",
 )
-TODAY = "2026-12-27"
+TODAY = "2026-12-28"
 
 
 def _meta(code: str, title: str, subtitle: str, category: str, standards: str) -> DocumentMeta:
@@ -100,7 +101,7 @@ def build_01_propuesta_comercial() -> Path:
             ("1", "__________________________________________________", "Único / Mensual", "1", "$________________"),
             ("2", "__________________________________________________", "Único / Mensual", "1", "$________________"),
             ("3", "Descuento Multi-Servicio Aplicado (____%)", "Beneficio", "—", "-$_______________"),
-            ("4", "IVA (0% — No Responsable de IVA mientras beneficio anual sin impuestos ≤ .000.000 COP)", "Impuesto Ley", "—", "$________________"),
+            ("4", "IVA (0% — No Responsable de IVA mientras beneficio anual sin impuestos ≤ $54.000.000 COP)", "Impuesto Ley", "—", "$________________"),
             ("TOTAL", "VALOR TOTAL COTIZACIÓN (COP)", "50% / 50%", "—", "$________________"),
         ],
         col_widths_cm=(1.5, 8.09, 2.6, 1.5, 3.5),
@@ -111,7 +112,7 @@ def build_01_propuesta_comercial() -> Path:
     b.add_bullets([
         ("Esquema de pago (Servicios S1–S6): ", "50% de anticipo al aprobar esta propuesta y suscribir la Orden de Servicio, y 50% contra firma del Acta de Entrega y Aceptación Final."),
         ("Suscripciones SaaS / DataMaster-AI: ", "Facturación mensual anticipada dentro de los primeros cinco (5) días calendario de cada periodo."),
-        ("Impuestos y Retenciones: ", "Actualmente StatsolBI & DagroBI opera como No Responsable de IVA (0%) mientras el beneficio neto anual sin impuestos no exceda .000.000 COP; únicamente si se supera dicho umbral se aplicará IVA del 19% conforme a la ley. Sobre el valor facturado (que incorpora el +11% correspondiente a retenciones) aplican retenciones estándar del 11%: 10% Retención en la Fuente y 1% ReteICA."),
+        ("Impuestos y Retenciones: ", "Actualmente StatsolBI & DagroBI opera como No Responsable de IVA (0%) mientras el beneficio neto anual sin impuestos no exceda $54.000.000 COP; únicamente si se supera dicho umbral se aplicará IVA del 19% conforme a la ley. Sobre el valor facturado (que incorpora el +11% correspondiente a retenciones) aplican retenciones estándar del 11%: 10% Retención en la Fuente y 1% ReteICA."),
         ("Facturación Electrónica DIAN: ", "Emitida formalmente con validación previa DIAN una vez confirmada la orden y/o el pago acordado."),
     ])
     b.add_client_wompi_box()
@@ -454,8 +455,276 @@ def build_07_acta_entrega_cliente() -> Path:
     return b.save(OUT_DIR / "07_Acta_Entrega_y_Aceptacion_Final_Cliente_DagroBI_StatsolBI.docx")
 
 
+def build_08_sla_cliente() -> Path:
+    b = CorporateDocBuilder(
+        _meta(
+            code="CLI-SLA-2026",
+            title="Acuerdo de Nivel de Servicio (SLA) y Continuidad Operativa",
+            subtitle="Niveles de Disponibilidad, Tiempos de Respuesta, Créditos de Servicio y Recuperación ante Desastres",
+            category="Anexo Técnico SLA",
+            standards="ISO/IEC 20000-1 · ISO/IEC 27001 · Código de Comercio Colombia",
+        ),
+        ASSETS,
+    )
+    b.add_section("1. ALCANCE Y COMPROMISO DE DISPONIBILIDAD (SLO)")
+    b.add_paragraph(
+        "El presente Acuerdo de Nivel de Servicio (SLA) regula los niveles de disponibilidad, tiempos de respuesta y métricas de soporte técnico aplicables a la plataforma DagroBI SaaS, el agente DataMaster-AI y los servicios de mantenimiento operativo contratados con StatsolBI & DagroBI."
+    )
+    b.add_table(
+        headers=("Métrica de Servicio", "Compromiso Oficial", "Detalle Operativo"),
+        rows=([
+            ("Disponibilidad Mensual (Uptime)", "≥ 99,5% mensual", "Presupuesto máximo de inactividad no programada: 3,65 horas/mes."),
+            ("Horario de Soporte Hábil", "Lun–Vie 8:00 a.m. – 6:00 p.m. COT", "Excluye festivos oficiales en Colombia. Atención vía correo y portal."),
+            ("Ventanas de Mantenimiento", "Notificación previa ≥ 24 horas", "Ejecutadas preferiblemente fuera de horario laboral (domingos/madrugada)."),
+            ("Latencia API / Tableros", "P50 < 60 ms · Tableros < 300 ms", "En caché caliente; consultas analíticas complejas < 2,5 s (warm)."),
+            ("Respaldo y Recuperación (DRP)", "RPO < 5 min · RTO < 10 min", "Respaldo continuo Point-in-Time Recovery (PITR) en infraestructura Cloud."),
+        ]),
+        col_widths_cm=(4.8, 4.4, 7.99),
+    )
+    b.add_section("2. MATRIZ DE SEVERIDAD, TIEMPOS DE RESPUESTA Y RESOLUCIÓN")
+    b.add_table(
+        headers=("Prioridad", "Definición del Incidente", "Primera Respuesta", "Mitigación / Resolución Objetivo"),
+        rows=([
+            ("P1 — Crítico", "Caída total de la plataforma o bloqueo completo de operación productiva sin alternativa.", "< 4 horas hábiles", "< 8 horas hábiles"),
+            ("P2 — Alto", "Falla en módulo principal o degradación severa de rendimiento con solución temporal.", "< 8 horas hábiles", "< 24 horas hábiles"),
+            ("P3 — Normal", "Error funcional menor, ajuste visual o consulta técnica sin bloqueo operativo.", "< 24 horas hábiles", "< 72 horas hábiles"),
+            ("P4 — Bajo", "Solicitudes de mejora, preguntas generales o capacitación de usuarios.", "< 48 horas hábiles", "Según sprint acordado"),
+        ]),
+        col_widths_cm=(2.8, 7.59, 3.3, 3.5),
+    )
+    b.add_section("3. CRÉDITOS DE SERVICIO Y EXCLUSIONES")
+    b.add_table(
+        headers=("Disponibilidad Mensual Medida", "Crédito Aplicable sobre Mensualidad SaaS", "Condición de Solicitud"),
+        rows=([
+            ("99,0% a 99,49%", "5% de crédito en la siguiente factura", "Solicitar dentro de 10 días hábiles"),
+            ("98,0% a 98,99%", "10% de crédito en la siguiente factura", "Solicitar dentro de 10 días hábiles"),
+            ("Inferior a 98,0%", "25% de crédito (tope máximo mensual)", "Con reporte de incidentes validado"),
+        ]),
+        col_widths_cm=(5.2, 6.29, 5.7),
+    )
+    b.add_bullets([
+        ("Exclusiones del SLA: ", "No computan como incumplimiento: mantenimientos programados notificados, fallas de conectividad del Cliente, caídas globales de proveedores de nube (Google Cloud, Databricks) o de fuentes públicas (DANE-SIPSA, UPRA, ICA, IDEAM), uso indebido o fuerza mayor."),
+        ("Escalamiento: ", "Nivel 1: Soporte Técnico (contacto@dagrobi.com) → Nivel 2: Ingeniería Cloud / Datos → Nivel 3: Dirección General (DIR)."),
+    ])
+    b.add_client_signature_block(
+        left_party="POR STATSOLBI & DAGROBI",
+        right_party="ACEPTACIÓN SLA — EL CLIENTE",
+    )
+    return b.save(OUT_DIR / "08_Anexo_Tecnico_SLA_y_Continuidad_DagroBI_StatsolBI.docx")
+
+
+def build_09_dpa_cliente() -> Path:
+    b = CorporateDocBuilder(
+        _meta(
+            code="CLI-DPA-2026",
+            title="Contrato de Transmisión y Acuerdo de Encargado de Tratamiento de Datos (DPA)",
+            subtitle="Cumplimiento Ley 1581 de 2012 y Art. 25 Decreto 1377 de 2013 para Operaciones B2B",
+            category="Protección de Datos (DPA)",
+            standards="Ley 1581 de 2012 · Decreto 1377 de 2013 · ISO/IEC 27001",
+        ),
+        ASSETS,
+    )
+    b.add_section("1. ROLES Y OBJETO DE LA TRANSMISIÓN DE DATOS")
+    b.add_paragraph(
+        "En ejecución del Contrato Marco B2B, EL CLIENTE actúa como RESPONSABLE DEL TRATAMIENTO y StatsolBI & DagroBI (NIT 1019606600-1) actúa como ENCARGADO DEL TRATAMIENTO respecto de los datos personales que EL CLIENTE cargue, integre o comparta en las plataformas analíticas, bases de datos o software a la medida, conforme al artículo 25 del Decreto 1377 de 2013."
+    )
+    b.add_section("2. OBLIGACIONES DEL ENCARGADO Y MEDIDAS DE SEGURIDAD")
+    b.add_bullets([
+        ("Finalidad estricta: ", "Tratar los datos personales exclusivamente bajo las instrucciones documentadas del Cliente y para la ejecución de los servicios contratados."),
+        ("Seguridad técnica: ", "Mantener cifrado en tránsito (TLS 1.2+) y en reposo (AES-256), control de acceso por mínimo privilegio, aislamiento lógico por cliente y registro de auditoría."),
+        ("Confidencialidad: ", "Garantizar que todo el personal y colaboradores con acceso a datos estén vinculados por acuerdos de confidencialidad vigentes."),
+        ("Subencargados autorizados: ", "EL CLIENTE autoriza de forma general el uso de infraestructura cloud certificada (Google Cloud Platform, Databricks, GitHub, Atlassian y Wompi para pagos), garantizando estándares equivalentes de seguridad."),
+        ("Notificación de incidentes: ", "Notificar al Cliente cualquier incidente de seguridad que comprometa datos personales dentro de las 48 horas siguientes a su confirmación, apoyando el reporte ante la Superintendencia de Industria y Comercio (SIC — RNBD)."),
+        ("Devolución o supresión: ", "Al finalizar el contrato, devolver en formato estándar o destruir de forma segura y certificada los datos personales del Cliente en un plazo máximo de diez (10) días hábiles."),
+    ])
+    b.add_client_signature_block(
+        left_party="EL ENCARGADO — STATSOLBI & DAGROBI",
+        right_party="EL RESPONSABLE — EL CLIENTE",
+    )
+    return b.save(OUT_DIR / "09_Acuerdo_Encargado_Tratamiento_Datos_DPA_Ley1581_DagroBI_StatsolBI.docx")
+
+
+def build_10_sow_cliente() -> Path:
+    b = CorporateDocBuilder(
+        _meta(
+            code="CLI-SOW-2026",
+            title="Orden de Servicio Independiente (Statement of Work — SOW)",
+            subtitle="Especificación de Alcance, Entregables, Cronograma, Tarifas y Aceptación de Proyecto",
+            category="Orden de Servicio (SOW)",
+            standards="Código de Comercio · ISO 9001:2015 · Estatuto Tributario",
+        ),
+        ASSETS,
+    )
+    b.add_section("1. IDENTIFICACIÓN DE LA ORDEN DE SERVICIO")
+    b.add_table(
+        headers=("Campo", "Especificación de la Orden"),
+        rows=([
+            ("Número de Orden / Referencia Contable", "SOW-2026-______  ·  CONT-2026-______"),
+            ("Contrato Marco Asociado", "CLI-MSA-2026 suscrito el ____ / ____ / 202__"),
+            ("Cliente B2B y NIT", "____________________________________________  ·  NIT: ________________"),
+            ("Unidad Ejecutora y Servicios", "[ ] DagroBI  [ ] StatsolBI  ·  Códigos: [ ] S1 [ ] S2 [ ] S3 [ ] S4 [ ] S5 [ ] S6 [ ] SaaS [ ] AI"),
+            ("Fecha de Inicio y Plazo Estimado", "Inicio: ____ / ____ / 202__  ·  Duración: ______ semanas"),
+        ]),
+        col_widths_cm=(5.4, 11.79),
+    )
+    b.add_section("2. ALCANCE, ENTREGABLES Y CRITERIOS DE ACEPTACIÓN")
+    b.add_table(
+        headers=("Hito", "Entregable Técnico / Funcional", "Criterio de Aceptación", "Fecha Objetivo"),
+        rows=([
+            ("H1", "Diagnóstico, levantamiento y arquitectura aprobada", "Documento de diseño validado por el Cliente", "Semana 1"),
+            ("H2", "Desarrollo / modelado / integración en ambiente de pruebas", "Pruebas funcionales exitosas sin errores críticos", "Semana __"),
+            ("H3", "Despliegue en producción, documentación y transferencia", "Firma de Acta de Entrega a Satisfacción", "Semana __"),
+        ]),
+        col_widths_cm=(1.5, 6.89, 5.8, 3.0),
+    )
+    b.add_section("3. VALOR, DESCUENTOS Y FORMA DE PAGO")
+    b.add_table(
+        headers=("Concepto", "Detalle", "Valor (COP)"),
+        rows=([
+            ("Subtotal Servicios Seleccionados", "Según tarifario oficial vigente", "$________________"),
+            ("Descuento Multi-Servicio", "2 serv: -12% | 3: -20% | 4: -28% | 5-6: -35%", "-$_______________"),
+            ("IVA (0% No Responsable ≤ $54.000.000 COP / 19% si aplica)", "Régimen vigente", "$________________"),
+            ("TOTAL ORDEN DE SERVICIO", "50% Anticipo / 50% Contra Acta de Entrega", "$________________"),
+        ]),
+        col_widths_cm=(6.6, 6.89, 3.7),
+        right_align_cols={2},
+    )
+    b.add_client_wompi_box()
+    b.add_client_signature_block(
+        left_party="POR STATSOLBI & DAGROBI",
+        right_party="APROBACIÓN SOW — EL CLIENTE",
+    )
+    return b.save(OUT_DIR / "10_Orden_de_Servicio_SOW_DagroBI_StatsolBI.docx")
+
+
+def build_11_contrato_saas_ia_cliente() -> Path:
+    b = CorporateDocBuilder(
+        _meta(
+            code="CLI-SAAS-2026",
+            title="Contrato de Licenciamiento SaaS (DagroBI) y Suscripción DataMaster-AI",
+            subtitle="Condiciones de Acceso a la Nube, Usuarios, Uso Justo, Gobierno de IA y Renovación",
+            category="Contrato SaaS e IA",
+            standards="Código de Comercio · Ley 23/1982 · Ley 1581/2012 · ISO/IEC 42001",
+        ),
+        ASSETS,
+    )
+    b.add_section("1. PLAN CONTRATADO Y LICENCIAS DE USUARIO")
+    b.add_table(
+        headers=("Módulo / Licencia", "Plan", "Usuarios / Cupo", "Tarifa Mensual (COP)"),
+        rows=([
+            ("Suite Analítica DagroBI SaaS (AgroStats)", "[ ] Express ($600.000)  [ ] Corporativo ($1.400.000)", "___ usuarios", "$________________"),
+            ("Agente Analítico DataMaster-AI", "[ ] Activo ($475.000 / mes)", "Uso corporativo", "$________________"),
+            ("TOTAL SUSCRIPCIÓN MENSUAL", "Facturación mensual anticipada (primeros 5 días)", "—", "$________________"),
+        ]),
+        col_widths_cm=(5.8, 5.59, 2.5, 3.3),
+        right_align_cols={3},
+    )
+    b.add_section("2. CONDICIONES DE LICENCIA, IA Y CONTINUIDAD")
+    b.add_bullets([
+        ("Licencia limitada: ", "StatsolBI & DagroBI otorga una licencia no exclusiva, intransferible y revocable para uso interno de la organización durante la vigencia de la suscripción. Queda prohibida la ingeniería inversa, reventa o extracción masiva automatizada no autorizada."),
+        ("Fuentes públicas y descargo analítico (ISO 42001): ", "Los indicadores de mercado agropecuario provienen de fuentes oficiales (DANE-SIPSA, UPRA-EVA, ICA, IDEAM) y las respuestas de DataMaster-AI constituyen apoyo a la decisión; las decisiones comerciales, de compra o inversión son responsabilidad exclusiva del Cliente."),
+        ("Pagos, mora y suspensión: ", "El pago se realiza por mes anticipado. Una mora superior a quince (15) días calendario faculta la suspensión temporal del acceso sin pérdida inmediata de datos."),
+        ("Renovación y portabilidad: ", "Renovación mensual o anual automática salvo preaviso escrito con quince (15) días calendario de anticipación. Al terminar, el Cliente dispondrá de treinta (30) días calendario para exportar sus datos en formato CSV/JSON."),
+    ])
+    b.add_client_wompi_box()
+    b.add_client_signature_block(
+        left_party="EL LICENCIANTE — STATSOLBI & DAGROBI",
+        right_party="EL SUSCRIPTOR — EL CLIENTE",
+    )
+    return b.save(OUT_DIR / "11_Contrato_Licenciamiento_SaaS_y_DataMaster_AI_DagroBI_StatsolBI.docx")
+
+
+def build_12_otrosi_cliente() -> Path:
+    b = CorporateDocBuilder(
+        _meta(
+            code="CLI-OTR-2026",
+            title="Otrosí / Adenda Modificatoria y Control de Cambios",
+            subtitle="Modificación Formal de Alcance, Valor, Plazo o Niveles de Servicio en Contratos B2B",
+            category="Otrosí / Adenda",
+            standards="Código de Comercio · Código Civil · Ley 527 de 1999",
+        ),
+        ASSETS,
+    )
+    b.add_section("1. IDENTIFICACIÓN DEL CONTRATO MODIFICADO")
+    b.add_table(
+        headers=("Campo", "Detalle del Contrato Base y Otrosí"),
+        rows=([
+            ("Otrosí Número", "OTROSÍ No. _____ al Contrato / SOW ________________________"),
+            ("Cliente B2B y NIT", "____________________________________________  ·  NIT: ________________"),
+            ("Fecha de Suscripción del Otrosí", "____ / ____ / 202__  ·  Bogotá D.C., Colombia"),
+            ("Tipo de Modificación", "[ ] Alcance  [ ] Valor / Adición  [ ] Prórroga de Plazo  [ ] SLA / Licencias"),
+        ]),
+        col_widths_cm=(5.4, 11.79),
+    )
+    b.add_section("2. MODIFICACIONES ACORDADAS")
+    b.add_table(
+        headers=("Cláusula / Anexo", "Condición Anterior", "Nueva Condición Pactada", "Impacto Valor / Plazo"),
+        rows=([
+            ("1. ________________", "__________________________", "__________________________", "__________________"),
+            ("2. ________________", "__________________________", "__________________________", "__________________"),
+        ]),
+        col_widths_cm=(3.5, 4.8, 5.29, 3.6),
+    )
+    b.add_paragraph(
+        "VIGENCIA DE LAS DEMÁS ESTIPULACIONES: Todas las demás cláusulas, anexos, condiciones de confidencialidad, propiedad intelectual y protección de datos del contrato principal que no hayan sido expresamente modificadas por el presente Otrosí permanecen vigentes y con plenos efectos jurídicos."
+    )
+    b.add_client_signature_block(
+        left_party="POR STATSOLBI & DAGROBI",
+        right_party="POR EL CLIENTE",
+    )
+    return b.save(OUT_DIR / "12_Otrosi_Modificatorio_y_Control_de_Cambios_DagroBI_StatsolBI.docx")
+
+
+def build_13_paz_y_salvo_cliente() -> Path:
+    b = CorporateDocBuilder(
+        _meta(
+            code="CLI-PAZ-2026",
+            title="Acuerdo de Terminación por Mutuo Acuerdo, Liquidación y Paz y Salvo",
+            subtitle="Cierre Formal de Relación Contractual, Liquidación Financiera y Supresión de Datos",
+            category="Terminación y Paz y Salvo",
+            standards="Código Civil Art. 1602 · Código de Comercio · Ley 1581 de 2012",
+        ),
+        ASSETS,
+    )
+    b.add_section("1. RESUMEN DE LIQUIDACIÓN CONTRACTUAL")
+    b.add_table(
+        headers=("Concepto de Liquidación", "Detalle / Valor Verificado"),
+        rows=([
+            ("Contrato / SOW Terminado", "____________________________________________"),
+            ("Cliente B2B y NIT", "____________________________________________  ·  NIT: ________________"),
+            ("Fecha Efectiva de Terminación", "____ / ____ / 202__"),
+            ("Valor Total Ejecutado y Facturado", "$________________ COP"),
+            ("Saldo Pendiente a Favor de Cualquiera de las Partes", "$0 COP (o especificar: $________________)"),
+        ]),
+        col_widths_cm=(6.8, 10.39),
+    )
+    b.add_section("2. DECLARACIONES DE PAZ Y SALVO Y OBLIGACIONES POST-TERMINACIÓN")
+    b.add_bullets([
+        ("Paz y salvo mutuo: ", "Verificado el cumplimiento de los entregables y el pago total liquidado, las partes se declaran recíprocamente a paz y salvo por todo concepto derivado del contrato terminado."),
+        ("Supervivencia de obligaciones: ", "Permanecen vigentes las obligaciones de confidencialidad (NDA), titularidad de propiedad intelectual (Background IP y entregables pagados) y reserva legal."),
+        ("Retiro de accesos y datos: ", "StatsolBI & DagroBI revocará credenciales de acceso y procederá a la devolución o supresión certificada de los datos del Cliente dentro de los diez (10) días hábiles siguientes a la firma de este acuerdo."),
+    ])
+    b.add_client_signature_block(
+        left_party="POR STATSOLBI & DAGROBI",
+        right_party="POR EL CLIENTE",
+    )
+    return b.save(OUT_DIR / "13_Acuerdo_Terminacion_y_Paz_y_Salvo_DagroBI_StatsolBI.docx")
+
+
+def build_14_carta_proyecto_cliente() -> Path:
+    tpl_path = ROOT / "Base" / "docs" / "10-legal" / "editable_templates" / "carta-proyecto.json"
+    spec = json.loads(tpl_path.read_text(encoding="utf-8"))
+    spec["date"] = TODAY
+    raw_bytes = build_docx_from_spec(spec, ASSETS)
+    out_path = OUT_DIR / "00_Carta_de_Proyecto_Acta_Constitucion_StatsolBI_DagroBI.docx"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_bytes(raw_bytes)
+    return out_path
+
+
 def main() -> None:
     builders = [
+        build_14_carta_proyecto_cliente,
         build_01_propuesta_comercial,
         build_02_contrato_marco_cliente,
         build_03_nda_cliente,
@@ -463,6 +732,12 @@ def main() -> None:
         build_05_autorizacion_cliente,
         build_06_terminos_y_ia_publica,
         build_07_acta_entrega_cliente,
+        build_08_sla_cliente,
+        build_09_dpa_cliente,
+        build_10_sow_cliente,
+        build_11_contrato_saas_ia_cliente,
+        build_12_otrosi_cliente,
+        build_13_paz_y_salvo_cliente,
     ]
     for fn in builders:
         path = fn()

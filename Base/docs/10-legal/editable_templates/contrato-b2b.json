@@ -3,37 +3,228 @@
   "group": "PAQUETE_CLIENTES",
   "code": "SB-CTR-B2B-2026",
   "title": "Contrato Marco de Prestación de Servicios Profesionales B2B",
-  "subtitle": "Ingeniería de Procesos, Analítica BI, Ciencia de Datos y Desarrollo de Software",
-  "version": "2.0",
-  "date": "2026-12-27",
+  "subtitle": "Ingeniería de Software, Analítica BI, Ciencia de Datos, Automatización e Inteligencia Artificial",
+  "version": "3.0",
+  "date": "{{fecha_emision}}",
   "unit": "STATSOLBI & DAGROBI",
   "category": "Contrato Comercial B2B",
-  "standards": "Código de Comercio · Código Civil · Ley 527 de 1999 · Ley 1581 de 2012",
+  "standards": "Código de Comercio · Código Civil · Ley 1581 de 2012 · Ley 23 de 1982 · Decisión 486 CAN · Ley 527 de 1999",
   "client_facing": true,
   "include_wompi": true,
   "include_signatures": true,
+  "payment_reference": "{{codigo_contable}}",
   "left_party": "EL CONTRATISTA — STATSOLBI & DAGROBI",
-  "right_party": "EL CONTRATANTE — EL CLIENTE",
+  "right_party": "EL CONTRATANTE — {{cliente_razon_social}}",
+  "right_role": "{{cliente_cargo}}",
+  "right_signer_name": "{{cliente_representante}}",
+  "right_signer_doc": "{{cliente_documento_rep}}",
+  "sign_city": "{{cliente_ciudad}}",
   "sections": [
     {
-      "heading": "CLÁUSULA PRIMERA — OBJETO",
-      "body": "EL CONTRATISTA se obliga para con EL CONTRATANTE a prestar de manera autónoma e independiente los servicios profesionales de datos, inteligencia de negocios (BI), automatización y/o ingeniería de software detallados en la Orden de Servicio anexa.",
+      "heading": "COMPARECENCIA E IDENTIFICACIÓN DE LAS PARTES CONTRATANTES",
+      "body": "Entre los suscritos, de una parte STATSOLBI & DAGROBI, establecimiento y marca tecnológica identificada tributariamente en la República de Colombia con NIT 1019606600-1, con domicilio principal en Bogotá D.C. y correo oficial de notificaciones contacto@dagrobi.com, quien en adelante se denominará EL CONTRATISTA; y de otra parte {{cliente_razon_social}}, identificada con NIT/Documento {{cliente_nit}}, con domicilio en {{cliente_ciudad}} ({{cliente_direccion}}), representada legalmente por {{cliente_representante}}, identificado(a) con documento {{cliente_documento_rep}} en calidad de {{cliente_cargo}}, correo electrónico de notificaciones {{cliente_correo}}, quien en adelante se denominará EL CONTRATANTE; hemos acordado celebrar el presente CONTRATO MARCO DE PRESTACIÓN DE SERVICIOS PROFESIONALES B2B (Expediente {{codigo_contable}}), regido por los artículos 822 y siguientes del Código de Comercio, los artículos 1495 y siguientes del Código Civil y las cláusulas siguientes:",
+      "bullets": [],
+      "table": {
+        "headers": [
+          "Parte Contractual",
+          "Razón Social / Nombre",
+          "NIT / Identificación",
+          "Domicilio y Correo Oficial"
+        ],
+        "rows": [
+          [
+            "EL CONTRATISTA",
+            "StatsolBI & DagroBI ({{unidad_negocio}})",
+            "NIT 1019606600-1",
+            "Bogotá D.C. · contacto@dagrobi.com"
+          ],
+          [
+            "EL CONTRATANTE",
+            "{{cliente_razon_social}}",
+            "{{cliente_nit}}",
+            "{{cliente_ciudad}} · {{cliente_correo}}"
+          ]
+        ],
+        "col_widths_cm": [
+          3.4,
+          5.2,
+          3.4,
+          5.19
+        ]
+      }
+    },
+    {
+      "heading": "CLÁUSULA PRIMERA — OBJETO CONTRACTUAL Y NATURALEZA MERCANTIL",
+      "body": "EL CONTRATISTA se obliga para con EL CONTRATANTE a prestar, de manera autónoma, independiente, con sus propios medios técnicos, metodológicos y sin subordinación laboral alguna, los servicios profesionales especializados de {{servicios_codigos}} para el proyecto {{proyecto_nombre}}, cuyo alcance específico, arquitectura y entregables se detallan en la Carta de Proyecto y/o en la Orden de Servicio (SOW) suscrita bajo la referencia {{codigo_contable}}, documentos que forman parte integral e indivisible del presente Contrato.\n\nParágrafo — Exclusión de Relación Laboral: El presente contrato es de naturaleza estrictamente comercial y civil (Art. 34 del Código Sustantivo del Trabajo). En ningún caso generará vínculo laboral, subordinación ni solidaridad prestacional respecto del personal o aliados técnicos empleados por EL CONTRATISTA.",
       "bullets": []
     },
     {
-      "heading": "CLÁUSULA SEGUNDA — VALOR, IMPUESTOS Y FORMA DE PAGO",
-      "body": "El valor total del contrato corresponderá al estipulado en la Cotización u Orden de Servicio aprobada por las partes.\n\nRégimen Tributario y Retenciones: StatsolBI & DagroBI (NIT 1019606600-1) actúa actualmente como No Responsable de IVA (tarifa IVA 0%) mientras su beneficio neto anual sin impuestos no exceda los $54.000.000 COP; únicamente en caso de superarse dicho umbral se aplicará IVA del 19% conforme al Estatuto Tributario. Los valores facturados incorporan el ajuste del 11% correspondiente a las retenciones de ley (10% Retención en la Fuente y 1% ReteICA).",
+      "heading": "CLÁUSULA SEGUNDA — ALCANCE TÉCNICO Y ENTREGABLES PRINCIPALES",
+      "body": "En ejecución del objeto contractual ({{alcance_resumen}}), EL CONTRATISTA desarrollará y entregará a EL CONTRATANTE los artefactos técnicos pactados para {{proyecto_nombre}}, incluyendo:",
+      "bullets": [
+        "Entregable 1: {{entregable_1}}",
+        "Entregable 2: {{entregable_2}}",
+        "Entregable 3: {{entregable_3}}"
+      ]
+    },
+    {
+      "heading": "CLÁUSULA TERCERA — PLAZO DE EJECUCIÓN Y VIGENCIA",
+      "body": "El plazo estimado de ejecución técnica de la Orden inicial es de {{plazo_semanas}}, contados a partir del cumplimiento concurrente de dos requisitos: (i) el pago efectivo del anticipo pactado y (ii) la entrega completa por parte de EL CONTRATANTE de los accesos, credenciales e insumos de información requeridos en el Kick-Off. El presente Contrato Marco tendrá una vigencia general de doce (12) meses a partir de {{fecha_emision}}, prorrogable mediante nuevas Órdenes de Servicio u Otrosíes firmados por ambas Partes.",
       "bullets": []
     },
     {
-      "heading": "CLÁUSULA TERCERA — PROPIEDAD INTELECTUAL Y CONFIDENCIALIDAD",
-      "body": "Una vez cancelado el 100% del valor pactado, los derechos patrimoniales sobre los entregables desarrollados a la medida se ceden a EL CONTRATANTE. Las herramientas base, librerías previas y know-how general permanecen bajo titularidad de EL CONTRATISTA. Ambas partes mantendrán estricta reserva sobre la información confidencial durante la vigencia del contrato y tres (3) años adicionales.",
+      "heading": "CLÁUSULA CUARTA — VALOR, IMPUESTOS ADICIONADOS Y FORMA DE PAGO",
+      "body": "Como contraprestación por los servicios objeto del presente Contrato, EL CONTRATANTE pagará a EL CONTRATISTA la suma total facturada de {{valor_total_cop}}, calculada sobre el valor neto de los servicios ({{valor_neto_cop}}) más los impuestos de retención de ley (+10% Retención en la Fuente y +1% ReteICA) e IVA aplicable ({{iva_cop}}).\n\nRégimen Tributario, Retenciones e Impuesto sobre las Ventas (IVA): En cumplimiento del Estatuto Tributario Colombiano, el precio de facturación se compone del Valor Base Neto de los Servicios más los impuestos de retención aplicables del once por ciento (+11%), discriminados así: diez por ciento (+10%) por concepto de Retención en la Fuente a título de renta por honorarios/servicios especializados y uno por ciento (+1%) por concepto de Retención de Industria y Comercio (ReteICA) en Bogotá D.C. Respecto al Impuesto sobre las Ventas (IVA), StatsolBI & DagroBI (NIT 1019606600-1) opera bajo la calidad legal de No Responsable de IVA (tarifa 0% — $0 COP) de conformidad con el Parágrafo 3 del Artículo 437 del Estatuto Tributario mientras su beneficio neto anual antes de impuestos no exceda los cincuenta y cuatro millones de pesos ($54.000.000 COP); únicamente en el evento en que durante el año gravable se supere dicho tope legal, se adicionará el IVA del diecinueve por ciento (19%) en las facturas posteriores conforme a la normativa DIAN vigente.",
+      "bullets": [
+        "Cincuenta por ciento (50%) a título de anticipo irrevocable de reserva de capacidad técnica a la suscripción del Contrato / Orden de Servicio.",
+        "Cincuenta por ciento (50%) restante dentro de los cinco (5) días hábiles siguientes a la entrega y aceptación final de los entregables pactados."
+      ],
+      "table": {
+        "headers": [
+          "Concepto Económico y Tributario",
+          "Base / Regla Aplicada",
+          "Valor (COP)"
+        ],
+        "rows": [
+          [
+            "Valor Base de los Servicios Profesionales",
+            "{{servicios_codigos}}",
+            "{{valor_servicios_cop}}"
+          ],
+          [
+            "Descuento Comercial / Multi-Servicio",
+            "Porcentaje aplicado: {{descuento_porcentaje}}",
+            "Incluido en subtotal"
+          ],
+          [
+            "Subtotal Base Neta de Servicios",
+            "Base antes de impuestos y retenciones",
+            "{{valor_neto_cop}}"
+          ],
+          [
+            "(+) Retención en la Fuente (10%)",
+            "Honorarios / Servicios especializados (Art. 392 E.T.)",
+            "{{retefuente_10_cop}}"
+          ],
+          [
+            "(+) Retención de Industria y Comercio — ReteICA (1%)",
+            "Jurisdicción Bogotá D.C. (10‰ = 1,0%)",
+            "{{reteica_1_cop}}"
+          ],
+          [
+            "(+) Impuesto sobre las Ventas — IVA",
+            "No Responsable de IVA (0% mientras beneficio anual <= $54M)",
+            "{{iva_cop}}"
+          ],
+          [
+            "TOTAL A FACTURAR Y PAGAR (COP)",
+            "Servicios + Impuestos de Ley (+11% retenciones + IVA vigente)",
+            "{{valor_total_cop}}"
+          ]
+        ],
+        "col_widths_cm": [
+          6.4,
+          6.99,
+          3.8
+        ],
+        "right_align_cols": [
+          2
+        ]
+      }
+    },
+    {
+      "heading": "CLÁUSULA QUINTA — FACTURACIÓN ELECTRÓNICA DIAN, RECAUDO Y MORA COMERCIAL",
+      "body": "Todo pago deberá realizarse únicamente a través de los canales corporativos oficiales de StatsolBI & DagroBI (pasarela Wompi Bancolombia o cuenta bancaria certificada a nombre del titular del NIT 1019606600-1), indicando la referencia {{codigo_contable}}. EL CONTRATISTA expedirá la correspondiente Factura Electrónica de Venta con validación previa de la DIAN.\n\nEn caso de retardo en el pago de cualquier suma exigible, EL CONTRATANTE reconocerá intereses moratorios comerciales a la tasa máxima legal certificada por la Superintendencia Financiera de Colombia (Art. 884 del Código de Comercio), quedando facultado EL CONTRATISTA para suspender entregas, despliegues o accesos tras diez (10) días calendario de mora previa notificación escrita.",
       "bullets": []
     },
     {
-      "heading": "CLÁUSULA CUARTA — PROTECCIÓN DE DATOS PERSONALES Y JURISDICCIÓN",
-      "body": "El tratamiento de datos personales se regirá estrictamente por la Ley 1581 de 2012 y el Decreto 1377 de 2013. Para todos los efectos legales se fija como domicilio contractual la ciudad de Bogotá D.C., República de Colombia.",
+      "heading": "CLÁUSULA SEXTA — OBLIGACIONES ESPECIALES DE EL CONTRATISTA",
+      "body": "Son obligaciones de StatsolBI & DagroBI en desarrollo del presente Contrato:",
+      "bullets": [
+        "Ejecutar los servicios con diligencia profesional, rigor técnico, código limpio y apego a buenas prácticas de arquitectura de datos y software.",
+        "Cumplir el cronograma de hitos acordado, informando oportunamente cualquier bloqueo imputable a fuentes externas o insumos pendientes.",
+        "Mantener la reserva absoluta de la información confidencial y cumplir rigurosamente las medidas técnicas de protección de datos personales (Ley 1581 de 2012).",
+        "Brindar garantía técnica de estabilización durante treinta (30) días calendario posteriores a la firma del Acta de Entrega para corregir sin costo defectos de codificación reproducibles sobre el alcance original aprobado."
+      ]
+    },
+    {
+      "heading": "CLÁUSULA SÉPTIMA — OBLIGACIONES ESPECIALES DE EL CONTRATANTE",
+      "body": "Son obligaciones de {{cliente_razon_social}} como Contratante:",
+      "bullets": [
+        "Pagar oportunamente las sumas pactadas conforme a los hitos y estructura tributaria estipulada en la Cláusula Cuarta.",
+        "Designar un líder funcional/técnico interlocutor con facultad de decisión y suministrar credenciales, APIs, diccionarios de datos e insumos veraces dentro de los tres (3) días hábiles siguientes a su solicitud.",
+        "Garantizar que cuenta con la titularidad, licencias y autorizaciones previas de Ley 1581 de 2012 sobre todas las bases de datos y archivos entregados a EL CONTRATISTA para la ejecución del proyecto.",
+        "Participar en las sesiones de revisión y emitir aprobación u observaciones motivadas dentro de los plazos contractuales."
+      ]
+    },
+    {
+      "heading": "CLÁUSULA OCTAVA — PROCEDIMIENTO DE ENTREGA Y ACEPTACIÓN (EXPRESA O TÁCITA)",
+      "body": "Notificada por escrito la puesta a disposición de un entregable o del cierre del proyecto, EL CONTRATANTE contará con un término de cinco (5) días hábiles para verificar su conformidad con los criterios técnicos pactados y suscribir el Acta de Entrega, o presentar por escrito un listado único y detallado de desviaciones objetivas respecto del alcance contratado (las cuales EL CONTRATISTA subsanará en un plazo razonable acordado). Si transcurridos los cinco (5) días hábiles EL CONTRATANTE no formula objeciones técnicas fundadas o inicia el uso productivo del entregable, este se entenderá recibido y aceptado a plena satisfacción de manera tácita, habilitando de pleno derecho la facturación y cobro del saldo correspondiente.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA NOVENA — PROPIEDAD INTELECTUAL, DERECHOS PATRIMONIALES Y BACKGROUND IP",
+      "body": "De conformidad con el artículo 20 de la Ley 23 de 1982 (modificado por el artículo 28 de la Ley 1450 de 2011) y las Decisiones Andinas 351 y 486 de la Comunidad Andina (CAN), una vez verificado el pago efectivo del cien por ciento (100%) del valor total del proyecto ({{valor_total_cop}}), EL CONTRATISTA cede y transfiere a favor de EL CONTRATANTE los derechos patrimoniales sobre los desarrollos específicos, scripts a la medida, configuraciones y documentación creados exclusivamente por encargo para {{proyecto_nombre}}.\n\nReserva de Background IP: Permanecen bajo titularidad exclusiva de StatsolBI & DagroBI todas sus herramientas preexistentes, motores analíticos propios, plataformas SaaS (DagroBI / PanchaAI), conectores genéricos, librerías reutilizables, metodologías y know-how general. Cuando algún componente de Background IP sea incorporado en un entregable, EL CONTRATISTA otorga a EL CONTRATANTE una licencia perpetua, mundial, no exclusiva, no sublicenciable y gratuita para utilizarlo internamente junto con el entregable contratado.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA DÉCIMA — CONFIDENCIALIDAD Y PROTECCIÓN DE SECRETOS EMPRESARIALES",
+      "body": "Ambas Partes se obligan recíprocamente a guardar estricta reserva y confidencialidad sobre toda información técnica, código fuente, arquitectura, algoritmos, bases de datos, precios, modelos financieros, estrategias comerciales y secretos empresariales (Art. 260 de la Decisión 486 CAN y Ley 256 de 1996) a los que tengan acceso con ocasión del presente Contrato. La Parte Receptora solo podrá revelar dicha información a los miembros de su equipo que estrictamente necesiten conocerla bajo acuerdos escritos de confidencialidad equivalentes. Esta obligación permanecerá vigente durante toda la ejecución contractual y por cinco (5) años adicionales contados desde su terminación.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA DÉCIMA PRIMERA — PROTECCIÓN Y TRATAMIENTO DE DATOS PERSONALES (LEY 1581 DE 2012)",
+      "body": "Cumplimiento Integral de Protección de Datos Personales (Habeas Data — Ley 1581 de 2012): Las Partes declaran conocer y cumplir estrictamente el artículo 15 de la Constitución Política de Colombia, la Ley Estatutaria 1581 de 2012, el Decreto Reglamentario 1377 de 2013 y el Capítulo 25 del Decreto Único 1074 de 2015. Respecto de los datos personales de representantes legales, trabajadores, enlaces técnicos y terceros de contacto intercambiados para la celebración, facturación, ejecución y auditoría de la relación comercial, cada Parte actuará como Responsable independiente conforme a su propia Política de Tratamiento. Cuando con ocasión de los servicios técnicos, analíticos, de inteligencia de negocios o software EL CONTRATISTA deba procesar bases de datos de titularidad de EL CLIENTE, EL CLIENTE conservará la calidad de RESPONSABLE DEL TRATAMIENTO y StatsolBI & DagroBI actuará exclusivamente como ENCARGADO DEL TRATAMIENTO sujeto a las instrucciones documentadas del Responsable y al Acuerdo de Transmisión de Datos (DPA) anexo. StatsolBI & DagroBI aplicará controles técnicos y criptográficos alineados con ISO/IEC 27001 (cifrado TLS 1.2+ en tránsito, AES-256 en reposo, control de acceso basado en roles de mínimo privilegio y segregación lógica por cliente), notificará cualquier incidente confirmado de seguridad dentro de las cuarenta y ocho (48) horas siguientes a su detección, y garantiza a los Titulares el ejercicio gratuito de sus derechos de Conocer, Actualizar, Rectificar, Suprimir y Revocar la autorización (Derechos ARCO) a través del canal oficial contacto@dagrobi.com dentro de los plazos perentorios de diez (10) días hábiles para consultas y quince (15) días hábiles para reclamos previstos en los artículos 14 y 15 de la Ley 1581 de 2012.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA DÉCIMA SEGUNDA — LIMITACIÓN DE RESPONSABILIDAD E INDEMNIDAD",
+      "body": "Salvo en eventos de dolo o culpa grave judicialmente declarados, la responsabilidad civil contractual y extracontractual total y acumulada de EL CONTRATISTA por cualquier reclamación derivada del presente Contrato estará limitada hasta el cien por ciento (100%) del valor neto efectivamente pagado por EL CONTRATANTE bajo la Orden de Servicio específica que dio origen a la reclamación. Ninguna de las Partes será responsable por lucro cesante, pérdida de oportunidad comercial ni daños indirectos o consecuenciales. Las recomendaciones analíticas, estadísticas o asistidas por IA constituyen insumos técnicos de apoyo; las decisiones comerciales, financieras o regulatorias tomadas con base en ellas son responsabilidad exclusiva de EL CONTRATANTE.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA DÉCIMA TERCERA — PREVENCIÓN LA/FT/FPADM (SARLAFT) Y ÉTICA ANTICORRUPCIÓN",
+      "body": "Prevención de Lavado de Activos, Financiación del Terrorismo y Anticorrupción (SARLAFT / SAGRILAFT): Las Partes declaran bajo la gravedad de juramento que sus recursos, patrimonio, ingresos y bienes provienen exclusivamente de actividades lícitas dentro del marco legal colombiano y no tienen relación alguna con delitos de lavado de activos, financiación del terrorismo, proliferación de armas de destrucción masiva, narcotráfico, enriquecimiento ilícito, soborno transnacional ni corrupción privada o pública (Ley 1474 de 2011, Ley 1778 de 2016 y Circular Básica Jurídica de la Superintendencia de Sociedades). Ninguna de las Partes ni sus representantes legales o beneficiarios finales figura en listas restrictivas vinculantes para Colombia (ONU, OFAC, UE). La inclusión sobreviniente y confirmada en dichas listas constituirá causal de terminación unilateral inmediata y justa causa sin lugar a indemnización alguna a favor de la Parte incumplida.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA DÉCIMA CUARTA — TERMINACIÓN, CLÁUSULA PENAL, FUERZA MAYOR Y MÉRITO EJECUTIVO",
+      "body": "El presente Contrato terminará por cumplimiento del objeto, por mutuo acuerdo escrito o unilateralmente por incumplimiento grave no subsanado dentro de los diez (10) días hábiles siguientes al requerimiento escrito de la Parte cumplida. En caso de incumplimiento grave imputable a cualquiera de las Partes, la Parte incumplida pagará a la Parte cumplida, a título de cláusula penal pecuniaria parcial y apremio (Art. 1592 C.C. y Art. 867 C.Co.), una suma equivalente al veinte por ciento (20%) del valor de la Orden de Servicio vigente, sin perjuicio del cobro de los servicios ya ejecutados. El presente Contrato junto con sus Órdenes de Servicio, Actas y Facturas presta pleno mérito ejecutivo conforme al artículo 422 del Código General del Proceso.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA DÉCIMA QUINTA — SOLUCIÓN DE CONTROVERSIAS, LEY APLICABLE Y FIRMA ELECTRÓNICA",
+      "body": "El presente Contrato se rige íntegramente por las leyes de la República de Colombia y fija como domicilio contractual la ciudad de Bogotá D.C. Toda diferencia derivada de su celebración, interpretación, ejecución o liquidación se intentará resolver inicialmente mediante arreglo directo entre representantes de las Partes durante quince (15) días hábiles; de no lograrse acuerdo, se acudirá a Conciliación Extrajudicial en Derecho ante el Centro de Arbitraje y Conciliación de la Cámara de Comercio de Bogotá y, en su defecto, a la Jurisdicción Ordinaria Colombiana.\n\nValidez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
       "bullets": []
     }
-  ]
+  ],
+  "variables": {
+    "fecha_emision": "",
+    "codigo_contable": "",
+    "unidad_negocio": "",
+    "cliente_razon_social": "",
+    "cliente_nit": "",
+    "cliente_ciudad": "",
+    "cliente_direccion": "",
+    "cliente_representante": "",
+    "cliente_cargo": "",
+    "cliente_documento_rep": "",
+    "cliente_correo": "",
+    "cliente_telefono": "",
+    "proyecto_nombre": "",
+    "servicios_codigos": "",
+    "alcance_resumen": "",
+    "plazo_semanas": "",
+    "valor_servicios_cop": "",
+    "descuento_porcentaje": "",
+    "valor_neto_cop": "",
+    "retefuente_10_cop": "",
+    "reteica_1_cop": "",
+    "impuestos_retenciones_11_cop": "",
+    "iva_cop": "",
+    "valor_total_cop": "",
+    "entregable_1": "",
+    "entregable_2": "",
+    "entregable_3": ""
+  }
 }

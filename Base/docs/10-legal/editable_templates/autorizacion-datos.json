@@ -2,25 +2,91 @@
   "id": "autorizacion-datos",
   "group": "PAQUETE_CLIENTES",
   "code": "SB-AUT-1581",
-  "title": "Autorización Previa y Expresa de Tratamiento de Datos Personales",
-  "subtitle": "Consentimiento Informado conforme a la Ley 1581 de 2012",
-  "version": "2.0",
-  "date": "2026-12-27",
+  "title": "Autorización Previa, Expresa e Informada de Tratamiento de Datos Personales",
+  "subtitle": "Consentimiento Informado y Aviso de Privacidad conforme a la Ley 1581 de 2012 y Decreto 1377 de 2013",
+  "version": "3.0",
+  "date": "{{fecha_emision}}",
   "unit": "STATSOLBI & DAGROBI",
   "category": "Protección de Datos",
-  "standards": "Ley 1581 de 2012 · Decreto 1377 de 2013",
+  "standards": "Constitución Art. 15 · Ley 1581 de 2012 Arts. 8, 9 y 12 · Decreto 1377 de 2013 Arts. 5, 7 y 14 · Ley 527 de 1999",
   "client_facing": true,
   "include_wompi": false,
   "include_signatures": true,
   "left_party": "RESPONSABLE — STATSOLBI & DAGROBI",
-  "right_party": "EL TITULAR DE LOS DATOS",
+  "right_party": "EL TITULAR AUTORIZANTE — {{titular_nombre}}",
+  "right_role": "{{cliente_cargo}}",
+  "right_signer_name": "{{titular_nombre}}",
+  "right_signer_doc": "{{titular_documento}}",
+  "sign_city": "{{cliente_ciudad}}",
   "sections": [
     {
-      "heading": "DECLARACIÓN DE AUTORIZACIÓN",
-      "body": "Autorizo de manera previa, expresa e informada a StatsolBI & DagroBI (NIT 1019606600-1) para recolectar, almacenar, usar y administrar mis datos personales con fines comerciales, contractuales, de facturación y soporte técnico, conforme a la Política de Tratamiento de Datos Personales y a la Ley 1581 de 2012. Declaro conocer mis derechos a consultar, actualizar, rectificar y suprimir mis datos a través de contacto@dagrobi.com.",
+      "heading": "1. IDENTIFICACIÓN DEL TITULAR Y DEL RESPONSABLE DEL TRATAMIENTO",
+      "body": "En cumplimiento de los artículos 9 y 12 de la Ley Estatutaria 1581 de 2012 y los artículos 5, 7 y 14 del Decreto 1377 de 2013, se suscribe la presente Autorización Previa, Expresa e Informada para el Tratamiento de Datos Personales vinculada al expediente {{codigo_contable}}:",
+      "bullets": [],
+      "table": {
+        "headers": [
+          "Campo de Identificación",
+          "Información Registrada"
+        ],
+        "rows": [
+          [
+            "Responsable del Tratamiento",
+            "StatsolBI & DagroBI · NIT 1019606600-1 · Bogotá D.C."
+          ],
+          [
+            "Canal Oficial Derechos ARCO",
+            "contacto@dagrobi.com · Política vigente en portal oficial"
+          ],
+          [
+            "Nombre Completo del Titular",
+            "{{titular_nombre}}"
+          ],
+          [
+            "Documento de Identidad del Titular",
+            "{{titular_documento}}"
+          ],
+          [
+            "Entidad / Empresa que Representa",
+            "{{cliente_razon_social}} · NIT {{cliente_nit}} · Cargo: {{cliente_cargo}}"
+          ],
+          [
+            "Correo, Teléfono y Ciudad",
+            "{{cliente_correo}} · {{cliente_telefono}} · {{cliente_ciudad}}"
+          ]
+        ],
+        "col_widths_cm": [
+          5.6,
+          11.59
+        ]
+      }
+    },
+    {
+      "heading": "2. DECLARACIÓN DE AUTORIZACIÓN PREVIA, EXPRESA E INFORMADA",
+      "body": "Yo, {{titular_nombre}}, identificado(a) con documento {{titular_documento}}, obrando en nombre propio y/o en representación autorizada de {{cliente_razon_social}} (NIT {{cliente_nit}}), autorizo de manera libre, previa, expresa, voluntaria y debidamente informada a StatsolBI & DagroBI (NIT 1019606600-1) para recolectar, almacenar, consultar, verificar, actualizar, usar, circular de forma restringida y suprimir mis datos personales para las siguientes finalidades:",
+      "bullets": [
+        "Gestión comercial, precontractual y contractual: Elaboración de propuestas, Cartas de Proyecto, contratos, órdenes de servicio, actas de entrega y seguimiento del proyecto {{proyecto_nombre}}.",
+        "Gestión tributaria, contable y de pagos: Facturación electrónica ante la DIAN, retenciones tributarias, validación de recaudos a través de Wompi Bancolombia y cumplimiento de normas contables y SARLAFT.",
+        "Operación tecnológica y soporte: Creación de credenciales de usuario autorizado en plataformas digitales (StatsolBI, DagroBI, PanchaAI), atención de tickets de soporte y notificaciones de seguridad.",
+        "Transmisión tecnológica segura: Alojamiento y procesamiento cifrado en infraestructura cloud certificada (Google Cloud, Databricks, GitHub, Atlassian, Wompi) bajo obligaciones estrictas de encargado."
+      ]
+    },
+    {
+      "heading": "3. CARÁCTER FACULTATIVO SOBRE DATOS SENSIBLES Y DERECHOS ARCO DEL TITULAR",
+      "body": "Declaro haber sido informado(a) de manera expresa por StatsolBI & DagroBI sobre:\n\n1. El carácter estrictamente facultativo de responder preguntas que versen sobre datos sensibles (Art. 6 Ley 1581 de 2012) o sobre datos de niños, niñas y adolescentes, sin que la prestación del servicio pueda condicionarse al suministro de datos sensibles no indispensables.\n\n2. Mis derechos constitucionales y legales como Titular (Art. 8 Ley 1581 de 2012) para conocer, actualizar, rectificar y suprimir mis datos personales, solicitar prueba de esta autorización, ser informado sobre su uso, revocar la autorización cuando no medie deber legal o contractual vigente y acudir ante la Superintendencia de Industria y Comercio (SIC), ejerciendo tales derechos gratuitamente mediante solicitud a contacto@dagrobi.com (atendida en máximo 10 días hábiles para consultas y 15 días hábiles para reclamos).\n\nValidez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
       "bullets": []
     }
   ],
-  "updated_at": "2026-12-27T22:24:15.991458+00:00",
-  "updated_by": "statsfirmco@gmail.com"
+  "variables": {
+    "fecha_emision": "",
+    "codigo_contable": "",
+    "titular_nombre": "",
+    "titular_documento": "",
+    "cliente_razon_social": "",
+    "cliente_nit": "",
+    "cliente_cargo": "",
+    "cliente_ciudad": "",
+    "cliente_correo": "",
+    "cliente_telefono": "",
+    "proyecto_nombre": ""
+  }
 }

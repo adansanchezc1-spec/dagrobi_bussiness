@@ -1,0 +1,129 @@
+{
+  "id": "otrosi-modificatorio",
+  "group": "PAQUETE_CLIENTES",
+  "code": "SB-OTR-2026",
+  "title": "Otrosí Modificatorio y Acta Formal de Control de Cambios B2B",
+  "subtitle": "Modificación Bilateral de Alcance, Entregables, Plazo o Valor sin Novación Contractual",
+  "version": "3.0",
+  "date": "{{fecha_emision}}",
+  "unit": "STATSOLBI & DAGROBI",
+  "category": "Otrosí / Adenda",
+  "standards": "Código de Comercio · Código Civil Arts. 1602 y 1693 · Ley 1581 de 2012 · Ley 527 de 1999",
+  "client_facing": true,
+  "include_wompi": true,
+  "include_signatures": true,
+  "payment_reference": "{{codigo_contable}}",
+  "left_party": "POR STATSOLBI & DAGROBI",
+  "right_party": "POR EL CONTRATANTE — {{cliente_razon_social}}",
+  "right_role": "{{cliente_cargo}}",
+  "right_signer_name": "{{cliente_representante}}",
+  "right_signer_doc": "{{cliente_documento_rep}}",
+  "sign_city": "{{cliente_ciudad}}",
+  "sections": [
+    {
+      "heading": "CLÁUSULA PRIMERA — ANTECEDENTES E IDENTIFICACIÓN DEL CONTRATO PRINCIPAL",
+      "body": "Entre StatsolBI & DagroBI (NIT 1019606600-1) y {{cliente_razon_social}} (NIT {{cliente_nit}}), representada por {{cliente_representante}} ({{cliente_cargo}}), quienes tienen suscrito y vigente el Contrato / Orden de Servicio bajo referencia {{codigo_contable}} correspondiente al proyecto {{proyecto_nombre}}, se celebra el presente Otrosí Modificatorio en fecha {{fecha_emision}}.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA SEGUNDA — MODIFICACIONES TÉCNICAS, DE ALCANCE Y CRONOGRAMA ACORDADAS",
+      "body": "Por mutuo acuerdo, las Partes modifican el alcance, plazo y/o entregables del Contrato Principal en los siguientes términos específicos:\n\nDescripción del Cambio Aprobado: {{modificacion_objeto}}\n\nNuevos Servicios / Alcance Integrado: {{servicios_codigos}} ({{alcance_resumen}}) · Plazo adicional o actualizado: {{plazo_semanas}}.",
+      "bullets": [
+        "Entregable Actualizado 1: {{entregable_1}}",
+        "Entregable Actualizado 2: {{entregable_2}}"
+      ]
+    },
+    {
+      "heading": "CLÁUSULA TERCERA — IMPACTO ECONÓMICO Y RÉGIMEN TRIBUTARIO APLICABLE",
+      "body": "El valor adicional o actualizado acordado bajo el presente Otrosí se liquida conforme a la siguiente tabla y estructura fiscal oficial:\n\nRégimen Tributario, Retenciones e Impuesto sobre las Ventas (IVA): En cumplimiento del Estatuto Tributario Colombiano, el precio de facturación se compone del Valor Base Neto de los Servicios más los impuestos de retención aplicables del once por ciento (+11%), discriminados así: diez por ciento (+10%) por concepto de Retención en la Fuente a título de renta por honorarios/servicios especializados y uno por ciento (+1%) por concepto de Retención de Industria y Comercio (ReteICA) en Bogotá D.C. Respecto al Impuesto sobre las Ventas (IVA), StatsolBI & DagroBI (NIT 1019606600-1) opera bajo la calidad legal de No Responsable de IVA (tarifa 0% — $0 COP) de conformidad con el Parágrafo 3 del Artículo 437 del Estatuto Tributario mientras su beneficio neto anual antes de impuestos no exceda los cincuenta y cuatro millones de pesos ($54.000.000 COP); únicamente en el evento en que durante el año gravable se supere dicho tope legal, se adicionará el IVA del diecinueve por ciento (19%) en las facturas posteriores conforme a la normativa DIAN vigente.",
+      "bullets": [],
+      "table": {
+        "headers": [
+          "Concepto Económico y Tributario",
+          "Base / Regla Aplicada",
+          "Valor (COP)"
+        ],
+        "rows": [
+          [
+            "Valor Base de los Servicios Profesionales",
+            "{{servicios_codigos}}",
+            "{{valor_servicios_cop}}"
+          ],
+          [
+            "Descuento Comercial / Multi-Servicio",
+            "Porcentaje aplicado: {{descuento_porcentaje}}",
+            "Incluido en subtotal"
+          ],
+          [
+            "Subtotal Base Neta de Servicios",
+            "Base antes de impuestos y retenciones",
+            "{{valor_neto_cop}}"
+          ],
+          [
+            "(+) Retención en la Fuente (10%)",
+            "Honorarios / Servicios especializados (Art. 392 E.T.)",
+            "{{retefuente_10_cop}}"
+          ],
+          [
+            "(+) Retención de Industria y Comercio — ReteICA (1%)",
+            "Jurisdicción Bogotá D.C. (10‰ = 1,0%)",
+            "{{reteica_1_cop}}"
+          ],
+          [
+            "(+) Impuesto sobre las Ventas — IVA",
+            "No Responsable de IVA (0% mientras beneficio anual <= $54M)",
+            "{{iva_cop}}"
+          ],
+          [
+            "TOTAL A FACTURAR Y PAGAR (COP)",
+            "Servicios + Impuestos de Ley (+11% retenciones + IVA vigente)",
+            "{{valor_total_cop}}"
+          ]
+        ],
+        "col_widths_cm": [
+          6.4,
+          6.99,
+          3.8
+        ],
+        "right_align_cols": [
+          2
+        ]
+      }
+    },
+    {
+      "heading": "CLÁUSULA CUARTA — AUSENCIA DE NOVACIÓN, HABEAS DATA (LEY 1581 DE 2012) Y VIGENCIA",
+      "body": "De conformidad con el artículo 1693 del Código Civil, el presente Otrosí no constituye novación de las obligaciones del Contrato Principal. Todas las demás cláusulas del Contrato Marco, incluyendo propiedad intelectual, confidencialidad (NDA), limitación de responsabilidad y cumplimiento integral de la Ley 1581 de 2012 y el Decreto 1377 de 2013 sobre protección de datos personales, permanecen plenamente vigentes e inalteradas.\n\nValidez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
+      "bullets": []
+    }
+  ],
+  "variables": {
+    "fecha_emision": "",
+    "codigo_contable": "",
+    "unidad_negocio": "",
+    "cliente_razon_social": "",
+    "cliente_nit": "",
+    "cliente_ciudad": "",
+    "cliente_direccion": "",
+    "cliente_representante": "",
+    "cliente_cargo": "",
+    "cliente_documento_rep": "",
+    "cliente_correo": "",
+    "cliente_telefono": "",
+    "proyecto_nombre": "",
+    "servicios_codigos": "",
+    "alcance_resumen": "",
+    "plazo_semanas": "",
+    "valor_servicios_cop": "",
+    "descuento_porcentaje": "",
+    "valor_neto_cop": "",
+    "retefuente_10_cop": "",
+    "reteica_1_cop": "",
+    "impuestos_retenciones_11_cop": "",
+    "iva_cop": "",
+    "valor_total_cop": "",
+    "entregable_1": "",
+    "entregable_2": "",
+    "entregable_3": "",
+    "modificacion_objeto": ""
+  }
+}

@@ -1,33 +1,137 @@
 {
   "id": "politica-ley-1581",
   "group": "PAQUETE_CLIENTES",
-  "code": "SB-DAT-1581",
-  "title": "Política de Tratamiento de Datos Personales (Ley 1581 de 2012)",
-  "subtitle": "Aviso de Privacidad y Procedimiento de Derechos ARCO en Colombia",
-  "version": "2.0",
-  "date": "2026-12-27",
+  "code": "SB-POL-1581",
+  "title": "Política Integral de Tratamiento y Protección de Datos Personales",
+  "subtitle": "Estatuto Corporativo de Habeas Data, Aviso de Privacidad y Procedimiento ARCO (Ley 1581 de 2012)",
+  "version": "3.0",
+  "date": "{{fecha_emision}}",
   "unit": "STATSOLBI & DAGROBI",
   "category": "Protección de Datos",
-  "standards": "Constitución Art. 15 · Ley 1581 de 2012 · Decreto 1377 de 2013",
+  "standards": "Constitución Art. 15 · Ley 1581 de 2012 · Decreto 1377 de 2013 · Decreto 1074 de 2015 Cap. 25 · Ley 1266 de 2008",
   "client_facing": true,
   "include_wompi": false,
   "include_signatures": false,
   "left_party": "RESPONSABLE DEL TRATAMIENTO — STATSOLBI & DAGROBI",
-  "right_party": "REPRESENTACIÓN LEGAL",
+  "right_party": "DIRECCIÓN GENERAL",
   "sections": [
     {
-      "heading": "1. RESPONSABLE DEL TRATAMIENTO",
-      "body": "StatsolBI & DagroBI, identificado con NIT 1019606600-1, domiciliado en Bogotá D.C., Colombia, correo oficial de atención de peticiones ARCO: contacto@dagrobi.com.",
+      "heading": "1. IDENTIFICACIÓN OFICIAL DEL RESPONSABLE DEL TRATAMIENTO",
+      "body": "En cumplimiento del artículo 15 de la Constitución Política de Colombia, la Ley Estatutaria 1581 de 2012 y el artículo 13 del Decreto 1377 de 2013, StatsolBI & DagroBI adopta y publica su Política Integral de Tratamiento y Protección de Datos Personales, de obligatorio cumplimiento en todas sus operaciones comerciales, contables, analíticas y plataformas cloud.",
+      "bullets": [],
+      "table": {
+        "headers": [
+          "Dato Legal del Responsable",
+          "Información Oficial"
+        ],
+        "rows": [
+          [
+            "Denominación Comercial / Marca",
+            "StatsolBI & DagroBI (statsolbi.com · dagrobi.com)"
+          ],
+          [
+            "NIT Oficial (Colombia)",
+            "1019606600-1"
+          ],
+          [
+            "Domicilio Principal",
+            "Bogotá D.C., República de Colombia"
+          ],
+          [
+            "Canal Oficial de Derechos ARCO",
+            "contacto@dagrobi.com"
+          ],
+          [
+            "Fecha de Entrada en Vigencia",
+            "{{fecha_emision}} (Versión 3.0)"
+          ]
+        ],
+        "col_widths_cm": [
+          5.8,
+          11.39
+        ]
+      }
+    },
+    {
+      "heading": "2. MARCO NORMATIVO Y DEFINICIONES LEGALES APLICABLES",
+      "body": "Esta Política se rige por la Ley 1581 de 2012, el Decreto 1377 de 2013, el Capítulo 25 del Decreto Único Reglamentario 1074 de 2015, la Ley 1266 de 2008 (en materia financiera y comercial) y las instrucciones de la Superintendencia de Industria y Comercio (SIC). Para su interpretación se aplican las definiciones legales de Autorización, Aviso de Privacidad, Base de Datos, Dato Personal, Dato Público, Dato Semiprivado, Dato Privado, Dato Sensible, Encargado del Tratamiento, Responsable del Tratamiento, Titular, Transferencia y Transmisión.",
       "bullets": []
     },
     {
-      "heading": "2. FINALIDADES Y DERECHOS DEL TITULAR",
-      "body": "Los datos personales recolectados se tratan exclusivamente para la gestión comercial, contractual, contable, soporte técnico y cumplimiento de obligaciones legales en Colombia.",
+      "heading": "3. PRINCIPIOS RECTORES DEL TRATAMIENTO (ART. 4 LEY 1581 DE 2012)",
+      "body": "Todo tratamiento ejecutado por StatsolBI & DagroBI respeta armónicamente los siguientes principios:",
       "bullets": [
-        "Conocer, actualizar y rectificar sus datos personales en cualquier momento.",
-        "Solicitar prueba de la autorización otorgada y revocarla o solicitar supresión cuando proceda.",
-        "Consultas atendidas en máximo diez (10) días hábiles; reclamos en máximo quince (15) días hábiles."
+        "Principio de Legalidad y Finalidad: El tratamiento obedece a una finalidad legítima, explícita e informada al Titular conforme a la Constitución y la Ley.",
+        "Principio de Libertad: El tratamiento solo puede ejercerse con el consentimiento previo, expreso e informado del Titular, salvo mandato legal o contractual aplicable.",
+        "Principio de Veracidad o Calidad: La información sujeta a tratamiento debe ser veraz, completa, exacta, actualizada, comprobable y comprensible.",
+        "Principio de Transparencia y Acceso y Circulación Restringida: Se garantiza al Titular información permanente sobre sus datos, restringiendo su acceso exclusivamente a personas autorizadas.",
+        "Principio de Seguridad y Confidencialidad: Se aplican medidas criptográficas y organizacionales para evitar adulteración, pérdida o acceso no autorizado, manteniendo reserva incluso después de finalizada la relación."
       ]
+    },
+    {
+      "heading": "4. FINALIDADES ESPECÍFICAS DEL TRATAMIENTO POR GRUPO DE INTERÉS",
+      "body": "Los datos personales recolectados se tratan exclusivamente para las siguientes finalidades legítimas:",
+      "bullets": [
+        "Clientes, Prospectos y Usuarios B2B: Estructuración de ofertas comerciales, celebración y ejecución de contratos y Cartas de Proyecto, provisión de accesos a plataformas SaaS (DagroBI, StatsolBI y PanchaAI), soporte técnico, encuestas de calidad y comunicaciones operativas.",
+        "Facturación Electrónica DIAN, Contabilidad y Recaudo: Emisión de facturas electrónicas, gestión de impuestos y retenciones, procesamiento seguro de pagos a través de Wompi Bancolombia, gestión de cartera y reportes tributarios exigidos por la DIAN y autoridades distritales.",
+        "Proveedores, Aliados y Contratistas: Evaluación técnica, debida diligencia SARLAFT/anticorrupción, emisión de documentos soporte electrónicos, pagos y verificación de aportes al Sistema de Seguridad Social.",
+        "Seguridad y Cumplimiento Legal: Auditoría de accesos informáticos, prevención de fraude, atención de requerimientos judiciales o administrativos y defensa jurídica."
+      ]
+    },
+    {
+      "heading": "5. TRATAMIENTO ESPECIAL DE DATOS SENSIBLES Y DE MENORES DE EDAD",
+      "body": "StatsolBI & DagroBI no recolecta de manera ordinaria datos sensibles (Art. 5 Ley 1581 de 2012) ni datos de niños, niñas o adolescentes (Art. 7 Ley 1581 de 2012). En los casos excepcionales autorizados por el artículo 6 de la Ley 1581 de 2012, se informará previamente al Titular que no está obligado a autorizar su tratamiento y cuáles datos son sensibles, aplicando controles criptográficos reforzados.",
+      "bullets": []
+    },
+    {
+      "heading": "6. DERECHOS CONSTITUCIONALES Y LEGALES DE LOS TITULARES (DERECHOS ARCO)",
+      "body": "De conformidad con el artículo 8 de la Ley 1581 de 2012, todo Titular de datos personales tiene derecho a:",
+      "bullets": [
+        "Conocer, actualizar y rectificar sus datos personales frente a StatsolBI & DagroBI respecto de datos parciales, inexactos, incompletos, fraccionados o que induzcan a error.",
+        "Solicitar prueba de la autorización otorgada, salvo cuando expresamente se exceptúe como requisito para el tratamiento (Art. 10 Ley 1581 de 2012).",
+        "Ser informado, previa solicitud, respecto del uso y finalidades que se le ha dado a sus datos personales.",
+        "Presentar ante la Superintendencia de Industria y Comercio (SIC) quejas por infracciones a la Ley 1581 de 2012, una vez agotado el trámite previo de consulta o reclamo ante el Responsable.",
+        "Revocar la autorización y/o solicitar la supresión del dato cuando no exista un deber legal o contractual que obligue a permanecer en la base de datos, y acceder en forma gratuita a sus datos personales."
+      ]
+    },
+    {
+      "heading": "7. PROCEDIMIENTO Y TÉRMINOS LEGALES PARA CONSULTAS Y RECLAMOS (ARTS. 14 Y 15 LEY 1581)",
+      "body": "El Titular o sus causahabientes/representantes acreditados podrán ejercer sus derechos enviando comunicación escrita al correo oficial contacto@dagrobi.com con su nombre completo, número de identificación, descripción precisa de la solicitud y dirección de respuesta:",
+      "bullets": [],
+      "table": {
+        "headers": [
+          "Mecanismo Legal",
+          "Término Máximo de Respuesta",
+          "Regla de Prórroga Legal (Ley 1581/2012)"
+        ],
+        "rows": [
+          [
+            "Consultas (Art. 14)",
+            "Diez (10) días hábiles desde recibo",
+            "Hasta cinco (5) días hábiles adicionales informando motivos antes del vencimiento."
+          ],
+          [
+            "Reclamos / Rectificación / Supresión (Art. 15)",
+            "Quince (15) días hábiles desde recibo completo",
+            "Si está incompleto se requiere en 5 días; prórroga máxima de ocho (8) días hábiles informando motivos."
+          ]
+        ],
+        "col_widths_cm": [
+          5.2,
+          4.6,
+          7.39
+        ]
+      }
+    },
+    {
+      "heading": "8. SEGURIDAD DE LA INFORMACIÓN, TRANSMISIÓN CLOUD Y VIGENCIA DE LAS BASES DE DATOS",
+      "body": "StatsolBI & DagroBI aplica controles de seguridad alineados con ISO/IEC 27001 (cifrado TLS y AES-256, autenticación robusta, respaldo y registro de auditoría), apoya su operación en proveedores cloud con estándares internacionales bajo contratos de transmisión segura (Art. 25 Decreto 1377 de 2013) y reportará incidentes conforme a las directrices de la SIC.\n\nLas bases de datos se conservarán únicamente durante el tiempo necesario para cumplir las finalidades autorizadas y los plazos legales de conservación documental mercantil y tributaria (Art. 28 Ley 962 de 2005 — diez años para soportes contables y contractuales), procediendo posteriormente a su supresión o anonimización segura.",
+      "bullets": []
     }
-  ]
+  ],
+  "variables": {
+    "fecha_emision": "",
+    "cliente_ciudad": "",
+    "cliente_representante": ""
+  }
 }

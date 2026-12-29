@@ -258,16 +258,26 @@ function renderCrmIssues() {
       <p class="small muted" style="margin:0 0 0.85rem;">Actualizado: ${esc((it.updated_at || "").slice(0, 10))}</p>
       <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
         <button class="btn btn-outline btn-sm" data-crm-stage="${it.number}" data-next="stage:qualified">Calificar</button>
-        <button class="btn btn-outline btn-sm" data-crm-stage="${it.number}" data-next="stage:won">Ganado + Jira</button>
+        <button class="btn btn-outline btn-sm" data-crm-stage="${it.number}" data-next="stage:won">Ganado + Carta Proyecto</button>
+        <button class="btn btn-outline btn-sm" data-crm-docs="${it.number}">📄 Docs Cierre</button>
         <button class="btn btn-primary btn-sm" data-crm-bill="${it.number}">Facturar →</button>
         <a class="btn btn-outline btn-sm" href="${esc(it.html_url)}" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
     </article>`).join("")}</div>`;
 
+  container.querySelectorAll("[data-crm-docs]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const num = Number(btn.dataset.crmDocs);
+      const deal = state.crmIssues.find((it) => it.number === num);
+      if (deal) openLeadCloseModalFromCrmIssue(deal);
+    });
+  });
+
   container.querySelectorAll("[data-crm-stage]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const num = btn.dataset.crmStage;
       const stage = btn.dataset.next;
+      const deal = state.crmIssues.find((it) => String(it.number) === String(num));
       const extraLabels = stage === "stage:won" ? ["stage:won", "sync:jira"] : [stage];
       try {
         const res = await fetch(`/admin-api/crm/issues/${num}/labels`, {
@@ -278,6 +288,9 @@ function renderCrmIssues() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         showToast(`Issue #${num} actualizado (${extraLabels.join(", ")}).`);
         loadCrmIssues();
+        if (stage === "stage:won" && deal) {
+          openLeadCloseModalFromCrmIssue(deal);
+        }
       } catch (err) {
         showToast(`Error: ${err.message}`);
       }
@@ -421,6 +434,7 @@ function renderJiraKanbanInto(container, issues, reloadFn, { isSalesBoard = fals
           <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
             <button type="button" class="btn btn-outline btn-sm" data-jira-move="${esc(it.key)}" data-current-status="${esc(it.status)}">Mover estado ▾</button>
             <button type="button" class="btn btn-outline btn-sm" data-jira-comment="${esc(it.key)}">Comentar</button>
+            ${isSalesBoard ? `<button type="button" class="btn btn-outline btn-sm" data-jira-sales-docs="${esc(it.key)}">📄 Carta Proyecto &amp; Docs</button>` : ""}
             ${isSalesBoard ? `<button type="button" class="btn btn-primary btn-sm" data-jira-sales-bill="${esc(it.key)}">Facturar →</button>` : ""}
           </div>
           <div class="jira-inline-panel hidden" data-move-panel="${esc(it.key)}"></div>
@@ -479,7 +493,11 @@ function renderJiraKanbanInto(container, issues, reloadFn, { isSalesBoard = fals
               const applyData = await apply.json().catch(() => ({}));
               if (!apply.ok) throw new Error(applyData.detail || `HTTP ${apply.status}`);
               showToast(`✅ ${key} movido a "${transName}".`);
+              const closedDeal = isSalesBoard ? issues.find((it) => it.key === key) : null;
               await reloadFn();
+              if (isSalesBoard && closedDeal && /listo|finaliz|done|cerrad|ganad/i.test(String(transName || ""))) {
+                openLeadCloseModalFromJiraIssue(closedDeal);
+              }
             } catch (err) {
               tBtn.disabled = false;
               tBtn.textContent = `→ ${transName}`;
@@ -533,7 +551,15 @@ function renderJiraKanbanInto(container, issues, reloadFn, { isSalesBoard = fals
     });
   });
 
-  // Sales Board -> Accounting Billing Bridge
+  // Sales Board -> Formal Closing Docs & Accounting Billing Bridge
+  container.querySelectorAll("[data-jira-sales-docs]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.jiraSalesDocs;
+      const deal = issues.find((it) => it.key === key);
+      if (deal) openLeadCloseModalFromJiraIssue(deal);
+    });
+  });
+
   container.querySelectorAll("[data-jira-sales-bill]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const key = btn.dataset.jiraSalesBill;
@@ -1070,7 +1096,22 @@ function initHub() {
       e.target.reset();
       document.getElementById("jira-sales-create-card")?.classList.add("hidden");
       showToast(`✅ Tarea de Ventas ${created.key} creada en Jira CRM.`);
-      loadJiraSalesIssues();
+      await loadJiraSalesIssues();
+      if (stage === "CIERRE") {
+        openLeadCloseModal({
+          sourceLabel: `JIRA VENTAS · ${created.key || "CRM"}`,
+          jiraKey: created.key || "",
+          dealRef: created.key || "",
+          unit: unit === "DAGROBI" ? "DagroBI" : "StatsolBI",
+          company,
+          services: service,
+          project: `${company} — ${service}`,
+          baseCop: Number(amount) || 4440000,
+          email: (contact.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i) || [""])[0],
+          phone: contact,
+          scope: notes,
+        });
+      }
     } catch (err) {
       showToast(`No se pudo crear tarea de ventas: ${err.message}`);
     }
@@ -1794,11 +1835,80 @@ async function openEditableDocument(docId) {
   }
 }
 
+const DOC_VAR_META = {
+  fecha_emision: { label: "Fecha de Emisión", type: "date", placeholder: "2026-12-29" },
+  codigo_contable: { label: "Código Expediente / Referencia", placeholder: "Ej. CRM-4 / CONT-2026-0001" },
+  unidad_negocio: { label: "Unidad Ejecutora", placeholder: "StatsolBI / DagroBI" },
+  cliente_razon_social: { label: "Razón Social / Nombre del Cliente", placeholder: "Ej. Advanced Gear S.A.S." },
+  cliente_nit: { label: "NIT / Cédula del Cliente", placeholder: "Ej. 900.123.456-7" },
+  cliente_ciudad: { label: "Ciudad / Domicilio", placeholder: "Ej. Bogotá D.C." },
+  cliente_direccion: { label: "Dirección Comercial", placeholder: "Ej. Cra. 7 # 71-21 Bogotá D.C." },
+  cliente_representante: { label: "Representante Legal / Patrocinador", placeholder: "Ej. María Gómez" },
+  cliente_cargo: { label: "Cargo del Firmante", placeholder: "Ej. Representante Legal" },
+  cliente_documento_rep: { label: "Cédula del Representante", placeholder: "Ej. C.C. 80.123.456" },
+  cliente_correo: { label: "Correo Oficial (Contratos / ARCO)", type: "email", placeholder: "contacto@cliente.com" },
+  cliente_telefono: { label: "Teléfono / WhatsApp", placeholder: "Ej. +57 310 000 0000" },
+  proyecto_nombre: { label: "Nombre Oficial del Proyecto", placeholder: "Ej. Plataforma Centralizada ERP & BI" },
+  servicios_codigos: { label: "Servicios Contratados", placeholder: "Ej. S6 · Ingeniería de Software" },
+  alcance_resumen: { label: "Resumen Ejecutivo del Alcance", placeholder: "Objetivo, módulos e integraciones incluidas" },
+  plazo_semanas: { label: "Plazo / Duración", placeholder: "Ej. 8 semanas" },
+  valor_servicios_cop: { label: "Valor Base Servicios (COP)", placeholder: "Ej. $4.000.000 COP" },
+  descuento_porcentaje: { label: "Descuento Aplicado", placeholder: "Ej. 0% (o 12%..35%)" },
+  valor_neto_cop: { label: "Subtotal Base Neta (COP)", placeholder: "Ej. $4.000.000 COP" },
+  retefuente_10_cop: { label: "(+) Retención en la Fuente 10%", placeholder: "Ej. $400.000 COP" },
+  reteica_1_cop: { label: "(+) ReteICA 1%", placeholder: "Ej. $40.000 COP" },
+  impuestos_retenciones_11_cop: { label: "Total Retenciones (+11%)", placeholder: "Ej. $440.000 COP" },
+  iva_cop: { label: "(+) IVA Vigente (COP)", placeholder: "Ej. $0 COP (0% No Responsable <= $54M)" },
+  valor_total_cop: { label: "Valor Total Facturado (COP)", placeholder: "Ej. $4.440.000 COP" },
+  entregable_1: { label: "Entregable Verificable 1", placeholder: "Arquitectura, diseño y especificación" },
+  entregable_2: { label: "Entregable Verificable 2", placeholder: "Sistema / modelo implementado y validado UAT" },
+  entregable_3: { label: "Entregable Verificable 3", placeholder: "Documentación técnica y transferencia" },
+  titular_nombre: { label: "Nombre Completo del Titular (Ley 1581)", placeholder: "Nombre y apellidos" },
+  titular_documento: { label: "Cédula / Documento del Titular", placeholder: "Ej. C.C. 1.019.000.000" },
+  cedente_nombre: { label: "Nombre del Cedente (Propiedad Intelectual)", placeholder: "Nombre completo" },
+  cedente_documento: { label: "Cédula / NIT del Cedente", placeholder: "Ej. C.C. 1.019.000.000" },
+  plan_contratado: { label: "Plan SaaS / IA Contratado", placeholder: "Ej. DagroBI SaaS Corporativo + PanchaAI" },
+  modificacion_objeto: { label: "Detalle de Modificación (Otrosí)", placeholder: "Alcance, plazo o valor modificado" },
+  contador_nombre: { label: "Contador Público (Nombre y T.P.)", placeholder: "Ej. Juan Pérez · T.P. 123456-T" },
+  vigencia_fiscal: { label: "Vigencia Fiscal", placeholder: "Ej. Año gravable 2026" },
+};
+
+function extractDocVariableNames(doc) {
+  const names = [];
+  const add = (k) => { if (k && !names.includes(k)) names.push(k); };
+  Object.keys(doc.variables || {}).forEach(add);
+  const clone = { ...doc, variables: undefined };
+  const raw = JSON.stringify(clone);
+  for (const m of raw.matchAll(/\{\{([a-zA-Z0-9_]+)\}\}/g)) {
+    add(m[1]);
+  }
+  return names;
+}
+
+function interpolateDocText(text, variables) {
+  const str = String(text ?? "");
+  return str.replace(/\{\{([a-zA-Z0-9_]+)\}\}/g, (match, key) => {
+    const val = (variables && variables[key] ? String(variables[key]).trim() : "");
+    return val || match;
+  });
+}
+
+function renderDocTextWithHighlights(text, variables) {
+  const resolved = interpolateDocText(text, variables);
+  return esc(resolved).replace(
+    /\{\{([a-zA-Z0-9_]+)\}\}/g,
+    (_, key) => `<mark style="background:#EFEFF1;color:#1C1F26;border:1px solid #D9DBDE;padding:0 4px;border-radius:3px;font-weight:700;">[${esc(DOC_VAR_META[key]?.label || key)}]</mark>`
+  );
+}
+
 function collectDocumentFormState() {
   const doc = docEditorState.activeDoc;
   if (!doc) return null;
+  const origSections = doc.sections || [];
   const sections = [];
   document.querySelectorAll("[data-doc-section-idx]").forEach((card) => {
+    const origIdx = Number(card.dataset.docSectionIdx);
+    const origSec = origSections[origIdx] || {};
     const heading = card.querySelector(".doc-sec-heading")?.value || "";
     const body = card.querySelector(".doc-sec-body")?.value || "";
     const bulletsRaw = card.querySelector(".doc-sec-bullets")?.value || "";
@@ -1806,20 +1916,29 @@ function collectDocumentFormState() {
       .split("\n")
       .map((s) => s.trim())
       .filter(Boolean);
-    sections.push({ heading, body, bullets });
+    const entry = { heading, body, bullets };
+    if (origSec.table) entry.table = origSec.table;
+    if (origSec.callout) entry.callout = origSec.callout;
+    sections.push(entry);
   });
+  const variables = { ...(doc.variables || {}) };
+  document.querySelectorAll("[data-doc-var-key]").forEach((inp) => {
+    variables[inp.dataset.docVarKey] = inp.value || "";
+  });
+  const dateInputVal = document.getElementById("doc-f-date")?.value || "";
   return {
     ...doc,
     code: document.getElementById("doc-f-code")?.value || doc.code,
     title: document.getElementById("doc-f-title")?.value || doc.title,
     subtitle: document.getElementById("doc-f-subtitle")?.value || "",
     version: document.getElementById("doc-f-version")?.value || "2.0",
-    date: document.getElementById("doc-f-date")?.value || doc.date,
+    date: dateInputVal || (doc.date === "{{fecha_emision}}" ? "{{fecha_emision}}" : doc.date),
     standards: document.getElementById("doc-f-standards")?.value || "",
     include_wompi: Boolean(document.getElementById("doc-f-wompi")?.checked),
     include_signatures: Boolean(document.getElementById("doc-f-sigs")?.checked),
     left_party: document.getElementById("doc-f-left-party")?.value || "POR STATSOLBI & DAGROBI",
     right_party: document.getElementById("doc-f-right-party")?.value || "POR EL CLIENTE",
+    variables,
     sections,
   };
 }
@@ -1828,30 +1947,32 @@ function renderDocumentLivePreview() {
   const preview = document.getElementById("doc-live-preview");
   const current = collectDocumentFormState();
   if (!preview || !current) return;
+  const vars = current.variables || {};
   preview.innerHTML = `
     <div class="doc-preview-sheet">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #D9DBDE;padding-bottom:0.75rem;margin-bottom:0.9rem;">
         <div>
           <div style="font-size:0.72rem;font-weight:700;color:#8A919E;letter-spacing:0.06em;">STATSOLBI · ${esc(current.code)} · v${esc(current.version)}</div>
-          <h2 style="margin:0.25rem 0 0.2rem;font-size:1.15rem;color:#1C1F26;">${esc(current.title)}</h2>
-          <div style="font-size:0.82rem;color:#565D6B;">${esc(current.subtitle)}</div>
+          <h2 style="margin:0.25rem 0 0.2rem;font-size:1.15rem;color:#1C1F26;">${renderDocTextWithHighlights(current.title, vars)}</h2>
+          <div style="font-size:0.82rem;color:#565D6B;">${renderDocTextWithHighlights(current.subtitle, vars)}</div>
         </div>
         <div class="small muted" style="text-align:right;">
           <div>NIT 1019606600-1</div>
-          <div>${esc(current.date)}</div>
+          <div>${renderDocTextWithHighlights(current.date, vars)}</div>
         </div>
       </div>
       ${(current.sections || [])
         .map(
           (s) => `<div style="margin-bottom:0.85rem;">
-            <h4 style="margin:0 0 0.3rem;font-size:0.88rem;color:#1C1F26;border-bottom:1px solid #D9DBDE;padding-bottom:2px;">${esc(s.heading)}</h4>
-            <p style="margin:0 0 0.35rem;font-size:0.82rem;white-space:pre-line;color:#1C1F26;">${esc(s.body)}</p>
-            ${s.bullets?.length ? `<ul style="margin:0.25rem 0 0 1.1rem;font-size:0.8rem;color:#565D6B;">${s.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}
+            <h4 style="margin:0 0 0.3rem;font-size:0.88rem;color:#1C1F26;border-bottom:1px solid #D9DBDE;padding-bottom:2px;">${renderDocTextWithHighlights(s.heading, vars)}</h4>
+            ${s.body ? `<p style="margin:0 0 0.35rem;font-size:0.82rem;white-space:pre-line;color:#1C1F26;">${renderDocTextWithHighlights(s.body, vars)}</p>` : ""}
+            ${s.bullets?.length ? `<ul style="margin:0.25rem 0 0.35rem 1.1rem;font-size:0.8rem;color:#565D6B;">${s.bullets.map((b) => `<li>${renderDocTextWithHighlights(b, vars)}</li>`).join("")}</ul>` : ""}
+            ${s.table?.headers && s.table?.rows ? `<table style="width:100%;border-collapse:collapse;font-size:0.78rem;margin:0.4rem 0;"><thead><tr>${s.table.headers.map((h) => `<th style="text-align:left;padding:4px 6px;border-bottom:1px solid #CBD5E1;background:#F8FAFC;">${esc(h)}</th>`).join("")}</tr></thead><tbody>${s.table.rows.map((row) => `<tr>${row.map((cell) => `<td style="padding:4px 6px;border-bottom:1px solid #E2E8F0;">${renderDocTextWithHighlights(cell, vars)}</td>`).join("")}</tr>`).join("")}</tbody></table>` : ""}
           </div>`
         )
         .join("")}
       <div style="margin-top:0.85rem;padding-top:0.5rem;border-top:1px solid #D9DBDE;font-size:0.74rem;color:#8A919E;">
-        ${current.include_wompi ? "Incluye bloque QR Wompi · " : ""}${current.include_signatures ? `Firmas: ${esc(current.left_party)} / ${esc(current.right_party)}` : "Sin bloque de firmas"}
+        ${current.include_wompi ? "Incluye bloque QR Wompi · " : ""}${current.include_signatures ? `Firmas: ${renderDocTextWithHighlights(current.left_party, vars)} / ${renderDocTextWithHighlights(current.right_party, vars)}` : "Sin bloque de firmas"}
       </div>
     </div>`;
 }
@@ -1860,7 +1981,34 @@ function renderDocumentEditorForm() {
   const ws = document.getElementById("docs-editor-workspace");
   const doc = docEditorState.activeDoc;
   if (!ws || !doc) return;
+  const varNames = extractDocVariableNames(doc);
+  const vars = doc.variables || {};
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const dateFieldValue = (doc.date && !String(doc.date).includes("{{")) ? doc.date : (vars.fecha_emision || todayIso);
+
   ws.innerHTML = `
+    <div style="background:#F6F7F8;border:1px solid #D9DBDE;border-left:4px solid #1C1F26;border-radius:8px;padding:0.95rem 1rem;margin-bottom:1rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.65rem;">
+        <div>
+          <h3 style="margin:0;font-size:0.96rem;color:#1C1F26;">Variables dinámicas del documento (${varNames.length})</h3>
+          <div class="small muted">Completa los datos del cliente o usa <strong>📄 Expediente Cierre de Lead (.ZIP)</strong> arriba para rellenar todo el paquete automáticamente.</div>
+        </div>
+        <button type="button" id="doc-clear-vars-btn" class="btn btn-outline btn-sm">Limpiar campos (Nuevo cliente)</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.65rem;">
+        ${varNames
+          .map((key) => {
+            const meta = DOC_VAR_META[key] || { label: key.replace(/_/g, " "), type: "text", placeholder: `Ingresa ${key}` };
+            const val = vars[key] ?? (key === "fecha_emision" ? todayIso : "");
+            return `<label class="small" style="display:flex;flex-direction:column;gap:0.2rem;font-weight:600;color:#1C1F26;">
+              ${esc(meta.label)}
+              <input data-doc-var-key="${esc(key)}" type="${meta.type || "text"}" value="${esc(val)}" placeholder="${esc(meta.placeholder || "")}" />
+            </label>`;
+          })
+          .join("")}
+      </div>
+    </div>
+
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.85rem;">
       <label class="small">Título Oficial * <input id="doc-f-title" type="text" value="${esc(doc.title)}" /></label>
       <label class="small">Subtítulo <input id="doc-f-subtitle" type="text" value="${esc(doc.subtitle || "")}" /></label>
@@ -1868,7 +2016,7 @@ function renderDocumentEditorForm() {
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr 2fr;gap:0.65rem;margin-bottom:0.85rem;">
       <label class="small">Código <input id="doc-f-code" type="text" value="${esc(doc.code || "")}" /></label>
       <label class="small">Versión <input id="doc-f-version" type="text" value="${esc(doc.version || "2.0")}" /></label>
-      <label class="small">Fecha <input id="doc-f-date" type="date" value="${esc(doc.date || "2026-12-27")}" /></label>
+      <label class="small">Fecha <input id="doc-f-date" type="date" value="${esc(dateFieldValue)}" /></label>
       <label class="small">Marco Legal <input id="doc-f-standards" type="text" value="${esc(doc.standards || "")}" /></label>
     </div>
     <div style="display:flex;gap:1.25rem;flex-wrap:wrap;margin-bottom:0.85rem;align-items:center;">
@@ -1892,6 +2040,7 @@ function renderDocumentEditorForm() {
             </div>
             <textarea class="doc-sec-body" rows="4" placeholder="Texto legal de la cláusula…" style="width:100%;margin-bottom:0.4rem;">${esc(sec.body || "")}</textarea>
             <textarea class="doc-sec-bullets" rows="2" placeholder="Viñetas opcionales (una por línea)…" style="width:100%;font-size:0.8rem;">${esc((sec.bullets || []).join("\n"))}</textarea>
+            ${sec.table ? `<div class="small muted" style="margin-top:0.35rem;">Tabla estructurada incluida (${sec.table.rows?.length || 0} filas — se rellena automáticamente con los campos de arriba).</div>` : ""}
           </div>`
         )
         .join("")}
@@ -1904,6 +2053,13 @@ function renderDocumentEditorForm() {
   ws.querySelectorAll("input, textarea").forEach((el) => {
     el.addEventListener("input", renderDocumentLivePreview);
     el.addEventListener("change", renderDocumentLivePreview);
+  });
+  document.getElementById("doc-clear-vars-btn")?.addEventListener("click", () => {
+    ws.querySelectorAll("[data-doc-var-key]").forEach((inp) => {
+      inp.value = inp.dataset.docVarKey === "fecha_emision" ? todayIso : "";
+    });
+    renderDocumentLivePreview();
+    showToast("Campos limpiados para un nuevo cliente.");
   });
   ws.querySelectorAll("[data-remove-sec]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1975,4 +2131,370 @@ async function exportActiveDocumentDocx() {
   }
 }
 
+/* ==================== LEAD CLOSING FORMAL EXPEDIENTE GENERATOR (CARTA DE PROYECTO + LEGAL SUITE) ==================== */
+const LEAD_CLOSE_BUNDLE_DOCS = [
+  { id: "carta-proyecto", title: "1. Carta de Proyecto / Project Charter (PDCO)", checked: true },
+  { id: "contrato-b2b", title: "2. Contrato Marco Servicios B2B (15 Cláusulas)", checked: true },
+  { id: "orden-servicio-sow", title: "3. Orden de Servicio Específica (SOW)", checked: true },
+  { id: "propuesta-comercial", title: "4. Propuesta Comercial y Oferta Aprobada", checked: true },
+  { id: "nda-mutuo", title: "5. Acuerdo Mutuo Confidencialidad (NDA)", checked: true },
+  { id: "dpa-ley-1581", title: "6. Contrato Transmisión Datos (DPA Ley 1581)", checked: true },
+  { id: "autorizacion-datos", title: "7. Autorización Tratamiento Datos (Ley 1581)", checked: true },
+  { id: "politica-ley-1581", title: "8. Política Habeas Data y Derechos ARCO", checked: true },
+  { id: "sla-tecnico", title: "9. Anexo Técnico SLA (99,5% y DRP)", checked: true },
+  { id: "acta-entrega", title: "10. Formato Acta de Entrega y Aceptación", checked: true },
+  { id: "contrato-saas-ia", title: "11. Contrato Suscripción SaaS & PanchaAI", checked: false },
+  { id: "terminos-ia", title: "12. Términos de Uso y Política IA (ISO 42001)", checked: false },
+];
+
+const leadCloseModalState = {
+  jiraKey: "",
+  crmIssueNumber: null,
+};
+
+function formatCopUi(num) {
+  const n = Math.round(Number(num) || 0);
+  return `$${n.toLocaleString("es-CO")} COP`;
+}
+
+function parseDealSummaryFields(rawTitle = "", rawBody = "") {
+  let clean = String(rawTitle || "").trim();
+  const unit = /DAGROBI/i.test(clean) && !/STATSOLBI/i.test(clean) ? "DagroBI" : "StatsolBI";
+  clean = clean.replace(/^(\[[A-Z0-9_-]+\]\s*)+/i, "").trim();
+  let company = clean;
+  let services = "S6 · Ingeniería de Software a la Medida";
+  const parts = clean.split(/\s+[—–-]\s+|\s+:\s+/);
+  if (parts.length >= 2) {
+    company = parts[0].trim();
+    services = parts.slice(1).join(" — ").trim();
+  }
+  const bodyStr = String(rawBody || "");
+  const moneyMatch = bodyStr.match(/\$\s*([0-9][0-9.,]{4,})/);
+  const parsedAmount = moneyMatch ? Number(moneyMatch[1].replace(/[.,]/g, "")) : 4440000;
+  const emailMatch = bodyStr.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+  const nitMatch = bodyStr.match(/NIT[:\s]+([0-9.-]{6,15})/i);
+  return {
+    unit,
+    company: company || "Cliente Corporativo B2B",
+    services: services || "S6 · Ingeniería de Software a la Medida",
+    project: `${company || "Proyecto"} — ${services || "Implementación B2B"}`,
+    baseCop: parsedAmount > 0 ? parsedAmount : 4440000,
+    email: emailMatch ? emailMatch[0] : "",
+    nit: nitMatch ? nitMatch[1] : "",
+    scope: bodyStr.slice(0, 900).trim(),
+  };
+}
+
+function openLeadCloseModalFromCrmIssue(issue) {
+  const parsed = parseDealSummaryFields(issue.title, issue.body || "");
+  openLeadCloseModal({
+    sourceLabel: `CRM GITHUB · #${issue.number}`,
+    crmIssueNumber: issue.number,
+    jiraKey: "",
+    dealRef: `CRM-GH-${issue.number}`,
+    ...parsed,
+  });
+}
+
+function openLeadCloseModalFromJiraIssue(issue) {
+  const parsed = parseDealSummaryFields(issue.summary, issue.description || "");
+  openLeadCloseModal({
+    sourceLabel: `JIRA VENTAS · ${issue.key}`,
+    jiraKey: issue.key,
+    crmIssueNumber: null,
+    dealRef: issue.key,
+    ...parsed,
+  });
+}
+
+function renderLeadCloseChecklist() {
+  const wrap = document.getElementById("lc-docs-checklist");
+  if (!wrap) return;
+  wrap.innerHTML = LEAD_CLOSE_BUNDLE_DOCS.map(
+    (d) => `<div class="lead-close-doc-row">
+      <label>
+        <input type="checkbox" data-lc-doc-check="${esc(d.id)}" ${d.checked ? "checked" : ""} />
+        <span>${esc(d.title)}</span>
+      </label>
+      <button type="button" class="btn btn-outline btn-sm" data-lc-single-docx="${esc(d.id)}" title="Descargar solo este Word (.docx)">⬇ .docx</button>
+    </div>`
+  ).join("");
+  wrap.querySelectorAll("[data-lc-single-docx]").forEach((btn) => {
+    btn.addEventListener("click", () => downloadSingleLeadDocx(btn.dataset.lcSingleDocx, btn));
+  });
+}
+
+function updateLeadCloseTaxSummary() {
+  const bar = document.getElementById("lc-tax-summary");
+  if (!bar) return;
+  const base = Math.max(0, Number(document.getElementById("lc-base-cop")?.value) || 0);
+  const disc = Math.min(35, Math.max(0, Number(document.getElementById("lc-discount")?.value) || 0));
+  const ivaOn = Boolean(document.getElementById("lc-iva-exceeded")?.checked);
+  const neto = Math.round(base * (1 - disc / 100));
+  const reteFuente = Math.round(neto * 0.10);
+  const reteIca = Math.round(neto * 0.01);
+  const iva = ivaOn ? Math.round(neto * 0.19) : 0;
+  const total = neto + reteFuente + reteIca + iva;
+  bar.innerHTML = `
+    <div><span class="muted">Subtotal Neto:</span> <strong>${esc(formatCopUi(neto))}</strong></div>
+    <div><span class="muted">(+) 10% ReteFuente:</span> <strong>${esc(formatCopUi(reteFuente))}</strong></div>
+    <div><span class="muted">(+) 1% ReteICA:</span> <strong>${esc(formatCopUi(reteIca))}</strong></div>
+    <div><span class="muted">(+) IVA:</span> <strong>${ivaOn ? esc(formatCopUi(iva)) + " (19%)" : "$0 COP (0% ≤ $54M)"}</strong></div>
+    <div style="font-size:0.94rem;"><span class="muted">TOTAL A FACTURAR:</span> <strong style="color:#1C1F26;">${esc(formatCopUi(total))}</strong></div>
+  `;
+}
+
+function openLeadCloseModal(prefill = {}) {
+  const overlay = document.getElementById("lead-close-overlay");
+  if (!overlay) return;
+  leadCloseModalState.jiraKey = prefill.jiraKey || "";
+  leadCloseModalState.crmIssueNumber = prefill.crmIssueNumber || null;
+
+  const todayIso = new Date().toISOString().slice(0, 10);
+  document.getElementById("lc-source-badge").textContent = prefill.sourceLabel || "EXPEDIENTE B2B";
+  document.getElementById("lc-company").value = prefill.company || "";
+  document.getElementById("lc-nit").value = prefill.nit || "";
+  document.getElementById("lc-rep").value = prefill.rep || "";
+  document.getElementById("lc-role").value = prefill.role || "Representante Legal";
+  document.getElementById("lc-rep-doc").value = prefill.repDoc || "";
+  document.getElementById("lc-email").value = prefill.email || "";
+  document.getElementById("lc-city").value = prefill.city || "Bogotá D.C.";
+  document.getElementById("lc-phone").value = prefill.phone || "";
+  document.getElementById("lc-ref").value = prefill.dealRef || "";
+  document.getElementById("lc-unit").value = prefill.unit || "StatsolBI";
+  document.getElementById("lc-project").value = prefill.project || "";
+  document.getElementById("lc-duration").value = prefill.duration || "8 semanas";
+  document.getElementById("lc-services").value = prefill.services || "S6 · Ingeniería de Software a la Medida";
+  document.getElementById("lc-date").value = prefill.date || todayIso;
+  document.getElementById("lc-scope").value = prefill.scope || "";
+  document.getElementById("lc-ent1").value = prefill.ent1 || "";
+  document.getElementById("lc-ent2").value = prefill.ent2 || "";
+  document.getElementById("lc-ent3").value = prefill.ent3 || "";
+  document.getElementById("lc-base-cop").value = String(prefill.baseCop ?? 4440000);
+  document.getElementById("lc-discount").value = String(prefill.discount ?? 0);
+  document.getElementById("lc-iva-exceeded").checked = Boolean(prefill.ivaExceeded);
+  document.getElementById("lc-status-msg").textContent = "";
+
+  renderLeadCloseChecklist();
+  updateLeadCloseTaxSummary();
+  overlay.classList.remove("hidden");
+}
+
+function closeLeadCloseModal() {
+  document.getElementById("lead-close-overlay")?.classList.add("hidden");
+}
+
+function collectLeadClosePayload() {
+  const checkedDocs = [];
+  document.querySelectorAll("[data-lc-doc-check]").forEach((cb) => {
+    if (cb.checked) checkedDocs.push(cb.dataset.lcDocCheck);
+  });
+  const phoneField = document.getElementById("lc-phone")?.value.trim() || "";
+  return {
+    fecha_emision: document.getElementById("lc-date")?.value || "",
+    codigo_contable: document.getElementById("lc-ref")?.value.trim() || "",
+    deal_ref: document.getElementById("lc-ref")?.value.trim() || "",
+    unidad_negocio: document.getElementById("lc-unit")?.value || "StatsolBI",
+    cliente_razon_social: document.getElementById("lc-company")?.value.trim() || "",
+    cliente_nit: document.getElementById("lc-nit")?.value.trim() || "",
+    cliente_ciudad: document.getElementById("lc-city")?.value.trim() || "Bogotá D.C.",
+    cliente_direccion: phoneField,
+    cliente_representante: document.getElementById("lc-rep")?.value.trim() || "",
+    cliente_cargo: document.getElementById("lc-role")?.value.trim() || "Representante Legal",
+    cliente_documento_rep: document.getElementById("lc-rep-doc")?.value.trim() || "",
+    cliente_correo: document.getElementById("lc-email")?.value.trim() || "",
+    cliente_telefono: phoneField,
+    proyecto_nombre: document.getElementById("lc-project")?.value.trim() || "",
+    servicios_codigos: document.getElementById("lc-services")?.value.trim() || "",
+    alcance_resumen: document.getElementById("lc-scope")?.value.trim() || "",
+    plazo_semanas: document.getElementById("lc-duration")?.value.trim() || "8 semanas",
+    valor_base_cop: Number(document.getElementById("lc-base-cop")?.value) || 0,
+    descuento_pct: Number(document.getElementById("lc-discount")?.value) || 0,
+    excede_umbral_iva_54m: Boolean(document.getElementById("lc-iva-exceeded")?.checked),
+    entregable_1: document.getElementById("lc-ent1")?.value.trim() || "",
+    entregable_2: document.getElementById("lc-ent2")?.value.trim() || "",
+    entregable_3: document.getElementById("lc-ent3")?.value.trim() || "",
+    doc_ids: checkedDocs,
+    persist_to_editor: true,
+  };
+}
+
+async function downloadSingleLeadDocx(docId, triggerBtn) {
+  const payload = collectLeadClosePayload();
+  if (!payload.cliente_razon_social) {
+    showToast("Ingresa la Razón Social del Cliente antes de generar el documento.");
+    document.getElementById("lc-company")?.focus();
+    return;
+  }
+  const statusEl = document.getElementById("lc-status-msg");
+  const prevLabel = triggerBtn ? triggerBtn.textContent : "";
+  if (triggerBtn) {
+    triggerBtn.disabled = true;
+    triggerBtn.textContent = "…";
+  }
+  if (statusEl) statusEl.textContent = `Generando Word (.docx) formal: ${docId}…`;
+  try {
+    const res = await fetch(`/admin-api/documents/${encodeURIComponent(docId)}/render-lead-docx`, {
+      method: "POST",
+      headers: bffHeaders(),
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.detail || `HTTP ${res.status}`);
+    }
+    const disp = res.headers.get("Content-Disposition") || "";
+    const fnameMatch = disp.match(/filename="([^"]+)"/);
+    const filename = fnameMatch ? fnameMatch[1] : `${docId}_StatsolBI.docx`;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    if (statusEl) statusEl.textContent = `✅ Documento descargado: ${filename} (también pre-cargado en el Editor).`;
+    showToast(`Word formal descargado: ${filename}`);
+  } catch (err) {
+    if (statusEl) statusEl.textContent = `Error: ${err.message}`;
+    showToast(`Error generando ${docId}: ${err.message}`);
+  } finally {
+    if (triggerBtn) {
+      triggerBtn.disabled = false;
+      triggerBtn.textContent = prevLabel;
+    }
+  }
+}
+
+function initLeadCloseFormalWorkflow() {
+  document.getElementById("lc-close-btn")?.addEventListener("click", closeLeadCloseModal);
+  document.getElementById("lead-close-overlay")?.addEventListener("click", (e) => {
+    if (e.target.id === "lead-close-overlay") closeLeadCloseModal();
+  });
+
+  ["crm-open-close-modal-btn", "jira-sales-open-close-modal-btn", "docs-open-close-modal-btn"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("click", () => {
+      const firstSalesDeal = (state.jiraSalesIssues || [])[0];
+      if (firstSalesDeal) {
+        openLeadCloseModalFromJiraIssue(firstSalesDeal);
+      } else {
+        openLeadCloseModal({ sourceLabel: "EXPEDIENTE DIRECTO B2B" });
+      }
+    });
+  });
+
+  ["lc-base-cop", "lc-discount", "lc-iva-exceeded"].forEach((id) => {
+    const el = document.getElementById(id);
+    el?.addEventListener("input", updateLeadCloseTaxSummary);
+    el?.addEventListener("change", updateLeadCloseTaxSummary);
+  });
+
+  document.getElementById("lc-open-charter-editor-btn")?.addEventListener("click", async () => {
+    const payload = collectLeadClosePayload();
+    if (payload.cliente_razon_social) {
+      try {
+        await fetch("/admin-api/documents/carta-proyecto/render-lead-docx", {
+          method: "POST",
+          headers: bffHeaders(),
+          body: JSON.stringify(payload),
+        });
+      } catch {
+        // Proceed to editor even if pre-save skipped
+      }
+    }
+    closeLeadCloseModal();
+    switchView("documents");
+    await loadDocumentEditorCatalog();
+    await openEditableDocument("carta-proyecto");
+    showToast("Carta de Proyecto cargada en el Editor de Documentos.");
+  });
+
+  document.getElementById("lc-goto-billing-btn")?.addEventListener("click", () => {
+    const payload = collectLeadClosePayload();
+    const unit = /DAGROBI/i.test(payload.unidad_negocio) && !/STATSOLBI/i.test(payload.unidad_negocio) ? "DAGROBI" : "STATSOLBI";
+    closeLeadCloseModal();
+    switchView("accounting");
+    const iframe = document.getElementById("accounting-iframe");
+    setTimeout(() => {
+      try {
+        iframe.contentWindow.postMessage(
+          {
+            type: "DAGROBI_PREFILL_INVOICE",
+            dealNumber: payload.codigo_contable || "CIERRE",
+            title: `${payload.cliente_razon_social} — ${payload.servicios_codigos}`,
+            unit,
+          },
+          window.location.origin
+        );
+      } catch {
+        // Ignore if iframe booting
+      }
+    }, 450);
+  });
+
+  document.getElementById("lead-close-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const payload = collectLeadClosePayload();
+    if (!payload.doc_ids.length) {
+      showToast("Selecciona al menos un documento formal para generar.");
+      return;
+    }
+    const submitBtn = document.getElementById("lc-generate-zip-btn");
+    const statusEl = document.getElementById("lc-status-msg");
+    if (submitBtn) submitBtn.disabled = true;
+    if (statusEl) statusEl.textContent = `Generando ${payload.doc_ids.length} documentos Word (.docx) + manifiesto SHA-256…`;
+    try {
+      const res = await fetch("/admin-api/documents/lead-close-package", {
+        method: "POST",
+        headers: bffHeaders(),
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.detail || `HTTP ${res.status}`);
+      }
+      const expId = res.headers.get("X-Expediente-Id") || "EXP-2026";
+      const docsCount = res.headers.get("X-Documents-Count") || String(payload.doc_ids.length);
+      const disp = res.headers.get("Content-Disposition") || "";
+      const fnameMatch = disp.match(/filename="([^"]+)"/);
+      const zipName = fnameMatch ? fnameMatch[1] : `Expediente_${expId}_StatsolBI.zip`;
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = zipName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      if (leadCloseModalState.jiraKey && state.bffStatus.jiraConfigured) {
+        fetch(`/admin-api/jira/issues/${encodeURIComponent(leadCloseModalState.jiraKey)}/comments`, {
+          method: "POST",
+          headers: bffHeaders(),
+          body: JSON.stringify({
+            text: `[EXPEDIENTE FORMAL EMITIDO: ${expId}] Se generaron ${docsCount} documentos Word (.docx) oficiales (incluyendo Carta de Proyecto, Contrato B2B, SOW, NDA y Ley 1581 Habeas Data) para ${payload.cliente_razon_social} (${payload.proyecto_nombre}).`,
+          }),
+        }).catch(() => {});
+      }
+
+      if (statusEl) {
+        statusEl.textContent = `✅ Expediente ${expId} descargado (${docsCount} archivos Word .docx + manifiesto SHA-256) y sincronizado con el Editor de Documentos.`;
+      }
+      showToast(`✅ Expediente ${expId} (${docsCount} Word .docx) descargado.`);
+      if (docEditorState.items.length) {
+        loadDocumentEditorCatalog();
+      }
+    } catch (err) {
+      if (statusEl) statusEl.textContent = `Error generando expediente: ${err.message}`;
+      showToast(`Error generando expediente: ${err.message}`);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+}
+
+initLeadCloseFormalWorkflow();
 boot();

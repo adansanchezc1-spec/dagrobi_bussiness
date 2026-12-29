@@ -72,8 +72,8 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
         "area": "Dirección Comercial",
         "team": "COMERCIAL",
         "bpmn": ("P-MIS-01", "P-MIS-04"),
-        "modules": ("dashboard", "crm", "jira", "meta", "diagrams", "mail", "pricing", "policies"),
-        "permissions": {"hub:read", "dashboard:read", "crm:read", "crm:write", "jira:read", "jira:write", "meta:read", "meta:write", "mail:access", "alerts:read", "pancha:use"},
+        "modules": ("dashboard", "crm", "jira", "meta", "diagrams", "mail", "legal", "pricing", "policies"),
+        "permissions": {"hub:read", "dashboard:read", "crm:read", "crm:write", "jira:read", "jira:write", "meta:read", "meta:write", "mail:access", "alerts:read", "legal:read", "pancha:use"},
     },
     "PF": {
         "area": "Procesos y FinOps",
@@ -122,8 +122,8 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
         "area": "Dirección Comercial",
         "team": "COMERCIAL",
         "bpmn": ("P-MIS-01",),
-        "modules": ("dashboard", "crm", "jira", "diagrams", "mail", "pricing"),
-        "permissions": {"hub:read", "dashboard:read", "crm:read", "crm:write", "jira:read", "jira:write", "mail:access", "alerts:read", "pancha:use"},
+        "modules": ("dashboard", "crm", "jira", "diagrams", "mail", "legal", "pricing"),
+        "permissions": {"hub:read", "dashboard:read", "crm:read", "crm:write", "jira:read", "jira:write", "mail:access", "alerts:read", "legal:read", "pancha:use"},
     },
     "INGENIERIA": {
         "area": "Ingeniería y Plataforma",

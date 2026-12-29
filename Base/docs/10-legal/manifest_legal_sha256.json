@@ -1,0 +1,200 @@
+{
+  "organization": "StatsolBI & DagroBI",
+  "nit": "1019606600-1",
+  "generated_at_utc": "2026-12-29T20:13:41.611251+00:00",
+  "total_documents": 32,
+  "documents": [
+    {
+      "folder": "word",
+      "filename": "01_Guia_Tributaria_y_Contable_Colombia_2026_DagroBI_StatsolBI.docx",
+      "size_bytes": 582058,
+      "sha256": "b19b6944f9de818fd686c3e8d6883057f5f8948bbafad70adb801b2151e6a209"
+    },
+    {
+      "folder": "word",
+      "filename": "02_Contrato_Marco_Prestacion_Servicios_B2B_y_SLA_DagroBI_StatsolBI.docx",
+      "size_bytes": 580505,
+      "sha256": "4e5fb1a613e8c569a297b3d9ad694f7fddaf0c84a88c1a2414535e7312537834"
+    },
+    {
+      "folder": "word",
+      "filename": "03_Acuerdo_Confidencialidad_Mutuo_NDA_DagroBI_StatsolBI.docx",
+      "size_bytes": 552749,
+      "sha256": "f4d7d85ebfee18e013aed33f79d767c05bcbc4857ac31d4a4441be34a5de5db4"
+    },
+    {
+      "folder": "word",
+      "filename": "04_Acta_Entrega_y_Aceptacion_Formal_B2B_DagroBI_StatsolBI.docx",
+      "size_bytes": 577056,
+      "sha256": "a11437cf29fecc22752e4a6ad92903d674c2239d08aeb1f68da614ce47a590b8"
+    },
+    {
+      "folder": "word",
+      "filename": "05_Contrato_Prestacion_Servicios_Profesionales_Equipo_DagroBI_StatsolBI.docx",
+      "size_bytes": 553096,
+      "sha256": "e1fe44f1f012e8f3b13756ef1a2441a55c4a7ee1c901f19d5e1801fea1c87060"
+    },
+    {
+      "folder": "word",
+      "filename": "06_Politica_Tratamiento_Datos_Personales_Ley_1581_DagroBI_StatsolBI.docx",
+      "size_bytes": 553539,
+      "sha256": "bf4388962c2761c048ec2f167827dc39d2397fab8d26d201d8f8a4b536645314"
+    },
+    {
+      "folder": "word",
+      "filename": "07_Formato_Autorizacion_Tratamiento_Datos_Ley_1581_DagroBI_StatsolBI.docx",
+      "size_bytes": 551921,
+      "sha256": "00b93a592ae647f734169a104f3acc8b9108bbf0b337a8ffdd40621db5fa61f7"
+    },
+    {
+      "folder": "word",
+      "filename": "08_Terminos_Condiciones_y_Politica_IA_ISO_42001_DagroBI_StatsolBI.docx",
+      "size_bytes": 552574,
+      "sha256": "c93709e3e539af354fed4f5d660fa52a908a22ec4e34a01dc695df52a87af9c3"
+    },
+    {
+      "folder": "word",
+      "filename": "09_Ficha_Societaria_y_Ficha_Tributaria_RUT_DIAN_DagroBI_StatsolBI.docx",
+      "size_bytes": 577625,
+      "sha256": "4556ac78c0645be2c4f0b96f74a3d8376b6c56e552f7daefdb471772c71c8cdc"
+    },
+    {
+      "folder": "word",
+      "filename": "10_Checklist_Auditoria_Contratacion_B2B_y_Control_Legal_DagroBI_StatsolBI.docx",
+      "size_bytes": 552781,
+      "sha256": "310ff80522cb1c09f117fea124d55497453c75abfda89b2efc1e5be7185f5951"
+    },
+    {
+      "folder": "word",
+      "filename": "11_Acuerdo_Nivel_Servicio_SLA_DagroBI_StatsolBI.docx",
+      "size_bytes": 552201,
+      "sha256": "031a4385b3049b1bf919f1decd8c5bb093101bc09184c7ec64db23bb5486736e"
+    },
+    {
+      "folder": "word",
+      "filename": "12_Acuerdo_Encargado_Datos_DPA_Ley_1581_DagroBI_StatsolBI.docx",
+      "size_bytes": 551547,
+      "sha256": "8193a2a0d1b99463d10d2165f7cea81aa74d919656d7f757a6ef627a5560baf0"
+    },
+    {
+      "folder": "word",
+      "filename": "13_Orden_de_Servicio_SOW_DagroBI_StatsolBI.docx",
+      "size_bytes": 575845,
+      "sha256": "0a9859b4ba181ea66f5856f4c5703b27e525f4e95618f0ab4b4621bfe41a756c"
+    },
+    {
+      "folder": "word",
+      "filename": "14_Contrato_Licenciamiento_SaaS_DataMaster_AI_DagroBI_StatsolBI.docx",
+      "size_bytes": 575813,
+      "sha256": "2576bedf7bada78e5cb52b61f6b334e29918103fe4c772393aafdfe0d0fdea36"
+    },
+    {
+      "folder": "word",
+      "filename": "15_Otrosi_Modificatorio_y_Control_Cambios_DagroBI_StatsolBI.docx",
+      "size_bytes": 550908,
+      "sha256": "52a748a2d325d1637ee7cc34df2f1369edd821996944ad7a91d5232c2c0c2b66"
+    },
+    {
+      "folder": "word",
+      "filename": "16_Contrato_Cesion_Propiedad_Intelectual_DagroBI_StatsolBI.docx",
+      "size_bytes": 551369,
+      "sha256": "007aa3a9a001cfec2c5ece3e85145b9fb18960b7a4d081bc47eb538afce6f9a7"
+    },
+    {
+      "folder": "word",
+      "filename": "17_Acuerdo_Terminacion_y_Paz_y_Salvo_DagroBI_StatsolBI.docx",
+      "size_bytes": 551218,
+      "sha256": "bc65af28bf107a120546a1f065a232e6354f9ed38f89b4a925d2a96b31e08c40"
+    },
+    {
+      "folder": "word",
+      "filename": "18_Plan_Maestro_Automatizacion_Legal_DagroBI_StatsolBI.docx",
+      "size_bytes": 552821,
+      "sha256": "3882b8859025e87df066777a7e30824f02c0cd1672ab144fec66195cfd3b1339"
+    },
+    {
+      "folder": "paquete-clientes",
+      "filename": "00_Carta_de_Proyecto_Acta_Constitucion_StatsolBI_DagroBI.docx",
+      "size_bytes": 583739,
+      "sha256": "35c477fb89bdaa8928b3d832bf5fa32fafffc1183b6f0d0f8ca901900bc7c4e8"
+    },
+    {
+      "folder": "paquete-clientes",
+      "filename": "01_Propuesta_Comercial_y_Cotizacion_Formal_DagroBI_StatsolBI.docx",
+      "size_bytes": 578089,
+      "sha256": "416ecb5c35acef91db54cc2a318aa624e833288b597ff1e25e105511dfb85323"
+    },
+    {
+      "folder": "paquete-clientes",
+      "filename": "02_Contrato_Prestacion_Servicios_B2B_y_SLA_Cliente_DagroBI_StatsolBI.docx",
+      "size_bytes": 578973,
+      "sha256": "db2c5388a1189289bf8f39d5afc3c28098e3d6e52b7d607573f3d675da5f2e1d"
+    },
+    {
+      "folder": "paquete-clientes",
+      "filename": "03_Acuerdo_Confidencialidad_Mutuo_NDA_Cliente_DagroBI_StatsolBI.docx",
+      "size_bytes": 552137,
+      "sha256": "1d23f89d86c91a1cd24a40a68967892b3d0e468ea114467df9e2cb6912383360"
+    },
+    {
+      "folder": "paquete-clientes",
+      "filename": "04_Politica_Tratamiento_Datos_Personales_Ley_1581_DagroBI_StatsolBI.docx",
+      "size_bytes": 551919,
+      "sha256": "6209fd342293ad7da42869188fa1d825a26e4d37e46b55085a2ade05cc39e8b8"
+    },
+    {
+      "folder": "paquete-clientes",
+      "filename": "05_Autorizacion_Tratamiento_Datos_Personales_Cliente_DagroBI_StatsolBI.docx",
+      "size_bytes": 551372,
+      "sha256": "f8e20475c1c10694276bbd57b95d10b6fc2b9fc266c609ea277b7e0690a0cc63"
+    },
+    {
+      "folder": "paquete-clientes",
+      "filename": "06_Terminos_y_Condiciones_Uso_Plataforma_y_IA_DagroBI_StatsolBI.docx",
+      "size_bytes": 551424,
+      "sha256": "3144899d3e853494cc47040517d9fe29858e8edbd9ec0052ed5fda6b5f1d2e85"
+    },
+    {
+      "folder": "paquete-clientes",
+      "filename": "07_Acta_Entrega_y_Aceptacion_Final_Cliente_DagroBI_StatsolBI.docx",
+      "size_bytes": 576125,
+      "sha256": "131ad24d1f6fd684d22f1db7c1c1d1ac1daababb3c10f497fb691be902a52d38"
+    },
+    {
+      "folder": "paquete-clientes",
+      "filename": "08_Anexo_Tecnico_SLA_y_Continuidad_DagroBI_StatsolBI.docx",
+      "size_bytes": 552581,
+      "sha256": "a8ffbf28f29a70ebfc9a0bcecc716e4020cb8310485946093ae2dd5decec130a"
+    },
+    {
+      "folder": "paquete-clientes",
+      "filename": "09_Acuerdo_Encargado_Tratamiento_Datos_DPA_Ley1581_DagroBI_StatsolBI.docx",
+      "size_bytes": 551445,
+      "sha256": "64978348ce0c5d8284e4de9e22692cf9a7c86f19d1a11ea360ef177d84d152fb"
+    },
+    {
+      "folder": "paquete-clientes",
+      "filename": "10_Orden_de_Servicio_SOW_DagroBI_StatsolBI.docx",
+      "size_bytes": 576513,
+      "sha256": "42bba378ea0636f01b9347d2f003418c7c1f51267f4144d369426239ee3764a4"
+    },
+    {
+      "folder": "paquete-clientes",
+      "filename": "11_Contrato_Licenciamiento_SaaS_y_DataMaster_AI_DagroBI_StatsolBI.docx",
+      "size_bytes": 576094,
+      "sha256": "77ce5a3e24a3356c72fa02006c4364af6da8e713c39f6f4dcaac2d45727c6b67"
+    },
+    {
+      "folder": "paquete-clientes",
+      "filename": "12_Otrosi_Modificatorio_y_Control_de_Cambios_DagroBI_StatsolBI.docx",
+      "size_bytes": 551192,
+      "sha256": "141e0c31ae6d2fa5c55076ac33a0c203e0debd9f206d9dad7907c6a099eb81af"
+    },
+    {
+      "folder": "paquete-clientes",
+      "filename": "13_Acuerdo_Terminacion_y_Paz_y_Salvo_DagroBI_StatsolBI.docx",
+      "size_bytes": 551294,
+      "sha256": "7762fa61fac7778387c49c397272dae9cff1d847169b1a7616afc10eaffc5246"
+    }
+  ]
+}

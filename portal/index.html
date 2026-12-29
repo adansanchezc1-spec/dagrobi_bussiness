@@ -320,7 +320,8 @@
               <h1>CRM Comercial Integrado (StatsolBI &amp; DagroBI)</h1>
               <p>Crea Cuentas, Leads/Deals y Soporte, avanza etapas, envía a Jira (`sync:jira`) o factura directamente en Contabilidad.</p>
             </div>
-            <div style="display:flex;gap:0.5rem;">
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button id="crm-open-close-modal-btn" class="btn btn-outline btn-sm" type="button">📄 Generar Expediente Cierre</button>
               <button id="crm-refresh-btn" class="btn btn-outline btn-sm">Actualizar CRM</button>
               <button id="crm-toggle-form-btn" class="btn btn-primary btn-sm">+ Nuevo Registro CRM</button>
             </div>
@@ -436,6 +437,7 @@
               <p>Crea y gestiona tareas de ventas, leads, propuestas, negociaciones y cierres B2B en el proyecto <code>CRM</code>, mueve estados en un clic y envía a facturación.</p>
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+              <button id="jira-sales-open-close-modal-btn" class="btn btn-outline btn-sm" type="button">📄 Carta de Proyecto &amp; Cierre</button>
               <button id="jira-sales-refresh-btn" class="btn btn-outline btn-sm">Actualizar Ventas</button>
               <button id="jira-sales-toggle-form-btn" class="btn btn-primary btn-sm">+ Nueva Tarea de Ventas</button>
             </div>
@@ -676,11 +678,12 @@
         <section id="view-documents" class="view hidden">
           <div class="page-header">
             <div>
-              <div class="page-eyebrow">Gestión Documental · Kit StatsolBI &amp; Marco Legal Colombia</div>
-              <h1>Editor de Documentos Legales y Comerciales</h1>
-              <p>Edita cláusulas legales, datos del cliente y condiciones tributarias (No Responsable de IVA ≤ $54M · Retenciones 10% + 1%) y descarga el Word (<code>.docx</code>) profesional listo para firma.</p>
+              <div class="page-eyebrow">Gestión Documental v3.0 · Kit StatsolBI &amp; Marco Legal Colombia</div>
+              <h1>Editor de Documentos Legales, Carta de Proyecto y Expedientes</h1>
+              <p>16 estándares jurídicos completos (Carta de Proyecto, Contrato B2B 15 cláusulas, SOW, NDA, DPA y Ley 1581 Habeas Data, SLA, Acta) con liquidación exacta: Servicios + 10% ReteFuente + 1% ReteICA · 0% IVA ≤ $54M.</p>
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button id="docs-open-close-modal-btn" class="btn btn-outline btn-sm" type="button">📄 Expediente Cierre de Lead (.ZIP)</button>
               <button id="docs-refresh-btn" class="btn btn-outline btn-sm">Recargar Catálogo</button>
               <button id="docs-save-btn" class="btn btn-outline btn-sm">Guardar Cambios</button>
               <button id="docs-export-docx-btn" class="btn btn-primary btn-sm">Descargar Word (.docx) Oficial</button>
@@ -692,11 +695,12 @@
           <div class="doc-editor-grid">
             <aside class="card" style="padding:1rem;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
-                <h3 style="margin:0;">Documentos Editables</h3>
+                <h3 style="margin:0;">Estándares v3.0 (16)</h3>
                 <select id="docs-unit-filter" class="pill-input" style="width:auto;padding:0.25rem 0.5rem;font-size:0.78rem;">
-                  <option value="ALL">Todos</option>
-                  <option value="PAQUETE_CLIENTES">Clientes B2B</option>
+                  <option value="ALL">Todos (16)</option>
+                  <option value="PAQUETE_CLIENTES">Clientes &amp; Cierre B2B</option>
                   <option value="LEGAL_TRIBUTARIO">Legal &amp; Tributario</option>
+                  <option value="INTERNO_AUDITABLE">Propiedad Intelectual</option>
                 </select>
               </div>
               <div id="docs-catalog-list"></div>
@@ -790,7 +794,7 @@
             <div>
               <div class="page-eyebrow">Seguridad Corporativa · POL-03 &amp; POL-06</div>
               <h1>Usuarios y Control de Acceso (RBAC)</h1>
-              <p>Solo el rol <strong>ADMIN</strong> puede crear, activar o desactivar accesos de empleados de DagroBI &amp; StatsFirmCo.</p>
+              <p>Solo el rol <strong>ADMIN</strong> puede crear, activar o desactivar accesos de empleados de StatsolBI &amp; DagroBI.</p>
             </div>
           </div>
           <div class="grid-2">
@@ -868,6 +872,131 @@
       <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
     </form>
   </section>
+
+  <!-- LEAD CLOSING FORMAL DOCUMENT PACKAGE MODAL (CARTA DE PROYECTO + CONTRATOS + LEY 1581) -->
+  <div id="lead-close-overlay" class="lead-close-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lead-close-modal-title">
+    <div class="lead-close-dialog">
+      <div class="lead-close-header">
+        <div>
+          <div style="display:flex;gap:0.45rem;align-items:center;margin-bottom:0.25rem;">
+            <span class="badge badge-sb">CIERRE FORMAL B2B</span>
+            <span class="badge badge-muted" id="lc-source-badge">CRM / JIRA VENTAS</span>
+          </div>
+          <h2 id="lead-close-modal-title" style="margin:0;font-size:1.15rem;color:#1C1F26;">Generador de Carta de Proyecto y Expediente Legal de Cierre</h2>
+          <div class="small muted">Emite la Carta de Proyecto (Project Charter), Contrato B2B (15 cláusulas), SOW, NDA, DPA y Ley 1581 listos para firma electrónica (Ley 527/1999).</div>
+        </div>
+        <button type="button" id="lc-close-btn" class="btn btn-outline btn-sm">Cerrar ✕</button>
+      </div>
+
+      <form id="lead-close-form" class="lead-close-body">
+        <div class="lead-close-section-title">1. Identificación Legal del Cliente y Representación (Ley 1581 / SARLAFT)</div>
+        <div class="grid-4">
+          <label class="small">Razón Social / Cliente *
+            <input id="lc-company" type="text" required placeholder="Ej. Advanced Gear S.A.S." />
+          </label>
+          <label class="small">NIT (con DV) / Documento *
+            <input id="lc-nit" type="text" placeholder="Ej. 901.452.310-4" />
+          </label>
+          <label class="small">Representante Legal / Patrocinador
+            <input id="lc-rep" type="text" placeholder="Ej. Carlos Andrés Mejía" />
+          </label>
+          <label class="small">Cargo del Firmante
+            <input id="lc-role" type="text" value="Representante Legal" />
+          </label>
+        </div>
+        <div class="grid-4" style="margin-top:0.6rem;">
+          <label class="small">Cédula Representante (Firma / 1581)
+            <input id="lc-rep-doc" type="text" placeholder="Ej. C.C. 80.123.456" />
+          </label>
+          <label class="small">Correo Oficial (Contratos / ARCO)
+            <input id="lc-email" type="email" placeholder="gerencia@empresa.co" />
+          </label>
+          <label class="small">Ciudad / Domicilio Contractual
+            <input id="lc-city" type="text" value="Bogotá D.C." />
+          </label>
+          <label class="small">Teléfono / Dirección Notificación
+            <input id="lc-phone" type="text" placeholder="Ej. +57 310... · Cra 7 #..." />
+          </label>
+        </div>
+
+        <div class="lead-close-section-title">2. Alcance de la Carta de Proyecto (Project Charter PDCO) y Entregables</div>
+        <div class="grid-4">
+          <label class="small">Código Expediente / Deal
+            <input id="lc-ref" type="text" placeholder="Ej. CRM-4 o CONT-2026-0001" />
+          </label>
+          <label class="small">Unidad Ejecutora
+            <select id="lc-unit">
+              <option value="StatsolBI">StatsolBI (Datos, BI &amp; Software)</option>
+              <option value="DagroBI">DagroBI (Analítica &amp; SaaS Agro)</option>
+              <option value="StatsolBI &amp; DagroBI">StatsolBI &amp; DagroBI (Conjunto)</option>
+            </select>
+          </label>
+          <label class="small">Nombre Oficial del Proyecto *
+            <input id="lc-project" type="text" required placeholder="Ej. Plataforma Centralizada ERP &amp; BI" />
+          </label>
+          <label class="small">Plazo / Duración Estimada
+            <input id="lc-duration" type="text" value="8 semanas" />
+          </label>
+        </div>
+        <div class="grid-2" style="margin-top:0.6rem;">
+          <label class="small">Servicios Contratados (Catálogo S1–S6 / SaaS / PanchaAI) *
+            <input id="lc-services" type="text" required placeholder="Ej. S6 · Ingeniería de Software a la Medida" />
+          </label>
+          <label class="small">Fecha Oficial de Suscripción
+            <input id="lc-date" type="date" />
+          </label>
+        </div>
+        <label class="small" style="display:block;margin-top:0.6rem;">Resumen Ejecutivo del Problema y Alcance Técnico (Carta de Proyecto &amp; SOW)
+          <textarea id="lc-scope" rows="2" placeholder="Objetivo de negocio, módulos incluidos, integraciones y criterios de calidad ISO 25010 / SOLID…"></textarea>
+        </label>
+        <div class="grid-3" style="margin-top:0.6rem;">
+          <label class="small">Entregable Verificable 1 (PLAN / DEV)
+            <input id="lc-ent1" type="text" placeholder="Arquitectura, modelo de datos y backlog aprobado" />
+          </label>
+          <label class="small">Entregable Verificable 2 (CONTROL / UAT)
+            <input id="lc-ent2" type="text" placeholder="Sistema / Tablero / Modelo desplegado y validado UAT" />
+          </label>
+          <label class="small">Entregable Verificable 3 (OPERATIONS)
+            <input id="lc-ent3" type="text" placeholder="Manual técnico, código/documentación y capacitación" />
+          </label>
+        </div>
+
+        <div class="lead-close-section-title">3. Liquidación Económica y Tributaria Oficial (Servicios + 10% ReteFuente + 1% ReteICA)</div>
+        <div class="grid-3" style="align-items:end;">
+          <label class="small">Valor Base Servicios (COP, sin impuestos) *
+            <input id="lc-base-cop" type="number" min="0" step="10000" value="4440000" required />
+          </label>
+          <label class="small">Descuento Multi-Servicio (%)
+            <select id="lc-discount">
+              <option value="0">0% (1 servicio)</option>
+              <option value="12">12% (2 servicios)</option>
+              <option value="20">20% (3 servicios)</option>
+              <option value="28">28% (4 servicios)</option>
+              <option value="35">35% (5–6 servicios)</option>
+            </select>
+          </label>
+          <label class="small" style="display:flex;align-items:center;gap:0.45rem;padding-bottom:0.45rem;">
+            <input id="lc-iva-exceeded" type="checkbox" />
+            <span>Beneficio anual sin impuestos &gt; $54M (Activar IVA 19%)</span>
+          </label>
+        </div>
+        <div id="lc-tax-summary" class="lead-close-tax-bar"></div>
+
+        <div class="lead-close-section-title">4. Estándar de Documentos Formales a Emitir (Descarga Individual .docx o Expediente .ZIP)</div>
+        <div id="lc-docs-checklist" class="lead-close-docs-grid"></div>
+
+        <div id="lc-status-msg" class="small" style="margin-top:0.65rem;font-weight:600;color:#1C1F26;"></div>
+
+        <div class="lead-close-footer">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="button" id="lc-open-charter-editor-btn" class="btn btn-outline btn-sm">✏️ Abrir Carta de Proyecto en Editor</button>
+            <button type="button" id="lc-goto-billing-btn" class="btn btn-outline btn-sm">💳 Llevar a Facturador &amp; Wompi →</button>
+          </div>
+          <button type="submit" id="lc-generate-zip-btn" class="btn btn-primary">📦 Generar Expediente Completo (.ZIP Word + SHA-256)</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- CTRL+K COMMAND PALETTE -->
   <div id="cmd-overlay" class="cmd-overlay hidden" role="dialog" aria-modal="true" aria-label="Búsqueda rápida">

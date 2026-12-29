@@ -2,28 +2,80 @@
   "id": "nda-mutuo",
   "group": "PAQUETE_CLIENTES",
   "code": "SB-NDA-2026",
-  "title": "Acuerdo de Confidencialidad y No Divulgación Mutuo (NDA)",
-  "subtitle": "Protección de Información Técnica, Comercial y Bases de Datos",
-  "version": "2.0",
-  "date": "2026-12-27",
+  "title": "Acuerdo Mutuo de Confidencialidad, Secreto Empresarial y No Divulgación (NDA)",
+  "subtitle": "Protección Recíproca de Información Técnica, Código Fuente, Estrategia Comercial y Bases de Datos",
+  "version": "3.0",
+  "date": "{{fecha_emision}}",
   "unit": "STATSOLBI & DAGROBI",
-  "category": "Acuerdo Legal",
-  "standards": "Decisión Andina 486 · Código de Comercio · Ley 1581 de 2012",
+  "category": "Acuerdo Legal (NDA)",
+  "standards": "Decisión Andina 486 Art. 260 · Ley 256 de 1996 · Código de Comercio · Ley 1581 de 2012 · Ley 527 de 1999",
   "client_facing": true,
   "include_wompi": false,
   "include_signatures": true,
-  "left_party": "POR STATSOLBI & DAGROBI",
-  "right_party": "POR LA CONTRAPARTE",
+  "left_party": "PARTE A — STATSOLBI & DAGROBI",
+  "right_party": "PARTE B — {{cliente_razon_social}}",
+  "right_role": "{{cliente_cargo}}",
+  "right_signer_name": "{{cliente_representante}}",
+  "right_signer_doc": "{{cliente_documento_rep}}",
+  "sign_city": "{{cliente_ciudad}}",
   "sections": [
     {
-      "heading": "1. DEFINICIÓN DE INFORMACIÓN CONFIDENCIAL",
-      "body": "Se entiende por Información Confidencial toda información técnica, financiera, comercial, bases de datos, código fuente, arquitecturas, algoritmos o listas de clientes revelada por cualquiera de las partes de forma escrita, verbal o digital.",
+      "heading": "CLÁUSULA PRIMERA — PARTES Y PROPÓSITO AUTORIZADO",
+      "body": "Entre StatsolBI & DagroBI (NIT 1019606600-1), domiciliada en Bogotá D.C., y {{cliente_razon_social}} (NIT {{cliente_nit}}), domiciliada en {{cliente_ciudad}} y representada por {{cliente_representante}} ({{cliente_cargo}}), se celebra el presente Acuerdo Mutuo de Confidencialidad (Ref. {{codigo_contable}}) con el único propósito autorizado de evaluar, estructurar, negociar y/o ejecutar el proyecto {{proyecto_nombre}} ({{servicios_codigos}}). Cualquiera de las Partes podrá actuar simultáneamente como Parte Reveladora y Parte Receptora.",
       "bullets": []
     },
     {
-      "heading": "2. OBLIGACIONES DE RESERVA Y VIGENCIA",
-      "body": "La parte receptora se obliga a utilizar la Información Confidencial únicamente para la evaluación o ejecución del proyecto acordado, adoptando medidas de seguridad razonables y absteniéndose de divulgarla a terceros sin autorización previa y escrita. La obligación permanecerá vigente por tres (3) años tras la terminación de la relación.",
+      "heading": "CLÁUSULA SEGUNDA — DEFINICIÓN DE INFORMACIÓN CONFIDENCIAL Y SECRETO EMPRESARIAL",
+      "body": "Constituye Información Confidencial y Secreto Empresarial (Art. 260 de la Decisión 486 de la Comunidad Andina) toda información técnica, algorítmica, arquitectónica, código fuente, scripts, modelos estadísticos o de Machine Learning, prompts empresariales, bases de datos, esquemas relacionales, estructuras de costos, tarifas, propuestas, listados de clientes o proveedores, credenciales y documentos operativos revelados de forma escrita, oral, visual, electrónica o en repositorios/entornos cloud, lleve o no rótulo expreso de confidencialidad.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA TERCERA — EXCLUSIONES LEGALES",
+      "body": "No se considerará Información Confidencial aquella que la Parte Receptora demuestre documentalmente que:",
+      "bullets": [
+        "Era de dominio público al momento de su entrega o pasó a serlo posteriormente sin incumplimiento de este Acuerdo.",
+        "Obraba legítimamente en su poder sin deber de reserva antes de ser recibida de la Parte Reveladora.",
+        "Fue recibida lícitamente de un tercero independiente sin violación de obligaciones de confidencialidad.",
+        "Fue desarrollada de manera completamente independiente sin acceso ni referencia a la Información Confidencial."
+      ]
+    },
+    {
+      "heading": "CLÁUSULA CUARTA — OBLIGACIONES DE RESERVA, CUSTODIA Y SEGURIDAD CRIPTOGRÁFICA",
+      "body": "La Parte Receptora se obliga a: (a) emplear la Información Confidencial exclusivamente para el Propósito Autorizado; (b) abstenerse de copiarla, publicarla, cederla, hacer ingeniería inversa o divulgarla a terceros sin autorización previa y escrita; (c) restringir el acceso interno bajo el principio de necesidad de saber (need-to-know) a colaboradores sujetos a acuerdos escritos de confidencialidad equivalentes; y (d) protegerla mediante cifrado en tránsito y reposo, autenticación robusta y controles equivalentes a ISO/IEC 27001.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA QUINTA — REQUERIMIENTO DE AUTORIDAD JUDICIAL O ADMINISTRATIVA",
+      "body": "Si la Parte Receptora es legalmente requerida por orden judicial o autoridad competente para revelar Información Confidencial, notificará por escrito de inmediato a la Parte Reveladora (salvo prohibición legal expresa) para que esta pueda interponer las medidas de reserva procedentes, y limitará la entrega estrictamente al fragmento legalmente exigido.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA SEXTA — PROTECCIÓN DE DATOS PERSONALES CONTENIDOS EN LA INFORMACIÓN (LEY 1581 DE 2012)",
+      "body": "Cuando la Información Confidencial incluya datos personales sujetos a la Ley 1581 de 2012 y al Decreto 1377 de 2013, la Parte Receptora se obliga a tratarlos exclusivamente como Encargado temporal para el Propósito Autorizado, prohibiéndose su almacenamiento permanente no autorizado, comercialización, perfilamiento externo o transferencia a terceros sin cobertura legal. Los Titulares conservan en todo momento sus Derechos ARCO ante el Responsable y en contacto@dagrobi.com.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA SÉPTIMA — AUSENCIA DE CESIÓN DE PROPIEDAD INTELECTUAL Y DEVOLUCIÓN / SUPRESIÓN",
+      "body": "La entrega de Información Confidencial no concede licencia, cesión ni derecho de propiedad intelectual o industrial alguno. A solicitud escrita de la Parte Reveladora o dentro de los diez (10) días hábiles siguientes a la terminación del proyecto, la Parte Receptora devolverá o destruirá/suprimirá de manera segura e irreversible todas las copias físicas o digitales en su poder, emitiendo constancia escrita de cumplimiento.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA OCTAVA — VIGENCIA, SUPERVIVENCIA (5 AÑOS), SANCIÓN E INTEGRIDAD ELECTRÓNICA",
+      "body": "El presente Acuerdo rige desde {{fecha_emision}} y las obligaciones de reserva sobrevivirán por cinco (5) años posteriores a la finalización de la relación comercial (y de manera indefinida para secretos empresariales mientras conserven su valor competitivo conforme a la Decisión 486 CAN). Su violación dará lugar a las acciones por competencia desleal (Ley 256 de 1996, Art. 16), medidas cautelares e indemnización integral de perjuicios.\n\nValidez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
       "bullets": []
     }
-  ]
+  ],
+  "variables": {
+    "fecha_emision": "",
+    "codigo_contable": "",
+    "cliente_razon_social": "",
+    "cliente_nit": "",
+    "cliente_ciudad": "",
+    "cliente_representante": "",
+    "cliente_cargo": "",
+    "cliente_documento_rep": "",
+    "cliente_correo": "",
+    "proyecto_nombre": "",
+    "servicios_codigos": ""
+  }
 }

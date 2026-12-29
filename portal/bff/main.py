@@ -137,20 +137,52 @@ class DocumentSectionDTO(BaseModel):
     heading: str = Field(default="", max_length=200)
     body: str = Field(default="", max_length=15000)
     bullets: list[str] = Field(default_factory=list)
+    table: dict[str, Any] | None = None
+    callout: dict[str, Any] | None = None
 
 
 class DocumentSaveDTO(BaseModel):
     code: str = Field(default="", max_length=40)
     title: str = Field(min_length=2, max_length=200)
     subtitle: str = Field(default="", max_length=240)
-    version: str = Field(default="2.0", max_length=20)
-    date: str = Field(default="2026-12-27", max_length=20)
+    version: str = Field(default="3.0", max_length=20)
+    date: str = Field(default="{{fecha_emision}}", max_length=40)
     standards: str = Field(default="", max_length=240)
     include_wompi: bool = Field(default=False)
     include_signatures: bool = Field(default=True)
     left_party: str = Field(default="POR STATSOLBI & DAGROBI", max_length=120)
     right_party: str = Field(default="POR EL CLIENTE", max_length=120)
+    variables: dict[str, str] = Field(default_factory=dict)
     sections: list[DocumentSectionDTO] = Field(default_factory=list)
+
+
+class LeadClosingPackageDTO(BaseModel):
+    fecha_emision: str = Field(default="", max_length=40)
+    codigo_contable: str = Field(default="", max_length=64)
+    deal_ref: str = Field(default="", max_length=64)
+    unidad_negocio: str = Field(default="StatsolBI", max_length=64)
+    cliente_razon_social: str = Field(min_length=2, max_length=180)
+    cliente_nit: str = Field(default="", max_length=60)
+    cliente_ciudad: str = Field(default="Bogotá D.C.", max_length=100)
+    cliente_direccion: str = Field(default="", max_length=200)
+    cliente_representante: str = Field(default="", max_length=160)
+    cliente_cargo: str = Field(default="Representante Legal", max_length=120)
+    cliente_documento_rep: str = Field(default="", max_length=60)
+    cliente_correo: str = Field(default="", max_length=160)
+    cliente_telefono: str = Field(default="", max_length=60)
+    proyecto_nombre: str = Field(default="", max_length=200)
+    servicios_codigos: str = Field(default="", max_length=240)
+    alcance_resumen: str = Field(default="", max_length=3000)
+    plazo_semanas: str = Field(default="6 semanas", max_length=80)
+    valor_base_cop: float = Field(default=0, ge=0, le=99_999_999_999)
+    descuento_pct: float = Field(default=0, ge=0, le=35)
+    excede_umbral_iva_54m: bool = Field(default=False)
+    entregable_1: str = Field(default="", max_length=400)
+    entregable_2: str = Field(default="", max_length=400)
+    entregable_3: str = Field(default="", max_length=400)
+    plan_contratado: str = Field(default="", max_length=200)
+    doc_ids: list[str] = Field(default_factory=list)
+    persist_to_editor: bool = Field(default=True)
 
 
 class WompiCheckoutSessionDTO(BaseModel):
@@ -844,6 +876,63 @@ def create_app(
         items = docs_adapter.list_documents()
         return {"items": items, "count": len(items)}
 
+    @app.post("/admin-api/documents/lead-close-package")
+    def generate_lead_close_package(
+        payload: LeadClosingPackageDTO,
+        user: AuthenticatedUser = Depends(require_permission("legal:read")),
+    ) -> Response:
+        if user.role not in {"ADMIN", "DIR", "HR-FIN", "DA", "COMERCIAL", "FINANZAS"}:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"El rol {user.role} no tiene permisos para emitir expedientes formales de cierre.",
+            )
+        try:
+            zip_filename, zip_bytes, manifest = docs_adapter.generate_lead_closing_package(
+                payload=payload.model_dump(),
+                generated_by=user.email,
+            )
+        except ValueError as err:
+            raise HTTPException(status_code=400, detail=str(err)) from err
+        except FileNotFoundError as err:
+            raise HTTPException(status_code=404, detail=str(err)) from err
+        return Response(
+            content=zip_bytes,
+            media_type="application/zip",
+            headers={
+                "Content-Disposition": f'attachment; filename="{zip_filename}"',
+                "X-Expediente-Id": str(manifest.get("expediente_id", "")),
+                "X-Documents-Count": str(manifest.get("total_documents", 0)),
+            },
+        )
+
+    @app.post("/admin-api/documents/{doc_id}/render-lead-docx")
+    def render_single_lead_document_docx(
+        doc_id: str,
+        payload: LeadClosingPackageDTO,
+        user: AuthenticatedUser = Depends(require_permission("legal:read")),
+    ) -> Response:
+        can_persist = payload.persist_to_editor and (user.role in {"ADMIN", "DIR", "HR-FIN", "DA", "COMERCIAL", "FINANZAS"})
+        try:
+            lead_vars = docs_adapter.build_lead_variables(payload.model_dump())
+            filename, raw_bytes, meta = docs_adapter.render_docx_with_variables(
+                doc_id=doc_id,
+                variables=lead_vars,
+                persist_variables=can_persist,
+                updated_by=user.email,
+            )
+        except ValueError as err:
+            raise HTTPException(status_code=400, detail=str(err)) from err
+        except FileNotFoundError as err:
+            raise HTTPException(status_code=404, detail=str(err)) from err
+        return Response(
+            content=raw_bytes,
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"',
+                "X-Document-Sha256": str(meta.get("sha256", "")),
+            },
+        )
+
     @app.get("/admin-api/documents/{doc_id}")
     def get_editable_document(
         doc_id: str,
@@ -862,7 +951,7 @@ def create_app(
         payload: DocumentSaveDTO,
         user: AuthenticatedUser = Depends(require_permission("legal:read")),
     ) -> dict[str, Any]:
-        if user.role not in {"ADMIN", "DIR", "HR-FIN", "DA"}:
+        if user.role not in {"ADMIN", "DIR", "HR-FIN", "DA", "COMERCIAL", "FINANZAS"}:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"El rol {user.role} tiene acceso de solo lectura en el Editor de Documentos.",

@@ -1,10 +1,10 @@
 {
   "project": "StatsolBI & DagroBI — Hub Corporativo Unificado",
-  "version": "4.1.0",
-  "pdco_phase": "CONTROL",
-  "active_skill": "04-testing",
-  "sdlc_stage": "testing",
-  "last_updated": "2026-12-28",
+  "version": "4.2.0",
+  "pdco_phase": "OPERATIONS",
+  "active_skill": "03-development",
+  "sdlc_stage": "implementation",
+  "last_updated": "2026-12-29",
   "jira_projects": {
     "engineering_ihc": "DAG",
     "crm_only": "CRM"
@@ -63,6 +63,10 @@
     "portal/assets/statsolbi-symbol.png",
     "Base/social_networks/brand_assets/statsolbi-symbol.png",
     "Base/docs/10-legal/editable_templates/",
+    "Base/docs/10-legal/editable_templates/carta-proyecto.json",
+    "Base/docs/10-legal/manifest_legal_sha256.json",
+    "scripts/build_standard_editable_templates.py",
+    "scripts/legal_automation_engine.py",
     "scripts/legal_docx_engine.py",
     "scripts/generate_legal_docs.py",
     "scripts/generate_client_docs.py"

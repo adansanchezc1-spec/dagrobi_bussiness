@@ -2,31 +2,106 @@
   "id": "acta-entrega",
   "group": "PAQUETE_CLIENTES",
   "code": "SB-ACTA-2026",
-  "title": "Acta de Entrega y Aceptación Final de Servicios",
-  "subtitle": "Constancia de Cumplimiento de Entregables y Cierre de Proyecto",
-  "version": "2.0",
-  "date": "2026-12-27",
+  "title": "Acta Formal de Entrega, Verificación Técnica y Aceptación Final",
+  "subtitle": "Constancia de Cumplimiento de Entregables, Activación de Garantía, Cesión Patrimonial y Cierre Financiero",
+  "version": "3.0",
+  "date": "{{fecha_emision}}",
   "unit": "STATSOLBI & DAGROBI",
   "category": "Acta Formal B2B",
-  "standards": "Código de Comercio · Ley 527 de 1999",
+  "standards": "Código de Comercio · Ley 23 de 1982 · Ley 1581 de 2012 · Ley 527 de 1999",
   "client_facing": true,
   "include_wompi": true,
   "include_signatures": true,
-  "left_party": "ENTREGA — STATSOLBI & DAGROBI",
-  "right_party": "RECIBE A SATISFACCIÓN — EL CLIENTE",
+  "payment_reference": "{{codigo_contable}}",
+  "left_party": "ENTREGA FORMALMENTE — STATSOLBI & DAGROBI",
+  "right_party": "RECIBE A SATISFACCIÓN — {{cliente_razon_social}}",
+  "right_role": "{{cliente_cargo}}",
+  "right_signer_name": "{{cliente_representante}}",
+  "right_signer_doc": "{{cliente_documento_rep}}",
+  "sign_city": "{{cliente_ciudad}}",
   "sections": [
     {
-      "heading": "1. CONSTANCIA DE ENTREGA Y VERIFICACIÓN",
-      "body": "Por medio de la presente Acta, EL CLIENTE deja constancia de haber recibido, revisado y aceptado a plena satisfacción los entregables pactados en la Orden de Servicio, cumpliendo con el alcance técnico y funcional acordado.",
-      "bullets": [
-        "Entregable 1: [Describir entregable y evidencia].",
-        "Entregable 2: [Documentación técnica / repositorio / tablero]."
-      ]
+      "heading": "1. IDENTIFICACIÓN DEL PROYECTO Y DE LAS PARTES",
+      "body": "En la ciudad de {{cliente_ciudad}}, a los {{fecha_emision}}, se reúnen StatsolBI & DagroBI (NIT 1019606600-1) y {{cliente_razon_social}} (NIT {{cliente_nit}}), representada por {{cliente_representante}} ({{cliente_cargo}}), con el fin de formalizar la entrega técnica, verificación funcional (UAT) y aceptación definitiva de los servicios {{servicios_codigos}} ejecutados dentro del proyecto {{proyecto_nombre}} (Expediente {{codigo_contable}}).",
+      "bullets": []
     },
     {
-      "heading": "2. CIERRE COMERCIAL Y LIQUIDACIÓN",
-      "body": "Con la suscripción de esta Acta se habilita el cobro del saldo final acordado.\n\nRégimen Tributario y Retenciones: StatsolBI & DagroBI (NIT 1019606600-1) actúa actualmente como No Responsable de IVA (tarifa IVA 0%) mientras su beneficio neto anual sin impuestos no exceda los $54.000.000 COP; únicamente en caso de superarse dicho umbral se aplicará IVA del 19% conforme al Estatuto Tributario. Los valores facturados incorporan el ajuste del 11% correspondiente a las retenciones de ley (10% Retención en la Fuente y 1% ReteICA).",
+      "heading": "2. INVENTARIO DE ENTREGABLES VERIFICADOS Y APROBADOS",
+      "body": "Las Partes dejan constancia expresa de que los siguientes entregables fueron puestos a disposición, probados conjuntamente y cumplen con las especificaciones acordadas en la Carta de Proyecto y la Orden de Servicio:",
+      "bullets": [],
+      "table": {
+        "headers": [
+          "Código",
+          "Descripción del Entregable Verificado",
+          "Estado de Revisión UAT"
+        ],
+        "rows": [
+          [
+            "ENT-01",
+            "{{entregable_1}}",
+            "Verificado y Aceptado a Satisfacción"
+          ],
+          [
+            "ENT-02",
+            "{{entregable_2}}",
+            "Verificado y Aceptado a Satisfacción"
+          ],
+          [
+            "ENT-03",
+            "{{entregable_3}}",
+            "Transferencia y Documentación Completada"
+          ]
+        ],
+        "col_widths_cm": [
+          2.2,
+          10.39,
+          4.6
+        ]
+      }
+    },
+    {
+      "heading": "3. DECLARACIÓN DE RECIBO A ENTERA SATISFACCIÓN Y GARANTÍA DE ESTABILIZACIÓN",
+      "body": "EL CLIENTE declara recibir a entera satisfacción los entregables relacionados en el numeral anterior. A partir de {{fecha_emision}} inicia el periodo de garantía técnica de estabilización de treinta (30) días calendario, durante el cual StatsolBI & DagroBI corregirá sin costo cualquier defecto reproducible de programación o cálculo sobre el alcance originalmente entregado (excluyendo modificaciones realizadas por terceros o nuevos requerimientos).",
+      "bullets": []
+    },
+    {
+      "heading": "4. LIQUIDACIÓN DEL SALDO FINAL, IMPUESTOS Y TRANSFERENCIA DE PROPIEDAD INTELECTUAL",
+      "body": "La suscripción de la presente Acta habilita de manera inmediata e irrevocable la facturación y pago del saldo final pactado sobre el valor total del contrato ({{valor_total_cop}}). Una vez acreditado el pago del cien por ciento (100%) de dicho valor total, opera de pleno derecho la cesión de derechos patrimoniales sobre los desarrollos a la medida pactada en el Contrato Marco.\n\nRégimen Tributario, Retenciones e Impuesto sobre las Ventas (IVA): En cumplimiento del Estatuto Tributario Colombiano, el precio de facturación se compone del Valor Base Neto de los Servicios más los impuestos de retención aplicables del once por ciento (+11%), discriminados así: diez por ciento (+10%) por concepto de Retención en la Fuente a título de renta por honorarios/servicios especializados y uno por ciento (+1%) por concepto de Retención de Industria y Comercio (ReteICA) en Bogotá D.C. Respecto al Impuesto sobre las Ventas (IVA), StatsolBI & DagroBI (NIT 1019606600-1) opera bajo la calidad legal de No Responsable de IVA (tarifa 0% — $0 COP) de conformidad con el Parágrafo 3 del Artículo 437 del Estatuto Tributario mientras su beneficio neto anual antes de impuestos no exceda los cincuenta y cuatro millones de pesos ($54.000.000 COP); únicamente en el evento en que durante el año gravable se supere dicho tope legal, se adicionará el IVA del diecinueve por ciento (19%) en las facturas posteriores conforme a la normativa DIAN vigente.",
+      "bullets": []
+    },
+    {
+      "heading": "5. REVOCACIÓN DE ACCESOS TEMPORALES, HABEAS DATA (LEY 1581 DE 2012) Y FIRMA",
+      "body": "Finalizada la ventana de garantía técnica, las credenciales temporales de implantación serán revocadas y cualquier copia temporal de datos personales de {{cliente_razon_social}} empleada durante las pruebas será suprimida de manera segura conforme a la Ley 1581 de 2012, manteniéndose vigentes las obligaciones recíprocas de confidencialidad.\n\nValidez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
       "bullets": []
     }
-  ]
+  ],
+  "variables": {
+    "fecha_emision": "",
+    "codigo_contable": "",
+    "unidad_negocio": "",
+    "cliente_razon_social": "",
+    "cliente_nit": "",
+    "cliente_ciudad": "",
+    "cliente_direccion": "",
+    "cliente_representante": "",
+    "cliente_cargo": "",
+    "cliente_documento_rep": "",
+    "cliente_correo": "",
+    "cliente_telefono": "",
+    "proyecto_nombre": "",
+    "servicios_codigos": "",
+    "alcance_resumen": "",
+    "plazo_semanas": "",
+    "valor_servicios_cop": "",
+    "descuento_porcentaje": "",
+    "valor_neto_cop": "",
+    "retefuente_10_cop": "",
+    "reteica_1_cop": "",
+    "impuestos_retenciones_11_cop": "",
+    "iva_cop": "",
+    "valor_total_cop": "",
+    "entregable_1": "",
+    "entregable_2": "",
+    "entregable_3": ""
+  }
 }

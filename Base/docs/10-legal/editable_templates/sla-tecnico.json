@@ -1,0 +1,130 @@
+{
+  "id": "sla-tecnico",
+  "group": "PAQUETE_CLIENTES",
+  "code": "SB-SLA-2026",
+  "title": "Acuerdo de Nivel de Servicio (SLA), Soporte Técnico y Continuidad Operativa",
+  "subtitle": "Disponibilidad Mensual (99,5%), Matriz de Incidentes P1–P4, Créditos de Servicio, DRP y Seguridad",
+  "version": "3.0",
+  "date": "{{fecha_emision}}",
+  "unit": "STATSOLBI & DAGROBI",
+  "category": "Anexo Técnico SLA",
+  "standards": "ISO/IEC 20000-1 · ISO/IEC 27001 · ISO/IEC 25010 · Ley 1581 de 2012 · Ley 527 de 1999",
+  "client_facing": true,
+  "include_wompi": false,
+  "include_signatures": true,
+  "left_party": "PROVEEDOR — STATSOLBI & DAGROBI",
+  "right_party": "ACEPTACIÓN SLA — {{cliente_razon_social}}",
+  "right_role": "{{cliente_cargo}}",
+  "right_signer_name": "{{cliente_representante}}",
+  "right_signer_doc": "{{cliente_documento_rep}}",
+  "sign_city": "{{cliente_ciudad}}",
+  "sections": [
+    {
+      "heading": "1. OBJETO, ALCANCE Y COMPROMISOS DE DISPONIBILIDAD (SLO)",
+      "body": "El presente Acuerdo de Nivel de Servicio (SLA) regula los estándares de disponibilidad, tiempos de respuesta, soporte técnico, recuperación ante desastres (DRP) y protección de datos aplicables a los servicios {{servicios_codigos}} / plataformas provistas por StatsolBI & DagroBI (NIT 1019606600-1) a {{cliente_razon_social}} (NIT {{cliente_nit}}) bajo el expediente {{codigo_contable}}.",
+      "bullets": [],
+      "table": {
+        "headers": [
+          "Indicador de Nivel de Servicio",
+          "Compromiso Garantizado",
+          "Condición de Medición"
+        ],
+        "rows": [
+          [
+            "Disponibilidad Mensual (Uptime)",
+            ">= 99,5% mensual",
+            "Excluye ventanas programadas notificadas con >= 24h."
+          ],
+          [
+            "Horario Hábil de Mesa de Ayuda",
+            "Lun–Vie 8:00 a.m. – 6:00 p.m. COT",
+            "Incidentes críticos P1 con monitoreo continuo cloud."
+          ],
+          [
+            "Desempeño API / Consultas BI",
+            "API P95 < 450 ms · Tableros < 2,5 s",
+            "Bajo volúmenes nominales contratados."
+          ],
+          [
+            "Continuidad y Respaldo (DRP)",
+            "RPO <= 15 min · RTO <= 60 min",
+            "Respaldos cifrados AES-256 multizona."
+          ]
+        ],
+        "col_widths_cm": [
+          5.2,
+          5.0,
+          6.99
+        ]
+      }
+    },
+    {
+      "heading": "2. CLASIFICACIÓN DE INCIDENTES (P1–P4) Y TIEMPOS DE RESPUESTA",
+      "body": "Todo ticket reportado al canal oficial contacto@dagrobi.com se atenderá según su severidad objetiva:",
+      "bullets": [],
+      "table": {
+        "headers": [
+          "Severidad",
+          "Definición Operativa",
+          "Primera Respuesta",
+          "Mitigación / Workaround"
+        ],
+        "rows": [
+          [
+            "P1 — Crítico",
+            "Caída total del servicio productivo o riesgo activo de seguridad.",
+            "<= 2 horas",
+            "<= 6 horas"
+          ],
+          [
+            "P2 — Alto",
+            "Degradación severa de módulo principal sin alternativa temporal.",
+            "<= 4 horas hábiles",
+            "<= 12 horas hábiles"
+          ],
+          [
+            "P3 — Medio",
+            "Falla parcial o error no bloqueante con alternativa operativa.",
+            "<= 8 horas hábiles",
+            "<= 3 días hábiles"
+          ],
+          [
+            "P4 — Bajo",
+            "Consultas funcionales, ajustes cosméticos o mejoras menores.",
+            "<= 16 horas hábiles",
+            "Próxima ventana / release"
+          ]
+        ],
+        "col_widths_cm": [
+          2.7,
+          7.69,
+          3.3,
+          3.5
+        ]
+      }
+    },
+    {
+      "heading": "3. CRÉDITOS DE SERVICIO Y EXCLUSIONES TÉCNICAS",
+      "body": "En suscripciones recurrentes SaaS/Soporte, si la disponibilidad mensual verificada cae por debajo del 99,5% por causas imputables a StatsolBI & DagroBI, EL CLIENTE tendrá derecho como compensación única a créditos descontables en la siguiente factura mensual: 5% de descuento (disponibilidad entre 99,0% y 99,49%), 10% (entre 98,0% y 98,99%) y 25% tope máximo (< 98,0%).",
+      "bullets": [
+        "Exclusiones: Fuerza mayor, fallas de conectividad o hardware de EL CLIENTE, modificaciones no autorizadas por usuarios del Cliente, caídas globales de proveedores cloud primarios o indisponibilidad de fuentes gubernamentales externas (DANE-SIPSA, UPRA, ICA, IDEAM, DIAN)."
+      ]
+    },
+    {
+      "heading": "4. PROTECCIÓN DE DATOS EN SOPORTE TÉCNICO (LEY 1581 DE 2012) Y FIRMA",
+      "body": "Durante las labores de diagnóstico y soporte técnico se prohíbe extraer datos personales a dispositivos no corporativos; todo acceso de soporte queda registrado en bitácora auditable conforme a la Ley 1581 de 2012 e ISO/IEC 27001.\n\nValidez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
+      "bullets": []
+    }
+  ],
+  "variables": {
+    "fecha_emision": "",
+    "codigo_contable": "",
+    "cliente_razon_social": "",
+    "cliente_nit": "",
+    "cliente_ciudad": "",
+    "cliente_representante": "",
+    "cliente_cargo": "",
+    "cliente_documento_rep": "",
+    "servicios_codigos": ""
+  }
+}

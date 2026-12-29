@@ -206,7 +206,8 @@ class PortalBffUnitTests(unittest.TestCase):
             do_user, _ = store.authenticate("do@dagrobi.com", "StrongPassword#2026")
             self.assertEqual(da_user.area, "Dirección Comercial")
             self.assertTrue(da_user.has_permission("crm:write"))
-            self.assertFalse(da_user.has_permission("legal:read"))
+            self.assertTrue(da_user.has_permission("legal:read"))
+            self.assertFalse(do_user.has_permission("legal:read"))
             self.assertTrue(do_user.has_permission("jira:write"))
             self.assertTrue(do_user.has_permission("linear:write"))
 
@@ -276,7 +277,9 @@ class PortalBffUnitTests(unittest.TestCase):
                 "/admin-api/pancha/chat",
                 "/admin-api/pancha/actions/{action_id}/approve",
                 "/admin-api/documents",
+                "/admin-api/documents/lead-close-package",
                 "/admin-api/documents/{doc_id}",
+                "/admin-api/documents/{doc_id}/render-lead-docx",
                 "/admin-api/documents/{doc_id}/export-docx",
                 "/admin-api/wompi/config",
                 "/admin-api/wompi/checkout-session",
@@ -395,6 +398,116 @@ class PortalBffUnitTests(unittest.TestCase):
         self.assertEqual(transitions, [{"id": "21", "name": "En curso", "to_status": "En curso"}])
         moved = adapter.transition_issue("CRM-4", "21")
         self.assertEqual(moved["status"], "transitioned")
+
+    def test_v3_standard_16_legal_templates_carta_proyecto_and_lead_close_zip(self) -> None:
+        import io
+        import json
+        import zipfile
+        from fastapi.testclient import TestClient
+        from portal.bff.adapters.document_editor_adapter import (
+            CATALOG_ORDER,
+            DocumentEditorAdapter,
+            compute_lead_financials,
+        )
+
+        # 1. Exact Colombian billing formula: Base + 10% ReteFuente + 1% ReteICA (+0% IVA <= $54M)
+        fin = compute_lead_financials(valor_base_cop=4_000_000, descuento_pct=0, excede_umbral_iva_54m=False)
+        self.assertEqual(fin["valor_neto_num"], 4_000_000)
+        self.assertEqual(fin["retefuente_10_num"], 400_000)
+        self.assertEqual(fin["reteica_1_num"], 40_000)
+        self.assertEqual(fin["iva_num"], 0)
+        self.assertEqual(fin["valor_total_num"], 4_440_000)
+
+        fin_iva = compute_lead_financials(valor_base_cop=4_000_000, descuento_pct=0, excede_umbral_iva_54m=True)
+        self.assertEqual(fin_iva["iva_num"], 760_000)
+        self.assertEqual(fin_iva["valor_total_num"], 5_200_000)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = Path(tmp) / "docs_v3"
+            storage.mkdir(parents=True, exist_ok=True)
+            # Simulate stale v2.0 template in storage_dir that should auto-upgrade to v3.0
+            (storage / "contrato-b2b.json").write_text(
+                json.dumps({"id": "contrato-b2b", "version": "2.0", "title": "Old stub", "sections": []}),
+                encoding="utf-8",
+            )
+
+            adapter = DocumentEditorAdapter(storage_dir=storage)
+            catalog = adapter.list_documents()
+            self.assertEqual(len(catalog), 16)
+            self.assertEqual(catalog[0]["id"], "carta-proyecto")
+
+            # Verify all 16 templates exist, upgraded to v3.0, include Ley 1581 data protection, zero legacy brand
+            for doc_id in CATALOG_ORDER:
+                doc = adapter.get_document(doc_id)
+                raw = json.dumps(doc, ensure_ascii=False)
+                self.assertEqual(doc["version"], "3.0", f"{doc_id} must be v3.0")
+                self.assertGreaterEqual(len(doc["sections"]), 3, f"{doc_id} must have detailed sections")
+                self.assertIn("1581", raw, f"{doc_id} must reference Ley 1581 de 2012 data protection")
+                self.assertNotIn("StatsFirmCo", raw, f"{doc_id} must not reference legacy brand")
+
+            # Verify Carta de Proyecto has 11 sections (Charter + PDCO + RACI + Riesgos + Ley 1581 + Ley 527)
+            charter = adapter.get_document("carta-proyecto")
+            self.assertEqual(len(charter["sections"]), 11)
+
+            # 2. Test HTTP endpoints for Lead-Closing ZIP bundle and single Charter .docx
+            store = HubAuthStore(Path(tmp) / "auth.sqlite", secret_key="z" * 48)
+            store.bootstrap_admin(full_name="Adan", email="admin@statsolbi.com", password="Password123!")
+            store.create_user(full_name="Comercial DA", email="da@statsolbi.com", password="Password123!", role="DA")
+            _, da_token = store.authenticate("da@statsolbi.com", "Password123!")
+
+            app = create_app(
+                BffSettings("", "owner/repo", "", "", "", "CRM", "Tarea"),
+                auth_store=store,
+                doc_editor=adapter,
+            )
+            client = TestClient(app)
+            lead_payload = {
+                "codigo_contable": "CRM-4",
+                "unidad_negocio": "StatsolBI",
+                "cliente_razon_social": "Advanced Gear S.A.S.",
+                "cliente_nit": "901.555.888-1",
+                "cliente_ciudad": "Bogotá D.C.",
+                "cliente_representante": "Carlos Andrés Mejía",
+                "cliente_cargo": "Gerente General",
+                "cliente_documento_rep": "C.C. 80.111.222",
+                "cliente_correo": "gerencia@advancedgear.co",
+                "proyecto_nombre": "Plataforma Centralizada ERP & BI Advanced Gear",
+                "servicios_codigos": "S6 · Ingeniería de Software a la Medida",
+                "plazo_semanas": "10 semanas",
+                "valor_base_cop": 4_440_000,
+                "descuento_pct": 0,
+            }
+
+            # Single Charter .docx endpoint
+            single_res = client.post(
+                "/admin-api/documents/carta-proyecto/render-lead-docx",
+                headers={"Authorization": f"Bearer {da_token}"},
+                json=lead_payload,
+            )
+            self.assertEqual(single_res.status_code, 200)
+            self.assertTrue(single_res.content.startswith(b"PK"))
+            self.assertIn("01_Carta_de_Proyecto_Project_Charter", single_res.headers.get("Content-Disposition", ""))
+
+            # Complete Lead-Closing ZIP package endpoint
+            zip_res = client.post(
+                "/admin-api/documents/lead-close-package",
+                headers={"Authorization": f"Bearer {da_token}"},
+                json=lead_payload,
+            )
+            self.assertEqual(zip_res.status_code, 200)
+            self.assertEqual(zip_res.headers["content-type"], "application/zip")
+            self.assertEqual(zip_res.headers.get("X-Documents-Count"), "10")
+
+            with zipfile.ZipFile(io.BytesIO(zip_res.content), "r") as zf:
+                names = zf.namelist()
+                self.assertIn("00_MANIFIESTO_LEGAL_SHA256.json", names)
+                self.assertIn("00_RESUMEN_EXPEDIENTE_CIERRE.txt", names)
+                docx_files = [n for n in names if n.endswith(".docx")]
+                self.assertEqual(len(docx_files), 10)
+                self.assertTrue(any(n.startswith("01_Carta_de_Proyecto_Project_Charter") for n in docx_files))
+                manifest_data = json.loads(zf.read("00_MANIFIESTO_LEGAL_SHA256.json").decode("utf-8"))
+                self.assertEqual(manifest_data["cliente"]["razon_social"], "Advanced Gear S.A.S.")
+                self.assertEqual(manifest_data["liquidacion_tributaria"]["valor_total_facturado"], "$4.928.400 COP")
 
 
 if __name__ == "__main__":

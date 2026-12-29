@@ -2,40 +2,169 @@
   "id": "propuesta-comercial",
   "group": "PAQUETE_CLIENTES",
   "code": "SB-PROP-2026",
-  "title": "Propuesta Comercial y Cotización Formal B2B",
-  "subtitle": "StatsolBI · Datos, BI y software que resuelven",
-  "version": "2.0",
-  "date": "2026-12-27",
+  "title": "Propuesta Comercial Ejecutiva y Cotización Formal B2B",
+  "subtitle": "StatsolBI & DagroBI · Datos, BI, Ciencia de Datos y Software que Resuelven",
+  "version": "3.0",
+  "date": "{{fecha_emision}}",
   "unit": "STATSOLBI & DAGROBI",
   "category": "Propuesta Comercial",
-  "standards": "Código de Comercio · Estatuto Tributario Colombia",
+  "standards": "Código de Comercio Art. 845 ss. · Estatuto Tributario Colombia · Ley 1581 de 2012 · Ley 527 de 1999",
   "client_facing": true,
   "include_wompi": true,
   "include_signatures": true,
-  "left_party": "POR STATSOLBI & DAGROBI",
-  "right_party": "ACEPTACIÓN — EL CLIENTE",
+  "payment_reference": "{{codigo_contable}}",
+  "left_party": "OFERTA EMITIDA POR — STATSOLBI & DAGROBI",
+  "right_party": "ACEPTACIÓN DE OFERTA — {{cliente_razon_social}}",
+  "right_role": "{{cliente_cargo}}",
+  "right_signer_name": "{{cliente_representante}}",
+  "right_signer_doc": "{{cliente_documento_rep}}",
+  "sign_city": "{{cliente_ciudad}}",
   "sections": [
     {
-      "heading": "1. IDENTIFICACIÓN DEL CLIENTE Y REFERENCIA",
-      "body": "Razón Social: [Nombre del Cliente] · NIT: [NIT-DV] · Ciudad: [Ciudad].\n\nVigencia de la oferta: treinta (30) días calendario contados a partir de la fecha de emisión.",
+      "heading": "1. DESTINATARIO, REFERENCIA Y VALIDEZ JURÍDICA DE LA OFERTA MERCANTIL",
+      "body": "StatsolBI & DagroBI (NIT 1019606600-1) presenta formalmente a {{cliente_razon_social}} (NIT {{cliente_nit}}) la siguiente Propuesta Comercial y Oferta Mercantil (Art. 845 del Código de Comercio) bajo referencia {{codigo_contable}}, con una vigencia de treinta (30) días calendario contados a partir de {{fecha_emision}}.",
+      "bullets": [],
+      "table": {
+        "headers": [
+          "Campo Comercial",
+          "Detalle de la Cotización"
+        ],
+        "rows": [
+          [
+            "Cliente Destinatario",
+            "{{cliente_razon_social}} · NIT {{cliente_nit}}"
+          ],
+          [
+            "Ejecutivo / Representante Cliente",
+            "{{cliente_representante}} ({{cliente_cargo}}) · {{cliente_correo}}"
+          ],
+          [
+            "Ciudad y Teléfono",
+            "{{cliente_ciudad}} · {{cliente_telefono}}"
+          ],
+          [
+            "Proyecto Cotizado",
+            "{{proyecto_nombre}} (Ref. {{codigo_contable}})"
+          ],
+          [
+            "Servicios Incluidos y Plazo",
+            "{{servicios_codigos}} · Plazo estimado: {{plazo_semanas}}"
+          ]
+        ],
+        "col_widths_cm": [
+          5.5,
+          11.69
+        ]
+      }
+    },
+    {
+      "heading": "2. DIAGNÓSTICO, SOLUCIÓN PROPUESTA Y METODOLOGÍA DE INGENIERÍA (PDCO)",
+      "body": "Objetivo y Solución Técnica Propuesta: {{alcance_resumen}}\n\nNuestra ejecución combina ingeniería de software bajo principios SOLID/SWEBOK, gobierno de datos DAMA-DMBOK 2 y analítica avanzada sobre arquitectura moderna en la nube, estructurada en cuatro etapas auditables: (1) PLAN — Levantamiento y arquitectura; (2) DEVELOPMENT — Construcción iterativa con entregas tempranas; (3) CONTROL — Pruebas automatizadas y validación UAT con su equipo; y (4) OPERATIONS — Puesta en marcha, documentación y capacitación.",
+      "bullets": [
+        "Entregable Clave 1: {{entregable_1}}",
+        "Entregable Clave 2: {{entregable_2}}",
+        "Entregable Clave 3: {{entregable_3}}"
+      ]
+    },
+    {
+      "heading": "3. OFERTA ECONÓMICA DETALLADA, IMPUESTOS Y RETENCIONES DE LEY",
+      "body": "Régimen Tributario, Retenciones e Impuesto sobre las Ventas (IVA): En cumplimiento del Estatuto Tributario Colombiano, el precio de facturación se compone del Valor Base Neto de los Servicios más los impuestos de retención aplicables del once por ciento (+11%), discriminados así: diez por ciento (+10%) por concepto de Retención en la Fuente a título de renta por honorarios/servicios especializados y uno por ciento (+1%) por concepto de Retención de Industria y Comercio (ReteICA) en Bogotá D.C. Respecto al Impuesto sobre las Ventas (IVA), StatsolBI & DagroBI (NIT 1019606600-1) opera bajo la calidad legal de No Responsable de IVA (tarifa 0% — $0 COP) de conformidad con el Parágrafo 3 del Artículo 437 del Estatuto Tributario mientras su beneficio neto anual antes de impuestos no exceda los cincuenta y cuatro millones de pesos ($54.000.000 COP); únicamente en el evento en que durante el año gravable se supere dicho tope legal, se adicionará el IVA del diecinueve por ciento (19%) en las facturas posteriores conforme a la normativa DIAN vigente.",
+      "bullets": [
+        "Descuentos oficiales por paquetes multi-servicio (S1 a S6 en una misma orden): 2 servicios (-12%), 3 servicios (-20%), 4 servicios (-28%) y 5 a 6 servicios (-35%).",
+        "Esquema de pago proyectos S1–S6: 50% de anticipo al aceptar la oferta y 50% contra Acta de Entrega.",
+        "Suscripciones SaaS / PanchaAI: Facturación mensual anticipada dentro de los primeros cinco (5) días calendario del periodo."
+      ],
+      "table": {
+        "headers": [
+          "Concepto Económico y Tributario",
+          "Base / Regla Aplicada",
+          "Valor (COP)"
+        ],
+        "rows": [
+          [
+            "Valor Base de los Servicios Profesionales",
+            "{{servicios_codigos}}",
+            "{{valor_servicios_cop}}"
+          ],
+          [
+            "Descuento Comercial / Multi-Servicio",
+            "Porcentaje aplicado: {{descuento_porcentaje}}",
+            "Incluido en subtotal"
+          ],
+          [
+            "Subtotal Base Neta de Servicios",
+            "Base antes de impuestos y retenciones",
+            "{{valor_neto_cop}}"
+          ],
+          [
+            "(+) Retención en la Fuente (10%)",
+            "Honorarios / Servicios especializados (Art. 392 E.T.)",
+            "{{retefuente_10_cop}}"
+          ],
+          [
+            "(+) Retención de Industria y Comercio — ReteICA (1%)",
+            "Jurisdicción Bogotá D.C. (10‰ = 1,0%)",
+            "{{reteica_1_cop}}"
+          ],
+          [
+            "(+) Impuesto sobre las Ventas — IVA",
+            "No Responsable de IVA (0% mientras beneficio anual <= $54M)",
+            "{{iva_cop}}"
+          ],
+          [
+            "TOTAL A FACTURAR Y PAGAR (COP)",
+            "Servicios + Impuestos de Ley (+11% retenciones + IVA vigente)",
+            "{{valor_total_cop}}"
+          ]
+        ],
+        "col_widths_cm": [
+          6.4,
+          6.99,
+          3.8
+        ],
+        "right_align_cols": [
+          2
+        ]
+      }
+    },
+    {
+      "heading": "4. PROPIEDAD INTELECTUAL, GARANTÍA TÉCNICA Y CONFIDENCIALIDAD",
+      "body": "Los entregables desarrollados específicamente a la medida pasarán a titularidad patrimonial de {{cliente_razon_social}} una vez cancelado el 100% del valor facturado, conforme al artículo 28 de la Ley 1450 de 2011. La oferta incluye treinta (30) días calendario de garantía técnica de estabilización sin costo adicional. Toda información compartida durante la etapa precontractual goza de reserva confidencial bajo el artículo 260 de la Decisión Andina 486.",
       "bullets": []
     },
     {
-      "heading": "2. ALCANCE Y ENTREGABLES",
-      "body": "StatsolBI & DagroBI ejecutará el servicio contratado bajo metodología profesional, entregando documentación técnica, código/modelos y sesión formal de transferencia.",
-      "bullets": [
-        "Mapeo y levantamiento de requerimientos del proceso.",
-        "Diseño de arquitectura de datos, BI o software a la medida.",
-        "Implementación, pruebas de calidad y entrega formal mediante Acta de Aceptación."
-      ]
-    },
-    {
-      "heading": "3. CONDICIONES ECONÓMICAS, IMPUESTOS Y FORMA DE PAGO",
-      "body": "Régimen Tributario y Retenciones: StatsolBI & DagroBI (NIT 1019606600-1) actúa actualmente como No Responsable de IVA (tarifa IVA 0%) mientras su beneficio neto anual sin impuestos no exceda los $54.000.000 COP; únicamente en caso de superarse dicho umbral se aplicará IVA del 19% conforme al Estatuto Tributario. Los valores facturados incorporan el ajuste del 11% correspondiente a las retenciones de ley (10% Retención en la Fuente y 1% ReteICA).",
-      "bullets": [
-        "Forma de pago proyectos S1–S6: 50% de anticipo al aprobar la orden y 50% contra firma del Acta de Entrega.",
-        "Suscripciones mensuales SaaS / PanchaAI: pago anticipado dentro de los primeros 5 días del mes."
-      ]
+      "heading": "5. TRATAMIENTO DE DATOS PERSONALES (LEY 1581 DE 2012) Y ACEPTACIÓN",
+      "body": "Cumplimiento Integral de Protección de Datos Personales (Habeas Data — Ley 1581 de 2012): Las Partes declaran conocer y cumplir estrictamente el artículo 15 de la Constitución Política de Colombia, la Ley Estatutaria 1581 de 2012, el Decreto Reglamentario 1377 de 2013 y el Capítulo 25 del Decreto Único 1074 de 2015. Respecto de los datos personales de representantes legales, trabajadores, enlaces técnicos y terceros de contacto intercambiados para la celebración, facturación, ejecución y auditoría de la relación comercial, cada Parte actuará como Responsable independiente conforme a su propia Política de Tratamiento. Cuando con ocasión de los servicios técnicos, analíticos, de inteligencia de negocios o software EL CONTRATISTA deba procesar bases de datos de titularidad de EL CLIENTE, EL CLIENTE conservará la calidad de RESPONSABLE DEL TRATAMIENTO y StatsolBI & DagroBI actuará exclusivamente como ENCARGADO DEL TRATAMIENTO sujeto a las instrucciones documentadas del Responsable y al Acuerdo de Transmisión de Datos (DPA) anexo. StatsolBI & DagroBI aplicará controles técnicos y criptográficos alineados con ISO/IEC 27001 (cifrado TLS 1.2+ en tránsito, AES-256 en reposo, control de acceso basado en roles de mínimo privilegio y segregación lógica por cliente), notificará cualquier incidente confirmado de seguridad dentro de las cuarenta y ocho (48) horas siguientes a su detección, y garantiza a los Titulares el ejercicio gratuito de sus derechos de Conocer, Actualizar, Rectificar, Suprimir y Revocar la autorización (Derechos ARCO) a través del canal oficial contacto@dagrobi.com dentro de los plazos perentorios de diez (10) días hábiles para consultas y quince (15) días hábiles para reclamos previstos en los artículos 14 y 15 de la Ley 1581 de 2012.\n\nLa firma o aceptación escrita de la presente Propuesta perfecciona el acuerdo comercial y habilita la emisión automática de la Carta de Proyecto, el Contrato Marco B2B, la Orden de Servicio (SOW) y la factura de anticipo.\n\nValidez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
+      "bullets": []
     }
-  ]
+  ],
+  "variables": {
+    "fecha_emision": "",
+    "codigo_contable": "",
+    "unidad_negocio": "",
+    "cliente_razon_social": "",
+    "cliente_nit": "",
+    "cliente_ciudad": "",
+    "cliente_direccion": "",
+    "cliente_representante": "",
+    "cliente_cargo": "",
+    "cliente_documento_rep": "",
+    "cliente_correo": "",
+    "cliente_telefono": "",
+    "proyecto_nombre": "",
+    "servicios_codigos": "",
+    "alcance_resumen": "",
+    "plazo_semanas": "",
+    "valor_servicios_cop": "",
+    "descuento_porcentaje": "",
+    "valor_neto_cop": "",
+    "retefuente_10_cop": "",
+    "reteica_1_cop": "",
+    "impuestos_retenciones_11_cop": "",
+    "iva_cop": "",
+    "valor_total_cop": "",
+    "entregable_1": "",
+    "entregable_2": "",
+    "entregable_3": ""
+  }
 }

@@ -1,0 +1,84 @@
+{
+  "id": "paz-y-salvo",
+  "group": "PAQUETE_CLIENTES",
+  "code": "SB-PAZ-2026",
+  "title": "Acuerdo de Terminación, Liquidación Definitiva y Paz y Salvo Mutuo",
+  "subtitle": "Cierre Contractual B2B, Finiquito Financiero, Offboarding Técnico y Supresión Certificada Ley 1581",
+  "version": "3.0",
+  "date": "{{fecha_emision}}",
+  "unit": "STATSOLBI & DAGROBI",
+  "category": "Terminación y Paz y Salvo",
+  "standards": "Código Civil Arts. 1602 y 1625 · Código de Comercio · Ley 1581 de 2012 · Ley 527 de 1999",
+  "client_facing": true,
+  "include_wompi": false,
+  "include_signatures": true,
+  "left_party": "POR STATSOLBI & DAGROBI",
+  "right_party": "POR {{cliente_razon_social}}",
+  "right_role": "{{cliente_cargo}}",
+  "right_signer_name": "{{cliente_representante}}",
+  "right_signer_doc": "{{cliente_documento_rep}}",
+  "sign_city": "{{cliente_ciudad}}",
+  "sections": [
+    {
+      "heading": "CLÁUSULA PRIMERA — IDENTIFICACIÓN Y TERMINACIÓN POR MUTUO ACUERDO",
+      "body": "En {{cliente_ciudad}}, el día {{fecha_emision}}, StatsolBI & DagroBI (NIT 1019606600-1) y {{cliente_razon_social}} (NIT {{cliente_nit}}), representada por {{cliente_representante}} ({{cliente_cargo}}), acuerdan en ejercicio del artículo 1602 del Código Civil dar por terminada y liquidada definitivamente la relación contractual identificada con expediente {{codigo_contable}} correspondiente al proyecto {{proyecto_nombre}} ({{servicios_codigos}}).",
+      "bullets": [],
+      "table": {
+        "headers": [
+          "Concepto de Liquidación Final",
+          "Estado / Valor Verificado"
+        ],
+        "rows": [
+          [
+            "Expediente / Contrato Liquidado",
+            "{{codigo_contable}} — {{proyecto_nombre}}"
+          ],
+          [
+            "Estado Técnico de Entregables",
+            "100% Entregados y Recibidos a Satisfacción"
+          ],
+          [
+            "Valor Total Ejecutado y Facturado",
+            "{{valor_total_cop}}"
+          ],
+          [
+            "Saldo Pendiente exigible entre las Partes",
+            "$0 COP — Totalmente Cancelado"
+          ]
+        ],
+        "col_widths_cm": [
+          6.5,
+          10.69
+        ]
+      }
+    },
+    {
+      "heading": "CLÁUSULA SEGUNDA — DECLARACIÓN RECÍPROCA DE PAZ Y SALVO INTEGRAL",
+      "body": "Verificado el cumplimiento técnico y el pago íntegro de las facturas emitidas, las Partes se otorgan recíproco, amplio, total e irrevocable PAZ Y SALVO por todo concepto comercial, civil, técnico y financiero derivado de la ejecución y terminación del expediente {{codigo_contable}}, renunciando a cualquier reclamación posterior por los hechos aquí liquidados.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA TERCERA — OFFBOARDING TÉCNICO Y SUPRESIÓN CERTIFICADA DE DATOS (LEY 1581 DE 2012)",
+      "body": "Dentro de los diez (10) días hábiles siguientes a la firma del presente Acuerdo, StatsolBI & DagroBI completará la revocación definitiva de tokens, VPNs o cuentas técnicas temporales y ejecutará la supresión segura e irreversible de cualquier copia operativa de bases de datos personales recibidas de {{cliente_razon_social}} en calidad de Encargado, en estricto cumplimiento de la Ley 1581 de 2012 y el Decreto 1377 de 2013, conservando únicamente los soportes contables y contractuales exigidos por el artículo 28 de la Ley 962 de 2005.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA CUARTA — SUPERVIVENCIA DE OBLIGACIONES POST-CONTRACTUALES Y FIRMA",
+      "body": "Sobreviven expresamente a la presente liquidación las cláusulas de titularidad de Propiedad Intelectual (cesión sobre desarrollos a la medida pagados y reserva de Background IP de StatsolBI & DagroBI) y las obligaciones mutuas de Confidencialidad y Secreto Empresarial por el término pactado.\n\nValidez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
+      "bullets": []
+    }
+  ],
+  "variables": {
+    "fecha_emision": "",
+    "codigo_contable": "",
+    "cliente_razon_social": "",
+    "cliente_nit": "",
+    "cliente_ciudad": "",
+    "cliente_representante": "",
+    "cliente_cargo": "",
+    "cliente_documento_rep": "",
+    "proyecto_nombre": "",
+    "servicios_codigos": "",
+    "valor_total_cop": ""
+  }
+}

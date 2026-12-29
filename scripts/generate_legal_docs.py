@@ -19,7 +19,7 @@ ASSETS = BrandAssets(
     isotipo=ROOT / "Base" / "social_networks" / "brand_assets" / "statsolbi-symbol.png",
     wompi_qr=ROOT / "Base" / "social_networks" / "brand_assets" / "wompi-qr-pago.png",
 )
-TODAY = "2026-12-27"
+TODAY = "2026-12-28"
 
 
 def build_01_guia_tributaria() -> Path:
@@ -751,6 +751,321 @@ def build_10_checklist_auditoria_b2b() -> Path:
     return b.save(OUT_DIR / "10_Checklist_Auditoria_Contratacion_B2B_y_Control_Legal_DagroBI_StatsolBI.docx")
 
 
+def build_11_acuerdo_nivel_servicio_sla() -> Path:
+    meta = DocumentMeta(
+        code="LEG-SLA-01",
+        title="Acuerdo de Nivel de Servicio (SLA) Independiente y Continuidad DRP",
+        subtitle="Compromisos de Disponibilidad (99,5%), Severidades P1–P4, Créditos de Servicio y RPO/RTO",
+        version="1.0",
+        date=TODAY,
+        unit="STATSOLBI & DAGROBI",
+        category="Anexo Técnico SLA",
+        bpmn_process="P-MIS-03 · P-APO-04",
+        standards="ISO/IEC 20000-1 · ISO/IEC 27001 · Operations Runbook DagroBI",
+        custodian="DO / HR-FIN",
+    )
+    b = CorporateDocBuilder(meta, ASSETS)
+    b.add_section("1. OBJETIVOS DE NIVEL DE SERVICIO (SLO) Y DISPONIBILIDAD")
+    b.add_table(
+        headers=("Componente / Indicador", "Objetivo Comprometido (SLO)", "Mecanismo de Medición"),
+        rows=([
+            ("Disponibilidad Plataforma DagroBI SaaS", "≥ 99,5% mensual (downtime ≤ 3,65 h/mes)", "Monitoreo Cloud Run / Uptime Checks"),
+            ("Latencia API Caché Caliente (L1 + Redis L2)", "P50 < 60 ms · Tableros D1–D8 < 300 ms", "Telemetría APM / Locust (400 usuarios)"),
+            ("Latencia Databricks SQL (Cache Miss)", "P95 < 2,5 s (warm) / < 15 s (cold)", "Databricks Query History"),
+            ("GCP Cloud SQL PostgreSQL 16 (DRP)", "RPO < 5 min (PITR) · RTO < 10 min", "Snapshots automáticos + prueba semestral"),
+            ("Databricks Delta Lake (DRP)", "RPO = 0 bytes · RTO = Instantáneo", "Delta Time Travel / RESTORE TABLE"),
+            ("Ventana de Mantenimiento Programado", "Notificación ≥ 24 horas previas", "Correo contacto@dagrobi.com / Portal"),
+        ]),
+        col_widths_cm=(5.8, 5.8, 5.59),
+    )
+    b.add_section("2. MATRIZ DE SEVERIDADES, TIEMPOS DE ATENCIÓN Y CRÉDITOS")
+    b.add_table(
+        headers=("Nivel", "Descripción", "1ª Respuesta", "Resolución Obj.", "Escalamiento"),
+        rows=([
+            ("P1 Crítico", "Caída total productiva sin workaround", "< 4 h hábiles", "< 8 h hábiles", "DO → DIR"),
+            ("P2 Alto", "Módulo crítico degradado con workaround", "< 8 h hábiles", "< 24 h hábiles", "DO / DE"),
+            ("P3 Normal", "Defecto menor o ajuste funcional", "< 24 h hábiles", "< 72 h hábiles", "Soporte / Jira"),
+            ("P4 Bajo", "Consultas, mejoras o capacitación", "< 48 h hábiles", "Próximo sprint", "Soporte / DA"),
+        ]),
+        col_widths_cm=(2.3, 5.79, 2.9, 3.1, 3.1),
+    )
+    b.add_table(
+        headers=("Disponibilidad Mensual Real", "Crédito sobre Mensualidad", "Tope y Regla de Aplicación"),
+        rows=([
+            ("99,00% – 99,49%", "5%", "Aplicable en factura del mes siguiente (no canjeable en efectivo)"),
+            ("98,00% – 98,99%", "10%", "Previa solicitud escrita dentro de 10 días hábiles"),
+            ("< 98,00%", "25% (Tope máximo)", "Sujeto a exclusiones de fuerza mayor y terceros Cloud/DANE"),
+        ]),
+        col_widths_cm=(4.8, 3.8, 8.59),
+    )
+    b.add_audit_and_signature_block("STATSOLBI & DAGROBI (DO / DIR)", "EL CLIENTE B2B")
+    return b.save(OUT_DIR / "11_Acuerdo_Nivel_Servicio_SLA_DagroBI_StatsolBI.docx")
+
+
+def build_12_dpa_ley_1581() -> Path:
+    meta = DocumentMeta(
+        code="LEG-DPA-01",
+        title="Contrato de Transmisión y Acuerdo de Encargado de Tratamiento de Datos (DPA)",
+        subtitle="Clausulado de Cumplimiento Ley 1581 de 2012, Decreto 1377 de 2013 y Subencargados Cloud",
+        version="1.0",
+        date=TODAY,
+        unit="STATSOLBI & DAGROBI",
+        category="Protección de Datos (DPA)",
+        bpmn_process="P-APO-01 · P-MIS-02",
+        standards="Ley 1581 de 2012 · Art. 25 Decreto 1377/2013 · ISO/IEC 27001",
+        custodian="DS / HR-FIN",
+    )
+    b = CorporateDocBuilder(meta, ASSETS)
+    b.add_section("1. OBJETO, ROLES Y ALCANCE DE LA TRANSMISIÓN")
+    b.add_paragraph(
+        "En virtud del artículo 25 del Decreto 1377 de 2013, EL CLIENTE (Responsable) transmite a StatsolBI & DagroBI (Encargado, NIT 1019606600-1) datos personales estrictamente necesarios para la ejecución de servicios S1–S6, DagroBI SaaS o DataMaster-AI. El Encargado queda prohibido de usar dichos datos para fines propios o entrenamiento de modelos públicos."
+    )
+    b.add_section("2. REGISTRO DE SUBENCARGADOS Y CONTROLES DE SEGURIDAD")
+    b.add_table(
+        headers=("Subencargado", "Función", "Ubicación / Estándar", "Control Contractual"),
+        rows=([
+            ("Google Cloud Platform (GCP)", "Alojamiento Cloud Run y Cloud SQL", "EE.UU. / ISO 27001 / SOC 2", "DPA GCP vigente"),
+            ("Databricks", "Lakehouse Delta Lake y analítica", "EE.UU. / ISO 27001 / SOC 2", "DPA Databricks vigente"),
+            ("GitHub / Atlassian Jira", "Control de código y gestión de tickets", "EE.UU. / SOC 2 Type II", "Sin PII real (POL-02)"),
+            ("Wompi Bancolombia", "Pasarela de pagos electrónicos", "Colombia / PCI-DSS", "Términos Bancolombia"),
+        ]),
+        col_widths_cm=(4.2, 5.19, 4.2, 3.6),
+    )
+    b.add_bullets([
+        ("Notificación de brechas: ", "Reporte documentado al Responsable en < 48 horas desde confirmación del incidente para trámite SIC / RNBD."),
+        ("Retención y destrucción: ", "Devolución o eliminación segura certificada dentro de diez (10) días hábiles tras la terminación contractual."),
+    ])
+    b.add_audit_and_signature_block("ENCARGADO — STATSOLBI & DAGROBI", "RESPONSABLE — EL CLIENTE B2B")
+    return b.save(OUT_DIR / "12_Acuerdo_Encargado_Datos_DPA_Ley_1581_DagroBI_StatsolBI.docx")
+
+
+def build_13_orden_servicio_sow() -> Path:
+    meta = DocumentMeta(
+        code="LEG-SOW-01",
+        title="Orden de Servicio Independiente (Statement of Work — SOW)",
+        subtitle="Anexo Operativo de Alcance S1–S6 / SaaS / DataMaster-AI, Hitos PDCO, Quality Gates y Tarifas",
+        version="1.0",
+        date=TODAY,
+        unit="STATSOLBI & DAGROBI",
+        category="Orden de Servicio B2B",
+        bpmn_process="P-MIS-01 · P-MIS-02 · P-MIS-04",
+        standards="Código de Comercio · ISO 9001:2015 · Estatuto Tributario",
+        custodian="DA / HR-FIN",
+    )
+    b = CorporateDocBuilder(meta, ASSETS)
+    b.add_section("1. DATOS DE CONTROL Y REFERENCIA CONTABLE")
+    b.add_table(
+        headers=("Campo", "Valor"),
+        rows=([
+            ("Código SOW / Contable / CRM", "SOW-2026-[XXXX] · CONT-2026-[XXXX] · Jira [CRM-XX]"),
+            ("Cliente B2B y NIT (Módulo-11)", "[COMPLETAR] · NIT: [COMPLETAR]"),
+            ("Servicios Contratados", "[ ] S1 [ ] S2 [ ] S3 [ ] S4 [ ] S5 [ ] S6 [ ] SaaS [ ] DataMaster-AI"),
+            ("Descuento Multi-Servicio", "2 serv (-12%) · 3 serv (-20%) · 4 serv (-28%) · 5-6 serv (-35% máx.)"),
+        ]),
+        col_widths_cm=(5.6, 11.59),
+    )
+    b.add_section("2. HITOS PDCO, QUALITY GATES (QG-1..QG-5) Y LIQUIDACIÓN")
+    b.add_table(
+        headers=("Fase PDCO", "Entregables Clave", "Quality Gate", "Pago Asociado"),
+        rows=([
+            ("P — Planeación", "Acta de inicio, arquitectura y backlog", "QG-1 / QG-2", "50% Anticipo"),
+            ("D — Desarrollo", "Implementación, modelos, pruebas y QA", "QG-3 / QG-4", "En ejecución"),
+            ("C/O — Cierre y Operación", "Despliegue, capacitación y Acta de Entrega", "QG-5", "50% Contra Acta"),
+        ]),
+        col_widths_cm=(3.5, 7.29, 3.0, 3.4),
+    )
+    b.add_wompi_payment_box()
+    b.add_audit_and_signature_block("STATSOLBI & DAGROBI (DIR / DA)", "EL CLIENTE B2B")
+    return b.save(OUT_DIR / "13_Orden_de_Servicio_SOW_DagroBI_StatsolBI.docx")
+
+
+def build_14_contrato_saas_datamaster() -> Path:
+    meta = DocumentMeta(
+        code="LEG-SAAS-01",
+        title="Contrato de Licenciamiento SaaS (DagroBI) y Suscripción DataMaster-AI",
+        subtitle="Términos de Suscripción Recurrente, Cupos API, Gobierno IA ISO 42001 y Continuidad",
+        version="1.0",
+        date=TODAY,
+        unit="DAGROBI",
+        category="Contrato SaaS e IA",
+        bpmn_process="P-MIS-01 · P-MIS-03 · P-MIS-04",
+        standards="Código de Comercio · Ley 23/1982 · ISO/IEC 42001 · Art. 476-21 ET",
+        custodian="DS / HR-FIN",
+    )
+    b = CorporateDocBuilder(meta, ASSETS)
+    b.add_section("1. PLANES Y TARIFAS OFICIALES DE SUSCRIPCIÓN")
+    b.add_table(
+        headers=("Producto", "Plan", "Tarifa Mensual (COP)", "PUC / CIIU"),
+        rows=([
+            ("Suite Analítica DagroBI SaaS", "Express / Corporativo", "$600.000 / $1.400.000", "413505 / 6311"),
+            ("Agente DataMaster-AI", "Corporativo", "$475.000 / mes", "415510 / 6311"),
+        ]),
+        col_widths_cm=(5.8, 4.2, 4.19, 3.0),
+    )
+    b.add_section("2. CLÁUSULAS DE LICENCIAMIENTO, IA Y PORTABILIDAD")
+    b.add_bullets([
+        ("Uso justo y prohibiciones: ", "Licencia no exclusiva e intransferible por número de usuarios contratados. Prohibido scraping masivo, ingeniería inversa o sublicenciamiento."),
+        ("Fuentes públicas y descargo IA: ", "DANE-SIPSA, UPRA-EVA, ICA e IDEAM se integran como referencia oficial; las salidas de DataMaster-AI son herramientas de apoyo analítico (ISO 42001)."),
+        ("Mora y portabilidad: ", "Suspensión tras > 15 días calendario de mora; ventana de exportación de datos del Cliente de 30 días calendario al cierre."),
+    ])
+    b.add_wompi_payment_box()
+    b.add_audit_and_signature_block("EL LICENCIANTE — STATSOLBI & DAGROBI", "EL SUSCRIPTOR — CLIENTE B2B")
+    return b.save(OUT_DIR / "14_Contrato_Licenciamiento_SaaS_DataMaster_AI_DagroBI_StatsolBI.docx")
+
+
+def build_15_otrosi_modificatorio() -> Path:
+    meta = DocumentMeta(
+        code="LEG-OTR-01",
+        title="Otrosí / Adenda Modificatoria y Control Formal de Cambios",
+        subtitle="Instrumento Jurídico para Modificación de Alcance, Tarifas, Plazos o Anexos B2B",
+        version="1.0",
+        date=TODAY,
+        unit="STATSOLBI & DAGROBI",
+        category="Control de Cambios Contractual",
+        bpmn_process="P-MIS-01 · P-MIS-02",
+        standards="Código de Comercio · Código Civil · Ley 527/1999",
+        custodian="HR-FIN / DIR",
+    )
+    b = CorporateDocBuilder(meta, ASSETS)
+    b.add_section("1. TRAZABILIDAD DEL CAMBIO CONTRACTUAL")
+    b.add_table(
+        headers=("Atributo", "Especificación"),
+        rows=([
+            ("Identificador de Otrosí", "OTR-2026-[XXXX] · Contrato Base: [COMPLETAR]"),
+            ("Motivo del Cambio", "[ ] Adición de Alcance  [ ] Prórroga  [ ] Ajuste Tarifario  [ ] Cambio SLA"),
+            ("Impacto Contable / Jira", "Nuevo valor: $[COMPLETAR] · Código CONT-2026-[XXXX] · Ticket [CRM-XX]"),
+        ]),
+        col_widths_cm=(5.2, 11.99),
+    )
+    b.add_paragraph(
+        "Las estipulaciones del contrato principal no modificadas expresamente en este Otrosí conservan plena vigencia y obligatoriedad jurídica entre las partes."
+    )
+    b.add_audit_and_signature_block("STATSOLBI & DAGROBI (DIR)", "EL CLIENTE B2B")
+    return b.save(OUT_DIR / "15_Otrosi_Modificatorio_y_Control_Cambios_DagroBI_StatsolBI.docx")
+
+
+def build_16_cesion_propiedad_intelectual() -> Path:
+    meta = DocumentMeta(
+        code="LEG-PI-01",
+        title="Contrato de Cesión de Derechos Patrimoniales de Propiedad Intelectual",
+        subtitle="Transferencia de Software, Modelos, Código y Activos Creados por Colaboradores o Proveedores",
+        version="1.0",
+        date=TODAY,
+        unit="STATSOLBI & DAGROBI",
+        category="Propiedad Intelectual",
+        bpmn_process="P-APO-01 · P-EST-02",
+        standards="Ley 23 de 1982 Art. 20 · Ley 1450/2011 Art. 28 · Decisión 486 CAN · Decisión 351 CAN",
+        custodian="DIR / HR-FIN",
+    )
+    b = CorporateDocBuilder(meta, ASSETS)
+    b.add_section("1. OBJETO Y TRANSFERENCIA DE DERECHOS PATRIMONIALES")
+    b.add_paragraph(
+        "Conforme al artículo 20 de la Ley 23 de 1982 (modificado por el artículo 28 de la Ley 1450 de 2011) y las Decisiones 351 y 486 de la Comunidad Andina, EL CEDENTE transfiere de manera total, exclusiva, irrevocable y a nivel mundial a favor de StatsolBI & DagroBI (NIT 1019606600-1) la totalidad de los derechos patrimoniales de autor y propiedad industrial sobre el código fuente, modelos estadísticos, pipelines, arquitecturas, diseños, prompts y documentación desarrollados por encargo."
+    )
+    b.add_section("2. DISTINCIÓN BACKGROUND IP VS. FOREGROUND IP Y REGISTRO DNDA")
+    b.add_bullets([
+        ("Foreground IP (Obra por Encargo): ", "Pertenece 100% a StatsolBI & DagroBI desde su creación, incluyendo facultades de reproducción, modificación, distribución, comunicación pública y explotación comercial."),
+        ("Derechos Morales: ", "Se respetan los derechos morales irrenunciables del autor conforme al artículo 30 de la Ley 23 de 1982."),
+        ("Software Libre / Terceros: ", "EL CEDENTE garantiza originalidad y prohíbe incorporar código con licencias copyleft restrictivas (GPL/AGPL) sin aprobación escrita de DIR."),
+        ("Registro DNDA / SIC: ", "EL CEDENTE suscribirá los formularios necesarios para el registro ante la Dirección Nacional de Derecho de Autor (DNDA) o la SIC."),
+    ])
+    b.add_audit_and_signature_block("EL CESIONARIO — STATSOLBI & DAGROBI (DIR)", "EL CEDENTE (COLABORADOR / PROVEEDOR)")
+    return b.save(OUT_DIR / "16_Contrato_Cesion_Propiedad_Intelectual_DagroBI_StatsolBI.docx")
+
+
+def build_17_terminacion_paz_y_salvo() -> Path:
+    meta = DocumentMeta(
+        code="LEG-PAZ-01",
+        title="Acuerdo de Terminación por Mutuo Acuerdo, Liquidación y Paz y Salvo",
+        subtitle="Cierre Jurídico, Financiero, Contable y de Destrucción de Datos de Contratos B2B o Equipo",
+        version="1.0",
+        date=TODAY,
+        unit="STATSOLBI & DAGROBI",
+        category="Terminación y Liquidación",
+        bpmn_process="P-APO-01 · P-MIS-04 · P-APO-04",
+        standards="Código Civil Art. 1602 · Código de Comercio · Ley 1581/2012 · POL-02",
+        custodian="HR-FIN / DIR",
+    )
+    b = CorporateDocBuilder(meta, ASSETS)
+    b.add_section("1. LIQUIDACIÓN FINANCIERA Y CONTABLE")
+    b.add_table(
+        headers=("Concepto", "Detalle Verificado"),
+        rows=([
+            ("Contrato / SOW Terminado", "[COMPLETAR] · Código Contable: CONT-2026-[XXXX]"),
+            ("Contraparte y NIT / C.C.", "[COMPLETAR]"),
+            ("Facturación Total / Recaudado", "Facturado: $[COMPLETAR] · Recaudado: $[COMPLETAR] · Saldo: $0"),
+            ("Certificados de Retención Entregados", "[ ] Retefuente  [ ] ReteICA  [ ] N/A"),
+        ]),
+        col_widths_cm=(6.2, 10.99),
+    )
+    b.add_section("2. PAZ Y SALVO, REVOCACIÓN DE ACCESOS Y DESTRUCCIÓN DE DATOS")
+    b.add_bullets([
+        ("Paz y salvo recíproco: ", "Las partes dan por terminado el vínculo por mutuo acuerdo y se declaran a paz y salvo por todo concepto comercial, civil o laboral."),
+        ("Offboarding técnico: ", "Revocación de credenciales IAM/GitHub/Jira/SaaS y supresión o devolución certificada de datos en máximo 10 días hábiles."),
+        ("Supervivencia: ", "Subsisten los deberes de confidencialidad (NDA) y propiedad intelectual."),
+    ])
+    b.add_audit_and_signature_block("STATSOLBI & DAGROBI (DIR / HR-FIN)", "CONTRAPARTE")
+    return b.save(OUT_DIR / "17_Acuerdo_Terminacion_y_Paz_y_Salvo_DagroBI_StatsolBI.docx")
+
+
+def build_18_plan_automatizacion_legal() -> Path:
+    meta = DocumentMeta(
+        code="LEG-AUTO-01",
+        title="Plan Maestro de Automatización Documental Legal (CLM)",
+        subtitle="Arquitectura End-to-End para Generación, Numeración, Firma Ley 527, Custodia Cifrada y Sincronización Contable",
+        version="1.0",
+        date=TODAY,
+        unit="STATSOLBI & DAGROBI",
+        category="Arquitectura y Automatización Legal",
+        bpmn_process="P-MIS-01 · P-MIS-04 · P-APO-02",
+        standards="Ley 527/1999 · Decreto 2364/2012 · ISO 9001 · ISO 27001 · POL-01/POL-02",
+        custodian="DO / HR-FIN / DIR",
+    )
+    b = CorporateDocBuilder(meta, ASSETS)
+    b.add_section("1. OBJETIVO Y ARQUITECTURA DE AUTOMATIZACIÓN DOCUMENTAL")
+    b.add_paragraph(
+        "Este plan establece la arquitectura operativa y tecnológica para automatizar el 100% del ciclo de vida (Contract Lifecycle Management — CLM) de los 18 documentos legales internos y 13 documentos comerciales para clientes de StatsolBI & DagroBI, eliminando edición manual repetitiva, garantizando identidad visual corporativa (logo + identificador único + hash SHA-256) y asegurando cumplimiento de POL-02 (cero PII en Git)."
+    )
+    b.add_table(
+        headers=("Capa", "Componente Tecnológico", "Responsabilidad Automatizada"),
+        rows=([
+            ("1. Disparadores", "Portal Admin (dagrobi.com/admin), Jira CRM, Wompi Webhook", "Detectar cambio de estado de oportunidad, pago o ingreso de talento."),
+            ("2. Motor Documental", "scripts/legal_automation_engine.py + legal_docx_engine.py", "Inyectar variables JSON, asignar ID único, generar .docx con logo y QR Wompi."),
+            ("3. Integridad y Firma", "SHA-256 Manifest + Firma Electrónica Ley 527/1999", "Sellar hash criptográfico, enviar a firma (Autentic/ZapSign/DocuSign) y validar IP/timestamp."),
+            ("4. Custodia Segura", "Google Drive Corporativo Cifrado (drive_legal/)", "Archivar PDFs firmados y RUT fuera de Git; actualizar INDEX.md con metadatos."),
+            ("5. Sync Financiero", "Suite Contable PUC + DIAN FEV + Alertas Mensuales", "Crear código CONT-YYYY-XXXX, registrar asiento PUC y alertar vencimientos a 30 días."),
+        ]),
+        col_widths_cm=(3.2, 6.29, 7.7),
+    )
+    b.add_section("2. MATRIZ DE DISPARADORES AUTOMÁTICOS POR DOCUMENTO")
+    b.add_table(
+        headers=("Evento de Negocio", "Documentos Generados Automáticamente", "ID Autogenerado"),
+        rows=([
+            ("Lead calificado (CRM)", "Propuesta Comercial (CLI-PROP) + NDA (CLI-NDA)", "COT-YYYY-NNNN"),
+            ("Propuesta aprobada", "Contrato Marco (CLI-MSA) + SOW (CLI-SOW) + Checklist (LEG-CHK)", "CONT-YYYY-XXXX"),
+            ("Suscripción SaaS / IA", "Contrato SaaS/IA (CLI-SAAS) + SLA (CLI-SLA) + DPA (CLI-DPA)", "SAAS-YYYY-NNNN"),
+            ("Onboarding Cliente", "Política 1581 + Autorización Datos + T&C IA", "DAT-YYYY-NNNN"),
+            ("Solicitud de Cambio", "Otrosí Modificatorio (CLI-OTR / LEG-OTR)", "OTR-YYYY-NNNN"),
+            ("Hito / Cierre Proyecto", "Acta de Entrega (CLI-ACTA) + Paz y Salvo (CLI-PAZ)", "ACTA-YYYY-NNNN"),
+            ("Ingreso de Colaborador", "Contrato Equipo (LEG-OPS) + NDA + Cesión PI (LEG-PI-01)", "TAL-YYYY-NNNN"),
+        ]),
+        col_widths_cm=(4.2, 9.29, 3.7),
+    )
+    b.add_section("3. HOJA DE RUTA DE IMPLEMENTACIÓN (4 FASES)")
+    b.add_table(
+        headers=("Fase", "Plazo", "Entregables Técnicos", "KPI de Éxito"),
+        rows=([
+            ("Fase 1: Motor + Plantillas", "Semana 1–2", "Motor CLI JSON→DOCX, 18+13 plantillas con logo/ID, manifest SHA-256.", "100% docs generados en <10s"),
+            ("Fase 2: Portal BFF + CRM", "Semana 3–4", "Formularios web en dagrobi.com/admin conectados a DocumentEditorAdapter.", "0 edición manual en Word"),
+            ("Fase 3: Firma + Drive", "Semana 5–6", "Webhook firma Ley 527 + archivo automático en Drive Cifrado + alertas 30d.", "Firma en <24h, 0 PII en Git"),
+            ("Fase 4: Wompi + Contable", "Semana 7–8", "Webhook Wompi → CONT-YYYY-XXXX → asiento PUC → gatillo DIAN FEV.", "Conciliación 100% trazable"),
+        ]),
+        col_widths_cm=(3.8, 2.3, 7.39, 3.7),
+    )
+    b.add_audit_and_signature_block("DIRECCIÓN GENERAL (DIR)", "INGENIERÍA Y FINANZAS (DO / HR-FIN)")
+    return b.save(OUT_DIR / "18_Plan_Maestro_Automatizacion_Legal_DagroBI_StatsolBI.docx")
+
+
 def main() -> None:
     builders = [
         build_01_guia_tributaria,
@@ -763,6 +1078,14 @@ def main() -> None:
         build_08_terminos_y_politica_ia,
         build_09_fichas_societaria_y_tributaria,
         build_10_checklist_auditoria_b2b,
+        build_11_acuerdo_nivel_servicio_sla,
+        build_12_dpa_ley_1581,
+        build_13_orden_servicio_sow,
+        build_14_contrato_saas_datamaster,
+        build_15_otrosi_modificatorio,
+        build_16_cesion_propiedad_intelectual,
+        build_17_terminacion_paz_y_salvo,
+        build_18_plan_automatizacion_legal,
     ]
     generated = []
     for fn in builders:

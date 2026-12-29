@@ -1,0 +1,138 @@
+{
+  "id": "contrato-saas-ia",
+  "group": "PAQUETE_CLIENTES",
+  "code": "SB-SAAS-2026",
+  "title": "Contrato de Suscripción SaaS (DagroBI / StatsolBI) y Asistente PanchaAI",
+  "subtitle": "Licenciamiento en la Nube, Gobernanza de IA (ISO/IEC 42001), Protección de Datos y Portabilidad",
+  "version": "3.0",
+  "date": "{{fecha_emision}}",
+  "unit": "STATSOLBI & DAGROBI",
+  "category": "Contrato SaaS e IA",
+  "standards": "Código de Comercio · Ley 23 de 1982 · Ley 1581 de 2012 · ISO/IEC 42001 · Ley 527 de 1999",
+  "client_facing": true,
+  "include_wompi": true,
+  "include_signatures": true,
+  "payment_reference": "{{codigo_contable}}",
+  "left_party": "EL LICENCIANTE — STATSOLBI & DAGROBI",
+  "right_party": "EL SUSCRIPTOR — {{cliente_razon_social}}",
+  "right_role": "{{cliente_cargo}}",
+  "right_signer_name": "{{cliente_representante}}",
+  "right_signer_doc": "{{cliente_documento_rep}}",
+  "sign_city": "{{cliente_ciudad}}",
+  "sections": [
+    {
+      "heading": "CLÁUSULA PRIMERA — OBJETO Y LICENCIA DE ACCESO SAAS",
+      "body": "StatsolBI & DagroBI (NIT 1019606600-1) otorga a {{cliente_razon_social}} (NIT {{cliente_nit}}), representada por {{cliente_representante}}, una licencia temporal, no exclusiva, intransferible y no sublicenciable de acceso remoto en modalidad Software-as-a-Service (SaaS) al plan {{plan_contratado}} ({{servicios_codigos}}, Ref. {{codigo_contable}}), exclusivamente para las operaciones internas de negocio de EL SUSCRIPTOR.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA SEGUNDA — CANON DE SUSCRIPCIÓN, IMPUESTOS Y RECAUDO ANTICIPADO",
+      "body": "El canon del periodo contratado se factura de manera anticipada dentro de los primeros cinco (5) días calendario de cada ciclo por un valor total facturado de {{valor_total_cop}}.\n\nRégimen Tributario, Retenciones e Impuesto sobre las Ventas (IVA): En cumplimiento del Estatuto Tributario Colombiano, el precio de facturación se compone del Valor Base Neto de los Servicios más los impuestos de retención aplicables del once por ciento (+11%), discriminados así: diez por ciento (+10%) por concepto de Retención en la Fuente a título de renta por honorarios/servicios especializados y uno por ciento (+1%) por concepto de Retención de Industria y Comercio (ReteICA) en Bogotá D.C. Respecto al Impuesto sobre las Ventas (IVA), StatsolBI & DagroBI (NIT 1019606600-1) opera bajo la calidad legal de No Responsable de IVA (tarifa 0% — $0 COP) de conformidad con el Parágrafo 3 del Artículo 437 del Estatuto Tributario mientras su beneficio neto anual antes de impuestos no exceda los cincuenta y cuatro millones de pesos ($54.000.000 COP); únicamente en el evento en que durante el año gravable se supere dicho tope legal, se adicionará el IVA del diecinueve por ciento (19%) en las facturas posteriores conforme a la normativa DIAN vigente.",
+      "bullets": [
+        "La mora superior a quince (15) días calendario faculta la suspensión temporal del acceso previo aviso escrito a {{cliente_correo}}, sin eliminación de datos durante los primeros treinta (30) días."
+      ],
+      "table": {
+        "headers": [
+          "Concepto Económico y Tributario",
+          "Base / Regla Aplicada",
+          "Valor (COP)"
+        ],
+        "rows": [
+          [
+            "Valor Base de los Servicios Profesionales",
+            "{{servicios_codigos}}",
+            "{{valor_servicios_cop}}"
+          ],
+          [
+            "Descuento Comercial / Multi-Servicio",
+            "Porcentaje aplicado: {{descuento_porcentaje}}",
+            "Incluido en subtotal"
+          ],
+          [
+            "Subtotal Base Neta de Servicios",
+            "Base antes de impuestos y retenciones",
+            "{{valor_neto_cop}}"
+          ],
+          [
+            "(+) Retención en la Fuente (10%)",
+            "Honorarios / Servicios especializados (Art. 392 E.T.)",
+            "{{retefuente_10_cop}}"
+          ],
+          [
+            "(+) Retención de Industria y Comercio — ReteICA (1%)",
+            "Jurisdicción Bogotá D.C. (10‰ = 1,0%)",
+            "{{reteica_1_cop}}"
+          ],
+          [
+            "(+) Impuesto sobre las Ventas — IVA",
+            "No Responsable de IVA (0% mientras beneficio anual <= $54M)",
+            "{{iva_cop}}"
+          ],
+          [
+            "TOTAL A FACTURAR Y PAGAR (COP)",
+            "Servicios + Impuestos de Ley (+11% retenciones + IVA vigente)",
+            "{{valor_total_cop}}"
+          ]
+        ],
+        "col_widths_cm": [
+          6.4,
+          6.99,
+          3.8
+        ],
+        "right_align_cols": [
+          2
+        ]
+      }
+    },
+    {
+      "heading": "CLÁUSULA TERCERA — GOBERNANZA DE INTELIGENCIA ARTIFICIAL (ISO/IEC 42001) Y SUPERVISIÓN HUMANA",
+      "body": "Cuando la suscripción incluya los asistentes PanchaAI o DataMaster-AI, las Partes acuerdan bajo el estándar ISO/IEC 42001: (a) los resultados probabilísticos, resúmenes y proyecciones constituyen herramientas de apoyo analítico y requieren validación humana (Human-in-the-Loop) antes de ejecutar decisiones financieras, agronómicas, jurídicas o contables; (b) toda acción automatizada crítica requiere aprobación explícita del usuario autorizado; y (c) los prompts y archivos privados de EL SUSCRIPTOR están aislados lógicamente y jamás se utilizan para entrenar modelos públicos de terceros.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA CUARTA — TITULARIDAD DE DATOS, PROPIEDAD INTELECTUAL Y USO ACEPTABLE",
+      "body": "EL SUSCRIPTOR conserva el 100% de la titularidad sobre los datos propios que cargue en la plataforma. StatsolBI & DagroBI conserva el 100% de los derechos morales y patrimoniales sobre el código fuente, algoritmos, interfaz, marcas y arquitectura de la plataforma SaaS (Ley 23 de 1982 y Decisión 351 CAN). Queda prohibido compartir cuentas nominales entre múltiples personas, realizar scraping masivo, pruebas de intrusión no autorizadas o ingeniería inversa.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA QUINTA — PROTECCIÓN DE DATOS PERSONALES (LEY 1581 DE 2012)",
+      "body": "Cumplimiento Integral de Protección de Datos Personales (Habeas Data — Ley 1581 de 2012): Las Partes declaran conocer y cumplir estrictamente el artículo 15 de la Constitución Política de Colombia, la Ley Estatutaria 1581 de 2012, el Decreto Reglamentario 1377 de 2013 y el Capítulo 25 del Decreto Único 1074 de 2015. Respecto de los datos personales de representantes legales, trabajadores, enlaces técnicos y terceros de contacto intercambiados para la celebración, facturación, ejecución y auditoría de la relación comercial, cada Parte actuará como Responsable independiente conforme a su propia Política de Tratamiento. Cuando con ocasión de los servicios técnicos, analíticos, de inteligencia de negocios o software EL CONTRATISTA deba procesar bases de datos de titularidad de EL CLIENTE, EL CLIENTE conservará la calidad de RESPONSABLE DEL TRATAMIENTO y StatsolBI & DagroBI actuará exclusivamente como ENCARGADO DEL TRATAMIENTO sujeto a las instrucciones documentadas del Responsable y al Acuerdo de Transmisión de Datos (DPA) anexo. StatsolBI & DagroBI aplicará controles técnicos y criptográficos alineados con ISO/IEC 27001 (cifrado TLS 1.2+ en tránsito, AES-256 en reposo, control de acceso basado en roles de mínimo privilegio y segregación lógica por cliente), notificará cualquier incidente confirmado de seguridad dentro de las cuarenta y ocho (48) horas siguientes a su detección, y garantiza a los Titulares el ejercicio gratuito de sus derechos de Conocer, Actualizar, Rectificar, Suprimir y Revocar la autorización (Derechos ARCO) a través del canal oficial contacto@dagrobi.com dentro de los plazos perentorios de diez (10) días hábiles para consultas y quince (15) días hábiles para reclamos previstos en los artículos 14 y 15 de la Ley 1581 de 2012.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA SEXTA — VIGENCIA, RENOVACIÓN, PORTABILIDAD Y FIRMA ELECTRÓNICA",
+      "body": "La suscripción inicia el {{fecha_emision}} y se renueva automáticamente por periodos iguales salvo preaviso escrito de no renovación enviado con mínimo quince (15) días calendario de antelación. Al finalizar la suscripción, EL SUSCRIPTOR dispondrá de treinta (30) días calendario para exportar sus datos históricos en formato estándar (CSV/Parquet/JSON), tras lo cual se procederá a su supresión certificada.\n\nPrevención de Lavado de Activos, Financiación del Terrorismo y Anticorrupción (SARLAFT / SAGRILAFT): Las Partes declaran bajo la gravedad de juramento que sus recursos, patrimonio, ingresos y bienes provienen exclusivamente de actividades lícitas dentro del marco legal colombiano y no tienen relación alguna con delitos de lavado de activos, financiación del terrorismo, proliferación de armas de destrucción masiva, narcotráfico, enriquecimiento ilícito, soborno transnacional ni corrupción privada o pública (Ley 1474 de 2011, Ley 1778 de 2016 y Circular Básica Jurídica de la Superintendencia de Sociedades). Ninguna de las Partes ni sus representantes legales o beneficiarios finales figura en listas restrictivas vinculantes para Colombia (ONU, OFAC, UE). La inclusión sobreviniente y confirmada en dichas listas constituirá causal de terminación unilateral inmediata y justa causa sin lugar a indemnización alguna a favor de la Parte incumplida.\n\nValidez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
+      "bullets": []
+    }
+  ],
+  "variables": {
+    "fecha_emision": "",
+    "codigo_contable": "",
+    "unidad_negocio": "",
+    "cliente_razon_social": "",
+    "cliente_nit": "",
+    "cliente_ciudad": "",
+    "cliente_direccion": "",
+    "cliente_representante": "",
+    "cliente_cargo": "",
+    "cliente_documento_rep": "",
+    "cliente_correo": "",
+    "cliente_telefono": "",
+    "proyecto_nombre": "",
+    "servicios_codigos": "",
+    "alcance_resumen": "",
+    "plazo_semanas": "",
+    "valor_servicios_cop": "",
+    "descuento_porcentaje": "",
+    "valor_neto_cop": "",
+    "retefuente_10_cop": "",
+    "reteica_1_cop": "",
+    "impuestos_retenciones_11_cop": "",
+    "iva_cop": "",
+    "valor_total_cop": "",
+    "entregable_1": "",
+    "entregable_2": "",
+    "entregable_3": "",
+    "plan_contratado": ""
+  }
+}

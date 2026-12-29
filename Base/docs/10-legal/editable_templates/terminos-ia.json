@@ -2,28 +2,53 @@
   "id": "terminos-ia",
   "group": "PAQUETE_CLIENTES",
   "code": "SB-TC-IA-2026",
-  "title": "Términos y Condiciones de Uso de Plataforma y Asistente PanchaAI",
-  "subtitle": "Condiciones de Servicio SaaS, Analítica y Uso Responsable de IA",
-  "version": "2.0",
-  "date": "2026-12-27",
+  "title": "Términos y Condiciones de Uso de Plataformas y Política de IA Responsable",
+  "subtitle": "Reglas de Acceso Digital, Seguridad de Credenciales, Gobernanza PanchaAI (ISO/IEC 42001) y Habeas Data",
+  "version": "3.0",
+  "date": "{{fecha_emision}}",
   "unit": "STATSOLBI & DAGROBI",
   "category": "Términos y Condiciones",
-  "standards": "Ley 527 de 1999 · Ley 1581 de 2012 · ISO/IEC 42001",
+  "standards": "Ley 527 de 1999 · Ley 1581 de 2012 · Ley 23 de 1982 · Ley 1273 de 2009 · ISO/IEC 42001",
   "client_facing": true,
   "include_wompi": false,
   "include_signatures": false,
   "left_party": "STATSOLBI & DAGROBI",
-  "right_party": "ACEPTACIÓN DEL USUARIO",
+  "right_party": "USUARIO / SUSCRIPTOR — {{cliente_razon_social}}",
   "sections": [
     {
-      "heading": "1. ACCESO Y USO AUTORIZADO",
-      "body": "El acceso a las plataformas de StatsolBI, DagroBI y al asistente PanchaAI se concede bajo licencia no exclusiva y no transferible conforme al plan contratado. El usuario es responsable de la custodia de sus credenciales y del uso lícito de la información.",
+      "heading": "1. ÁMBITO DE APLICACIÓN Y ACEPTACIÓN ELECTRÓNICA VINCULANTE",
+      "body": "Los presentes Términos y Condiciones regulan el acceso y uso de los portales web, tableros analíticos, APIs y asistentes de inteligencia artificial operados por StatsolBI & DagroBI (NIT 1019606600-1) por parte de {{cliente_razon_social}} (NIT {{cliente_nit}}) y sus usuarios autorizados bajo el plan {{plan_contratado}}, vigentes desde {{fecha_emision}} conforme a la Ley 527 de 1999.",
       "bullets": []
     },
     {
-      "heading": "2. USO RESPONSABLE DE PANCHAAI Y SUPERVISIÓN HUMANA",
-      "body": "PanchaAI opera como herramienta de apoyo al análisis de procesos, datos y automatización. Las recomendaciones generadas requieren validación humana antes de su adopción en decisiones críticas de negocio o cumplimiento regulatorio.",
+      "heading": "2. CUSTODIA DE CREDENCIALES, SEGURIDAD Y CONDUCTAS PROHIBIDAS (LEY 1273 DE 2009)",
+      "body": "Cada usuario autorizado es responsable de mantener la confidencialidad de sus credenciales y tokens de acceso, notificando de inmediato a contacto@dagrobi.com cualquier uso no autorizado. Queda estrictamente prohibido vulnerar controles de acceso, extraer masivamente bases de datos mediante bots no autorizados, inyectar código malicioso o infringir la Ley 1273 de 2009 sobre protección de la información y los datos en Colombia.",
+      "bullets": []
+    },
+    {
+      "heading": "3. POLÍTICA DE USO RESPONSABLE DE PANCHAAI Y DATAMASTER-AI (ISO/IEC 42001)",
+      "body": "El uso de los módulos de Inteligencia Artificial Generativa y Predictiva se rige por las siguientes garantías y deberes:",
+      "bullets": [
+        "Transparencia y Supervisión Humana (HITL): El usuario es informado en todo momento cuando interactúa con un sistema de IA. Toda sugerencia analítica, borrador o proyección debe ser revisada por un profesional competente antes de su ejecución.",
+        "Aislamiento y Privacidad de Prompts: Las consultas empresariales del cliente no se comparten con otros clientes ni alimentan conjuntos públicos de entrenamiento.",
+        "Prohibición de Uso Ilícito o Sensible sin Autorización: El usuario se abstendrá de ingresar secretos de terceros sin permiso, contraseñas en texto plano o datos sensibles no autorizados."
+      ]
+    },
+    {
+      "heading": "4. PROPIEDAD INTELECTUAL, FUENTES OFICIALES Y LIMITACIÓN DE RESPONSABILIDAD",
+      "body": "Las marcas StatsolBI, DagroBI y PanchaAI, su software, modelos y diseños están protegidos por la Ley 23 de 1982 y la Decisión 486 CAN. Cuando la plataforma consolide indicadores públicos (como DANE-SIPSA, UPRA-EVA, ICA o IDEAM), su actualización depende de la disponibilidad y exactitud de la entidad oficial emisora. La plataforma no presta asesoría jurídica, tributaria ni financiera autónoma.",
+      "bullets": []
+    },
+    {
+      "heading": "5. PROTECCIÓN DE DATOS PERSONALES (LEY 1581 DE 2012) Y LEY APLICABLE",
+      "body": "Todo tratamiento de datos personales de usuarios registrados se rige por la Política Integral de Tratamiento de Datos Personales de StatsolBI & DagroBI y la Ley 1581 de 2012, pudiendo ejercer Derechos ARCO en contacto@dagrobi.com. Estos Términos se rigen por las leyes de la República de Colombia.",
       "bullets": []
     }
-  ]
+  ],
+  "variables": {
+    "fecha_emision": "",
+    "cliente_razon_social": "",
+    "cliente_nit": "",
+    "plan_contratado": ""
+  }
 }

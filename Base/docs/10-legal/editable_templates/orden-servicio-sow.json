@@ -1,0 +1,210 @@
+{
+  "id": "orden-servicio-sow",
+  "group": "PAQUETE_CLIENTES",
+  "code": "SB-SOW-2026",
+  "title": "Orden de Servicio Específica (Statement of Work — SOW B2B)",
+  "subtitle": "Especificación Vinculante de Alcance, Entregables, Cronograma, Liquidación Tributaria y Criterios UAT",
+  "version": "3.0",
+  "date": "{{fecha_emision}}",
+  "unit": "STATSOLBI & DAGROBI",
+  "category": "Orden de Servicio (SOW)",
+  "standards": "Código de Comercio · ISO 9001:2015 · Estatuto Tributario · Ley 1581 de 2012 · Ley 527 de 1999",
+  "client_facing": true,
+  "include_wompi": true,
+  "include_signatures": true,
+  "payment_reference": "{{codigo_contable}}",
+  "left_party": "POR STATSOLBI & DAGROBI",
+  "right_party": "APROBACIÓN SOW — {{cliente_razon_social}}",
+  "right_role": "{{cliente_cargo}}",
+  "right_signer_name": "{{cliente_representante}}",
+  "right_signer_doc": "{{cliente_documento_rep}}",
+  "sign_city": "{{cliente_ciudad}}",
+  "sections": [
+    {
+      "heading": "1. IDENTIFICACIÓN DE LA ORDEN DE SERVICIO Y VINCULACIÓN CONTRACTUAL",
+      "body": "La presente Orden de Servicio (Statement of Work — SOW) con código {{codigo_contable}} se suscribe el {{fecha_emision}} entre StatsolBI & DagroBI (NIT 1019606600-1) y {{cliente_razon_social}} (NIT {{cliente_nit}}), representada por {{cliente_representante}} ({{cliente_cargo}}), como anexo técnico y comercial vinculante del Contrato Marco de Prestación de Servicios Profesionales B2B para ejecutar el proyecto {{proyecto_nombre}}.",
+      "bullets": [],
+      "table": {
+        "headers": [
+          "Parámetro de la Orden",
+          "Valor Oficial Acordado"
+        ],
+        "rows": [
+          [
+            "Código de Orden / Expediente",
+            "{{codigo_contable}}"
+          ],
+          [
+            "Cliente y NIT",
+            "{{cliente_razon_social}} · NIT {{cliente_nit}}"
+          ],
+          [
+            "Contacto Oficial y Ciudad",
+            "{{cliente_representante}} ({{cliente_correo}}) · {{cliente_ciudad}}"
+          ],
+          [
+            "Unidad Ejecutora y Servicios",
+            "{{unidad_negocio}} · {{servicios_codigos}}"
+          ],
+          [
+            "Proyecto y Plazo Estimado",
+            "{{proyecto_nombre}} · {{plazo_semanas}}"
+          ]
+        ],
+        "col_widths_cm": [
+          5.6,
+          11.59
+        ]
+      }
+    },
+    {
+      "heading": "2. ESPECIFICACIÓN TÉCNICA DEL ALCANCE Y REQUERIMIENTOS CUBIERTOS",
+      "body": "Alcance Técnico Aprobado: {{alcance_resumen}}\n\nStatsolBI & DagroBI ejecutará las actividades de ingeniería, modelado, configuración, pruebas unitarias/integrales y documentación técnica estrictamente circunscritas a los servicios {{servicios_codigos}}. Todo requerimiento adicional posterior a la firma de este SOW se tramitará mediante solicitud formal de Control de Cambios (Otrosí).",
+      "bullets": []
+    },
+    {
+      "heading": "3. MATRIZ DE ENTREGABLES VERIFICABLES Y CRITERIOS DE ACEPTACIÓN (UAT)",
+      "body": "Se establecen como entregables obligatorios y verificables de la presente Orden de Servicio:",
+      "bullets": [],
+      "table": {
+        "headers": [
+          "Ítem",
+          "Entregable Comprometido",
+          "Formato / Evidencia",
+          "Criterio Objetivo de Aceptación"
+        ],
+        "rows": [
+          [
+            "E-01",
+            "{{entregable_1}}",
+            "Software / Modelo / BPMN",
+            "Ejecución funcional verificada en sesión de revisión técnica."
+          ],
+          [
+            "E-02",
+            "{{entregable_2}}",
+            "Repositorio / Tablero / API",
+            "Cumplimiento de requerimientos aprobados sin defectos P1."
+          ],
+          [
+            "E-03",
+            "{{entregable_3}}",
+            "Manual + Sesión Transferencia",
+            "Entrega documental completa y acta de capacitación/cierre."
+          ]
+        ],
+        "col_widths_cm": [
+          1.4,
+          5.99,
+          4.0,
+          5.8
+        ]
+      }
+    },
+    {
+      "heading": "4. LIQUIDACIÓN ECONÓMICA EXACTA, IMPUESTOS Y RETENCIONES",
+      "body": "Régimen Tributario, Retenciones e Impuesto sobre las Ventas (IVA): En cumplimiento del Estatuto Tributario Colombiano, el precio de facturación se compone del Valor Base Neto de los Servicios más los impuestos de retención aplicables del once por ciento (+11%), discriminados así: diez por ciento (+10%) por concepto de Retención en la Fuente a título de renta por honorarios/servicios especializados y uno por ciento (+1%) por concepto de Retención de Industria y Comercio (ReteICA) en Bogotá D.C. Respecto al Impuesto sobre las Ventas (IVA), StatsolBI & DagroBI (NIT 1019606600-1) opera bajo la calidad legal de No Responsable de IVA (tarifa 0% — $0 COP) de conformidad con el Parágrafo 3 del Artículo 437 del Estatuto Tributario mientras su beneficio neto anual antes de impuestos no exceda los cincuenta y cuatro millones de pesos ($54.000.000 COP); únicamente en el evento en que durante el año gravable se supere dicho tope legal, se adicionará el IVA del diecinueve por ciento (19%) en las facturas posteriores conforme a la normativa DIAN vigente.",
+      "bullets": [],
+      "table": {
+        "headers": [
+          "Concepto Económico y Tributario",
+          "Base / Regla Aplicada",
+          "Valor (COP)"
+        ],
+        "rows": [
+          [
+            "Valor Base de los Servicios Profesionales",
+            "{{servicios_codigos}}",
+            "{{valor_servicios_cop}}"
+          ],
+          [
+            "Descuento Comercial / Multi-Servicio",
+            "Porcentaje aplicado: {{descuento_porcentaje}}",
+            "Incluido en subtotal"
+          ],
+          [
+            "Subtotal Base Neta de Servicios",
+            "Base antes de impuestos y retenciones",
+            "{{valor_neto_cop}}"
+          ],
+          [
+            "(+) Retención en la Fuente (10%)",
+            "Honorarios / Servicios especializados (Art. 392 E.T.)",
+            "{{retefuente_10_cop}}"
+          ],
+          [
+            "(+) Retención de Industria y Comercio — ReteICA (1%)",
+            "Jurisdicción Bogotá D.C. (10‰ = 1,0%)",
+            "{{reteica_1_cop}}"
+          ],
+          [
+            "(+) Impuesto sobre las Ventas — IVA",
+            "No Responsable de IVA (0% mientras beneficio anual <= $54M)",
+            "{{iva_cop}}"
+          ],
+          [
+            "TOTAL A FACTURAR Y PAGAR (COP)",
+            "Servicios + Impuestos de Ley (+11% retenciones + IVA vigente)",
+            "{{valor_total_cop}}"
+          ]
+        ],
+        "col_widths_cm": [
+          6.4,
+          6.99,
+          3.8
+        ],
+        "right_align_cols": [
+          2
+        ]
+      }
+    },
+    {
+      "heading": "5. CRONOGRAMA DE FACTURACIÓN, DESEMBOLSOS Y CONDICIONES DE INICIO",
+      "body": "Los pagos de la presente Orden de Servicio se efectuarán conforme a los siguientes hitos:",
+      "bullets": [
+        "Desembolso 1 — 50% Anticipo a la firma del presente SOW para asignación del equipo de ingeniería y apertura del entorno técnico.",
+        "Desembolso 2 — 50% Saldo final a la entrega de los ítems E-01 a E-03 y suscripción del Acta de Entrega (o vencimiento de los 5 días hábiles de revisión UAT sin objeciones técnicas motivadas).",
+        "Garantía Técnica Post-Entrega: Treinta (30) días calendario de soporte correctivo sobre defectos reproducibles imputables a la implementación dentro del alcance contratado."
+      ]
+    },
+    {
+      "heading": "6. SEGURIDAD DE ACCESOS, CONFIDENCIALIDAD Y PROTECCIÓN DE DATOS (LEY 1581 DE 2012)",
+      "body": "Cumplimiento Integral de Protección de Datos Personales (Habeas Data — Ley 1581 de 2012): Las Partes declaran conocer y cumplir estrictamente el artículo 15 de la Constitución Política de Colombia, la Ley Estatutaria 1581 de 2012, el Decreto Reglamentario 1377 de 2013 y el Capítulo 25 del Decreto Único 1074 de 2015. Respecto de los datos personales de representantes legales, trabajadores, enlaces técnicos y terceros de contacto intercambiados para la celebración, facturación, ejecución y auditoría de la relación comercial, cada Parte actuará como Responsable independiente conforme a su propia Política de Tratamiento. Cuando con ocasión de los servicios técnicos, analíticos, de inteligencia de negocios o software EL CONTRATISTA deba procesar bases de datos de titularidad de EL CLIENTE, EL CLIENTE conservará la calidad de RESPONSABLE DEL TRATAMIENTO y StatsolBI & DagroBI actuará exclusivamente como ENCARGADO DEL TRATAMIENTO sujeto a las instrucciones documentadas del Responsable y al Acuerdo de Transmisión de Datos (DPA) anexo. StatsolBI & DagroBI aplicará controles técnicos y criptográficos alineados con ISO/IEC 27001 (cifrado TLS 1.2+ en tránsito, AES-256 en reposo, control de acceso basado en roles de mínimo privilegio y segregación lógica por cliente), notificará cualquier incidente confirmado de seguridad dentro de las cuarenta y ocho (48) horas siguientes a su detección, y garantiza a los Titulares el ejercicio gratuito de sus derechos de Conocer, Actualizar, Rectificar, Suprimir y Revocar la autorización (Derechos ARCO) a través del canal oficial contacto@dagrobi.com dentro de los plazos perentorios de diez (10) días hábiles para consultas y quince (15) días hábiles para reclamos previstos en los artículos 14 y 15 de la Ley 1581 de 2012.",
+      "bullets": []
+    },
+    {
+      "heading": "7. MÉRITO EJECUTIVO Y VALIDEZ DE FIRMA ELECTRÓNICA (LEY 527 DE 1999)",
+      "body": "Validez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
+      "bullets": []
+    }
+  ],
+  "variables": {
+    "fecha_emision": "",
+    "codigo_contable": "",
+    "unidad_negocio": "",
+    "cliente_razon_social": "",
+    "cliente_nit": "",
+    "cliente_ciudad": "",
+    "cliente_direccion": "",
+    "cliente_representante": "",
+    "cliente_cargo": "",
+    "cliente_documento_rep": "",
+    "cliente_correo": "",
+    "cliente_telefono": "",
+    "proyecto_nombre": "",
+    "servicios_codigos": "",
+    "alcance_resumen": "",
+    "plazo_semanas": "",
+    "valor_servicios_cop": "",
+    "descuento_porcentaje": "",
+    "valor_neto_cop": "",
+    "retefuente_10_cop": "",
+    "reteica_1_cop": "",
+    "impuestos_retenciones_11_cop": "",
+    "iva_cop": "",
+    "valor_total_cop": "",
+    "entregable_1": "",
+    "entregable_2": "",
+    "entregable_3": ""
+  }
+}

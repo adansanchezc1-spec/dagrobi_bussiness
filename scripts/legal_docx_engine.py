@@ -626,7 +626,7 @@ class CorporateDocBuilder:
             r_fields.font.size = Pt(8.5)
             r_fields.font.color.rgb = RGB_INK
 
-    def add_client_wompi_box(self) -> None:
+    def add_client_wompi_box(self, reference: str = "") -> None:
         """Client-facing Wompi Bancolombia payment block with embedded QR code."""
         tbl = self.doc.add_table(rows=1, cols=2)
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -650,10 +650,16 @@ class CorporateDocBuilder:
         rt.font.size = Pt(9.5)
         rt.font.color.rgb = RGB_FOREST
 
+        clean_ref = reference.strip() if reference and "{{" not in reference else ""
+        ref_line = (
+            f"• Referencia de pago: {clean_ref} (indicar razón social del Cliente y esta referencia)."
+            if clean_ref
+            else "• Referencia de pago: Indicar la razón social del Cliente y el número de Orden de Servicio."
+        )
         lines = [
             "• Enlace seguro de pago: https://checkout.wompi.co/l/VPOS_RzGW6s",
             "• Medios aceptados: PSE, Tarjeta de Crédito/Débito, Nequi y Botón Bancolombia.",
-            "• Referencia de pago: Indicar la razón social del Cliente y el número de Orden de Servicio.",
+            ref_line,
             "• Facturación Electrónica DIAN: Emitida formalmente conforme al cronograma de pago acordado.",
         ]
         for line in lines:
@@ -682,16 +688,43 @@ class CorporateDocBuilder:
         right_party: str = "POR EL CLIENTE",
         left_role: str = "Representante Legal — NIT 1019606600-1",
         right_role: str = "Representante Legal / Autorizado",
+        left_name: str = "",
+        left_doc: str = "NIT 1019606600-1",
+        right_name: str = "",
+        right_doc: str = "",
+        sign_date: str = "",
+        sign_city: str = "Bogotá D.C.",
     ) -> None:
+        clean_city = sign_city.strip() if sign_city and "{{" not in sign_city else "Bogotá D.C."
         self.add_section("SUSCRIPCIÓN Y ACEPTACIÓN DE LAS PARTES")
         self.add_paragraph(
-            "En señal de conformidad y aceptación plena de todo lo aquí estipulado, las partes suscriben el presente documento en la ciudad de Bogotá D.C., República de Colombia, reconociendo plena validez jurídica a la firma autógrafa, electrónica o digital conforme a la Ley 527 de 1999 y el Decreto 2364 de 2012."
+            f"En señal de conformidad y aceptación plena de todo lo aquí estipulado, las partes suscriben el presente documento en la ciudad de {clean_city}, República de Colombia, reconociendo plena validez jurídica, probatoria y mérito ejecutivo a la firma autógrafa, electrónica o digital conforme a la Ley 527 de 1999 y el Decreto 2364 de 2012."
         )
         sig = self.doc.add_table(rows=1, cols=2)
         sig.alignment = WD_TABLE_ALIGNMENT.CENTER
         _set_table_borders(sig, color=HEX_BORDER, sz="4")
         _set_row_cant_split(sig.rows[0])
-        for idx, (party, role) in enumerate(((left_party, left_role), (right_party, right_role))):
+
+        def _fmt_val(v: str, fallback: str) -> str:
+            s = (v or "").strip()
+            return s if s and "{{" not in s else fallback
+
+        clean_date = _fmt_val(sign_date, "____ / ____ / 202__")
+        sides = (
+            (
+                left_party,
+                _fmt_val(left_role, "Representante Legal — NIT 1019606600-1"),
+                _fmt_val(left_name, "Representación Legal StatsolBI & DagroBI"),
+                _fmt_val(left_doc, "NIT 1019606600-1"),
+            ),
+            (
+                right_party,
+                _fmt_val(right_role, "Representante Legal / Autorizado"),
+                _fmt_val(right_name, "_________________________________"),
+                _fmt_val(right_doc, "__________________"),
+            ),
+        )
+        for idx, (party, role, s_name, s_doc) in enumerate(sides):
             cell = sig.rows[0].cells[idx]
             cell.width = Cm(8.595)
             _set_cell_shading(cell, "FFFFFF")
@@ -708,10 +741,10 @@ class CorporateDocBuilder:
             r_line.font.size = Pt(9)
             r_line.font.color.rgb = RGB_MUTED
             r_fields = p.add_run(
-                f"Nombre: _________________________________\n"
-                f"Documento (C.C. / C.E.): __________________\n"
+                f"Nombre: {s_name}\n"
+                f"Documento / NIT: {s_doc}\n"
                 f"Cargo: {role}\n"
-                f"Fecha: ____ / ____ / 202__"
+                f"Ciudad y Fecha: {clean_city}, {clean_date}"
             )
             r_fields.font.name = FONT_PRIMARY
             r_fields.font.size = Pt(8.5)
@@ -772,10 +805,19 @@ def build_docx_from_spec(spec: dict[str, Any], assets: BrandAssets) -> bytes:
             )
 
     if spec.get("include_wompi", False):
-        builder.add_client_wompi_box()
+        wompi_ref = str(spec.get("payment_reference") or spec.get("code") or "")
+        builder.add_client_wompi_box(reference=wompi_ref)
     if spec.get("include_signatures", True):
         builder.add_client_signature_block(
             left_party=str(spec.get("left_party", "POR STATSOLBI & DAGROBI")),
             right_party=str(spec.get("right_party", "POR EL CLIENTE")),
+            left_role=str(spec.get("left_role", "Representante Legal — NIT 1019606600-1")),
+            right_role=str(spec.get("right_role", "Representante Legal / Autorizado")),
+            left_name=str(spec.get("left_signer_name", "")),
+            left_doc=str(spec.get("left_signer_doc", "NIT 1019606600-1")),
+            right_name=str(spec.get("right_signer_name", "")),
+            right_doc=str(spec.get("right_signer_doc", "")),
+            sign_date=str(spec.get("date", "")),
+            sign_city=str(spec.get("sign_city", "Bogotá D.C.")),
         )
     return builder.save_to_bytes()

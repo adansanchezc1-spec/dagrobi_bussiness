@@ -1,0 +1,144 @@
+{
+  "id": "dpa-ley-1581",
+  "group": "PAQUETE_CLIENTES",
+  "code": "SB-DPA-1581",
+  "title": "Contrato de Transmisión de Datos Personales y Acuerdo de Encargado (DPA)",
+  "subtitle": "Cumplimiento Estricto de la Ley Estatutaria 1581 de 2012 y Artículo 25 del Decreto 1377 de 2013",
+  "version": "3.0",
+  "date": "{{fecha_emision}}",
+  "unit": "STATSOLBI & DAGROBI",
+  "category": "Protección de Datos (DPA)",
+  "standards": "Constitución Art. 15 · Ley 1581 de 2012 · Decreto 1377 de 2013 Art. 25 · Decreto 1074 de 2015 · ISO/IEC 27001",
+  "client_facing": true,
+  "include_wompi": false,
+  "include_signatures": true,
+  "left_party": "EL ENCARGADO — STATSOLBI & DAGROBI",
+  "right_party": "EL RESPONSABLE — {{cliente_razon_social}}",
+  "right_role": "{{cliente_cargo}}",
+  "right_signer_name": "{{cliente_representante}}",
+  "right_signer_doc": "{{cliente_documento_rep}}",
+  "sign_city": "{{cliente_ciudad}}",
+  "sections": [
+    {
+      "heading": "CLÁUSULA PRIMERA — PARTES Y CALIDADES EN EL TRATAMIENTO DE DATOS",
+      "body": "En cumplimiento del artículo 25 del Decreto 1377 de 2013 (compilado en el artículo 2.2.2.25.5.2 del Decreto 1074 de 2015), {{cliente_razon_social}} (NIT {{cliente_nit}}), domiciliada en {{cliente_ciudad}} y representada por {{cliente_representante}}, actúa en calidad de RESPONSABLE DEL TRATAMIENTO, y StatsolBI & DagroBI (NIT 1019606600-1) actúa en calidad de ENCARGADO DEL TRATAMIENTO respecto de las bases de datos personales transmitidas para la ejecución del proyecto {{proyecto_nombre}} ({{servicios_codigos}}, Expediente {{codigo_contable}}).",
+      "bullets": [],
+      "table": {
+        "headers": [
+          "Rol Legal (Ley 1581/2012)",
+          "Entidad",
+          "NIT",
+          "Canal Oficial Habeas Data"
+        ],
+        "rows": [
+          [
+            "Responsable del Tratamiento",
+            "{{cliente_razon_social}}",
+            "{{cliente_nit}}",
+            "{{cliente_correo}}"
+          ],
+          [
+            "Encargado del Tratamiento",
+            "StatsolBI & DagroBI",
+            "1019606600-1",
+            "contacto@dagrobi.com"
+          ]
+        ],
+        "col_widths_cm": [
+          4.6,
+          5.2,
+          3.0,
+          4.39
+        ]
+      }
+    },
+    {
+      "heading": "CLÁUSULA SEGUNDA — OBJETO, ALCANCE Y FINALIDADES AUTORIZADAS DE LA TRANSMISIÓN",
+      "body": "El presente Contrato de Transmisión regula las condiciones bajo las cuales EL ENCARGADO realizará operaciones técnicas de recolección autorizada, estructuración, depuración, almacenamiento cifrado, procesamiento analítico/algorítmico y visualización sobre datos personales por cuenta exclusiva de EL RESPONSABLE. Queda estrictamente prohibido a EL ENCARGADO tratar los datos para finalidades propias, comercializarlos, cruzarlos con bases de otros clientes o emplearlos para entrenar modelos públicos de inteligencia artificial.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA TERCERA — CATEGORÍAS DE TITULARES, TIPOS DE DATOS Y DATOS SENSIBLES",
+      "body": "Salvo pacto expreso y protocolo reforzado por escrito, la transmisión se limita a datos corporativos, comerciales, transaccionales y de identificación/contacto de clientes, usuarios, proveedores o colaboradores de EL RESPONSABLE. En caso excepcional de requerirse el tratamiento de datos sensibles (Art. 5 y 6 Ley 1581 de 2012) o datos de niños, niñas y adolescentes (Art. 7 Ley 1581 de 2012), EL RESPONSABLE deberá acreditar autorización expresa y reforzada previa, y EL ENCARGADO aplicará seudonimización y cifrado de campo adicional.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA CUARTA — DECLARACIONES Y GARANTÍAS DE EL RESPONSABLE (ART. 17 LEY 1581)",
+      "body": "EL RESPONSABLE declara y garantiza que: (a) ha obtenido y conserva prueba verificable de la autorización previa, expresa e informada de los Titulares conforme al artículo 9 de la Ley 1581 de 2012; (b) su Política de Tratamiento faculta la transmisión tecnológica a encargados especializados; y (c) los datos entregados son veraces, completos, exactos y lícitamente recolectados, manteniendo indemne a EL ENCARGADO frente a reclamaciones derivadas de la falta de autorización de origen.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA QUINTA — DEBERES LEGALES DE EL ENCARGADO (ART. 18 LEY 1581 DE 2012)",
+      "body": "StatsolBI & DagroBI se obliga estrictamente a cumplir los deberes del artículo 18 de la Ley 1581 de 2012:",
+      "bullets": [
+        "Garantizar al Titular, en todo tiempo, el pleno y efectivo ejercicio del derecho constitucional de Habeas Data.",
+        "Conservar la información bajo condiciones de seguridad técnicas, humanas y administrativas que impidan su adulteración, pérdida, consulta, uso o acceso no autorizado o fraudulento.",
+        "Realizar oportunamente la actualización, rectificación o supresión de los datos dentro de los cinco (5) días hábiles siguientes al recibo de la instrucción del Responsable.",
+        "Actualizar la información reportada por el Responsable dentro de los cinco (5) días hábiles contados a partir de su recibo.",
+        "Registrar en la base de datos las leyendas 'reclamo en trámite' e 'información en discusión judicial' conforme a la ley.",
+        "Abstenerse de circular información que esté siendo controvertida por el Titular y cuyo bloqueo haya sido ordenado por la Superintendencia de Industria y Comercio (SIC)."
+      ]
+    },
+    {
+      "heading": "CLÁUSULA SEXTA — MEDIDAS TÉCNICAS Y CRIPTOGRÁFICAS DE SEGURIDAD (ISO/IEC 27001)",
+      "body": "EL ENCARGADO implementa y mantiene los siguientes controles obligatorios de seguridad:",
+      "bullets": [],
+      "table": {
+        "headers": [
+          "Dominio de Control",
+          "Medida Técnica Implementada por StatsolBI & DagroBI"
+        ],
+        "rows": [
+          [
+            "Cifrado Criptográfico",
+            "TLS 1.2 / 1.3 obligatorio en tránsito y cifrado AES-256 en almacenamiento en reposo."
+          ],
+          [
+            "Control de Acceso (RBAC)",
+            "Autenticación fuerte, principio de mínimo privilegio y revocación inmediata de credenciales."
+          ],
+          [
+            "Segregación Multi-Cliente",
+            "Aislamiento lógico estricto de esquemas, repositorios, contenedores y secretos por cliente."
+          ],
+          [
+            "Gobierno de Secretos y Logs",
+            "Prohibición absoluta de PII o credenciales en código fuente y registro auditable de accesos."
+          ]
+        ],
+        "col_widths_cm": [
+          5.0,
+          12.19
+        ]
+      }
+    },
+    {
+      "heading": "CLÁUSULA SÉPTIMA — SUBENCARGADOS DE INFRAESTRUCTURA CLOUD Y TRANSMISIÓN INTERNACIONAL",
+      "body": "EL RESPONSABLE autoriza el uso de infraestructura tecnológica de clase mundial certificada bajo ISO/IEC 27001 y SOC 2 Tipo II (Google Cloud Platform, Databricks, GitHub Enterprise/Cloud, Atlassian Cloud y Wompi Bancolombia para pagos PCI-DSS), conforme a las reglas de transmisión internacional segura del artículo 26 de la Ley 1581 de 2012 y la Circular Única de la SIC. EL ENCARGADO responderá frente a EL RESPONSABLE por el cumplimiento de seguridad de dichos subencargados.",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA OCTAVA — GESTIÓN Y NOTIFICACIÓN DE INCIDENTES DE SEGURIDAD (<= 48 HORAS)",
+      "body": "Ante cualquier incidente confirmado de seguridad que comprometa la confidencialidad, integridad o disponibilidad de datos personales transmitidos, EL ENCARGADO notificará por escrito a EL RESPONSABLE en un plazo máximo de cuarenta y ocho (48) horas contadas desde su confirmación técnica, informando naturaleza del evento, volumen estimado de registros afectados, medidas de contención ejecutadas y recomendaciones para el reporte oportuno ante la Superintendencia de Industria y Comercio (RNBD / SIC).",
+      "bullets": []
+    },
+    {
+      "heading": "CLÁUSULA NOVENA — ASISTENCIA EN CONSULTAS Y RECLAMOS ARCO, AUDITORÍA Y SUPRESIÓN FINAL",
+      "body": "Si un Titular radica directamente ante EL ENCARGADO una consulta o reclamo ARCO sobre bases de EL RESPONSABLE, EL ENCARGADO la trasladará a {{cliente_correo}} en máximo dos (2) días hábiles y prestará apoyo técnico para responder dentro de los términos legales (10 días hábiles consultas / 15 días hábiles reclamos).\n\nTerminado el contrato principal, EL ENCARGADO procederá dentro de los diez (10) días hábiles siguientes, a elección escrita de EL RESPONSABLE, a la devolución íntegra en formato estándar cifrado y/o a la supresión definitiva e irreversible de las bases de datos personales transmitidas, emitiendo acta de destrucción lógica.\n\nValidez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
+      "bullets": []
+    }
+  ],
+  "variables": {
+    "fecha_emision": "",
+    "codigo_contable": "",
+    "cliente_razon_social": "",
+    "cliente_nit": "",
+    "cliente_ciudad": "",
+    "cliente_representante": "",
+    "cliente_cargo": "",
+    "cliente_documento_rep": "",
+    "cliente_correo": "",
+    "proyecto_nombre": "",
+    "servicios_codigos": ""
+  }
+}
