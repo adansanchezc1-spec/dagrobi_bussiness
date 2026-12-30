@@ -4,20 +4,20 @@
   "code": "SB-TC-IA-2026",
   "title": "Términos y Condiciones de Uso de Plataformas y Política de IA Responsable",
   "subtitle": "Reglas de Acceso Digital, Seguridad de Credenciales, Gobernanza PanchaAI (ISO/IEC 42001) y Habeas Data",
-  "version": "3.0",
+  "version": "3.1",
   "date": "{{fecha_emision}}",
-  "unit": "STATSOLBI & DAGROBI",
+  "unit": "STATSOLBI",
   "category": "Términos y Condiciones",
   "standards": "Ley 527 de 1999 · Ley 1581 de 2012 · Ley 23 de 1982 · Ley 1273 de 2009 · ISO/IEC 42001",
   "client_facing": true,
   "include_wompi": false,
   "include_signatures": false,
-  "left_party": "STATSOLBI & DAGROBI",
+  "left_party": "POR {{unidad_negocio}}",
   "right_party": "USUARIO / SUSCRIPTOR — {{cliente_razon_social}}",
   "sections": [
     {
       "heading": "1. ÁMBITO DE APLICACIÓN Y ACEPTACIÓN ELECTRÓNICA VINCULANTE",
-      "body": "Los presentes Términos y Condiciones regulan el acceso y uso de los portales web, tableros analíticos, APIs y asistentes de inteligencia artificial operados por StatsolBI & DagroBI (NIT 1019606600-1) por parte de {{cliente_razon_social}} (NIT {{cliente_nit}}) y sus usuarios autorizados bajo el plan {{plan_contratado}}, vigentes desde {{fecha_emision}} conforme a la Ley 527 de 1999.",
+      "body": "Los presentes Términos y Condiciones regulan el acceso y uso de los portales web, tableros analíticos, APIs y asistentes de inteligencia artificial operados por {{unidad_negocio}} (NIT {{emisor_nit}}) por parte de {{cliente_razon_social}} (NIT {{cliente_nit}}) y sus usuarios autorizados bajo el plan {{plan_contratado}}, vigentes desde {{fecha_emision}} conforme a la Ley 527 de 1999.",
       "bullets": []
     },
     {
@@ -41,7 +41,7 @@
     },
     {
       "heading": "5. PROTECCIÓN DE DATOS PERSONALES (LEY 1581 DE 2012) Y LEY APLICABLE",
-      "body": "Todo tratamiento de datos personales de usuarios registrados se rige por la Política Integral de Tratamiento de Datos Personales de StatsolBI & DagroBI y la Ley 1581 de 2012, pudiendo ejercer Derechos ARCO en contacto@dagrobi.com. Estos Términos se rigen por las leyes de la República de Colombia.",
+      "body": "Todo tratamiento de datos personales de usuarios registrados se rige por la Política Integral de Tratamiento de Datos Personales de {{unidad_negocio}} y la Ley 1581 de 2012, pudiendo ejercer Derechos ARCO en contacto@dagrobi.com. Estos Términos se rigen por las leyes de la República de Colombia.",
       "bullets": []
     }
   ],
@@ -49,6 +49,10 @@
     "fecha_emision": "",
     "cliente_razon_social": "",
     "cliente_nit": "",
-    "plan_contratado": ""
-  }
+    "plan_contratado": "",
+    "emisor_nit": "",
+    "emisor_firmante": ""
+  },
+  "left_signer_name": "{{emisor_firmante}}",
+  "left_signer_doc": "{{emisor_nit}}"
 }

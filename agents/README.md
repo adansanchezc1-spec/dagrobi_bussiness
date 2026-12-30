@@ -9,7 +9,7 @@
 3. Entrega únicamente insumos permitidos (**NUNCA pegues contraseñas, API tokens, cédulas, contratos firmados ni PII de clientes**).
 4. Revisa y valida siempre la salida antes de enviarla a un cliente o subirla a producción (*Human-in-the-Loop*).
 
-## Catálogo de Agentes (10 Oficiales)
+## Catálogo de agentes
 
 | Archivo | Rol / Función | Unidad | BPMN vinculado |
 | :--- | :--- | :--- | :--- |
@@ -24,3 +24,4 @@
 | [08-HR-FIN-talento-finanzas-legal.md](08-HR-FIN-talento-finanzas-legal.md) | `HR-FIN` Talento, Finanzas y Legal | Ambas | `roles/HR-FIN-talento-finanzas-legal.md` |
 | [09-TRANSVERSAL-facturador-puc.md](09-TRANSVERSAL-facturador-puc.md) | Facturación `[DAGROBI]` / `[STATSOLBI]` y PUC | Ambas | `02-procesos-misionales.md` |
 | [10-TRANSVERSAL-gestor-crm-jira.md](10-TRANSVERSAL-gestor-crm-jira.md) | Operación diaria GitHub CRM ↔ Jira `CRM-XX` | Ambas | `02-procesos-misionales.md` |
+| [11-TRANSVERSAL-produccion-documental.md](11-TRANSVERSAL-produccion-documental.md) | Producción documental empresarial y legal | Ambas | [Operación corporativa](../docs/operacion-corporativa.md) |

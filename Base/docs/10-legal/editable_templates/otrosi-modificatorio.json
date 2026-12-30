@@ -4,16 +4,16 @@
   "code": "SB-OTR-2026",
   "title": "Otrosí Modificatorio y Acta Formal de Control de Cambios B2B",
   "subtitle": "Modificación Bilateral de Alcance, Entregables, Plazo o Valor sin Novación Contractual",
-  "version": "3.0",
+  "version": "3.1",
   "date": "{{fecha_emision}}",
-  "unit": "STATSOLBI & DAGROBI",
+  "unit": "STATSOLBI",
   "category": "Otrosí / Adenda",
   "standards": "Código de Comercio · Código Civil Arts. 1602 y 1693 · Ley 1581 de 2012 · Ley 527 de 1999",
   "client_facing": true,
-  "include_wompi": true,
+  "include_wompi": false,
   "include_signatures": true,
   "payment_reference": "{{codigo_contable}}",
-  "left_party": "POR STATSOLBI & DAGROBI",
+  "left_party": "POR {{unidad_negocio}}",
   "right_party": "POR EL CONTRATANTE — {{cliente_razon_social}}",
   "right_role": "{{cliente_cargo}}",
   "right_signer_name": "{{cliente_representante}}",
@@ -22,7 +22,7 @@
   "sections": [
     {
       "heading": "CLÁUSULA PRIMERA — ANTECEDENTES E IDENTIFICACIÓN DEL CONTRATO PRINCIPAL",
-      "body": "Entre StatsolBI & DagroBI (NIT 1019606600-1) y {{cliente_razon_social}} (NIT {{cliente_nit}}), representada por {{cliente_representante}} ({{cliente_cargo}}), quienes tienen suscrito y vigente el Contrato / Orden de Servicio bajo referencia {{codigo_contable}} correspondiente al proyecto {{proyecto_nombre}}, se celebra el presente Otrosí Modificatorio en fecha {{fecha_emision}}.",
+      "body": "Entre {{unidad_negocio}} (NIT {{emisor_nit}}) y {{cliente_razon_social}} (NIT {{cliente_nit}}), representada por {{cliente_representante}} ({{cliente_cargo}}), quienes tienen suscrito y vigente el Contrato / Orden de Servicio bajo referencia {{codigo_contable}} correspondiente al proyecto {{proyecto_nombre}}, se celebra el presente Otrosí Modificatorio en fecha {{fecha_emision}}.",
       "bullets": []
     },
     {
@@ -35,7 +35,7 @@
     },
     {
       "heading": "CLÁUSULA TERCERA — IMPACTO ECONÓMICO Y RÉGIMEN TRIBUTARIO APLICABLE",
-      "body": "El valor adicional o actualizado acordado bajo el presente Otrosí se liquida conforme a la siguiente tabla y estructura fiscal oficial:\n\nRégimen Tributario, Retenciones e Impuesto sobre las Ventas (IVA): En cumplimiento del Estatuto Tributario Colombiano, el precio de facturación se compone del Valor Base Neto de los Servicios más los impuestos de retención aplicables del once por ciento (+11%), discriminados así: diez por ciento (+10%) por concepto de Retención en la Fuente a título de renta por honorarios/servicios especializados y uno por ciento (+1%) por concepto de Retención de Industria y Comercio (ReteICA) en Bogotá D.C. Respecto al Impuesto sobre las Ventas (IVA), StatsolBI & DagroBI (NIT 1019606600-1) opera bajo la calidad legal de No Responsable de IVA (tarifa 0% — $0 COP) de conformidad con el Parágrafo 3 del Artículo 437 del Estatuto Tributario mientras su beneficio neto anual antes de impuestos no exceda los cincuenta y cuatro millones de pesos ($54.000.000 COP); únicamente en el evento en que durante el año gravable se supere dicho tope legal, se adicionará el IVA del diecinueve por ciento (19%) en las facturas posteriores conforme a la normativa DIAN vigente.",
+      "body": "El valor adicional o actualizado acordado bajo el presente Otrosí se liquida conforme a la siguiente tabla y estructura fiscal oficial:\n\nTratamiento tributario pendiente de validación por Finanzas.",
       "bullets": [],
       "table": {
         "headers": [
@@ -58,26 +58,6 @@
             "Subtotal Base Neta de Servicios",
             "Base antes de impuestos y retenciones",
             "{{valor_neto_cop}}"
-          ],
-          [
-            "(+) Retención en la Fuente (10%)",
-            "Honorarios / Servicios especializados (Art. 392 E.T.)",
-            "{{retefuente_10_cop}}"
-          ],
-          [
-            "(+) Retención de Industria y Comercio — ReteICA (1%)",
-            "Jurisdicción Bogotá D.C. (10‰ = 1,0%)",
-            "{{reteica_1_cop}}"
-          ],
-          [
-            "(+) Impuesto sobre las Ventas — IVA",
-            "No Responsable de IVA (0% mientras beneficio anual <= $54M)",
-            "{{iva_cop}}"
-          ],
-          [
-            "TOTAL A FACTURAR Y PAGAR (COP)",
-            "Servicios + Impuestos de Ley (+11% retenciones + IVA vigente)",
-            "{{valor_total_cop}}"
           ]
         ],
         "col_widths_cm": [
@@ -124,6 +104,10 @@
     "entregable_1": "",
     "entregable_2": "",
     "entregable_3": "",
-    "modificacion_objeto": ""
-  }
+    "modificacion_objeto": "",
+    "emisor_nit": "",
+    "emisor_firmante": ""
+  },
+  "left_signer_name": "{{emisor_firmante}}",
+  "left_signer_doc": "{{emisor_nit}}"
 }

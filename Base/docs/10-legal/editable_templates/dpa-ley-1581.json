@@ -4,15 +4,15 @@
   "code": "SB-DPA-1581",
   "title": "Contrato de Transmisión de Datos Personales y Acuerdo de Encargado (DPA)",
   "subtitle": "Cumplimiento Estricto de la Ley Estatutaria 1581 de 2012 y Artículo 25 del Decreto 1377 de 2013",
-  "version": "3.0",
+  "version": "3.1",
   "date": "{{fecha_emision}}",
-  "unit": "STATSOLBI & DAGROBI",
+  "unit": "STATSOLBI",
   "category": "Protección de Datos (DPA)",
   "standards": "Constitución Art. 15 · Ley 1581 de 2012 · Decreto 1377 de 2013 Art. 25 · Decreto 1074 de 2015 · ISO/IEC 27001",
   "client_facing": true,
   "include_wompi": false,
   "include_signatures": true,
-  "left_party": "EL ENCARGADO — STATSOLBI & DAGROBI",
+  "left_party": "POR {{unidad_negocio}}",
   "right_party": "EL RESPONSABLE — {{cliente_razon_social}}",
   "right_role": "{{cliente_cargo}}",
   "right_signer_name": "{{cliente_representante}}",
@@ -21,7 +21,7 @@
   "sections": [
     {
       "heading": "CLÁUSULA PRIMERA — PARTES Y CALIDADES EN EL TRATAMIENTO DE DATOS",
-      "body": "En cumplimiento del artículo 25 del Decreto 1377 de 2013 (compilado en el artículo 2.2.2.25.5.2 del Decreto 1074 de 2015), {{cliente_razon_social}} (NIT {{cliente_nit}}), domiciliada en {{cliente_ciudad}} y representada por {{cliente_representante}}, actúa en calidad de RESPONSABLE DEL TRATAMIENTO, y StatsolBI & DagroBI (NIT 1019606600-1) actúa en calidad de ENCARGADO DEL TRATAMIENTO respecto de las bases de datos personales transmitidas para la ejecución del proyecto {{proyecto_nombre}} ({{servicios_codigos}}, Expediente {{codigo_contable}}).",
+      "body": "En cumplimiento del artículo 25 del Decreto 1377 de 2013 (compilado en el artículo 2.2.2.25.5.2 del Decreto 1074 de 2015), {{cliente_razon_social}} (NIT {{cliente_nit}}), domiciliada en {{cliente_ciudad}} y representada por {{cliente_representante}}, actúa en calidad de RESPONSABLE DEL TRATAMIENTO, y {{unidad_negocio}} (NIT {{emisor_nit}}) actúa en calidad de ENCARGADO DEL TRATAMIENTO respecto de las bases de datos personales transmitidas para la ejecución del proyecto {{proyecto_nombre}} ({{servicios_codigos}}, Expediente {{codigo_contable}}).",
       "bullets": [],
       "table": {
         "headers": [
@@ -39,8 +39,8 @@
           ],
           [
             "Encargado del Tratamiento",
-            "StatsolBI & DagroBI",
-            "1019606600-1",
+            "{{unidad_negocio}}",
+            "{{emisor_nit}}",
             "contacto@dagrobi.com"
           ]
         ],
@@ -69,7 +69,7 @@
     },
     {
       "heading": "CLÁUSULA QUINTA — DEBERES LEGALES DE EL ENCARGADO (ART. 18 LEY 1581 DE 2012)",
-      "body": "StatsolBI & DagroBI se obliga estrictamente a cumplir los deberes del artículo 18 de la Ley 1581 de 2012:",
+      "body": "{{unidad_negocio}} se obliga estrictamente a cumplir los deberes del artículo 18 de la Ley 1581 de 2012:",
       "bullets": [
         "Garantizar al Titular, en todo tiempo, el pleno y efectivo ejercicio del derecho constitucional de Habeas Data.",
         "Conservar la información bajo condiciones de seguridad técnicas, humanas y administrativas que impidan su adulteración, pérdida, consulta, uso o acceso no autorizado o fraudulento.",
@@ -86,7 +86,7 @@
       "table": {
         "headers": [
           "Dominio de Control",
-          "Medida Técnica Implementada por StatsolBI & DagroBI"
+          "Medida Técnica Implementada por {{unidad_negocio}}"
         ],
         "rows": [
           [
@@ -139,6 +139,10 @@
     "cliente_documento_rep": "",
     "cliente_correo": "",
     "proyecto_nombre": "",
-    "servicios_codigos": ""
-  }
+    "servicios_codigos": "",
+    "emisor_nit": "",
+    "emisor_firmante": ""
+  },
+  "left_signer_name": "{{emisor_firmante}}",
+  "left_signer_doc": "{{emisor_nit}}"
 }

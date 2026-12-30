@@ -88,6 +88,14 @@ def render_template(template_id: str, variables: dict[str, str], output_path: Pa
         vars_merged.setdefault("documento_id", generated_id)
         spec["code"] = generated_id
 
+    if vars_merged.get("unidad_negocio"):
+        spec["unit"] = vars_merged["unidad_negocio"]
+    spec["issuer_name"] = vars_merged.get("emisor_nombre", "")
+    spec["issuer_nit"] = vars_merged.get("emisor_nit", "")
+    spec["issuer_contact"] = vars_merged.get("emisor_contacto", "")
+    spec["left_signer_name"] = vars_merged.get("emisor_firmante", "")
+    spec["left_signer_doc"] = vars_merged.get("emisor_nit", "")
+    vars_merged.setdefault("unidad_negocio", spec["unit"])
     spec_rendered = _substitute(spec, vars_merged)
     docx_bytes = build_docx_from_spec(spec_rendered, ASSETS)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -105,46 +113,24 @@ def render_template(template_id: str, variables: dict[str, str], output_path: Pa
 
 
 def generate_all_suites() -> dict[str, Any]:
-    import generate_client_docs
-    import generate_legal_docs
-
-    print("=== Generando Suite Legal Interna / Auditable (18 documentos) ===")
-    generate_legal_docs.main()
-    print("\n=== Generando Paquete Final para Clientes B2B (13 documentos) ===")
-    generate_client_docs.main()
-
-    records: list[dict[str, Any]] = []
-    for folder_name in ("word", "paquete-clientes"):
-        folder = LEGAL_DIR / folder_name
-        if not folder.exists():
-            continue
-        for docx_file in sorted(folder.glob("*.docx")):
-            if "StatsFirmCo" in docx_file.name:
-                continue
-            records.append(
-                {
-                    "folder": folder_name,
-                    "filename": docx_file.name,
-                    "size_bytes": docx_file.stat().st_size,
-                    "sha256": sha256_file(docx_file),
-                }
-            )
-
-    manifest = {
-        "organization": "StatsolBI & DagroBI",
-        "nit": "1019606600-1",
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "total_documents": len(records),
-        "documents": records,
-    }
-    MANIFEST_PATH.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"\n[OK] Manifiesto criptográfico SHA-256 actualizado: {MANIFEST_PATH} ({len(records)} documentos)")
+    """Render current templates as drafts without overwriting historical documents."""
+    from uuid import uuid4
+    output = ROOT / "generated-drafts" / datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+    output.mkdir(parents=True, exist_ok=True)
+    records = []
+    for template in sorted(TEMPLATES_DIR.glob("*.json")):
+        result = render_template(template.stem, {}, output / (template.stem + ".docx"))
+        records.append(result)
+    manifest = {"status": "borrador", "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+                "total_documents": len(records), "documents": records}
+    (output / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Borradores generados en {output}")
     return manifest
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Motor de Automatización Legal StatsolBI & DagroBI")
-    parser.add_argument("--generate-all", action="store_true", help="Regenera los 31 documentos Word y el manifiesto SHA-256")
+    parser.add_argument("--generate-all", action="store_true", help="Genera borradores Word desde las plantillas y su manifiesto")
     parser.add_argument("--list-templates", action="store_true", help="Lista las plantillas JSON editables disponibles")
     parser.add_argument("--render-template", type=str, help="ID de la plantilla JSON a renderizar")
     parser.add_argument("--vars", type=str, help="Ruta a archivo JSON con variables de negocio")

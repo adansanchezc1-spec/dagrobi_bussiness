@@ -4,15 +4,15 @@
   "code": "SB-NDA-2026",
   "title": "Acuerdo Mutuo de Confidencialidad, Secreto Empresarial y No Divulgación (NDA)",
   "subtitle": "Protección Recíproca de Información Técnica, Código Fuente, Estrategia Comercial y Bases de Datos",
-  "version": "3.0",
+  "version": "3.1",
   "date": "{{fecha_emision}}",
-  "unit": "STATSOLBI & DAGROBI",
+  "unit": "STATSOLBI",
   "category": "Acuerdo Legal (NDA)",
   "standards": "Decisión Andina 486 Art. 260 · Ley 256 de 1996 · Código de Comercio · Ley 1581 de 2012 · Ley 527 de 1999",
   "client_facing": true,
   "include_wompi": false,
   "include_signatures": true,
-  "left_party": "PARTE A — STATSOLBI & DAGROBI",
+  "left_party": "POR {{unidad_negocio}}",
   "right_party": "PARTE B — {{cliente_razon_social}}",
   "right_role": "{{cliente_cargo}}",
   "right_signer_name": "{{cliente_representante}}",
@@ -21,7 +21,7 @@
   "sections": [
     {
       "heading": "CLÁUSULA PRIMERA — PARTES Y PROPÓSITO AUTORIZADO",
-      "body": "Entre StatsolBI & DagroBI (NIT 1019606600-1), domiciliada en Bogotá D.C., y {{cliente_razon_social}} (NIT {{cliente_nit}}), domiciliada en {{cliente_ciudad}} y representada por {{cliente_representante}} ({{cliente_cargo}}), se celebra el presente Acuerdo Mutuo de Confidencialidad (Ref. {{codigo_contable}}) con el único propósito autorizado de evaluar, estructurar, negociar y/o ejecutar el proyecto {{proyecto_nombre}} ({{servicios_codigos}}). Cualquiera de las Partes podrá actuar simultáneamente como Parte Reveladora y Parte Receptora.",
+      "body": "Entre {{unidad_negocio}} (NIT {{emisor_nit}}), domiciliada en Bogotá D.C., y {{cliente_razon_social}} (NIT {{cliente_nit}}), domiciliada en {{cliente_ciudad}} y representada por {{cliente_representante}} ({{cliente_cargo}}), se celebra el presente Acuerdo Mutuo de Confidencialidad (Ref. {{codigo_contable}}) con el único propósito autorizado de evaluar, estructurar, negociar y/o ejecutar el proyecto {{proyecto_nombre}} ({{servicios_codigos}}). Cualquiera de las Partes podrá actuar simultáneamente como Parte Reveladora y Parte Receptora.",
       "bullets": []
     },
     {
@@ -76,6 +76,10 @@
     "cliente_documento_rep": "",
     "cliente_correo": "",
     "proyecto_nombre": "",
-    "servicios_codigos": ""
-  }
+    "servicios_codigos": "",
+    "emisor_nit": "",
+    "emisor_firmante": ""
+  },
+  "left_signer_name": "{{emisor_firmante}}",
+  "left_signer_doc": "{{emisor_nit}}"
 }

@@ -4,15 +4,15 @@
   "code": "SB-SLA-2026",
   "title": "Acuerdo de Nivel de Servicio (SLA), Soporte Técnico y Continuidad Operativa",
   "subtitle": "Disponibilidad Mensual (99,5%), Matriz de Incidentes P1–P4, Créditos de Servicio, DRP y Seguridad",
-  "version": "3.0",
+  "version": "3.1",
   "date": "{{fecha_emision}}",
-  "unit": "STATSOLBI & DAGROBI",
+  "unit": "STATSOLBI",
   "category": "Anexo Técnico SLA",
   "standards": "ISO/IEC 20000-1 · ISO/IEC 27001 · ISO/IEC 25010 · Ley 1581 de 2012 · Ley 527 de 1999",
   "client_facing": true,
   "include_wompi": false,
   "include_signatures": true,
-  "left_party": "PROVEEDOR — STATSOLBI & DAGROBI",
+  "left_party": "POR {{unidad_negocio}}",
   "right_party": "ACEPTACIÓN SLA — {{cliente_razon_social}}",
   "right_role": "{{cliente_cargo}}",
   "right_signer_name": "{{cliente_representante}}",
@@ -20,8 +20,13 @@
   "sign_city": "{{cliente_ciudad}}",
   "sections": [
     {
+      "heading": "Referencia de Terceros",
+      "body": "Registro del cliente en el portal corporativo: {{terceros_referencia}}.",
+      "bullets": []
+    },
+    {
       "heading": "1. OBJETO, ALCANCE Y COMPROMISOS DE DISPONIBILIDAD (SLO)",
-      "body": "El presente Acuerdo de Nivel de Servicio (SLA) regula los estándares de disponibilidad, tiempos de respuesta, soporte técnico, recuperación ante desastres (DRP) y protección de datos aplicables a los servicios {{servicios_codigos}} / plataformas provistas por StatsolBI & DagroBI (NIT 1019606600-1) a {{cliente_razon_social}} (NIT {{cliente_nit}}) bajo el expediente {{codigo_contable}}.",
+      "body": "El presente Acuerdo de Nivel de Servicio (SLA) regula los estándares de disponibilidad, tiempos de respuesta, soporte técnico, recuperación ante desastres (DRP) y protección de datos aplicables a los servicios {{servicios_codigos}} / plataformas provistas por {{unidad_negocio}} (NIT {{emisor_nit}}) a {{cliente_razon_social}} (NIT {{cliente_nit}}) bajo el expediente {{codigo_contable}}.",
       "bullets": [],
       "table": {
         "headers": [
@@ -105,7 +110,7 @@
     },
     {
       "heading": "3. CRÉDITOS DE SERVICIO Y EXCLUSIONES TÉCNICAS",
-      "body": "En suscripciones recurrentes SaaS/Soporte, si la disponibilidad mensual verificada cae por debajo del 99,5% por causas imputables a StatsolBI & DagroBI, EL CLIENTE tendrá derecho como compensación única a créditos descontables en la siguiente factura mensual: 5% de descuento (disponibilidad entre 99,0% y 99,49%), 10% (entre 98,0% y 98,99%) y 25% tope máximo (< 98,0%).",
+      "body": "En suscripciones recurrentes SaaS/Soporte, si la disponibilidad mensual verificada cae por debajo del 99,5% por causas imputables a {{unidad_negocio}}, EL CLIENTE tendrá derecho como compensación única a créditos descontables en la siguiente factura mensual: 5% de descuento (disponibilidad entre 99,0% y 99,49%), 10% (entre 98,0% y 98,99%) y 25% tope máximo (< 98,0%).",
       "bullets": [
         "Exclusiones: Fuerza mayor, fallas de conectividad o hardware de EL CLIENTE, modificaciones no autorizadas por usuarios del Cliente, caídas globales de proveedores cloud primarios o indisponibilidad de fuentes gubernamentales externas (DANE-SIPSA, UPRA, ICA, IDEAM, DIAN)."
       ]
@@ -125,6 +130,11 @@
     "cliente_representante": "",
     "cliente_cargo": "",
     "cliente_documento_rep": "",
-    "servicios_codigos": ""
-  }
+    "servicios_codigos": "",
+    "emisor_nit": "",
+    "emisor_firmante": "",
+    "terceros_referencia": ""
+  },
+  "left_signer_name": "{{emisor_firmante}}",
+  "left_signer_doc": "{{emisor_nit}}"
 }

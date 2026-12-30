@@ -16,3 +16,5 @@ venv/
 # Backups SQLite locales con datos reales (POL-02)
 *.sqlite
 *.db
+.corporate-data/
+.vscode/

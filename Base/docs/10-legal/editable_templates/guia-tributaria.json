@@ -4,22 +4,22 @@
   "code": "LEG-TRI-01",
   "title": "Manual Oficial de Política Tributaria, Contable y Facturación Colombia",
   "subtitle": "Cobro de Servicios + Impuestos (+10% ReteFuente + 1% ReteICA) · Umbral No Responsable de IVA ($54.000.000 COP)",
-  "version": "3.0",
+  "version": "3.1",
   "date": "{{fecha_emision}}",
-  "unit": "STATSOLBI & DAGROBI",
+  "unit": "STATSOLBI",
   "category": "Manual Tributario",
   "standards": "Estatuto Tributario Art. 437 Par. 3 y Art. 392 · PUC Decreto 2650 · NIIF PyMEs · Ley 43 de 1990 · Ley 1581 de 2012",
   "client_facing": false,
   "include_wompi": false,
   "include_signatures": true,
-  "left_party": "DIRECCIÓN GENERAL — STATSOLBI & DAGROBI",
+  "left_party": "POR {{unidad_negocio}}",
   "right_party": "REVISIÓN CONTABLE — {{contador_nombre}}",
   "right_role": "Contador Público Titulado (Ley 43 de 1990)",
   "right_signer_name": "{{contador_nombre}}",
   "sections": [
     {
       "heading": "1. IDENTIFICACIÓN TRIBUTARIA Y VIGENCIA FISCAL",
-      "body": "El presente Manual establece las reglas obligatorias de liquidación tributaria, facturación electrónica, registro contable PUC y pasarela Wompi para las unidades StatsolBI y DagroBI (NIT 1019606600-1) durante la vigencia fiscal {{vigencia_fiscal}} (revisado el {{fecha_emision}}).",
+      "body": "El presente Manual establece las reglas obligatorias de liquidación tributaria, facturación electrónica, registro contable PUC y pasarela Wompi para las unidades StatsolBI y DagroBI (NIT {{emisor_nit}}) durante la vigencia fiscal {{vigencia_fiscal}} (revisado el {{fecha_emision}}).",
       "bullets": []
     },
     {
@@ -73,7 +73,7 @@
     },
     {
       "heading": "3. CONDICIÓN DE NO RESPONSABLE DE IVA Y CONTROL DEL UMBRAL DE $54.000.000 COP",
-      "body": "StatsolBI & DagroBI actúa como No Responsable de IVA (0%) conforme al Parágrafo 3 del Artículo 437 del Estatuto Tributario mientras el beneficio neto anual acumulado sin impuestos no exceda los cincuenta y cuatro millones de pesos ($54.000.000 COP). El motor contable (ivaThresholdPolicy.js) evalúa automáticamente el acumulado anual: mientras sea <= $54.000.000 COP aplica IVA 0%; en cuanto exceda $54.000.000 COP habilita automáticamente el cobro y contabilización de IVA del 19% (PUC 240805) previa actualización del RUT ante la DIAN.",
+      "body": "{{unidad_negocio}} actúa como No Responsable de IVA (0%) conforme al Parágrafo 3 del Artículo 437 del Estatuto Tributario mientras el beneficio neto anual acumulado sin impuestos no exceda los cincuenta y cuatro millones de pesos ($54.000.000 COP). El motor contable (ivaThresholdPolicy.js) evalúa automáticamente el acumulado anual: mientras sea <= $54.000.000 COP aplica IVA 0%; en cuanto exceda $54.000.000 COP habilita automáticamente el cobro y contabilización de IVA del 19% (PUC 240805) previa actualización del RUT ante la DIAN.",
       "bullets": []
     },
     {
@@ -90,6 +90,10 @@
   "variables": {
     "fecha_emision": "",
     "contador_nombre": "",
-    "vigencia_fiscal": ""
-  }
+    "vigencia_fiscal": "",
+    "emisor_nit": "",
+    "emisor_firmante": ""
+  },
+  "left_signer_name": "{{emisor_firmante}}",
+  "left_signer_doc": "{{emisor_nit}}"
 }

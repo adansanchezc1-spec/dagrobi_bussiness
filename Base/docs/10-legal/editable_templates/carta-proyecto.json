@@ -4,16 +4,15 @@
   "code": "SB-CHARTER-2026",
   "title": "Carta de Proyecto y Acta Formal de Constitución (Project Charter B2B)",
   "subtitle": "Autorización de Inicio, Alcance Técnico PDCO, Gobernanza RACI, Presupuesto, Riesgos y Protección de Datos",
-  "version": "3.0",
+  "version": "3.1",
   "date": "{{fecha_emision}}",
-  "unit": "STATSOLBI & DAGROBI",
+  "unit": "STATSOLBI",
   "category": "Carta de Proyecto (Charter)",
   "standards": "ISO 21500 · PMBOK 7 · SWEBOK · Código de Comercio · Ley 1581 de 2012 · Ley 527 de 1999",
   "client_facing": true,
-  "include_wompi": true,
+  "include_wompi": false,
   "include_signatures": true,
-  "payment_reference": "{{codigo_contable}}",
-  "left_party": "DIRECCIÓN DE PROYECTO — STATSOLBI & DAGROBI",
+  "left_party": "POR {{unidad_negocio}}",
   "right_party": "PATROCINADOR AUTORIZANTE — {{cliente_razon_social}}",
   "right_role": "{{cliente_cargo}}",
   "right_signer_name": "{{cliente_representante}}",
@@ -21,319 +20,46 @@
   "sign_city": "{{cliente_ciudad}}",
   "sections": [
     {
-      "heading": "1. FICHA EJECUTIVA DE IDENTIFICACIÓN Y PATROCINIO DEL PROYECTO",
-      "body": "Mediante la presente Carta de Proyecto (Project Charter), StatsolBI & DagroBI (NIT 1019606600-1) y {{cliente_razon_social}} (NIT {{cliente_nit}}) formalizan la constitución oficial, el mandato de inicio (Kick-Off), la línea base de alcance, el gobierno técnico y las reglas jurídicas y de protección de datos que regirán la ejecución del proyecto {{proyecto_nombre}} bajo el expediente {{codigo_contable}}.",
-      "bullets": [],
-      "table": {
-        "headers": [
-          "Atributo de Gobierno",
-          "Detalle Oficial Registrado"
-        ],
-        "rows": [
-          [
-            "Código de Expediente / Referencia",
-            "{{codigo_contable}}"
-          ],
-          [
-            "Nombre Oficial del Proyecto",
-            "{{proyecto_nombre}}"
-          ],
-          [
-            "Unidad Ejecutora Proveedor",
-            "{{unidad_negocio}} — StatsolBI & DagroBI (NIT 1019606600-1)"
-          ],
-          [
-            "Cliente / Entidad Patrocinadora",
-            "{{cliente_razon_social}} (NIT {{cliente_nit}})"
-          ],
-          [
-            "Patrocinador / Representante Legal",
-            "{{cliente_representante}} · Cargo: {{cliente_cargo}}"
-          ],
-          [
-            "Domicilio y Contacto Oficial",
-            "{{cliente_ciudad}} · {{cliente_direccion}} · {{cliente_correo}} · {{cliente_telefono}}"
-          ],
-          [
-            "Línea de Servicios Contratada",
-            "{{servicios_codigos}}"
-          ],
-          [
-            "Fecha de Constitución y Plazo",
-            "{{fecha_emision}} · Duración estimada: {{plazo_semanas}}"
-          ]
-        ],
-        "col_widths_cm": [
-          5.8,
-          11.39
-        ]
-      }
-    },
-    {
-      "heading": "2. JUSTIFICACIÓN DE NEGOCIO, PROPÓSITO Y PROBLEMA A RESOLVER",
-      "body": "El presente proyecto nace como resultado del cierre comercial y levantamiento diagnóstico aprobado con {{cliente_razon_social}}, orientado a resolver de forma estructurada, medible y escalable la siguiente necesidad operativa, analítica y/o tecnológica:\n\nResumen Ejecutivo del Alcance y Caso de Negocio: {{alcance_resumen}}\n\nLa intervención técnica aplica estándares internacionales de ingeniería de software (SWEBOK, principios SOLID y arquitectura limpia), gestión de datos (DAMA-DMBOK 2) y aseguramiento de calidad (ISO/IEC 25010), asegurando trazabilidad documental desde el diseño hasta la puesta en producción.",
+      "heading": "1. Identificación",
+      "body": "Proyecto: {{proyecto_nombre}}\n\nCliente: {{cliente_razon_social}}\n\nUnidad: {{unidad_negocio}}\n\nReferencia: {{codigo_contable}}",
       "bullets": []
     },
     {
-      "heading": "3. OBJETIVOS MEDIBLES E INDICADORES CLAVE DE ÉXITO (KPIS)",
-      "body": "El éxito del proyecto {{proyecto_nombre}} se evaluará objetivamente contra el cumplimiento de los siguientes objetivos técnicos y de negocio verificables en las pruebas de aceptación:",
-      "bullets": [],
-      "table": {
-        "headers": [
-          "Dimensión",
-          "Objetivo Específico del Proyecto",
-          "Indicador Verificable (KPI / Criterio)"
-        ],
-        "rows": [
-          [
-            "Funcional y Técnica",
-            "Completar e integrar los servicios {{servicios_codigos}} conforme a requerimientos.",
-            "100% de entregables del alcance aprobados en pruebas UAT."
-          ],
-          [
-            "Calidad y Arquitectura",
-            "Garantizar código, modelos o tableros modulares, mantenibles y documentados.",
-            "Cero defectos críticos (P1) abiertos al cierre y documentación entregada."
-          ],
-          [
-            "Cumplimiento y Plazo",
-            "Ejecutar el cronograma acordado dentro de la ventana de {{plazo_semanas}}.",
-            "Cumplimiento de hitos PDCO con entrega oportuna de insumos del Cliente."
-          ],
-          [
-            "Seguridad y Privacidad",
-            "Asegurar confidencialidad y protección de datos bajo Ley 1581 de 2012.",
-            "100% de accesos bajo mínimo privilegio, cifrado TLS/AES-256 y cero brechas."
-          ]
-        ],
-        "col_widths_cm": [
-          3.6,
-          7.39,
-          6.2
-        ]
-      }
+      "heading": "2. Propósito y objetivos",
+      "body": "{{alcance_resumen}}",
+      "bullets": []
     },
     {
-      "heading": "4. ALCANCE TÉCNICO DETALLADO (INCLUIDO Y EXCLUSIONES) Y MARCO PDCO",
-      "body": "La ejecución técnica se estructura bajo el marco metodológico PDCO (Plan -> Development -> Control -> Operations), delimitando con precisión las actividades incluidas y las exclusiones para prevenir desviaciones de alcance (scope creep):",
+      "heading": "3. Alcance y exclusiones",
+      "body": "Pendiente de completar con los responsables del proyecto.",
+      "bullets": []
+    },
+    {
+      "heading": "4. Entregables y criterios de aceptación",
+      "body": "{{entregable_1}}",
       "bullets": [
-        "Fase PLAN (Análisis y Diseño): Levantamiento detallado de reglas de negocio, validación de fuentes de datos, especificación de requerimientos y diseño de arquitectura/procesos.",
-        "Fase DEVELOPMENT (Construcción e Integración): Desarrollo iterativo de componentes de software, pipelines de datos, modelos analíticos o tableros BI incluidos en {{servicios_codigos}}.",
-        "Fase CONTROL (Aseguramiento de Calidad y UAT): Pruebas unitarias, validación funcional conjunta con usuarios clave de {{cliente_razon_social}} y remediación de hallazgos.",
-        "Fase OPERATIONS (Despliegue y Transferencia): Paso a ambiente productivo/entrega final, manual técnico-operativo, sesión de transferencia de conocimiento y Acta de Entrega.",
-        "Exclusiones Expresas: No se incluyen licencias pagas de terceros no especificadas, captura manual o digitación de datos históricos físicos, modificaciones a sistemas legados sin API/acceso documentado, ni requerimientos nuevos fuera de esta línea base (los cuales se tramitarán vía Otrosí Modificatorio)."
+        "{{entregable_2}}",
+        "{{entregable_3}}"
       ]
     },
     {
-      "heading": "5. CRONOGRAMA DE FASES, HITOS Y ENTREGABLES VERIFICABLES",
-      "body": "Los entregables oficiales comprometidos para {{cliente_razon_social}} durante el plazo de {{plazo_semanas}} son los siguientes:",
-      "bullets": [],
-      "table": {
-        "headers": [
-          "Fase PDCO",
-          "Entregable Oficial / Hito de Control",
-          "Evidencia de Aceptación"
-        ],
-        "rows": [
-          [
-            "1. PLAN",
-            "Kick-Off, Carta de Proyecto firmada, Arquitectura y Plan Técnico",
-            "Documento de diseño y acta de inicio aprobados"
-          ],
-          [
-            "2. DEVELOPMENT",
-            "Entregable Principal 1: {{entregable_1}}",
-            "Demostración funcional / revisión técnica aprobada"
-          ],
-          [
-            "3. CONTROL",
-            "Entregable Principal 2: {{entregable_2}}",
-            "Validación de calidad (QA / UAT) sin errores críticos"
-          ],
-          [
-            "4. OPERATIONS",
-            "Entregable Principal 3: {{entregable_3}} + Transferencia y Cierre",
-            "Suscripción del Acta de Entrega y Aceptación Final"
-          ]
-        ],
-        "col_widths_cm": [
-          3.3,
-          8.29,
-          5.6
-        ]
-      }
-    },
-    {
-      "heading": "6. GOBERNANZA DEL PROYECTO, COMITÉS Y MATRIZ DE RESPONSABILIDADES (RACI)",
-      "body": "Las Partes establecen comités semanales de seguimiento de treinta (30) minutos con acta de avances, bloqueos y compromisos. La distribución de responsabilidades se rige por la siguiente matriz RACI (R = Responsable de ejecutar, A = Aprobador final, C = Consultado, I = Informado):",
-      "bullets": [],
-      "table": {
-        "headers": [
-          "Actividad Clave del Proyecto",
-          "StatsolBI & DagroBI",
-          "Patrocinador Cliente",
-          "Equipo Técnico Cliente"
-        ],
-        "rows": [
-          [
-            "Constitución y aprobación de Carta de Proyecto / SOW",
-            "R",
-            "A",
-            "I"
-          ],
-          [
-            "Entrega oportuna de accesos, credenciales y datos fuente",
-            "C",
-            "A",
-            "R"
-          ],
-          [
-            "Diseño arquitectónico, implementación técnica y pruebas QA",
-            "R / A",
-            "I",
-            "C"
-          ],
-          [
-            "Ejecución de pruebas de aceptación de usuario (UAT)",
-            "C",
-            "A",
-            "R"
-          ],
-          [
-            "Aprobación de controles de cambio (Otrosí) y Acta Final",
-            "R",
-            "A",
-            "C"
-          ]
-        ],
-        "col_widths_cm": [
-          7.59,
-          3.2,
-          3.2,
-          3.2
-        ]
-      }
-    },
-    {
-      "heading": "7. PRESUPUESTO APROBADO, ESTRUCTURA FISCAL Y FORMA DE PAGO",
-      "body": "El presupuesto oficial aprobado para la ejecución del proyecto {{proyecto_nombre}} y su desglose tributario exacto bajo las leyes de la República de Colombia se detallan a continuación:\n\nRégimen Tributario, Retenciones e Impuesto sobre las Ventas (IVA): En cumplimiento del Estatuto Tributario Colombiano, el precio de facturación se compone del Valor Base Neto de los Servicios más los impuestos de retención aplicables del once por ciento (+11%), discriminados así: diez por ciento (+10%) por concepto de Retención en la Fuente a título de renta por honorarios/servicios especializados y uno por ciento (+1%) por concepto de Retención de Industria y Comercio (ReteICA) en Bogotá D.C. Respecto al Impuesto sobre las Ventas (IVA), StatsolBI & DagroBI (NIT 1019606600-1) opera bajo la calidad legal de No Responsable de IVA (tarifa 0% — $0 COP) de conformidad con el Parágrafo 3 del Artículo 437 del Estatuto Tributario mientras su beneficio neto anual antes de impuestos no exceda los cincuenta y cuatro millones de pesos ($54.000.000 COP); únicamente en el evento en que durante el año gravable se supere dicho tope legal, se adicionará el IVA del diecinueve por ciento (19%) en las facturas posteriores conforme a la normativa DIAN vigente.",
-      "bullets": [
-        "Hito de Pago 1 — Anticipo de Inicio (50%): Exigible a la firma de la presente Carta de Proyecto, Contrato y/u Orden de Servicio como requisito habilitante del Kick-Off técnico.",
-        "Hito de Pago 2 — Saldo contra Entrega (50%): Exigible dentro de los cinco (5) días hábiles siguientes a la entrega y aceptación formal (expresa o tácita) de los entregables pactados."
-      ],
-      "table": {
-        "headers": [
-          "Concepto Económico y Tributario",
-          "Base / Regla Aplicada",
-          "Valor (COP)"
-        ],
-        "rows": [
-          [
-            "Valor Base de los Servicios Profesionales",
-            "{{servicios_codigos}}",
-            "{{valor_servicios_cop}}"
-          ],
-          [
-            "Descuento Comercial / Multi-Servicio",
-            "Porcentaje aplicado: {{descuento_porcentaje}}",
-            "Incluido en subtotal"
-          ],
-          [
-            "Subtotal Base Neta de Servicios",
-            "Base antes de impuestos y retenciones",
-            "{{valor_neto_cop}}"
-          ],
-          [
-            "(+) Retención en la Fuente (10%)",
-            "Honorarios / Servicios especializados (Art. 392 E.T.)",
-            "{{retefuente_10_cop}}"
-          ],
-          [
-            "(+) Retención de Industria y Comercio — ReteICA (1%)",
-            "Jurisdicción Bogotá D.C. (10‰ = 1,0%)",
-            "{{reteica_1_cop}}"
-          ],
-          [
-            "(+) Impuesto sobre las Ventas — IVA",
-            "No Responsable de IVA (0% mientras beneficio anual <= $54M)",
-            "{{iva_cop}}"
-          ],
-          [
-            "TOTAL A FACTURAR Y PAGAR (COP)",
-            "Servicios + Impuestos de Ley (+11% retenciones + IVA vigente)",
-            "{{valor_total_cop}}"
-          ]
-        ],
-        "col_widths_cm": [
-          6.4,
-          6.99,
-          3.8
-        ],
-        "right_align_cols": [
-          2
-        ]
-      }
-    },
-    {
-      "heading": "8. SUPUESTOS CRÍTICOS, DEPENDENCIAS Y MATRIZ DE RIESGOS INICIALES",
-      "body": "El cumplimiento del cronograma de {{plazo_semanas}} depende de que {{cliente_razon_social}} provea accesos técnicos, muestras de datos y retroalimentación dentro de un máximo de tres (3) días hábiles por solicitud. Cualquier demora en insumos desplazará proporcionalmente las fechas de entrega sin penalidad para StatsolBI & DagroBI.",
-      "bullets": [],
-      "table": {
-        "headers": [
-          "Riesgo Identificado",
-          "Impacto",
-          "Plan de Mitigación Acordado"
-        ],
-        "rows": [
-          [
-            "Retraso en entrega de accesos, APIs o bases de datos por el Cliente",
-            "Alto",
-            "Checklist técnico en Kick-Off y escalamiento a las 48h al Patrocinador."
-          ],
-          [
-            "Calidad deficiente o inconsistencias en datos históricos fuente",
-            "Medio",
-            "Perfilamiento temprano en Fase PLAN y reglas explícitas de saneamiento."
-          ],
-          [
-            "Solicitudes de funcionalidades adicionales fuera de la línea base",
-            "Medio",
-            "Evaluación formal de impacto en costo/tiempo mediante Otrosí Modificatorio."
-          ],
-          [
-            "Disponibilidad limitada de usuarios clave para validación UAT",
-            "Medio",
-            "Agenda fija semanal y ventana de aceptación tácita de cinco (5) días hábiles."
-          ]
-        ],
-        "col_widths_cm": [
-          6.3,
-          2.2,
-          8.69
-        ]
-      }
-    },
-    {
-      "heading": "9. PROPIEDAD INTELECTUAL, CONFIDENCIALIDAD Y CONTROL DE CAMBIOS",
-      "body": "De conformidad con la Ley 23 de 1982, el artículo 28 de la Ley 1450 de 2011 y las Decisiones Andinas 351 y 486, una vez {{cliente_razon_social}} haya pagado el cien por ciento (100%) del valor total facturado ({{valor_total_cop}}), StatsolBI & DagroBI transfiere los derechos patrimoniales sobre los desarrollos, reportes o artefactos construidos específicamente a la medida bajo este proyecto, conservando StatsolBI & DagroBI la titularidad exclusiva sobre su propiedad intelectual previa (Background IP), motores genéricos, librerías, plantillas y metodologías, sobre los cuales otorga licencia perpetua y no exclusiva de uso interno.\n\nToda información técnica, financiera, estratégica o comercial intercambiada tiene carácter de Información Confidencial y Secreto Empresarial (Art. 260 Decisión 486 CAN), obligándose ambas Partes a mantener estricta reserva durante el proyecto y cinco (5) años adicionales.",
+      "heading": "5. Plan y responsabilidades",
+      "body": "Plazo estimado: {{plazo_semanas}}. Registrar responsables, dependencias y fases.",
       "bullets": []
     },
     {
-      "heading": "10. TRATAMIENTO DE DATOS PERSONALES Y SEGURIDAD DE LA INFORMACIÓN (LEY 1581 DE 2012)",
-      "body": "Cumplimiento Integral de Protección de Datos Personales (Habeas Data — Ley 1581 de 2012): Las Partes declaran conocer y cumplir estrictamente el artículo 15 de la Constitución Política de Colombia, la Ley Estatutaria 1581 de 2012, el Decreto Reglamentario 1377 de 2013 y el Capítulo 25 del Decreto Único 1074 de 2015. Respecto de los datos personales de representantes legales, trabajadores, enlaces técnicos y terceros de contacto intercambiados para la celebración, facturación, ejecución y auditoría de la relación comercial, cada Parte actuará como Responsable independiente conforme a su propia Política de Tratamiento. Cuando con ocasión de los servicios técnicos, analíticos, de inteligencia de negocios o software EL CONTRATISTA deba procesar bases de datos de titularidad de EL CLIENTE, EL CLIENTE conservará la calidad de RESPONSABLE DEL TRATAMIENTO y StatsolBI & DagroBI actuará exclusivamente como ENCARGADO DEL TRATAMIENTO sujeto a las instrucciones documentadas del Responsable y al Acuerdo de Transmisión de Datos (DPA) anexo. StatsolBI & DagroBI aplicará controles técnicos y criptográficos alineados con ISO/IEC 27001 (cifrado TLS 1.2+ en tránsito, AES-256 en reposo, control de acceso basado en roles de mínimo privilegio y segregación lógica por cliente), notificará cualquier incidente confirmado de seguridad dentro de las cuarenta y ocho (48) horas siguientes a su detección, y garantiza a los Titulares el ejercicio gratuito de sus derechos de Conocer, Actualizar, Rectificar, Suprimir y Revocar la autorización (Derechos ARCO) a través del canal oficial contacto@dagrobi.com dentro de los plazos perentorios de diez (10) días hábiles para consultas y quince (15) días hábiles para reclamos previstos en los artículos 14 y 15 de la Ley 1581 de 2012.",
-      "bullets": [
-        "Minimización y anonimización: Para ambientes de desarrollo y pruebas técnicas se priorizarán datos sintéticos, tokenizados o anonimizados.",
-        "Revocación y limpieza post-proyecto: Finalizada la garantía técnica, los accesos temporales otorgados por el Cliente serán revocados y las copias temporales de datos personales serán suprimidas en un plazo máximo de diez (10) días hábiles."
-      ],
-      "callout": {
-        "title": "GARANTÍA HABEAS DATA Y SEGURIDAD (LEY 1581 DE 2012 · ISO/IEC 27001)",
-        "body": "Ninguna base de datos personal de EL CLIENTE será comercializada, compartida con terceros no autorizados ni utilizada para entrenar modelos públicos externos de inteligencia artificial. Canal oficial de Derechos ARCO: contacto@dagrobi.com.",
-        "kind": "info"
-      }
+      "heading": "6. Riesgos y cambios",
+      "body": "Registrar riesgos, decisiones y procedimiento de aprobación de cambios.",
+      "bullets": []
     },
     {
-      "heading": "11. AUTORIZACIÓN FORMAL DE INICIO, ACEPTACIÓN Y FIRMA ELECTRÓNICA",
-      "body": "Con la firma del presente documento, el Patrocinador de {{cliente_razon_social}} autoriza formalmente el inicio del proyecto {{proyecto_nombre}} bajo las condiciones técnicas, económicas, tributarias y legales aquí establecidas. Entregado cada hito final, EL CLIENTE dispondrá de cinco (5) días hábiles para formular observaciones objetivas basadas en el alcance; vencido dicho término sin objeción escrita motivada, los entregables se entenderán aceptados a entera satisfacción.\n\nPrevención de Lavado de Activos, Financiación del Terrorismo y Anticorrupción (SARLAFT / SAGRILAFT): Las Partes declaran bajo la gravedad de juramento que sus recursos, patrimonio, ingresos y bienes provienen exclusivamente de actividades lícitas dentro del marco legal colombiano y no tienen relación alguna con delitos de lavado de activos, financiación del terrorismo, proliferación de armas de destrucción masiva, narcotráfico, enriquecimiento ilícito, soborno transnacional ni corrupción privada o pública (Ley 1474 de 2011, Ley 1778 de 2016 y Circular Básica Jurídica de la Superintendencia de Sociedades). Ninguna de las Partes ni sus representantes legales o beneficiarios finales figura en listas restrictivas vinculantes para Colombia (ONU, OFAC, UE). La inclusión sobreviniente y confirmada en dichas listas constituirá causal de terminación unilateral inmediata y justa causa sin lugar a indemnización alguna a favor de la Parte incumplida.\n\nValidez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
+      "heading": "7. Tratamiento de datos",
+      "body": "Identificar los datos tratados y remitir al acuerdo aplicable para revisión jurídica.",
+      "bullets": []
+    },
+    {
+      "heading": "8. Aprobación de inicio",
+      "body": "Las partes registran su conformidad con el alcance y gobierno del proyecto.",
       "bullets": []
     }
   ],
@@ -364,6 +90,10 @@
     "valor_total_cop": "",
     "entregable_1": "",
     "entregable_2": "",
-    "entregable_3": ""
-  }
+    "entregable_3": "",
+    "emisor_firmante": "",
+    "emisor_nit": ""
+  },
+  "left_signer_name": "{{emisor_firmante}}",
+  "left_signer_doc": "{{emisor_nit}}"
 }

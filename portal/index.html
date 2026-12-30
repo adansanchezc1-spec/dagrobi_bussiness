@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>StatsolBI &amp; DagroBI · Hub Corporativo Interno</title>
+  <title>StatsFirmCo · Portal Corporativo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -70,16 +70,21 @@
     <!-- FIXED 288px SIDEBAR -->
     <aside class="hub-sidebar">
       <div class="sidebar-brand">
-        <div class="brand-icon" aria-hidden="true">
-          <img src="./assets/statsolbi-symbol.png" alt="StatsolBI" />
-        </div>
+        <div class="brand-icon" aria-hidden="true">SF</div>
         <div>
-          <div class="brand-name">StatsolBI <em>&amp; DagroBI</em></div>
-          <div class="brand-sub">Datos, BI y software que resuelven</div>
+          <div class="brand-name">StatsFirmCo</div>
+          <div class="brand-sub">Portal · DagroBI y StatsolBI</div>
         </div>
       </div>
 
       <nav aria-label="Principal">
+        <button class="nav-link-btn" data-view="corporate" data-module="legal">
+          <span class="nav-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            Expedientes y operación corporativa
+          </span>
+          <span class="nav-pill-count nav-pill-live">EXP</span>
+        </button>
         <div class="nav-group-label">Operación en Vivo</div>
         <button class="nav-link-btn active" data-view="dashboard" data-module="dashboard">
           <span class="nav-left">
@@ -314,6 +319,7 @@
 
         <!-- VIEW: LIVE CRM -->
         <section id="view-crm" class="view hidden">
+          <button type="button" class="btn btn-outline" data-open-corporate>Expedientes, documentos y Slack del cliente</button>
           <div class="page-header">
             <div>
               <div class="page-eyebrow">Operación en Vivo · GitHub CRM Adapter</div>
@@ -675,6 +681,75 @@
         </section>
 
         <!-- VIEW: DOCUMENT EDITOR (LEGAL & COMMERCIAL DOCX BUILDER) -->
+        <section id="view-corporate" class="view hidden">
+          <div class="page-header"><div><div class="page-eyebrow">StatsFirmCo · Operación transversal</div>
+            <h1>Expedientes y operación corporativa</h1>
+            <p>Documentación, fases, soporte y órdenes por cliente y unidad.</p></div></div>
+          <div id="corporate-workspace">
+            <p id="corp-notice" role="status"></p>
+            <section class="card">
+              <h2>Organigrama y responsabilidades</h2>
+              <ul>
+                <li><strong>StatsFirmCo · Dirección del grupo</strong>
+                  <ul>
+                    <li><strong>DagroBI</strong> · Comercial y Administración</li>
+                    <li><strong>StatsolBI</strong> · Comercial y Administración
+                      <ul><li>Administración del portal compartido</li></ul>
+                    </li>
+                    <li><strong>Gerencia Técnica de StatsolBI</strong> · Servicio compartido
+                      <ul><li>Operador técnico · Desarrollo, soporte y gobernanza de productos</li></ul>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+              <p>Mercadeo remite la ficha estética a Comercial y Gerencia Técnica. Comercial conserva la relación con el cliente y confirma los cierres de soporte.</p>
+            </section>
+            <section class="card"><h2>Nuevo expediente</h2>
+              <div class="corp-row" style="background:#f4f7fb;border:1px solid #d4e1f0;border-radius:8px;padding:0.65rem 0.85rem;margin-bottom:0.85rem;">
+                <strong class="small">✨ Pancha AI · Rellenar expediente desde documento (PDF/DOCX/TXT/MD):</strong>
+                <input id="corp-pancha-case-file" type="file" accept=".pdf,.docx,.txt,.md" class="small" />
+                <label class="small" style="display:flex;align-items:center;gap:0.35rem;">
+                  <input id="corp-pancha-case-consent" type="checkbox" /> Autorizo procesar con Gemini
+                </label>
+                <button type="button" id="corp-pancha-case-btn" class="btn btn-outline btn-sm">Autocompletar con Pancha</button>
+                <span id="corp-pancha-case-status" class="small muted"></span>
+              </div>
+              <form id="corp-create" class="corp-form">
+                <label>Cliente <input name="client" required></label>
+                <label>Referencia de Terceros <input name="third_party" required></label>
+                <label>Referencia CRM <input name="crm_reference"></label>
+                <label>Unidad <select name="units"><option>STATSOLBI</option><option>DAGROBI</option><option>STATSOLBI &amp; DAGROBI</option></select></label>
+                <label>Servicio <select name="service_type"><option value="software">Software</option><option value="datos">Datos</option><option value="empresarial">Empresarial</option></select></label>
+                <label>Valor contractual COP <input name="contract_value" type="number" min="0" step="0.01" required></label>
+                <label>Canal Slack Connect <input name="slack_channel" placeholder="ID del canal compartido"></label>
+                <label>Canal interno de Ingeniería <input name="engineering_channel" placeholder="ID del canal interno"></label>
+                <label>Razón social emisora <input name="issuer_name"></label>
+                <label>NIT verificado <input name="issuer_nit"></label>
+                <label>Firmante autorizado <input name="signer_name"></label>
+                <label>Firmante del cliente <input name="client_signer"></label>
+                <label>Cargo del firmante cliente <input name="client_signer_role"></label>
+                <button class="btn btn-primary">Crear expediente</button>
+              </form>
+            </section>
+            <section class="card"><h2>Expedientes</h2>
+              <select id="corp-select" aria-label="Seleccionar expediente"></select>
+              <div id="corp-detail"></div>
+            </section>
+            <section class="card"><h2>Personal y productos</h2>
+              <form id="corp-record" class="corp-form">
+                <label>Tipo <select name="kind"><option value="personal">Personal</option><option value="asignacion">Asignación</option><option value="evaluacion">Evaluación</option><option value="producto">Producto</option></select></label>
+                <label>Nombre <input name="name" required></label>
+                <label>Notas y responsable <input name="notes"></label>
+                <label>Unidad <select name="unit"><option>DagroBI</option><option>StatsolBI</option><option>StatsFirmCo</option></select></label>
+                <label>Responsable <input name="responsible"></label>
+                <label>Referencia de persona o producto <input name="reference"></label>
+                <button class="btn btn-primary">Registrar</button>
+              </form>
+              <div id="corp-records"></div>
+            </section>
+          </div>
+        </section>
+
         <section id="view-documents" class="view hidden">
           <div class="page-header">
             <div>
@@ -892,11 +967,23 @@
       </div>
     </div>
     <div id="pancha-messages" class="pancha-body">
-      <div class="pancha-bubble ai">Hola, soy <strong>Pancha AI Business</strong>. Pregúntame sobre entregables, Jira <code>DAG</code>, Linear o alertas; si me pides crear o enviar algo, <strong>te pediré permiso primero</strong>.</div>
+      <div class="pancha-bubble ai">Hola, soy <strong>Pancha AI Business</strong>. Adjunta cualquier documento con <strong>📎</strong> para rellenar plantillas, Cartas de Proyecto o Expedientes Corporativos, o pídeme administrar tareas y módulos (siempre te pediré permiso antes de guardar o crear).</div>
+    </div>
+    <div id="pancha-attach-bar" class="hidden" style="padding:0.45rem 0.8rem;border-top:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.06);font-size:0.74rem;display:flex;flex-direction:column;gap:0.3rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+        <span id="pancha-attach-name" class="mono" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+        <button type="button" id="pancha-attach-remove" class="btn btn-outline btn-sm" style="padding:0.1rem 0.45rem;color:#fff;border-color:rgba(255,255,255,0.25);">✕</button>
+      </div>
+      <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer;">
+        <input id="pancha-chat-consent" type="checkbox" checked />
+        <span>Autorizo enviar el texto extraído a Gemini para rellenar/analizar.</span>
+      </label>
     </div>
     <form id="pancha-form" class="pancha-input-row">
-      <input id="pancha-input" type="text" required placeholder="Ej. Crea tarea en Jira DAG para revisar SLA…" />
-      <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
+      <input id="pancha-chat-file" type="file" accept=".pdf,.docx,.txt,.md" class="hidden" />
+      <button type="button" id="pancha-attach-btn" class="btn btn-outline btn-sm" title="Adjuntar PDF, Word (.docx), TXT o MD para rellenar documentos" style="color:#fff;border-color:rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);padding:0.4rem 0.55rem;">📎</button>
+      <input id="pancha-input" type="text" placeholder="Ej. Rellena Carta de Proyecto con el archivo adjunto…" />
+      <button type="submit" id="pancha-send-btn" class="btn btn-primary btn-sm">Enviar</button>
     </form>
   </section>
 
@@ -916,6 +1003,15 @@
       </div>
 
       <form id="lead-close-form" class="lead-close-body">
+        <div style="background:#f4f7fb;border:1px solid #d4e1f0;border-radius:8px;padding:0.65rem 0.85rem;margin-bottom:0.85rem;display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;">
+          <strong class="small">✨ Pancha AI · Rellenar todo desde archivo (PDF/DOCX/TXT/MD):</strong>
+          <input id="lc-pancha-file" type="file" accept=".pdf,.docx,.txt,.md" class="small" />
+          <label class="small" style="display:flex;align-items:center;gap:0.35rem;">
+            <input id="lc-pancha-consent" type="checkbox" /> Autorizo procesar con Gemini
+          </label>
+          <button type="button" id="lc-pancha-fill-btn" class="btn btn-outline btn-sm">Rellenar todo con Pancha</button>
+          <span id="lc-pancha-status" class="small muted"></span>
+        </div>
         <div class="lead-close-section-title">1. Identificación Legal del Cliente y Representación (Ley 1581 / SARLAFT)</div>
         <div class="grid-4">
           <label class="small">Razón Social / Cliente *
@@ -947,6 +1043,12 @@
         </div>
 
         <div class="lead-close-section-title">2. Alcance de la Carta de Proyecto (Project Charter PDCO) y Entregables</div>
+        <div class="grid-4">
+          <label class="small">Razón social emisora <input id="lc-issuer" type="text" /></label>
+          <label class="small">NIT del emisor <input id="lc-issuer-nit" type="text" /></label>
+          <label class="small">Firmante autorizado <input id="lc-issuer-signer" type="text" /></label>
+          <label class="small">Referencia Terceros <input id="lc-third-party" type="text" /></label>
+        </div>
         <div class="grid-4">
           <label class="small">Código Expediente / Deal
             <input id="lc-ref" type="text" placeholder="Ej. CRM-4 o CONT-2026-0001" />
@@ -988,7 +1090,7 @@
           </label>
         </div>
 
-        <div class="lead-close-section-title">3. Liquidación Económica y Tributaria Oficial (Servicios + 10% ReteFuente + 1% ReteICA)</div>
+        <div class="lead-close-section-title">3. Valor comercial del servicio</div>
         <div class="grid-3" style="align-items:end;">
           <label class="small">Valor Base Servicios (COP, sin impuestos) *
             <input id="lc-base-cop" type="number" min="0" step="10000" value="4440000" required />
@@ -1002,10 +1104,7 @@
               <option value="35">35% (5–6 servicios)</option>
             </select>
           </label>
-          <label class="small" style="display:flex;align-items:center;gap:0.45rem;padding-bottom:0.45rem;">
-            <input id="lc-iva-exceeded" type="checkbox" />
-            <span>Beneficio anual sin impuestos &gt; $54M (Activar IVA 19%)</span>
-          </label>
+          <p class="small muted">Finanzas valida el tratamiento tributario del emisor.</p>
         </div>
         <div id="lc-tax-summary" class="lead-close-tax-bar"></div>
 
@@ -1037,5 +1136,6 @@
   </div>
 
   <script src="./portal.js"></script>
+  <script src="./corporate.js"></script>
 </body>
 </html>

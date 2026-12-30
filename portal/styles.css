@@ -1063,3 +1063,22 @@ th {
   padding-top: 0.9rem;
   border-top: 1px solid #D9DBDE;
 }
+
+/* StatsFirmCo corporate workspace */
+:root {
+  --canopy-deep: #102b50;
+  --canopy: #163c6b;
+  --canopy-soft: #20518a;
+  --gradient-canopy: #163c6b;
+  --primary: #174d87;
+  --primary-glow: #2767a5;
+  --primary-soft: #e8f2fc;
+  --info: #225d99;
+  --info-soft: #e8f2fc;
+}
+body, input, select, textarea, button { font-family: 'Montserrat', system-ui, sans-serif; }
+#corporate-workspace .card { margin-bottom: 1rem; padding: 1.25rem; }
+.corp-form { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: .8rem; align-items: end; }
+.corp-form label { display: grid; gap: .3rem; font-size: .85rem; }
+.corp-row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: .7rem 0; }
+#corp-notice { color: #9f2222; }

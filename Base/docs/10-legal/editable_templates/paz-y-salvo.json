@@ -4,15 +4,15 @@
   "code": "SB-PAZ-2026",
   "title": "Acuerdo de Terminación, Liquidación Definitiva y Paz y Salvo Mutuo",
   "subtitle": "Cierre Contractual B2B, Finiquito Financiero, Offboarding Técnico y Supresión Certificada Ley 1581",
-  "version": "3.0",
+  "version": "3.1",
   "date": "{{fecha_emision}}",
-  "unit": "STATSOLBI & DAGROBI",
+  "unit": "STATSOLBI",
   "category": "Terminación y Paz y Salvo",
   "standards": "Código Civil Arts. 1602 y 1625 · Código de Comercio · Ley 1581 de 2012 · Ley 527 de 1999",
   "client_facing": true,
   "include_wompi": false,
   "include_signatures": true,
-  "left_party": "POR STATSOLBI & DAGROBI",
+  "left_party": "POR {{unidad_negocio}}",
   "right_party": "POR {{cliente_razon_social}}",
   "right_role": "{{cliente_cargo}}",
   "right_signer_name": "{{cliente_representante}}",
@@ -21,7 +21,7 @@
   "sections": [
     {
       "heading": "CLÁUSULA PRIMERA — IDENTIFICACIÓN Y TERMINACIÓN POR MUTUO ACUERDO",
-      "body": "En {{cliente_ciudad}}, el día {{fecha_emision}}, StatsolBI & DagroBI (NIT 1019606600-1) y {{cliente_razon_social}} (NIT {{cliente_nit}}), representada por {{cliente_representante}} ({{cliente_cargo}}), acuerdan en ejercicio del artículo 1602 del Código Civil dar por terminada y liquidada definitivamente la relación contractual identificada con expediente {{codigo_contable}} correspondiente al proyecto {{proyecto_nombre}} ({{servicios_codigos}}).",
+      "body": "En {{cliente_ciudad}}, el día {{fecha_emision}}, {{unidad_negocio}} (NIT {{emisor_nit}}) y {{cliente_razon_social}} (NIT {{cliente_nit}}), representada por {{cliente_representante}} ({{cliente_cargo}}), acuerdan en ejercicio del artículo 1602 del Código Civil dar por terminada y liquidada definitivamente la relación contractual identificada con expediente {{codigo_contable}} correspondiente al proyecto {{proyecto_nombre}} ({{servicios_codigos}}).",
       "bullets": [],
       "table": {
         "headers": [
@@ -59,12 +59,12 @@
     },
     {
       "heading": "CLÁUSULA TERCERA — OFFBOARDING TÉCNICO Y SUPRESIÓN CERTIFICADA DE DATOS (LEY 1581 DE 2012)",
-      "body": "Dentro de los diez (10) días hábiles siguientes a la firma del presente Acuerdo, StatsolBI & DagroBI completará la revocación definitiva de tokens, VPNs o cuentas técnicas temporales y ejecutará la supresión segura e irreversible de cualquier copia operativa de bases de datos personales recibidas de {{cliente_razon_social}} en calidad de Encargado, en estricto cumplimiento de la Ley 1581 de 2012 y el Decreto 1377 de 2013, conservando únicamente los soportes contables y contractuales exigidos por el artículo 28 de la Ley 962 de 2005.",
+      "body": "Dentro de los diez (10) días hábiles siguientes a la firma del presente Acuerdo, {{unidad_negocio}} completará la revocación definitiva de tokens, VPNs o cuentas técnicas temporales y ejecutará la supresión segura e irreversible de cualquier copia operativa de bases de datos personales recibidas de {{cliente_razon_social}} en calidad de Encargado, en estricto cumplimiento de la Ley 1581 de 2012 y el Decreto 1377 de 2013, conservando únicamente los soportes contables y contractuales exigidos por el artículo 28 de la Ley 962 de 2005.",
       "bullets": []
     },
     {
       "heading": "CLÁUSULA CUARTA — SUPERVIVENCIA DE OBLIGACIONES POST-CONTRACTUALES Y FIRMA",
-      "body": "Sobreviven expresamente a la presente liquidación las cláusulas de titularidad de Propiedad Intelectual (cesión sobre desarrollos a la medida pagados y reserva de Background IP de StatsolBI & DagroBI) y las obligaciones mutuas de Confidencialidad y Secreto Empresarial por el término pactado.\n\nValidez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
+      "body": "Sobreviven expresamente a la presente liquidación las cláusulas de titularidad de Propiedad Intelectual (cesión sobre desarrollos a la medida pagados y reserva de Background IP de {{unidad_negocio}}) y las obligaciones mutuas de Confidencialidad y Secreto Empresarial por el término pactado.\n\nValidez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
       "bullets": []
     }
   ],
@@ -79,6 +79,10 @@
     "cliente_documento_rep": "",
     "proyecto_nombre": "",
     "servicios_codigos": "",
-    "valor_total_cop": ""
-  }
+    "valor_total_cop": "",
+    "emisor_nit": "",
+    "emisor_firmante": ""
+  },
+  "left_signer_name": "{{emisor_firmante}}",
+  "left_signer_doc": "{{emisor_nit}}"
 }

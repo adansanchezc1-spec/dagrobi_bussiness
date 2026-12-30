@@ -4,15 +4,15 @@
   "code": "LEG-PI-01",
   "title": "Contrato Formal de Cesión de Derechos Patrimoniales de Propiedad Intelectual",
   "subtitle": "Transferencia Exclusiva de Software, Modelos ML, Arquitecturas y Documentación Creada por Encargo",
-  "version": "3.0",
+  "version": "3.1",
   "date": "{{fecha_emision}}",
-  "unit": "STATSOLBI & DAGROBI",
+  "unit": "STATSOLBI",
   "category": "Propiedad Intelectual",
   "standards": "Ley 23 de 1982 Arts. 20 y 183 · Ley 1450 de 2011 Art. 28 · Decisiones 351 y 486 CAN · Ley 1581 de 2012",
   "client_facing": false,
   "include_wompi": false,
   "include_signatures": true,
-  "left_party": "EL CESIONARIO — STATSOLBI & DAGROBI",
+  "left_party": "POR {{unidad_negocio}}",
   "right_party": "EL CEDENTE — {{cedente_nombre}}",
   "right_role": "Autor / Desarrollador / Contratista por Encargo",
   "right_signer_name": "{{cedente_nombre}}",
@@ -20,7 +20,7 @@
   "sections": [
     {
       "heading": "CLÁUSULA PRIMERA — PARTES Y OBRA CREADA POR ENCARGO",
-      "body": "Entre {{cedente_nombre}}, identificado(a) con documento/NIT {{cedente_documento}}, en calidad de EL CEDENTE, y StatsolBI & DagroBI (NIT 1019606600-1), en calidad de EL CESIONARIO, se suscribe el presente Contrato de Cesión Total de Derechos Patrimoniales de Autor y Propiedad Industrial conforme a los artículos 20 y 183 de la Ley 23 de 1982 (modificados por los artículos 28 y 30 de la Ley 1450 de 2011) y las Decisiones Andinas 351 y 486 de la CAN.",
+      "body": "Entre {{cedente_nombre}}, identificado(a) con documento/NIT {{cedente_documento}}, en calidad de EL CEDENTE, y {{unidad_negocio}} (NIT {{emisor_nit}}), en calidad de EL CESIONARIO, se suscribe el presente Contrato de Cesión Total de Derechos Patrimoniales de Autor y Propiedad Industrial conforme a los artículos 20 y 183 de la Ley 23 de 1982 (modificados por los artículos 28 y 30 de la Ley 1450 de 2011) y las Decisiones Andinas 351 y 486 de la CAN.",
       "bullets": []
     },
     {
@@ -30,12 +30,12 @@
     },
     {
       "heading": "CLÁUSULA TERCERA — ORIGINALIDAD, LICENCIAS OPEN SOURCE E INDEMNIDAD",
-      "body": "EL CEDENTE declara bajo gravedad de juramento que los activos entregados son creación original suya, no infringen secretos ni derechos de terceros y no incorporan librerías bajo licencias copyleft contaminantes (como GPL/AGPL) sin aprobación escrita previa de arquitectura, obligándose a mantener indemne a StatsolBI & DagroBI frente a cualquier reclamación de terceros.",
+      "body": "EL CEDENTE declara bajo gravedad de juramento que los activos entregados son creación original suya, no infringen secretos ni derechos de terceros y no incorporan librerías bajo licencias copyleft contaminantes (como GPL/AGPL) sin aprobación escrita previa de arquitectura, obligándose a mantener indemne a {{unidad_negocio}} frente a cualquier reclamación de terceros.",
       "bullets": []
     },
     {
       "heading": "CLÁUSULA CUARTA — RESERVA INDUSTRIAL, PROTECCIÓN DE DATOS (LEY 1581 DE 2012) Y FIRMA",
-      "body": "EL CEDENTE se obliga a entregar todos los repositorios y artefactos sin retener copias locales de código ni bases de datos personales procesadas durante el encargo, guardando secreto empresarial por cinco (5) años y autorizando el tratamiento de sus propios datos contractuales y tributarios por StatsolBI & DagroBI conforme a la Ley 1581 de 2012 (canal ARCO: contacto@dagrobi.com).\n\nValidez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
+      "body": "EL CEDENTE se obliga a entregar todos los repositorios y artefactos sin retener copias locales de código ni bases de datos personales procesadas durante el encargo, guardando secreto empresarial por cinco (5) años y autorizando el tratamiento de sus propios datos contractuales y tributarios por {{unidad_negocio}} conforme a la Ley 1581 de 2012 (canal ARCO: contacto@dagrobi.com).\n\nValidez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
       "bullets": []
     }
   ],
@@ -44,6 +44,10 @@
     "codigo_contable": "",
     "cedente_nombre": "",
     "cedente_documento": "",
-    "proyecto_nombre": ""
-  }
+    "proyecto_nombre": "",
+    "emisor_nit": "",
+    "emisor_firmante": ""
+  },
+  "left_signer_name": "{{emisor_firmante}}",
+  "left_signer_doc": "{{emisor_nit}}"
 }

@@ -15,6 +15,11 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
+try:
+    from .corporate_document_catalog import brand_label, brand_logos
+except ImportError:
+    from corporate_document_catalog import brand_label, brand_logos
+
 from docx import Document
 from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -69,6 +74,9 @@ class DocumentMeta:
     approver: str = "Dirección General (DIR)"
     classification: str = "Uso Corporativo / Auditable"
     client_facing: bool = False
+    issuer_name: str = ""
+    issuer_nit: str = ""
+    issuer_contact: str = ""
 
 
 def _set_cell_shading(cell, hex_color: str) -> None:
@@ -167,6 +175,8 @@ class CorporateDocBuilder:
     def __init__(self, meta: DocumentMeta, assets: BrandAssets) -> None:
         self.meta = meta
         self.assets = assets
+        self.brand_name = brand_label(meta.unit)
+        self.brand_images = brand_logos(meta.unit)
         self.doc = Document()
         self._configure_page()
         self._configure_styles()
@@ -196,9 +206,9 @@ class CorporateDocBuilder:
         # Set core properties for auditability
         props = self.doc.core_properties
         props.title = self.meta.title
-        props.subject = f"{self.meta.code} · {self.meta.category} · NIT 1019606600-1"
-        props.author = "StatsolBI & DagroBI — Área Legal y Contable"
-        props.keywords = f"StatsolBI, DagroBI, Colombia, {self.meta.code}, {self.meta.standards}"
+        props.subject = f"{self.meta.code} · {self.meta.category} · {self.meta.issuer_name or self.brand_name}"
+        props.author = self.meta.issuer_name or self.brand_name
+        props.keywords = f"{self.brand_name}, {self.meta.code}, {self.meta.standards}"
         props.comments = f"Documento controlado versión {self.meta.version} emitido el {self.meta.date}."
 
     def _configure_header_footer(self) -> None:
@@ -222,8 +232,8 @@ class CorporateDocBuilder:
         p0 = c0.paragraphs[0]
         p0.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p0.paragraph_format.space_after = Pt(0)
-        if self.assets.isotipo.exists():
-            p0.add_run().add_picture(str(self.assets.isotipo), width=Cm(1.05))
+        for logo in self.brand_images:
+            p0.add_run().add_picture(str(logo), width=Cm(0.8 if len(self.brand_images) > 1 else 1.05))
 
         p1 = c1.paragraphs[0]
         p1.paragraph_format.space_after = Pt(0)
@@ -232,7 +242,7 @@ class CorporateDocBuilder:
         r_title.font.name = FONT_PRIMARY
         r_title.font.size = Pt(8.5)
         r_title.font.color.rgb = RGB_FOREST
-        r_sub = p1.add_run("StatsolBI & DagroBI · NIT 1019606600-1 · Bogotá D.C., Colombia")
+        r_sub = p1.add_run(" · ".join(filter(None, (self.brand_name, self.meta.issuer_name, self.meta.issuer_nit))))
         r_sub.font.name = FONT_PRIMARY
         r_sub.font.size = Pt(7.5)
         r_sub.font.color.rgb = RGB_MUTED
@@ -251,11 +261,7 @@ class CorporateDocBuilder:
         r_ver.font.color.rgb = RGB_MUTED
 
         # Running Footer (both first page and subsequent pages)
-        footer_text = (
-            "StatsolBI & DagroBI · Datos, BI y software que resuelven · NIT 1019606600-1 · contacto@dagrobi.com   |   "
-            if self.meta.client_facing
-            else "StatsolBI & DagroBI · NIT 1019606600-1 · Documento Controlado   |   "
-        )
+        footer_text = " · ".join(filter(None, (self.brand_name, self.meta.issuer_name, self.meta.issuer_nit, self.meta.code))) + "   |   "
         for footer in (section.first_page_footer, section.footer):
             fp = footer.paragraphs[0]
             fp.paragraph_format.space_before = Pt(2)
@@ -291,12 +297,14 @@ class CorporateDocBuilder:
         p_logo = c_logo.paragraphs[0]
         p_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p_logo.paragraph_format.space_after = Pt(0)
-        if self.assets.logo_official.exists():
-            p_logo.add_run().add_picture(str(self.assets.logo_official), width=Cm(2.4))
+        for index, logo in enumerate(self.brand_images):
+            if index:
+                p_logo.add_run("  ")
+            p_logo.add_run().add_picture(str(logo), width=Cm(1.25 if len(self.brand_images) > 1 else 2.4))
 
         p_info = c_info.paragraphs[0]
         p_info.paragraph_format.space_after = Pt(2)
-        r_kicker = p_info.add_run(f"STATSOLBI · {self.meta.category.upper()} · {self.meta.code}\n")
+        r_kicker = p_info.add_run(f"{self.brand_name.upper()} · {self.meta.category.upper()} · {self.meta.code}\n")
         r_kicker.bold = True
         r_kicker.font.name = FONT_PRIMARY
         r_kicker.font.size = Pt(8)
@@ -317,20 +325,12 @@ class CorporateDocBuilder:
         spacer.paragraph_format.space_after = Pt(3)
 
         # Clean Legal Metadata Grid (Strictly Required Legal Data Only)
-        if self.meta.client_facing:
-            meta_rows = [
-                ("Proveedor / Marca", "StatsolBI & DagroBI", "NIT Oficial (Colombia)", "1019606600-1"),
-                ("Referencia", self.meta.code, "Versión / Fecha", f"v{self.meta.version} · {self.meta.date}"),
-                ("Régimen Tributario", "No Responsable de IVA (≤ $54M anuales)", "Domicilio / Contacto", "Bogotá D.C. · contacto@dagrobi.com"),
-                ("Marco Legal", self.meta.standards, "Jurisdicción", "República de Colombia"),
-            ]
-        else:
-            meta_rows = [
-                ("Entidad / Unidades", f"StatsolBI & DagroBI ({self.meta.unit})", "NIT Oficial", "1019606600-1"),
-                ("Código Documental", self.meta.code, "Versión / Fecha", f"v{self.meta.version} · {self.meta.date}"),
-                ("Régimen Tributario", "No Responsable de IVA (≤ $54M anuales)", "Retenciones", "11% (10% ReteFuente + 1% ReteICA)"),
-                ("Normativa Aplicable", self.meta.standards, "Responsable", f"{self.meta.custodian} / {self.meta.approver}"),
-            ]
+        meta_rows = [
+            ("Marca", self.brand_name, "Emisor", self.meta.issuer_name or "Pendiente de validar"),
+            ("Referencia", self.meta.code, "Versión / Fecha", f"v{self.meta.version} · {self.meta.date}"),
+            ("NIT", self.meta.issuer_nit or "Pendiente de validar", "Contacto", self.meta.issuer_contact or "Por confirmar"),
+            ("Marco aplicable", self.meta.standards, "Responsable", self.meta.custodian),
+        ]
         tbl = self.doc.add_table(rows=len(meta_rows), cols=4)
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
         _set_table_borders(tbl, color=HEX_BORDER, sz="4")
@@ -713,9 +713,9 @@ class CorporateDocBuilder:
         sides = (
             (
                 left_party,
-                _fmt_val(left_role, "Representante Legal — NIT 1019606600-1"),
-                _fmt_val(left_name, "Representación Legal StatsolBI & DagroBI"),
-                _fmt_val(left_doc, "NIT 1019606600-1"),
+                _fmt_val(left_role, "Representante autorizado"),
+                _fmt_val(left_name, "Nombre pendiente"),
+                _fmt_val(left_doc, "__________________"),
             ),
             (
                 right_party,
@@ -766,17 +766,22 @@ def build_docx_from_spec(spec: dict[str, Any], assets: BrandAssets) -> bytes:
     meta = DocumentMeta(
         code=str(spec.get("code", "DOC-2026")),
         title=str(spec.get("title", "Documento Corporativo")),
-        subtitle=str(spec.get("subtitle", "StatsolBI · Datos, BI y software que resuelven")),
+        subtitle=str(spec.get("subtitle", "Documento corporativo")),
         version=str(spec.get("version", "2.0")),
         date=str(spec.get("date", "2026-12-27")),
-        unit=str(spec.get("unit", "STATSOLBI & DAGROBI")),
+        unit=str(spec.get("unit") or "STATSOLBI"),
         category=str(spec.get("category", "Documento Legal B2B")),
         bpmn_process="",
         standards=str(spec.get("standards", "Código de Comercio · Estatuto Tributario Colombia · Ley 1581 de 2012")),
         custodian="StatsolBI & DagroBI",
         client_facing=bool(spec.get("client_facing", True)),
+        issuer_name=str(spec.get("issuer_name") or ""),
+        issuer_nit=str(spec.get("issuer_nit") or ""),
+        issuer_contact=str(spec.get("issuer_contact") or ""),
     )
     builder = CorporateDocBuilder(meta, assets)
+    if spec.get("status", "borrador") == "borrador":
+        builder.add_paragraph("BORRADOR · Pendiente de revisión y aprobación humana.")
 
     for section in spec.get("sections", []):
         heading = str(section.get("heading", "")).strip()
@@ -809,12 +814,12 @@ def build_docx_from_spec(spec: dict[str, Any], assets: BrandAssets) -> bytes:
         builder.add_client_wompi_box(reference=wompi_ref)
     if spec.get("include_signatures", True):
         builder.add_client_signature_block(
-            left_party=str(spec.get("left_party", "POR STATSOLBI & DAGROBI")),
+            left_party=str(spec.get("left_party") or f"POR {builder.brand_name.upper()}"),
             right_party=str(spec.get("right_party", "POR EL CLIENTE")),
-            left_role=str(spec.get("left_role", "Representante Legal — NIT 1019606600-1")),
+            left_role=str(spec.get("left_role") or "Representante autorizado"),
             right_role=str(spec.get("right_role", "Representante Legal / Autorizado")),
             left_name=str(spec.get("left_signer_name", "")),
-            left_doc=str(spec.get("left_signer_doc", "NIT 1019606600-1")),
+            left_doc=str(spec.get("left_signer_doc") or spec.get("issuer_nit") or ""),
             right_name=str(spec.get("right_signer_name", "")),
             right_doc=str(spec.get("right_signer_doc", "")),
             sign_date=str(spec.get("date", "")),

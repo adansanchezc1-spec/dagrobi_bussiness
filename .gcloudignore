@@ -16,6 +16,8 @@ PF/
 agents/
 scripts/*
 !scripts/legal_docx_engine.py
+!scripts/corporate_document_catalog.py
+!scripts/corporate_pdf.py
 tests/
 Base/social_networks/*
 !Base/social_networks/brand_assets/

@@ -17,6 +17,7 @@ Hexagonal Architecture (Ports & Adapters) serving:
 from __future__ import annotations
 
 import os
+import re
 import sqlite3
 import urllib.error
 from pathlib import Path
@@ -27,6 +28,9 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from portal.bff.corporate_operations import CorporateOperations
+from portal.bff.corporate_routes import make_corporate_router
+from scripts.corporate_document_catalog import DOCUMENT_FIELDS, DOCUMENT_TITLES
 from portal.bff.adapters.compliance_monitor import ComplianceMonitor
 from portal.bff.adapters.document_editor_adapter import DocumentEditorAdapter
 from portal.bff.adapters.email_adapter import CorporateEmailAdapter
@@ -182,12 +186,17 @@ class LeadClosingPackageDTO(BaseModel):
     valor_base_cop: float = Field(default=0, ge=0, le=99_999_999_999)
     descuento_pct: float = Field(default=0, ge=0, le=35)
     excede_umbral_iva_54m: bool = Field(default=False)
+    emisor_nombre: str = Field(default="", max_length=180)
+    emisor_nit: str = Field(default="", max_length=60)
+    emisor_firmante: str = Field(default="", max_length=160)
+    emisor_contacto: str = Field(default="", max_length=160)
+    terceros_referencia: str = Field(default="", max_length=120)
     entregable_1: str = Field(default="", max_length=400)
     entregable_2: str = Field(default="", max_length=400)
     entregable_3: str = Field(default="", max_length=400)
     plan_contratado: str = Field(default="", max_length=200)
     doc_ids: list[str] = Field(default_factory=list)
-    persist_to_editor: bool = Field(default=True)
+    persist_to_editor: bool = Field(default=False)
 
 
 class WompiCheckoutSessionDTO(BaseModel):
@@ -285,6 +294,12 @@ def create_app(
             return user
 
         return _checker
+
+    app.router.routes.extend(make_corporate_router(require_permission, lambda: _jira()).routes)
+
+    def _corporate_store() -> CorporateOperations:
+        default_db = REPO_ROOT / ".corporate-data" / "operations.sqlite"
+        return CorporateOperations(os.getenv("HUB_CORPORATE_DB") or default_db)
 
     def _github() -> GitHubCrmAdapter:
         if not cfg.github_configured:
@@ -763,10 +778,12 @@ def create_app(
             )
         )
 
-        # Gather real-time authorized operational context (Jira DAG/CRM, GitHub CRM, Alerts)
+        # Gather real-time authorized operational context (Jira DAG/CRM, GitHub CRM, Corporate Cases, Templates, Alerts)
         jira_lines: list[str] = []
         crm_lines: list[str] = []
         alert_lines: list[str] = []
+        case_lines: list[str] = []
+        doc_lines: list[str] = []
         if fresh_cfg.jira_configured and user.has_permission("jira:read"):
             try:
                 j_items = _jira().list_issues(max_results=15, project_key="ALL")
@@ -786,8 +803,23 @@ def create_app(
                 crm_lines = [f"- #{c['number']} {c['title']}" for c in c_items[:8]]
             except Exception:
                 pass
+        if user.has_permission("legal:read"):
+            try:
+                cases_list = _corporate_store().list_cases()
+                case_lines = [
+                    f"- ID {c['id'][:8]} | Cliente: {c['client']} | Unidad: {c['units']} | Fase: {c['phase']} | Pendientes: {', '.join(c['missing']) or 'Ninguno'}"
+                    for c in cases_list[:10]
+                ]
+                doc_lines = [
+                    f"- {d['id']} ({d['code']}): {d['title']}"
+                    for d in docs_adapter.list_documents()
+                ]
+            except Exception:
+                pass
 
         context_parts = [
+            f"Expedientes Corporativos activos ({len(case_lines)}):\n" + ("\n".join(case_lines) if case_lines else "Ninguno"),
+            f"Plantillas del Editor de Documentos ({len(doc_lines)}):\n" + ("\n".join(doc_lines) if doc_lines else "Sin acceso"),
             f"Tareas Jira activas ({len(jira_lines)}):\n" + ("\n".join(jira_lines) if jira_lines else "Ninguna"),
             f"Leads/CRM GitHub ({len(crm_lines)}):\n" + ("\n".join(crm_lines) if crm_lines else "Ninguno"),
             f"Alertas de cumplimiento ({len(alert_lines)}):\n" + ("\n".join(alert_lines) if alert_lines else "Sin alertas"),
@@ -801,6 +833,7 @@ def create_app(
                 "jira_lines": jira_lines,
                 "crm_lines": crm_lines,
                 "alert_lines": alert_lines,
+                "case_lines": case_lines,
             },
         )
         return pancha.handle_prompt(
@@ -812,6 +845,243 @@ def create_app(
             local_fallback=local_fallback,
             history=payload.history,
         )
+
+    @app.post("/admin-api/pancha/chat-upload")
+    def pancha_chat_with_document(
+        message: str = Form(default="Analiza este documento y rellena los campos correspondientes."),
+        history_json: str = Form(default="[]"),
+        external_processing_confirmed: bool = Form(default=False),
+        file: UploadFile = File(...),
+        user: AuthenticatedUser = Depends(require_permission("pancha:use")),
+    ) -> dict[str, Any]:
+        if not user.has_permission("legal:read"):
+            raise HTTPException(status_code=403, detail="Tu rol no tiene permiso para gestionar documentos.")
+        if not external_processing_confirmed:
+            raise HTTPException(
+                status_code=400,
+                detail="Marca la casilla de autorización para procesar el archivo adjunto con Gemini.",
+            )
+        raw_bytes = file.file.read(MAX_PANCHA_UPLOAD_BYTES + 1)
+        if len(raw_bytes) > MAX_PANCHA_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="El archivo supera el límite de 10 MB.")
+        if not file.filename:
+            raise HTTPException(status_code=400, detail="Selecciona un archivo válido (PDF, DOCX, TXT o MD).")
+
+        fresh_cfg = load_settings(reload_llm=True) if settings is None else cfg
+        if not fresh_cfg.llm_configured:
+            raise HTTPException(
+                status_code=503,
+                detail="Gemini no está configurado. Revisa GEMINI_API_KEY o PANCHA_LLM_API_KEY.",
+            )
+        pancha.update_llm(
+            DeepSeekLlmAdapter(
+                api_key=fresh_cfg.llm_api_key,
+                base_url=fresh_cfg.llm_base_url,
+                model=fresh_cfg.llm_model,
+                fallback_model=fresh_cfg.llm_fallback_model,
+            )
+        )
+
+        try:
+            source_text = extract_document_text(file.filename, raw_bytes)
+        except ValueError as err:
+            raise HTTPException(status_code=400, detail=str(err)) from err
+
+        low = message.lower()
+        clean_fname = Path(file.filename).name
+        catalog_items = docs_adapter.list_documents()
+        available_ids = [d["id"] for d in catalog_items]
+
+        try:
+            # Mode 1: User asks to create or open a Corporate Expediente in Operación Corporativa
+            if any(k in low for k in ("expediente", "operacion corporativa", "operación corporativa", "caso corporativo")):
+                case_keys = [
+                    "client", "third_party", "crm_reference", "units", "service_type",
+                    "contract_value", "issuer_name", "issuer_nit", "signer_name",
+                    "client_signer", "client_signer_role",
+                ]
+                extracted = pancha.fill_structured_fields(
+                    title="Nuevo Expediente Corporativo",
+                    field_names=case_keys,
+                    source_text=source_text,
+                    instructions=message,
+                )["fields"]
+                raw_unit = (extracted.get("units") or "").upper()
+                units = "DAGROBI" if "DAGROBI" in raw_unit and "STATSOLBI" not in raw_unit else (
+                    "STATSOLBI & DAGROBI" if ("DAGROBI" in raw_unit and "STATSOLBI" in raw_unit) else "STATSOLBI"
+                )
+                raw_svc = (extracted.get("service_type") or "").lower()
+                svc = "datos" if "dato" in raw_svc or "bi" in raw_svc else (
+                    "empresarial" if "empres" in raw_svc or "consult" in raw_svc else "software"
+                )
+                raw_val = re.sub(r"[^0-9.]", "", extracted.get("contract_value", "")) or "0"
+                case_payload = {
+                    "client": extracted.get("client") or f"Cliente ({clean_fname})",
+                    "third_party": extracted.get("third_party") or f"TER-{clean_fname[:10].upper()}",
+                    "crm_reference": extracted.get("crm_reference", ""),
+                    "units": units,
+                    "service_type": svc,
+                    "contract_value": raw_val,
+                    "issuer_name": extracted.get("issuer_name", ""),
+                    "issuer_nit": extracted.get("issuer_nit", ""),
+                    "signer_name": extracted.get("signer_name", ""),
+                    "client_signer": extracted.get("client_signer", ""),
+                    "client_signer_role": extracted.get("client_signer_role", ""),
+                }
+                res = pancha.propose_pending_action(
+                    user_email=user.email,
+                    user_role=user.role,
+                    action_type="create_corporate_case",
+                    target=f"Expediente Corporativo · {case_payload['client']} ({units})",
+                    payload=case_payload,
+                    reply_prefix=(
+                        f"Extraje los datos desde **{clean_fname}** y rellené el formulario de **Expedientes y operación corporativa** "
+                        f"para **{case_payload['client']}**."
+                    ),
+                )
+                res["ui_action"] = {"type": "open_and_fill_corporate_case", "fields": case_payload}
+                return res
+
+            # Mode 2: User asks to fill the full Lead-Closing Package Modal (10+ docs ZIP)
+            if any(k in low for k in ("paquete", "cierre", "todos los documentos", "todo el paquete", "zip")):
+                lead_keys = [
+                    "cliente_razon_social", "cliente_nit", "cliente_representante", "cliente_cargo",
+                    "cliente_documento_rep", "cliente_correo", "cliente_ciudad", "cliente_telefono",
+                    "emisor_nombre", "emisor_nit", "emisor_firmante", "terceros_referencia",
+                    "codigo_contable", "unidad_negocio", "proyecto_nombre", "servicios_codigos",
+                    "plazo_semanas", "alcance_resumen", "entregable_1", "entregable_2",
+                    "entregable_3", "valor_base_cop",
+                ]
+                extracted = pancha.fill_structured_fields(
+                    title="Expediente Completo de Cierre de Lead y Carta de Proyecto",
+                    field_names=lead_keys,
+                    source_text=source_text,
+                    instructions=message,
+                )
+                filled = extracted["fields"]
+                return {
+                    "reply": (
+                        f"Listo: analicé **{clean_fname}** y completé **{len(filled)} campos** en el **Generador de Carta de Proyecto y Expediente de Cierre** "
+                        f"({len(extracted['unfilled'])} campos no figuraban en el archivo y quedaron para revisión humana)."
+                    ),
+                    "llm_connected": True,
+                    "requires_approval": False,
+                    "pending_action": None,
+                    "ui_action": {"type": "open_and_fill_lead_close", "fields": filled},
+                }
+
+            # Mode 3 (Default when uploading a document): Fill the matching Legal/Project Template in Document Editor!
+            target_doc_id = PanchaOrchestrator.resolve_template_id_from_text(message, available_ids)
+            template = docs_adapter.get_document(target_doc_id)
+            filled_res = pancha.fill_document_variables(
+                document=template,
+                source_text=source_text,
+                instructions=message,
+            )
+            filled_count = len(filled_res["variables"])
+            missing_count = len(filled_res["unfilled"])
+            return {
+                "reply": (
+                    f"Analicé **{clean_fname}** y rellené **{filled_count} campo(s)** en la plantilla **{template.get('title')}** (`{target_doc_id}`). "
+                    f"Ya la abrí en el **Editor de Documentos** para tu revisión ({missing_count} campo(s) sin dato explícito en el archivo)."
+                ),
+                "llm_connected": True,
+                "requires_approval": False,
+                "pending_action": None,
+                "ui_action": {
+                    "type": "open_and_fill_template",
+                    "doc_id": target_doc_id,
+                    "filename": clean_fname,
+                    "variables": filled_res["variables"],
+                    "unfilled": filled_res["unfilled"],
+                },
+            }
+        except RuntimeError as err:
+            raise HTTPException(status_code=502, detail=str(err)) from err
+
+    @app.post("/admin-api/pancha/fill-corporate-fields")
+    def fill_pancha_corporate_fields(
+        target_mode: str = Form(default="draft"),
+        draft_kind: str = Form(default="project_charter"),
+        service_type: str = Form(default="software"),
+        instructions: str = Form(default="", max_length=3000),
+        external_processing_confirmed: bool = Form(default=False),
+        file: UploadFile = File(...),
+        user: AuthenticatedUser = Depends(require_permission("pancha:use")),
+    ) -> dict[str, Any]:
+        if not user.has_permission("legal:read"):
+            raise HTTPException(status_code=403, detail="Tu rol no tiene permiso para gestionar documentos.")
+        if not external_processing_confirmed:
+            raise HTTPException(
+                status_code=400,
+                detail="Confirma que autorizas el procesamiento del documento con Gemini.",
+            )
+        raw_bytes = file.file.read(MAX_PANCHA_UPLOAD_BYTES + 1)
+        if len(raw_bytes) > MAX_PANCHA_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="El archivo supera el límite de 10 MB.")
+        if not file.filename:
+            raise HTTPException(status_code=400, detail="Selecciona un archivo válido.")
+
+        fresh_cfg = load_settings(reload_llm=True) if settings is None else cfg
+        if not fresh_cfg.llm_configured:
+            raise HTTPException(
+                status_code=503,
+                detail="Gemini no está configurado. Revisa GEMINI_API_KEY o PANCHA_LLM_API_KEY.",
+            )
+        pancha.update_llm(
+            DeepSeekLlmAdapter(
+                api_key=fresh_cfg.llm_api_key,
+                base_url=fresh_cfg.llm_base_url,
+                model=fresh_cfg.llm_model,
+                fallback_model=fresh_cfg.llm_fallback_model,
+            )
+        )
+
+        try:
+            source_text = extract_document_text(file.filename, raw_bytes)
+            if target_mode == "case":
+                title = "Nuevo Expediente Corporativo"
+                field_names = [
+                    "client", "third_party", "crm_reference", "units", "service_type",
+                    "contract_value", "issuer_name", "issuer_nit", "signer_name",
+                    "client_signer", "client_signer_role",
+                ]
+            elif target_mode == "lead_close":
+                title = "Expediente de Cierre de Lead y Carta de Proyecto"
+                field_names = [
+                    "cliente_razon_social", "cliente_nit", "cliente_representante", "cliente_cargo",
+                    "cliente_documento_rep", "cliente_correo", "cliente_ciudad", "cliente_telefono",
+                    "emisor_nombre", "emisor_nit", "emisor_firmante", "terceros_referencia",
+                    "codigo_contable", "unidad_negocio", "proyecto_nombre", "servicios_codigos",
+                    "plazo_semanas", "alcance_resumen", "entregable_1", "entregable_2",
+                    "entregable_3", "valor_base_cop",
+                ]
+            else:
+                if draft_kind not in DOCUMENT_FIELDS:
+                    raise ValueError(f"Tipo de borrador '{draft_kind}' no registrado en el catálogo corporativo.")
+                fields_tuple = DOCUMENT_FIELDS[draft_kind]
+                if service_type == "empresarial" and draft_kind in ("plan_sprint", "control_desarrollo"):
+                    fields_tuple = ("Objetivo del servicio", "Actividades", "Entregables", "Seguimiento")
+                field_names = list(fields_tuple)
+                title = DOCUMENT_TITLES.get(draft_kind, draft_kind)
+
+            result = pancha.fill_structured_fields(
+                title=title,
+                field_names=field_names,
+                source_text=source_text,
+                instructions=instructions,
+            )
+        except ValueError as err:
+            raise HTTPException(status_code=400, detail=str(err)) from err
+        except RuntimeError as err:
+            raise HTTPException(status_code=502, detail=str(err)) from err
+
+        return {
+            "target_mode": target_mode,
+            "draft_kind": draft_kind,
+            "filename": Path(file.filename).name,
+            **result,
+        }
 
     @app.post("/admin-api/pancha/fill-document")
     def fill_pancha_document(
@@ -883,6 +1153,33 @@ def create_app(
                     description=data["description"],
                     labels=data.get("labels", ["pancha-ai"]),
                     project_key=data.get("project_key", cfg.jira_engineering_project_key),
+                )
+            if atype == "create_corporate_case":
+                if not user.has_permission("crm:write"):
+                    raise PermissionError("Tu rol no tiene permiso crm:write para crear expedientes.")
+                created_case = _corporate_store().create_case(data)
+                return {"case_id": created_case["id"], "client": created_case["client"], "phase": created_case["phase"]}
+            if atype == "generate_corporate_draft":
+                if not user.has_permission("crm:write"):
+                    raise PermissionError("Tu rol no tiene permiso crm:write para generar borradores.")
+                draft_id = _corporate_store().generate_draft(
+                    data["case_id"],
+                    data["kind"],
+                    user.email,
+                    data.get("values") or {},
+                    int(data.get("sprint") or 0),
+                )
+                return {"case_id": data["case_id"], "draft_id": draft_id, "kind": data["kind"]}
+            if atype == "create_linear_issue":
+                if not user.has_permission("linear:write"):
+                    raise PermissionError("Tu rol no tiene permiso linear:write.")
+                teams = _linear().list_teams()
+                if not teams:
+                    raise ValueError("No hay equipos Linear disponibles.")
+                return _linear().create_issue(
+                    team_id=teams[0]["id"],
+                    title=data["title"],
+                    description=data.get("description", ""),
                 )
             if atype == "send_corporate_email":
                 if not user.has_permission("mail:access"):
@@ -970,7 +1267,7 @@ def create_app(
         payload: LeadClosingPackageDTO,
         user: AuthenticatedUser = Depends(require_permission("legal:read")),
     ) -> Response:
-        can_persist = payload.persist_to_editor and (user.role in {"ADMIN", "DIR", "HR-FIN", "DA", "COMERCIAL", "FINANZAS"})
+        can_persist = False
         try:
             lead_vars = docs_adapter.build_lead_variables(payload.model_dump())
             filename, raw_bytes, meta = docs_adapter.render_docx_with_variables(

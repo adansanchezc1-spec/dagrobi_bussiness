@@ -68,15 +68,16 @@ const POLICIES_DATA = [
 
 const AGENTS_DATA = [
   { file: "01-DIR-director-general.md", role: "DIR", unit: "BOTH", prompt: "Actúa como Agente DIR (Director General de DagroBI & StatsolBI, NIT 1019606600-1). Separa siempre impacto [DAGROBI] vs [STATSOLBI], verifica margen/caja real de la Suite Contable, respeta POL-04 y POL-06 (SoD) y entrega un memo ejecutivo con decisión y máximo 5 acciones prioritarias." },
-  { file: "02-DA-director-comercial.md", role: "DA", unit: "BOTH", prompt: "Actúa como Agente DA (Director Comercial de StatsolBI & DagroBI). Clasifica la oportunidad como [STATSOLBI] o [DAGROBI], aplica BANT, cotiza con Base/prices/README.md (tarifas base netas + rebajas -12%..-35%, +11% por retenciones 10% ReteFuente + 1% ReteICA al facturar, No Responsable de IVA hasta $54M anuales) y genera el Issue [DEAL] y correo corporativo." },
+  { file: "02-DA-director-comercial.md", role: "DA", unit: "BOTH", prompt: "Actúa como DA. Clasifica la unidad, prepara la propuesta con tarifas vigentes, vincula Terceros y remite contrato y orden de servicio a Ingeniería. Finanzas valida impuestos." },
   { file: "03-PF-procesos-y-finops.md", role: "PF", unit: "STATSOLBI", prompt: "Actúa como Agente PF ([STATSOLBI] Procesos BPMN y FinOps). Modela AS-IS y TO-BE en BPMN 2.0 Mermaid, entrega matriz RACI y cuantifica ahorros FinOps únicamente con datos reales provistos (POL-05)." },
   { file: "04-DS-product-owner-datos.md", role: "DS", unit: "BOTH", prompt: "Actúa como Agente DS (Chief Data Steward de DagroBI & StatsolBI). Audita calidad ISO/IEC 25012, detecta columnas PII para Ley 1581 (POL-02), documenta linaje oficial y bloquea datos ficticios." },
   { file: "05-DO-dataops-y-plataforma.md", role: "DO", unit: "BOTH", prompt: "Actúa como Agente DO (Ingeniero Líder DataOps y Plataforma). Aplica SWEBOK, SOLID, PEP 8, pruebas automatizadas, cero secretos en Git (POL-01) y trazabilidad Jira CRM-XX." },
   { file: "06-CI-cientifico-datos-y-software.md", role: "CI", unit: "STATSOLBI", prompt: "Actúa como Agente CI ([STATSOLBI] Científico de Datos Senior). Ejecuta CRISP-DM con baseline verificable, torneo ML o Simplex SciPy HiGHS, métricas out-of-sample honestas y código PEP 8 sin PII." },
   { file: "07-BI-analitica-bi-ux.md", role: "BI", unit: "DAGROBI", prompt: "Actúa como Agente BI ([DAGROBI] Analítica BI y UX). Diseña tableros conectados a fuentes certificadas respetando los Design Tokens OKLCH de dagrobi.com y statsolbi con contraste WCAG 2.2 AA." },
   { file: "08-HR-FIN-talento-finanzas-legal.md", role: "HR-FIN", unit: "BOTH", prompt: "Actúa como Agente HR-FIN (Talento, Finanzas y Legal de DagroBI & StatsolBI, NIT 1019606600-1). Verifica NIT DIAN Módulo-11, partida doble PUC, aprobación DIR si gasto >$1M y custodia privada en Drive." },
-  { file: "09-TRANSVERSAL-facturador-puc.md", role: "FACTURADOR", unit: "BOTH", prompt: "Actúa como Agente Facturador PUC (StatsolBI & DagroBI, NIT 1019606600-1). Liquida ítems con prefijo [STATSOLBI]/[DAGROBI], rebajas (-12%..-35%), +11% por retenciones (10% ReteFuente + 1% ReteICA), IVA 0% (No Responsable hasta $54M de beneficio anual sin impuestos) y muestra asiento cuadrado." },
-  { file: "10-TRANSVERSAL-gestor-crm-jira.md", role: "CRM-JIRA", unit: "BOTH", prompt: "Actúa como Agente Gestor GitHub CRM <-> Jira (DagroBI & StatsolBI). Convierte notas de cliente en Issues estructurados, asigna unidad [DAGROBI]/[STATSOLBI], etiquetas exactas y activa sync:jira." }
+  { file: "09-TRANSVERSAL-facturador-puc.md", role: "FACTURADOR", unit: "BOTH", prompt: "Actúa como Facturador. Verifica emisor, Terceros, hito y orden. Solicita validación tributaria a Finanzas y vincula la factura emitida." },
+  { file: "10-TRANSVERSAL-gestor-crm-jira.md", role: "CRM-JIRA", unit: "BOTH", prompt: "Actúa como Agente Gestor GitHub CRM <-> Jira (DagroBI & StatsolBI). Convierte notas de cliente en Issues estructurados, asigna unidad [DAGROBI]/[STATSOLBI], etiquetas exactas y activa sync:jira." },
+  { file: "11-TRANSVERSAL-produccion-documental.md", role: "DOCUMENTAL", unit: "BOTH", prompt: "Actúa como Agente de Producción Documental Empresarial y Legal. Usa SWEBOK y el agente SWE para entregables técnicos. Selecciona unidad, plantilla, fase y firmantes verificados. Genera borradores con Montserrat y registra revisión humana. El Charter excluye cobros." }
 ];
 
 const LEGAL_ROWS = [
@@ -260,6 +261,7 @@ function renderCrmIssues() {
         <button class="btn btn-outline btn-sm" data-crm-stage="${it.number}" data-next="stage:qualified">Calificar</button>
         <button class="btn btn-outline btn-sm" data-crm-stage="${it.number}" data-next="stage:won">Ganado + Carta Proyecto</button>
         <button class="btn btn-outline btn-sm" data-crm-docs="${it.number}">📄 Docs Cierre</button>
+        <button class="btn btn-outline btn-sm" data-crm-case="${it.number}">Expediente</button>
         <button class="btn btn-primary btn-sm" data-crm-bill="${it.number}">Facturar →</button>
         <a class="btn btn-outline btn-sm" href="${esc(it.html_url)}" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
@@ -270,6 +272,12 @@ function renderCrmIssues() {
       const num = Number(btn.dataset.crmDocs);
       const deal = state.crmIssues.find((it) => it.number === num);
       if (deal) openLeadCloseModalFromCrmIssue(deal);
+    });
+  });
+  container.querySelectorAll("[data-crm-case]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const deal = state.crmIssues.find((it) => String(it.number) === btn.dataset.crmCase);
+      if (deal) document.dispatchEvent(new CustomEvent("corporate-crm", { detail: deal }));
     });
   });
 
@@ -435,6 +443,7 @@ function renderJiraKanbanInto(container, issues, reloadFn, { isSalesBoard = fals
             <button type="button" class="btn btn-outline btn-sm" data-jira-move="${esc(it.key)}" data-current-status="${esc(it.status)}">Mover estado ▾</button>
             <button type="button" class="btn btn-outline btn-sm" data-jira-comment="${esc(it.key)}">Comentar</button>
             ${isSalesBoard ? `<button type="button" class="btn btn-outline btn-sm" data-jira-sales-docs="${esc(it.key)}">📄 Carta Proyecto &amp; Docs</button>` : ""}
+            ${isSalesBoard ? `<button type="button" class="btn btn-outline btn-sm" data-jira-sales-case="${esc(it.key)}">Expediente</button>` : ""}
             ${isSalesBoard ? `<button type="button" class="btn btn-primary btn-sm" data-jira-sales-bill="${esc(it.key)}">Facturar →</button>` : ""}
           </div>
           <div class="jira-inline-panel hidden" data-move-panel="${esc(it.key)}"></div>
@@ -551,12 +560,26 @@ function renderJiraKanbanInto(container, issues, reloadFn, { isSalesBoard = fals
     });
   });
 
-  // Sales Board -> Formal Closing Docs & Accounting Billing Bridge
+  // Sales Board -> Formal Closing Docs, Corporate Case & Accounting Billing Bridge
   container.querySelectorAll("[data-jira-sales-docs]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const key = btn.dataset.jiraSalesDocs;
       const deal = issues.find((it) => it.key === key);
       if (deal) openLeadCloseModalFromJiraIssue(deal);
+    });
+  });
+
+  container.querySelectorAll("[data-jira-sales-case]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.jiraSalesCase;
+      const deal = issues.find((it) => it.key === key);
+      if (deal) {
+        document.dispatchEvent(
+          new CustomEvent("corporate-crm", {
+            detail: { number: deal.key, key: deal.key, title: deal.summary, html_url: deal.url },
+          })
+        );
+      }
     });
   });
 
@@ -777,6 +800,8 @@ function renderTech() {
 // ==================== CTRL+K COMMAND PALETTE ====================
 function buildCommandIndex() {
   return [
+    { label: "Expedientes y operación corporativa (Fases, Sprints, Borradores y Slack)", meta: "Módulo", action: () => switchView("corporate") },
+    { label: "Editor de Documentos y Rellenado con Pancha AI (16 Estándares)", meta: "Módulo", action: () => switchView("documents") },
     { label: "Contabilidad y Facturación (en vivo)", meta: "Módulo", action: () => switchView("accounting") },
     { label: "CRM en Vivo (GitHub Issues)", meta: "Módulo", action: () => switchView("crm") },
     { label: "Jira Ingeniería (Tablero DAG)", meta: "Módulo", action: () => switchView("jira") },
@@ -833,6 +858,7 @@ function switchView(viewName) {
   document.querySelectorAll(".nav-link-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === viewName));
 
   if (viewName === "dashboard") loadDashboardDeliverables();
+  else if (viewName === "corporate") document.dispatchEvent(new CustomEvent("corporate-refresh"));
   else if (viewName === "home") renderLinks();
   else if (viewName === "accounting") loadAccountingFrame(false);
   else if (viewName === "crm") loadCrmIssues();
@@ -1663,7 +1689,7 @@ function initV3FormsAndPancha() {
   const PANCHA_HISTORY_KEY = "dagrobi_pancha_history_v3";
   const drawer = document.getElementById("pancha-drawer");
   const msgs = document.getElementById("pancha-messages");
-  const welcomeHtml = `<div class="pancha-bubble ai">Hola, soy <strong>Pancha AI Business</strong>. Pregúntame sobre entregables, Jira <code>DAG</code>, CRM, alertas, Wompi o procesos BPMN; si me pides crear o enviar algo, <strong>te pediré permiso primero</strong>.</div>`;
+  const welcomeHtml = `<div class="pancha-bubble ai">Hola, soy <strong>Pancha AI Business</strong>. Adjunta cualquier documento (PDF, Word <code>.docx</code>, TXT o MD) con <strong>📎</strong> para rellenar automáticamente plantillas, Cartas de Proyecto o Expedientes Corporativos, o pídeme administrar tareas y módulos con aprobación ISO 42001.</div>`;
 
   let panchaHistory = [];
   try {
@@ -1684,6 +1710,76 @@ function initV3FormsAndPancha() {
   };
   renderPanchaHistory();
 
+  const fileInputChat = document.getElementById("pancha-chat-file");
+  const attachBar = document.getElementById("pancha-attach-bar");
+  const attachName = document.getElementById("pancha-attach-name");
+  const clearChatAttachment = () => {
+    if (fileInputChat) fileInputChat.value = "";
+    attachBar?.classList.add("hidden");
+    if (attachName) attachName.textContent = "";
+  };
+  document.getElementById("pancha-attach-btn")?.addEventListener("click", () => fileInputChat?.click());
+  fileInputChat?.addEventListener("change", () => {
+    const f = fileInputChat.files?.[0];
+    if (f) {
+      if (attachName) attachName.textContent = `📎 ${f.name} (${Math.max(1, Math.round(f.size / 1024))} KB)`;
+      attachBar?.classList.remove("hidden");
+    } else {
+      clearChatAttachment();
+    }
+  });
+  document.getElementById("pancha-attach-remove")?.addEventListener("click", clearChatAttachment);
+
+  async function applyPanchaUiAction(uiAction) {
+    if (!uiAction || !uiAction.type) return;
+    if (uiAction.type === "open_and_fill_template") {
+      switchView("documents");
+      await loadDocumentEditorCatalog();
+      await openEditableDocument(uiAction.doc_id);
+      if (docEditorState.activeDoc) {
+        const current = collectDocumentFormState() || docEditorState.activeDoc;
+        current.variables = { ...(current.variables || {}), ...(uiAction.variables || {}) };
+        docEditorState.activeDoc = current;
+        renderDocumentCatalogList();
+        renderDocumentEditorForm();
+        const notice = document.getElementById("docs-editor-notice");
+        if (notice) {
+          notice.textContent = `Pancha AI rellenó "${docEditorState.activeDoc.title}" con los datos extraídos de "${uiAction.filename || "documento"}". Revisa y pulsa Guardar o Descargar Word (.docx).`;
+          notice.classList.remove("hidden");
+        }
+      }
+    } else if (uiAction.type === "open_and_fill_lead_close") {
+      const f = uiAction.fields || {};
+      openLeadCloseModal({
+        sourceLabel: "PANCHA AI · EXTRACCIÓN DOCUMENTAL",
+        company: f.cliente_razon_social || "",
+        nit: f.cliente_nit || "",
+        rep: f.cliente_representante || "",
+        role: f.cliente_cargo || "Representante Legal",
+        repDoc: f.cliente_documento_rep || "",
+        email: f.cliente_correo || "",
+        city: f.cliente_ciudad || "Bogotá D.C.",
+        phone: f.cliente_telefono || "",
+        dealRef: f.codigo_contable || "",
+        unit: /dagrobi/i.test(f.unidad_negocio || "") ? "DagroBI" : "StatsolBI",
+        project: f.proyecto_nombre || "",
+        duration: f.plazo_semanas || "8 semanas",
+        services: f.servicios_codigos || "S6 · Ingeniería de Software a la Medida",
+        scope: f.alcance_resumen || "",
+        ent1: f.entregable_1 || "",
+        ent2: f.entregable_2 || "",
+        ent3: f.entregable_3 || "",
+        baseCop: Number(String(f.valor_base_cop || "").replace(/[^0-9.]/g, "")) || 4440000,
+      });
+      if (f.emisor_nombre && document.getElementById("lc-issuer")) document.getElementById("lc-issuer").value = f.emisor_nombre;
+      if (f.emisor_nit && document.getElementById("lc-issuer-nit")) document.getElementById("lc-issuer-nit").value = f.emisor_nit;
+      if (f.emisor_firmante && document.getElementById("lc-issuer-signer")) document.getElementById("lc-issuer-signer").value = f.emisor_firmante;
+      if (f.terceros_referencia && document.getElementById("lc-third-party")) document.getElementById("lc-third-party").value = f.terceros_referencia;
+    } else if (uiAction.type === "open_and_fill_corporate_case") {
+      document.dispatchEvent(new CustomEvent("corporate-prefill-case", { detail: uiAction.fields || {} }));
+    }
+  }
+
   document.getElementById("pancha-fab")?.addEventListener("click", () => {
     drawer?.classList.toggle("hidden");
     if (drawer && !drawer.classList.contains("hidden")) {
@@ -1695,6 +1791,7 @@ function initV3FormsAndPancha() {
   document.getElementById("pancha-clear-btn")?.addEventListener("click", () => {
     panchaHistory = [];
     localStorage.removeItem(PANCHA_HISTORY_KEY);
+    clearChatAttachment();
     renderPanchaHistory();
     showToast("Chat de Pancha AI borrado.");
   });
@@ -1702,24 +1799,55 @@ function initV3FormsAndPancha() {
   document.getElementById("pancha-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const input = document.getElementById("pancha-input");
-    const text = input.value.trim();
-    if (!text) return;
+    const attachedFile = fileInputChat?.files?.[0] || null;
+    const rawText = input.value.trim();
+    const text = rawText || (attachedFile ? `Rellena la plantilla correspondiente usando el archivo ${attachedFile.name}` : "");
+    if (!text && !attachedFile) return;
+
+    const sendBtn = document.getElementById("pancha-send-btn");
     input.value = "";
-    msgs.insertAdjacentHTML("beforeend", `<div class="pancha-bubble user">${esc(text)}</div>`);
+    const userLabel = attachedFile ? `📎 [${attachedFile.name}] ${text}` : text;
+    msgs.insertAdjacentHTML("beforeend", `<div class="pancha-bubble user">${esc(userLabel)}</div>`);
     msgs.scrollTop = msgs.scrollHeight;
+    if (sendBtn) sendBtn.disabled = true;
+
     try {
-      const res = await fetch("/admin-api/pancha/chat", {
-        method: "POST",
-        headers: bffHeaders(),
-        body: JSON.stringify({ message: text, history: panchaHistory.slice(-10) })
-      });
+      let res;
+      if (attachedFile) {
+        const consentOk = Boolean(document.getElementById("pancha-chat-consent")?.checked);
+        const fd = new FormData();
+        fd.append("message", text);
+        fd.append("history_json", JSON.stringify(panchaHistory.slice(-10)));
+        fd.append("external_processing_confirmed", String(consentOk));
+        fd.append("file", attachedFile);
+        const headers = bffHeaders();
+        delete headers["Content-Type"];
+        res = await fetch("/admin-api/pancha/chat-upload", {
+          method: "POST",
+          headers,
+          body: fd,
+        });
+      } else {
+        res = await fetch("/admin-api/pancha/chat", {
+          method: "POST",
+          headers: bffHeaders(),
+          body: JSON.stringify({ message: text, history: panchaHistory.slice(-10) })
+        });
+      }
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
-      panchaHistory.push({ role: "user", content: text });
+      clearChatAttachment();
+
+      panchaHistory.push({ role: "user", content: userLabel });
       panchaHistory.push({ role: "assistant", content: data.reply || "" });
       panchaHistory = panchaHistory.slice(-24);
       localStorage.setItem(PANCHA_HISTORY_KEY, JSON.stringify(panchaHistory));
       msgs.insertAdjacentHTML("beforeend", `<div class="pancha-bubble ai">${esc(data.reply)}</div>`);
+
+      if (data.ui_action) {
+        await applyPanchaUiAction(data.ui_action);
+      }
+
       if (data.requires_approval && data.pending_action) {
         const act = data.pending_action;
         const cardId = `hitl-${act.action_id}`;
@@ -1738,6 +1866,8 @@ function initV3FormsAndPancha() {
       msgs.scrollTop = msgs.scrollHeight;
     } catch (err) {
       msgs.insertAdjacentHTML("beforeend", `<div class="pancha-bubble ai">Error: ${esc(err.message)}</div>`);
+    } finally {
+      if (sendBtn) sendBtn.disabled = false;
     }
   });
 
@@ -1759,6 +1889,9 @@ function initV3FormsAndPancha() {
         card.innerHTML = appBtn
           ? `<strong>✅ Aprobado y ejecutado</strong><div class="small">${esc(JSON.stringify(data.result || {}))}</div>`
           : `<strong>⛔ Acción rechazada</strong><div class="small">Decisión registrada en auditoría ISO 42001.</div>`;
+      }
+      if (appBtn && (data.action_type === "create_corporate_case" || data.action_type === "generate_corporate_draft")) {
+        switchView("corporate");
       }
     } catch (err) {
       if (card) card.innerHTML = `<strong>Error:</strong> ${esc(err.message)}`;
@@ -2298,19 +2431,8 @@ function updateLeadCloseTaxSummary() {
   if (!bar) return;
   const base = Math.max(0, Number(document.getElementById("lc-base-cop")?.value) || 0);
   const disc = Math.min(35, Math.max(0, Number(document.getElementById("lc-discount")?.value) || 0));
-  const ivaOn = Boolean(document.getElementById("lc-iva-exceeded")?.checked);
   const neto = Math.round(base * (1 - disc / 100));
-  const reteFuente = Math.round(neto * 0.10);
-  const reteIca = Math.round(neto * 0.01);
-  const iva = ivaOn ? Math.round(neto * 0.19) : 0;
-  const total = neto + reteFuente + reteIca + iva;
-  bar.innerHTML = `
-    <div><span class="muted">Subtotal Neto:</span> <strong>${esc(formatCopUi(neto))}</strong></div>
-    <div><span class="muted">(+) 10% ReteFuente:</span> <strong>${esc(formatCopUi(reteFuente))}</strong></div>
-    <div><span class="muted">(+) 1% ReteICA:</span> <strong>${esc(formatCopUi(reteIca))}</strong></div>
-    <div><span class="muted">(+) IVA:</span> <strong>${ivaOn ? esc(formatCopUi(iva)) + " (19%)" : "$0 COP (0% ≤ $54M)"}</strong></div>
-    <div style="font-size:0.94rem;"><span class="muted">TOTAL A FACTURAR:</span> <strong style="color:#1C1F26;">${esc(formatCopUi(total))}</strong></div>
-  `;
+  bar.textContent = "Base comercial: " + formatCopUi(neto) + " · Impuestos pendientes de validación por Finanzas.";
 }
 
 function openLeadCloseModal(prefill = {}) {
@@ -2341,7 +2463,7 @@ function openLeadCloseModal(prefill = {}) {
   document.getElementById("lc-ent3").value = prefill.ent3 || "";
   document.getElementById("lc-base-cop").value = String(prefill.baseCop ?? 4440000);
   document.getElementById("lc-discount").value = String(prefill.discount ?? 0);
-  document.getElementById("lc-iva-exceeded").checked = Boolean(prefill.ivaExceeded);
+  if (document.getElementById("lc-iva-exceeded")) document.getElementById("lc-iva-exceeded").checked = false;
   document.getElementById("lc-status-msg").textContent = "";
 
   renderLeadCloseChecklist();
@@ -2364,6 +2486,10 @@ function collectLeadClosePayload() {
     codigo_contable: document.getElementById("lc-ref")?.value.trim() || "",
     deal_ref: document.getElementById("lc-ref")?.value.trim() || "",
     unidad_negocio: document.getElementById("lc-unit")?.value || "StatsolBI",
+    emisor_nombre: document.getElementById("lc-issuer")?.value.trim() || "",
+    emisor_nit: document.getElementById("lc-issuer-nit")?.value.trim() || "",
+    emisor_firmante: document.getElementById("lc-issuer-signer")?.value.trim() || "",
+    terceros_referencia: document.getElementById("lc-third-party")?.value.trim() || "",
     cliente_razon_social: document.getElementById("lc-company")?.value.trim() || "",
     cliente_nit: document.getElementById("lc-nit")?.value.trim() || "",
     cliente_ciudad: document.getElementById("lc-city")?.value.trim() || "Bogotá D.C.",
@@ -2458,6 +2584,79 @@ function initLeadCloseFormalWorkflow() {
     const el = document.getElementById(id);
     el?.addEventListener("input", updateLeadCloseTaxSummary);
     el?.addEventListener("change", updateLeadCloseTaxSummary);
+  });
+
+  document.getElementById("lc-pancha-fill-btn")?.addEventListener("click", async () => {
+    const file = document.getElementById("lc-pancha-file")?.files?.[0];
+    const consent = Boolean(document.getElementById("lc-pancha-consent")?.checked);
+    const status = document.getElementById("lc-pancha-status");
+    const btn = document.getElementById("lc-pancha-fill-btn");
+    if (!file) {
+      if (status) status.textContent = "Selecciona un archivo PDF, DOCX, TXT o MD.";
+      return;
+    }
+    if (!consent) {
+      if (status) status.textContent = "Marca la casilla de autorización para procesar con Gemini.";
+      return;
+    }
+    if (btn) btn.disabled = true;
+    if (status) status.textContent = "Pancha AI está extrayendo todos los campos…";
+    try {
+      const fd = new FormData();
+      fd.append("target_mode", "lead_close");
+      fd.append("external_processing_confirmed", "true");
+      fd.append("file", file);
+      const headers = bffHeaders();
+      delete headers["Content-Type"];
+      const res = await fetch("/admin-api/pancha/fill-corporate-fields", {
+        method: "POST",
+        headers,
+        body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      const f = data.fields || {};
+      const mapIds = {
+        cliente_razon_social: "lc-company",
+        cliente_nit: "lc-nit",
+        cliente_representante: "lc-rep",
+        cliente_cargo: "lc-role",
+        cliente_documento_rep: "lc-rep-doc",
+        cliente_correo: "lc-email",
+        cliente_ciudad: "lc-city",
+        cliente_telefono: "lc-phone",
+        emisor_nombre: "lc-issuer",
+        emisor_nit: "lc-issuer-nit",
+        emisor_firmante: "lc-issuer-signer",
+        terceros_referencia: "lc-third-party",
+        codigo_contable: "lc-ref",
+        proyecto_nombre: "lc-project",
+        plazo_semanas: "lc-duration",
+        servicios_codigos: "lc-services",
+        alcance_resumen: "lc-scope",
+        entregable_1: "lc-ent1",
+        entregable_2: "lc-ent2",
+        entregable_3: "lc-ent3",
+      };
+      for (const [k, domId] of Object.entries(mapIds)) {
+        if (f[k] && document.getElementById(domId)) {
+          document.getElementById(domId).value = f[k];
+        }
+      }
+      if (f.unidad_negocio && document.getElementById("lc-unit")) {
+        document.getElementById("lc-unit").value = /dagrobi/i.test(f.unidad_negocio) ? "DagroBI" : "StatsolBI";
+      }
+      if (f.valor_base_cop && document.getElementById("lc-base-cop")) {
+        const cleanVal = String(f.valor_base_cop).replace(/[^0-9.]/g, "");
+        if (cleanVal) document.getElementById("lc-base-cop").value = cleanVal;
+      }
+      updateLeadCloseTaxSummary();
+      if (status) status.textContent = `✅ ${Object.keys(f).length} campo(s) rellenados desde ${data.filename}.`;
+    } catch (err) {
+      if (status) status.textContent = `Error: ${err.message}`;
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   });
 
   document.getElementById("lc-open-charter-editor-btn")?.addEventListener("click", async () => {

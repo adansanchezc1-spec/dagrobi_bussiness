@@ -3,17 +3,17 @@
   "group": "PAQUETE_CLIENTES",
   "code": "SB-PROP-2026",
   "title": "Propuesta Comercial Ejecutiva y Cotización Formal B2B",
-  "subtitle": "StatsolBI & DagroBI · Datos, BI, Ciencia de Datos y Software que Resuelven",
-  "version": "3.0",
+  "subtitle": "{{unidad_negocio}} · Datos, BI, Ciencia de Datos y Software que Resuelven",
+  "version": "3.1",
   "date": "{{fecha_emision}}",
-  "unit": "STATSOLBI & DAGROBI",
+  "unit": "STATSOLBI",
   "category": "Propuesta Comercial",
   "standards": "Código de Comercio Art. 845 ss. · Estatuto Tributario Colombia · Ley 1581 de 2012 · Ley 527 de 1999",
   "client_facing": true,
-  "include_wompi": true,
+  "include_wompi": false,
   "include_signatures": true,
   "payment_reference": "{{codigo_contable}}",
-  "left_party": "OFERTA EMITIDA POR — STATSOLBI & DAGROBI",
+  "left_party": "POR {{unidad_negocio}}",
   "right_party": "ACEPTACIÓN DE OFERTA — {{cliente_razon_social}}",
   "right_role": "{{cliente_cargo}}",
   "right_signer_name": "{{cliente_representante}}",
@@ -22,7 +22,7 @@
   "sections": [
     {
       "heading": "1. DESTINATARIO, REFERENCIA Y VALIDEZ JURÍDICA DE LA OFERTA MERCANTIL",
-      "body": "StatsolBI & DagroBI (NIT 1019606600-1) presenta formalmente a {{cliente_razon_social}} (NIT {{cliente_nit}}) la siguiente Propuesta Comercial y Oferta Mercantil (Art. 845 del Código de Comercio) bajo referencia {{codigo_contable}}, con una vigencia de treinta (30) días calendario contados a partir de {{fecha_emision}}.",
+      "body": "{{unidad_negocio}} (NIT {{emisor_nit}}) presenta formalmente a {{cliente_razon_social}} (NIT {{cliente_nit}}) la siguiente Propuesta Comercial y Oferta Mercantil (Art. 845 del Código de Comercio) bajo referencia {{codigo_contable}}, con una vigencia de treinta (30) días calendario contados a partir de {{fecha_emision}}.",
       "bullets": [],
       "table": {
         "headers": [
@@ -68,7 +68,7 @@
     },
     {
       "heading": "3. OFERTA ECONÓMICA DETALLADA, IMPUESTOS Y RETENCIONES DE LEY",
-      "body": "Régimen Tributario, Retenciones e Impuesto sobre las Ventas (IVA): En cumplimiento del Estatuto Tributario Colombiano, el precio de facturación se compone del Valor Base Neto de los Servicios más los impuestos de retención aplicables del once por ciento (+11%), discriminados así: diez por ciento (+10%) por concepto de Retención en la Fuente a título de renta por honorarios/servicios especializados y uno por ciento (+1%) por concepto de Retención de Industria y Comercio (ReteICA) en Bogotá D.C. Respecto al Impuesto sobre las Ventas (IVA), StatsolBI & DagroBI (NIT 1019606600-1) opera bajo la calidad legal de No Responsable de IVA (tarifa 0% — $0 COP) de conformidad con el Parágrafo 3 del Artículo 437 del Estatuto Tributario mientras su beneficio neto anual antes de impuestos no exceda los cincuenta y cuatro millones de pesos ($54.000.000 COP); únicamente en el evento en que durante el año gravable se supere dicho tope legal, se adicionará el IVA del diecinueve por ciento (19%) en las facturas posteriores conforme a la normativa DIAN vigente.",
+      "body": "Tratamiento tributario pendiente de validación por Finanzas.",
       "bullets": [
         "Descuentos oficiales por paquetes multi-servicio (S1 a S6 en una misma orden): 2 servicios (-12%), 3 servicios (-20%), 4 servicios (-28%) y 5 a 6 servicios (-35%).",
         "Esquema de pago proyectos S1–S6: 50% de anticipo al aceptar la oferta y 50% contra Acta de Entrega.",
@@ -95,26 +95,6 @@
             "Subtotal Base Neta de Servicios",
             "Base antes de impuestos y retenciones",
             "{{valor_neto_cop}}"
-          ],
-          [
-            "(+) Retención en la Fuente (10%)",
-            "Honorarios / Servicios especializados (Art. 392 E.T.)",
-            "{{retefuente_10_cop}}"
-          ],
-          [
-            "(+) Retención de Industria y Comercio — ReteICA (1%)",
-            "Jurisdicción Bogotá D.C. (10‰ = 1,0%)",
-            "{{reteica_1_cop}}"
-          ],
-          [
-            "(+) Impuesto sobre las Ventas — IVA",
-            "No Responsable de IVA (0% mientras beneficio anual <= $54M)",
-            "{{iva_cop}}"
-          ],
-          [
-            "TOTAL A FACTURAR Y PAGAR (COP)",
-            "Servicios + Impuestos de Ley (+11% retenciones + IVA vigente)",
-            "{{valor_total_cop}}"
           ]
         ],
         "col_widths_cm": [
@@ -134,7 +114,7 @@
     },
     {
       "heading": "5. TRATAMIENTO DE DATOS PERSONALES (LEY 1581 DE 2012) Y ACEPTACIÓN",
-      "body": "Cumplimiento Integral de Protección de Datos Personales (Habeas Data — Ley 1581 de 2012): Las Partes declaran conocer y cumplir estrictamente el artículo 15 de la Constitución Política de Colombia, la Ley Estatutaria 1581 de 2012, el Decreto Reglamentario 1377 de 2013 y el Capítulo 25 del Decreto Único 1074 de 2015. Respecto de los datos personales de representantes legales, trabajadores, enlaces técnicos y terceros de contacto intercambiados para la celebración, facturación, ejecución y auditoría de la relación comercial, cada Parte actuará como Responsable independiente conforme a su propia Política de Tratamiento. Cuando con ocasión de los servicios técnicos, analíticos, de inteligencia de negocios o software EL CONTRATISTA deba procesar bases de datos de titularidad de EL CLIENTE, EL CLIENTE conservará la calidad de RESPONSABLE DEL TRATAMIENTO y StatsolBI & DagroBI actuará exclusivamente como ENCARGADO DEL TRATAMIENTO sujeto a las instrucciones documentadas del Responsable y al Acuerdo de Transmisión de Datos (DPA) anexo. StatsolBI & DagroBI aplicará controles técnicos y criptográficos alineados con ISO/IEC 27001 (cifrado TLS 1.2+ en tránsito, AES-256 en reposo, control de acceso basado en roles de mínimo privilegio y segregación lógica por cliente), notificará cualquier incidente confirmado de seguridad dentro de las cuarenta y ocho (48) horas siguientes a su detección, y garantiza a los Titulares el ejercicio gratuito de sus derechos de Conocer, Actualizar, Rectificar, Suprimir y Revocar la autorización (Derechos ARCO) a través del canal oficial contacto@dagrobi.com dentro de los plazos perentorios de diez (10) días hábiles para consultas y quince (15) días hábiles para reclamos previstos en los artículos 14 y 15 de la Ley 1581 de 2012.\n\nLa firma o aceptación escrita de la presente Propuesta perfecciona el acuerdo comercial y habilita la emisión automática de la Carta de Proyecto, el Contrato Marco B2B, la Orden de Servicio (SOW) y la factura de anticipo.\n\nValidez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
+      "body": "Cumplimiento Integral de Protección de Datos Personales (Habeas Data — Ley 1581 de 2012): Las Partes declaran conocer y cumplir estrictamente el artículo 15 de la Constitución Política de Colombia, la Ley Estatutaria 1581 de 2012, el Decreto Reglamentario 1377 de 2013 y el Capítulo 25 del Decreto Único 1074 de 2015. Respecto de los datos personales de representantes legales, trabajadores, enlaces técnicos y terceros de contacto intercambiados para la celebración, facturación, ejecución y auditoría de la relación comercial, cada Parte actuará como Responsable independiente conforme a su propia Política de Tratamiento. Cuando con ocasión de los servicios técnicos, analíticos, de inteligencia de negocios o software EL CONTRATISTA deba procesar bases de datos de titularidad de EL CLIENTE, EL CLIENTE conservará la calidad de RESPONSABLE DEL TRATAMIENTO y {{unidad_negocio}} actuará exclusivamente como ENCARGADO DEL TRATAMIENTO sujeto a las instrucciones documentadas del Responsable y al Acuerdo de Transmisión de Datos (DPA) anexo. {{unidad_negocio}} aplicará controles técnicos y criptográficos alineados con ISO/IEC 27001 (cifrado TLS 1.2+ en tránsito, AES-256 en reposo, control de acceso basado en roles de mínimo privilegio y segregación lógica por cliente), notificará cualquier incidente confirmado de seguridad dentro de las cuarenta y ocho (48) horas siguientes a su detección, y garantiza a los Titulares el ejercicio gratuito de sus derechos de Conocer, Actualizar, Rectificar, Suprimir y Revocar la autorización (Derechos ARCO) a través del canal oficial contacto@dagrobi.com dentro de los plazos perentorios de diez (10) días hábiles para consultas y quince (15) días hábiles para reclamos previstos en los artículos 14 y 15 de la Ley 1581 de 2012.\n\nLa firma o aceptación escrita de la presente Propuesta perfecciona el acuerdo comercial y habilita la emisión automática de la Carta de Proyecto, el Contrato Marco B2B, la Orden de Servicio (SOW) y la factura de anticipo.\n\nValidez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
       "bullets": []
     }
   ],
@@ -165,6 +145,10 @@
     "valor_total_cop": "",
     "entregable_1": "",
     "entregable_2": "",
-    "entregable_3": ""
-  }
+    "entregable_3": "",
+    "emisor_nit": "",
+    "emisor_firmante": ""
+  },
+  "left_signer_name": "{{emisor_firmante}}",
+  "left_signer_doc": "{{emisor_nit}}"
 }

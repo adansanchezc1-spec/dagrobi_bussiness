@@ -21,12 +21,12 @@ Acelerar la prospección, calificación BANT, elaboración de propuestas económ
 ## 3. Proceso Paso a Paso
 1. Clasificar explícitamente la unidad: **`[DAGROBI]`**, **`[STATSOLBI]`** o paquete mixto.
 2. Evaluar calificación BANT (Presupuesto, Autoridad, Necesidad, Tiempo) y redactar preguntas de diagnóstico.
-3. Calcular cotización exacta usando `Base/prices/README.md` (tarifas vigentes al 50% en S1–S5 + S6 \$2M/\$4M/\$10M + rebaja multi-servicio automática + IVA 19%).
+3. Calcular cotización exacta usando `Base/prices/README.md` (tarifas vigentes al 50% en S1–S5 + S6 \$2M/\$4M/\$10M + rebaja multi-servicio automática y tratamiento tributario validado por Finanzas).
 4. Redactar borrador de propuesta comercial y correo de seguimiento para enviar desde `@dagrobi.com`.
 5. Generar el texto listo para crear el Issue `[DEAL]` o `[ACT]` en GitHub CRM.
 
 ## 4. Salidas Esperadas
-- Tabla de cotización desglosada (Bruto, Rebaja Bundle, Subtotal, IVA 19%, Forma de pago 50/50).
+- Tabla de cotización desglosada (Bruto, Rebaja Bundle, Subtotal, tratamiento tributario por validar y hitos contractuales 25/25/50).
 - Correo comercial conciso + checklist de cierre (`stage:won` + `sync:jira`).
 
 ## 5. Reglas y Límites Obligatorios

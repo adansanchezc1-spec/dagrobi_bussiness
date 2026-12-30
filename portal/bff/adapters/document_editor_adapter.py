@@ -27,15 +27,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from legal_docx_engine import BrandAssets, build_docx_from_spec  # noqa: E402
-
-TAX_CLAUSE_STANDARD = (
-    "Régimen Tributario, Retenciones e IVA: El valor facturado corresponde al Valor Base Neto de los "
-    "Servicios más el once por ciento (+11%) de impuestos de retención aplicables en Colombia (+10% "
-    "Retención en la Fuente y +1% ReteICA Bogotá D.C.). StatsolBI & DagroBI (NIT 1019606600-1) actúa "
-    "como No Responsable de IVA (tarifa IVA 0% — $0 COP) conforme al Art. 437 Par. 3 del Estatuto "
-    "Tributario mientras su beneficio neto anual sin impuestos no exceda los $54.000.000 COP; únicamente "
-    "si supera dicho umbral anual se aplicará IVA del 19%."
-)
+from scripts.corporate_document_catalog import brand_label
 
 CATALOG_ORDER: tuple[str, ...] = (
     "carta-proyecto",
@@ -100,42 +92,22 @@ def _parse_version_tuple(ver: Any) -> tuple[int, ...]:
 
 
 def compute_lead_financials(
-    valor_base_cop: float | int,
-    descuento_pct: float = 0.0,
+    valor_base_cop: float = 0, descuento_pct: float = 0,
     excede_umbral_iva_54m: bool = False,
 ) -> dict[str, Any]:
-    """Apply official StatsolBI & DagroBI billing formula:
-    Subtotal Neto + 10% ReteFuente + 1% ReteICA (+ 19% IVA only if annual benefit > $54M COP).
-    """
-    base = max(0, int(round(float(valor_base_cop or 0))))
-    disc = min(35.0, max(0.0, float(descuento_pct or 0.0)))
-    neto = int(round(base * (1.0 - disc / 100.0)))
-    retefuente_10 = int(round(neto * 0.10))
-    reteica_1 = int(round(neto * 0.01))
-    retenciones_11 = retefuente_10 + reteica_1
-    iva = int(round(neto * 0.19)) if excede_umbral_iva_54m else 0
-    total = neto + retenciones_11 + iva
+    """Calculate commercial base only. Tax treatment requires accounting review."""
+    from decimal import Decimal, ROUND_HALF_UP
+    base = max(Decimal("0"), Decimal(str(valor_base_cop)))
+    discount = min(Decimal("35"), max(Decimal("0"), Decimal(str(descuento_pct))))
+    net = (base * (1 - discount / 100)).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+    pending = "Por validar por Finanzas"
     return {
-        "valor_servicios_num": base,
-        "descuento_pct_num": disc,
-        "valor_neto_num": neto,
-        "retefuente_10_num": retefuente_10,
-        "reteica_1_num": reteica_1,
-        "retenciones_11_num": retenciones_11,
-        "iva_num": iva,
-        "valor_total_num": total,
         "valor_servicios_cop": format_cop(base),
-        "descuento_porcentaje": f"{disc:g}%",
-        "valor_neto_cop": format_cop(neto),
-        "retefuente_10_cop": format_cop(retefuente_10),
-        "reteica_1_cop": format_cop(reteica_1),
-        "impuestos_retenciones_11_cop": format_cop(retenciones_11),
-        "iva_cop": (
-            f"{format_cop(iva)} (19% Responsable IVA > $54M)"
-            if excede_umbral_iva_54m
-            else "$0 COP (0% — No Responsable de IVA <= $54.000.000 COP)"
-        ),
-        "valor_total_cop": format_cop(total),
+        "descuento_porcentaje": f"{discount:g}%",
+        "valor_neto_cop": format_cop(net),
+        "retefuente_10_cop": pending, "reteica_1_cop": pending,
+        "impuestos_retenciones_11_cop": pending, "iva_cop": pending,
+        "valor_total_cop": "Base " + format_cop(net) + " · impuestos por validar",
     }
 
 
@@ -329,10 +301,10 @@ class DocumentEditorAdapter:
         nit = str(payload.get("cliente_nit") or "").strip() or "Pendiente verificación RUT"
         ciudad = str(payload.get("cliente_ciudad") or "").strip() or "Bogotá D.C."
         direccion = str(payload.get("cliente_direccion") or "").strip() or ciudad
-        rep = str(payload.get("cliente_representante") or "").strip() or f"Representante Legal — {razon}"
+        rep = str(payload.get("cliente_representante") or "").strip() or "Pendiente de verificar"
         cargo = str(payload.get("cliente_cargo") or "").strip() or "Representante Legal"
-        doc_rep = str(payload.get("cliente_documento_rep") or "").strip() or nit
-        correo = str(payload.get("cliente_correo") or "").strip() or "notificaciones@cliente.co"
+        doc_rep = str(payload.get("cliente_documento_rep") or "").strip() or "Pendiente de verificar"
+        correo = str(payload.get("cliente_correo") or "").strip() or "Pendiente de verificar"
         telefono = str(payload.get("cliente_telefono") or "").strip() or "Registrado en CRM"
 
         proyecto = str(payload.get("proyecto_nombre") or "").strip() or f"Proyecto {unidad_negocio} — {razon}"
@@ -367,6 +339,11 @@ class DocumentEditorAdapter:
             "fecha_emision": fecha_emision,
             "codigo_contable": deal_ref,
             "unidad_negocio": unidad_negocio,
+            "emisor_nombre": str(payload.get("emisor_nombre") or "").strip(),
+            "emisor_nit": str(payload.get("emisor_nit") or "").strip(),
+            "emisor_firmante": str(payload.get("emisor_firmante") or "").strip(),
+            "emisor_contacto": str(payload.get("emisor_contacto") or "").strip(),
+            "terceros_referencia": str(payload.get("terceros_referencia") or "").strip() or "Pendiente de vincular",
             "cliente_razon_social": razon,
             "cliente_nit": nit,
             "cliente_ciudad": ciudad,
@@ -404,7 +381,7 @@ class DocumentEditorAdapter:
         resolved_spec = self._apply_variables(spec, values)
         raw_bytes = build_docx_from_spec(resolved_spec, self.assets)
         safe_name = re.sub(r"[^A-Za-z0-9_-]+", "_", resolved_spec.get("code") or doc_id).strip("_")
-        filename = f"{safe_name}_StatsolBI.docx"
+        filename = f"{safe_name}_{re.sub(r'[^A-Za-z0-9]+', '_', brand_label(spec.get('unit', 'STATSOLBI')))}.docx"
         return filename, raw_bytes
 
     def render_docx_with_variables(
@@ -432,6 +409,15 @@ class DocumentEditorAdapter:
             )
 
         work_spec = json.loads(json.dumps(spec))
+        if merged_vars.get("unidad_negocio"):
+            work_spec["unit"] = merged_vars["unidad_negocio"]
+        for key in ("issuer_name", "issuer_nit", "issuer_contact"):
+            source = {"issuer_name": "emisor_nombre", "issuer_nit": "emisor_nit", "issuer_contact": "emisor_contacto"}[key]
+            work_spec[key] = merged_vars.get(source, "")
+        work_spec["left_signer_name"] = merged_vars.get("emisor_firmante", "")
+        work_spec["left_signer_doc"] = merged_vars.get("emisor_nit", "")
+        work_spec["left_party"] = "POR " + str(work_spec.get("unit", "")).upper()
+        work_spec["left_role"] = "Representante autorizado"
         if code_override:
             work_spec["code"] = code_override
         resolved_spec = self._apply_variables(work_spec, merged_vars)
@@ -440,7 +426,7 @@ class DocumentEditorAdapter:
 
         prefix_label, _ = LEAD_DOC_FILE_PREFIX.get(doc_id, (doc_id, "DOC"))
         client_slug = re.sub(r"[^A-Za-z0-9]+", "_", merged_vars.get("cliente_razon_social", "Cliente")).strip("_")[:36]
-        filename = f"{prefix_label}_{client_slug}_StatsolBI.docx"
+        filename = f"{prefix_label}_{client_slug}_{re.sub(r'[^A-Za-z0-9]+', '_', brand_label(work_spec.get('unit', 'STATSOLBI')))}.docx"
         meta = {
             "doc_id": doc_id,
             "code": resolved_spec.get("code", ""),
@@ -464,7 +450,7 @@ class DocumentEditorAdapter:
 
         expediente_id = self._next_expediente_sequence("EXP")
         lead_vars = self.build_lead_variables(payload)
-        persist_flag = bool(payload.get("persist_to_editor", True))
+        persist_flag = False  # Client data belongs to the case, never the reusable template.
 
         zip_buffer = io.BytesIO()
         manifest_docs: list[dict[str, Any]] = []
@@ -488,8 +474,8 @@ class DocumentEditorAdapter:
             manifest = {
                 "expediente_id": expediente_id,
                 "codigo_contable": lead_vars["codigo_contable"],
-                "organization": "StatsolBI & DagroBI",
-                "nit": "1019606600-1",
+                "organization": lead_vars["unidad_negocio"],
+                "nit": lead_vars["emisor_nit"],
                 "generated_at_utc": datetime.now(timezone.utc).isoformat(),
                 "generated_by": generated_by,
                 "unidad_negocio": lead_vars["unidad_negocio"],
@@ -515,7 +501,7 @@ class DocumentEditorAdapter:
                     "iva": lead_vars["iva_cop"],
                     "valor_total_facturado": lead_vars["valor_total_cop"],
                 },
-                "cumplimiento_legal": [
+                "referencias_normativas_para_revision": [
                     "Carta de Proyecto / Project Charter (ISO 21500 / PMBOK / PDCO)",
                     "Contrato Marco B2B + Orden de Servicio SOW (Código de Comercio Colombia)",
                     "Protección Integral de Datos Personales y DPA (Ley 1581 de 2012 y Decreto 1377 de 2013)",
@@ -547,10 +533,8 @@ class DocumentEditorAdapter:
                 "RESUMEN FINANCIERO Y TRIBUTARIO (COLOMBIA):",
                 f"  Valor Base Servicios : {lead_vars['valor_servicios_cop']} (Descuento: {lead_vars['descuento_porcentaje']})",
                 f"  Subtotal Neto        : {lead_vars['valor_neto_cop']}",
-                f"  (+) ReteFuente (10%) : {lead_vars['retefuente_10_cop']}",
-                f"  (+) ReteICA (1%)     : {lead_vars['reteica_1_cop']}",
-                f"  (+) IVA              : {lead_vars['iva_cop']}",
-                f"  (=) TOTAL A FACTURAR : {lead_vars['valor_total_cop']}",
+                "  Impuestos y retenciones: pendientes de validación por Finanzas.",
+                f"  Base comercial: {lead_vars['valor_neto_cop']}",
                 "--------------------------------------------------------------------------",
                 f"DOCUMENTOS FORMALES INCLUIDOS ({len(manifest_docs)} ARCHIVOS WORD .DOCX):",
                 *[f"  - [{d['code']}] {d['filename']} (SHA-256: {d['sha256'][:16]}...)" for d in manifest_docs],

@@ -4,15 +4,15 @@
   "code": "SB-AUT-1581",
   "title": "Autorización Previa, Expresa e Informada de Tratamiento de Datos Personales",
   "subtitle": "Consentimiento Informado y Aviso de Privacidad conforme a la Ley 1581 de 2012 y Decreto 1377 de 2013",
-  "version": "3.0",
+  "version": "3.1",
   "date": "{{fecha_emision}}",
-  "unit": "STATSOLBI & DAGROBI",
+  "unit": "STATSOLBI",
   "category": "Protección de Datos",
   "standards": "Constitución Art. 15 · Ley 1581 de 2012 Arts. 8, 9 y 12 · Decreto 1377 de 2013 Arts. 5, 7 y 14 · Ley 527 de 1999",
   "client_facing": true,
   "include_wompi": false,
   "include_signatures": true,
-  "left_party": "RESPONSABLE — STATSOLBI & DAGROBI",
+  "left_party": "POR {{unidad_negocio}}",
   "right_party": "EL TITULAR AUTORIZANTE — {{titular_nombre}}",
   "right_role": "{{cliente_cargo}}",
   "right_signer_name": "{{titular_nombre}}",
@@ -31,7 +31,7 @@
         "rows": [
           [
             "Responsable del Tratamiento",
-            "StatsolBI & DagroBI · NIT 1019606600-1 · Bogotá D.C."
+            "{{unidad_negocio}} · NIT {{emisor_nit}} · Bogotá D.C."
           ],
           [
             "Canal Oficial Derechos ARCO",
@@ -62,7 +62,7 @@
     },
     {
       "heading": "2. DECLARACIÓN DE AUTORIZACIÓN PREVIA, EXPRESA E INFORMADA",
-      "body": "Yo, {{titular_nombre}}, identificado(a) con documento {{titular_documento}}, obrando en nombre propio y/o en representación autorizada de {{cliente_razon_social}} (NIT {{cliente_nit}}), autorizo de manera libre, previa, expresa, voluntaria y debidamente informada a StatsolBI & DagroBI (NIT 1019606600-1) para recolectar, almacenar, consultar, verificar, actualizar, usar, circular de forma restringida y suprimir mis datos personales para las siguientes finalidades:",
+      "body": "Yo, {{titular_nombre}}, identificado(a) con documento {{titular_documento}}, obrando en nombre propio y/o en representación autorizada de {{cliente_razon_social}} (NIT {{cliente_nit}}), autorizo de manera libre, previa, expresa, voluntaria y debidamente informada a {{unidad_negocio}} (NIT {{emisor_nit}}) para recolectar, almacenar, consultar, verificar, actualizar, usar, circular de forma restringida y suprimir mis datos personales para las siguientes finalidades:",
       "bullets": [
         "Gestión comercial, precontractual y contractual: Elaboración de propuestas, Cartas de Proyecto, contratos, órdenes de servicio, actas de entrega y seguimiento del proyecto {{proyecto_nombre}}.",
         "Gestión tributaria, contable y de pagos: Facturación electrónica ante la DIAN, retenciones tributarias, validación de recaudos a través de Wompi Bancolombia y cumplimiento de normas contables y SARLAFT.",
@@ -72,7 +72,7 @@
     },
     {
       "heading": "3. CARÁCTER FACULTATIVO SOBRE DATOS SENSIBLES Y DERECHOS ARCO DEL TITULAR",
-      "body": "Declaro haber sido informado(a) de manera expresa por StatsolBI & DagroBI sobre:\n\n1. El carácter estrictamente facultativo de responder preguntas que versen sobre datos sensibles (Art. 6 Ley 1581 de 2012) o sobre datos de niños, niñas y adolescentes, sin que la prestación del servicio pueda condicionarse al suministro de datos sensibles no indispensables.\n\n2. Mis derechos constitucionales y legales como Titular (Art. 8 Ley 1581 de 2012) para conocer, actualizar, rectificar y suprimir mis datos personales, solicitar prueba de esta autorización, ser informado sobre su uso, revocar la autorización cuando no medie deber legal o contractual vigente y acudir ante la Superintendencia de Industria y Comercio (SIC), ejerciendo tales derechos gratuitamente mediante solicitud a contacto@dagrobi.com (atendida en máximo 10 días hábiles para consultas y 15 días hábiles para reclamos).\n\nValidez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
+      "body": "Declaro haber sido informado(a) de manera expresa por {{unidad_negocio}} sobre:\n\n1. El carácter estrictamente facultativo de responder preguntas que versen sobre datos sensibles (Art. 6 Ley 1581 de 2012) o sobre datos de niños, niñas y adolescentes, sin que la prestación del servicio pueda condicionarse al suministro de datos sensibles no indispensables.\n\n2. Mis derechos constitucionales y legales como Titular (Art. 8 Ley 1581 de 2012) para conocer, actualizar, rectificar y suprimir mis datos personales, solicitar prueba de esta autorización, ser informado sobre su uso, revocar la autorización cuando no medie deber legal o contractual vigente y acudir ante la Superintendencia de Industria y Comercio (SIC), ejerciendo tales derechos gratuitamente mediante solicitud a contacto@dagrobi.com (atendida en máximo 10 días hábiles para consultas y 15 días hábiles para reclamos).\n\nValidez Jurídica de Medios Electrónicos y Firma Electrónica (Ley 527 de 1999): De conformidad con la Ley 527 de 1999, el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015) y el artículo 244 del Código General del Proceso, las Partes reconocen plena equivalencia funcional, autenticidad, integridad, fuerza obligatoria, valor probatorio y mérito ejecutivo (artículo 422 del CGP) a la suscripción del presente instrumento mediante firma autógrafa digitalizada, firma electrónica certificada, aceptación con trazabilidad criptográfica SHA-256 o intercambio desde los correos corporativos oficiales declarados por las Partes.",
       "bullets": []
     }
   ],
@@ -87,6 +87,10 @@
     "cliente_ciudad": "",
     "cliente_correo": "",
     "cliente_telefono": "",
-    "proyecto_nombre": ""
-  }
+    "proyecto_nombre": "",
+    "emisor_nit": "",
+    "emisor_firmante": ""
+  },
+  "left_signer_name": "{{emisor_firmante}}",
+  "left_signer_doc": "{{emisor_nit}}"
 }

@@ -421,7 +421,7 @@ class PortalBffUnitTests(unittest.TestCase):
             self.assertGreaterEqual(len(docs), 8)
 
             prop = adapter.get_document("propuesta-comercial")
-            self.assertIn("StatsolBI", prop["subtitle"])
+            self.assertIn("unidad_negocio", prop["subtitle"])
 
             updated = adapter.save_document(
                 "propuesta-comercial",
@@ -521,17 +521,13 @@ class PortalBffUnitTests(unittest.TestCase):
             compute_lead_financials,
         )
 
-        # 1. Exact Colombian billing formula: Base + 10% ReteFuente + 1% ReteICA (+0% IVA <= $54M)
+        # Commercial base is calculated; tax treatment is pending accounting review.
         fin = compute_lead_financials(valor_base_cop=4_000_000, descuento_pct=0, excede_umbral_iva_54m=False)
-        self.assertEqual(fin["valor_neto_num"], 4_000_000)
-        self.assertEqual(fin["retefuente_10_num"], 400_000)
-        self.assertEqual(fin["reteica_1_num"], 40_000)
-        self.assertEqual(fin["iva_num"], 0)
-        self.assertEqual(fin["valor_total_num"], 4_440_000)
+        self.assertEqual(fin["valor_neto_cop"], "$4.000.000 COP")
+        self.assertEqual(fin["iva_cop"], "Por validar por Finanzas")
 
         fin_iva = compute_lead_financials(valor_base_cop=4_000_000, descuento_pct=0, excede_umbral_iva_54m=True)
-        self.assertEqual(fin_iva["iva_num"], 760_000)
-        self.assertEqual(fin_iva["valor_total_num"], 5_200_000)
+        self.assertEqual(fin_iva["iva_cop"], "Por validar por Finanzas")
 
         with tempfile.TemporaryDirectory() as tmp:
             storage = Path(tmp) / "docs_v3"
@@ -551,14 +547,15 @@ class PortalBffUnitTests(unittest.TestCase):
             for doc_id in CATALOG_ORDER:
                 doc = adapter.get_document(doc_id)
                 raw = json.dumps(doc, ensure_ascii=False)
-                self.assertEqual(doc["version"], "3.0", f"{doc_id} must be v3.0")
+                self.assertTrue(doc["version"].startswith("3."), f"{doc_id} must be v3")
                 self.assertGreaterEqual(len(doc["sections"]), 3, f"{doc_id} must have detailed sections")
                 self.assertIn("1581", raw, f"{doc_id} must reference Ley 1581 de 2012 data protection")
                 self.assertNotIn("StatsFirmCo", raw, f"{doc_id} must not reference legacy brand")
 
             # Verify Carta de Proyecto has 11 sections (Charter + PDCO + RACI + Riesgos + Ley 1581 + Ley 527)
             charter = adapter.get_document("carta-proyecto")
-            self.assertEqual(len(charter["sections"]), 11)
+            self.assertFalse(charter["include_wompi"])
+            self.assertNotIn("factur", json.dumps(charter["sections"], ensure_ascii=False).lower())
 
             # 2. Test HTTP endpoints for Lead-Closing ZIP bundle and single Charter .docx
             store = HubAuthStore(Path(tmp) / "auth.sqlite", secret_key="z" * 48)
@@ -618,7 +615,7 @@ class PortalBffUnitTests(unittest.TestCase):
                 self.assertTrue(any(n.startswith("01_Carta_de_Proyecto_Project_Charter") for n in docx_files))
                 manifest_data = json.loads(zf.read("00_MANIFIESTO_LEGAL_SHA256.json").decode("utf-8"))
                 self.assertEqual(manifest_data["cliente"]["razon_social"], "Advanced Gear S.A.S.")
-                self.assertEqual(manifest_data["liquidacion_tributaria"]["valor_total_facturado"], "$4.928.400 COP")
+                self.assertIn("por validar", manifest_data["liquidacion_tributaria"]["valor_total_facturado"].lower())
 
 
 if __name__ == "__main__":
