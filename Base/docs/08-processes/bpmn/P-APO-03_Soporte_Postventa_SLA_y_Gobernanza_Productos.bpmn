@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_P_APO_03"
+                  targetNamespace="https://statsolbi.com/bpmn/p-apo-03">
+
+  <bpmn:collaboration id="Collab_P_APO_03">
+    <bpmn:participant id="Participant_P_APO_03" name="P-APO-03 · Soporte Postventa SLA (P1–P4), Resolución Técnica, Confirmación Comercial y Productos (StatsFirmCo: StatsolBI &amp; DagroBI)" processRef="Process_P_APO_03" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_P_APO_03" name="Soporte Postventa SLA (P1–P4), Resolución Técnica, Confirmación Comercial y Productos" isExecutable="true">
+    <bpmn:documentation>Atender solicitudes e incidentes post-entrega bajo SLA, documentar la Ficha de Resolución Técnica por Ingeniería y exigir confirmación Comercial con el cliente antes del cierre. | Estándares: ISO/IEC 20000-1 · ISO/IEC 25010 · ISO 9001 Cap. 8.5.5 | SLA/KPI: Respuesta P1 &lt;= 2h, P2 &lt;= 4h · 100% cierres confirmados con el cliente</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_P_APO_03">
+      <bpmn:lane id="Lane_A3_DA" name="DA · Comercial (Recepción y Confirmación con Cliente)">
+        <bpmn:flowNodeRef>Start_A3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A3_Open</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gate_A3_Conf</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_A3_ENG" name="DO / CI · Operador Técnico y Gobernanza de Productos">
+        <bpmn:flowNodeRef>Task_A3_Fix</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A3_Prod</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_A3_Drive" name="Portal BFF + Google Drive (08_Operacion_y_Soporte)">
+        <bpmn:flowNodeRef>Task_A3_Close</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_A3</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_A3" name="Solicitud o Incidente del Cliente">
+      <bpmn:outgoing>F_A31</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_A3_Open" name="Registrar Ticket de Soporte en Expediente / Slack Connect">
+      <bpmn:incoming>F_A31</bpmn:incoming>
+      <bpmn:outgoing>F_A32</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_1_Task_A3_Open">
+        <bpmn:targetRef>DataObjRef_1_Task_A3_Open</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_A3_Fix" name="Diagnosticar, Desplegar Solución y Registrar Ficha Resolución">
+      <bpmn:incoming>F_A32</bpmn:incoming>
+      <bpmn:incoming>F_A3R</bpmn:incoming>
+      <bpmn:outgoing>F_A33</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_2_Task_A3_Fix">
+        <bpmn:targetRef>DataObjRef_2_Task_A3_Fix</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_A3_Prod" name="Actualizar Inventario y Calidad de Producto (incl. Pancha)">
+      <bpmn:incoming>F_A33</bpmn:incoming>
+      <bpmn:outgoing>F_A34</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_3_Task_A3_Prod">
+        <bpmn:targetRef>DataObjRef_3_Task_A3_Prod</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gate_A3_Conf" name="¿Cliente Confirma Solución?">
+      <bpmn:incoming>F_A34</bpmn:incoming>
+      <bpmn:outgoing>F_A3R</bpmn:outgoing>
+      <bpmn:outgoing>F_A35</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_A3_Close" name="Cerrar Ticket y Archivar Ficha de Resolución en Google Drive">
+      <bpmn:incoming>F_A35</bpmn:incoming>
+      <bpmn:outgoing>F_A36</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_A3" name="Ticket Cerrado con Conformidad">
+      <bpmn:incoming>F_A36</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DataObj_1_Task_A3_Open" />
+    <bpmn:dataObjectReference id="DataObjRef_1_Task_A3_Open" name="registro_soporte.docx -&gt; Drive/08_Operacion_y_Soporte" dataObjectRef="DataObj_1_Task_A3_Open" />
+    <bpmn:dataObject id="DataObj_2_Task_A3_Fix" />
+    <bpmn:dataObjectReference id="DataObjRef_2_Task_A3_Fix" name="soporte.docx -&gt; Drive/08_Operacion_y_Soporte" dataObjectRef="DataObj_2_Task_A3_Fix" />
+    <bpmn:dataObject id="DataObj_3_Task_A3_Prod" />
+    <bpmn:dataObjectReference id="DataObjRef_3_Task_A3_Prod" name="producto.docx -&gt; Drive/08_Operacion_y_Soporte" dataObjectRef="DataObj_3_Task_A3_Prod" />
+
+    <bpmn:sequenceFlow id="F_A31" sourceRef="Start_A3" targetRef="Task_A3_Open" />
+    <bpmn:sequenceFlow id="F_A32" sourceRef="Task_A3_Open" targetRef="Task_A3_Fix" />
+    <bpmn:sequenceFlow id="F_A33" sourceRef="Task_A3_Fix" targetRef="Task_A3_Prod" />
+    <bpmn:sequenceFlow id="F_A34" sourceRef="Task_A3_Prod" targetRef="Gate_A3_Conf" />
+    <bpmn:sequenceFlow id="F_A3R" name="Reabrir" sourceRef="Gate_A3_Conf" targetRef="Task_A3_Fix" />
+    <bpmn:sequenceFlow id="F_A35" name="Sí" sourceRef="Gate_A3_Conf" targetRef="Task_A3_Close" />
+    <bpmn:sequenceFlow id="F_A36" sourceRef="Task_A3_Close" targetRef="End_A3" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P_APO_03">
+    <bpmndi:BPMNPlane id="BPMNPlane_P_APO_03" bpmnElement="Collab_P_APO_03">
+      <bpmndi:BPMNShape id="Shape_Participant_P_APO_03" bpmnElement="Participant_P_APO_03" isHorizontal="true">
+        <dc:Bounds x="140" y="80" width="1765" height="510" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_A3_DA" bpmnElement="Lane_A3_DA" isHorizontal="true">
+        <dc:Bounds x="170" y="80" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_A3_ENG" bpmnElement="Lane_A3_ENG" isHorizontal="true">
+        <dc:Bounds x="170" y="250" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_A3_Drive" bpmnElement="Lane_A3_Drive" isHorizontal="true">
+        <dc:Bounds x="170" y="420" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_A3" bpmnElement="Start_A3">
+        <dc:Bounds x="272" y="147" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_A3_Open" bpmnElement="Task_A3_Open">
+        <dc:Bounds x="440" y="125" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_A3_Fix" bpmnElement="Task_A3_Fix">
+        <dc:Bounds x="650" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_A3_Prod" bpmnElement="Task_A3_Prod">
+        <dc:Bounds x="860" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gate_A3_Conf" bpmnElement="Gate_A3_Conf" isMarkerVisible="true">
+        <dc:Bounds x="1105" y="140" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_A3_Close" bpmnElement="Task_A3_Close">
+        <dc:Bounds x="1280" y="465" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_A3" bpmnElement="End_A3">
+        <dc:Bounds x="1532" y="487" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_1_Task_A3_Open" bpmnElement="DataObjRef_1_Task_A3_Open">
+        <dc:Bounds x="565" y="87" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_2_Task_A3_Fix" bpmnElement="DataObjRef_2_Task_A3_Fix">
+        <dc:Bounds x="775" y="257" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_3_Task_A3_Prod" bpmnElement="DataObjRef_3_Task_A3_Prod">
+        <dc:Bounds x="985" y="257" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_F_A31" bpmnElement="F_A31">
+        <di:waypoint x="308" y="165" />
+        <di:waypoint x="440" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A32" bpmnElement="F_A32">
+        <di:waypoint x="585" y="165" />
+        <di:waypoint x="617" y="165" />
+        <di:waypoint x="617" y="335" />
+        <di:waypoint x="650" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A33" bpmnElement="F_A33">
+        <di:waypoint x="795" y="335" />
+        <di:waypoint x="860" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A34" bpmnElement="F_A34">
+        <di:waypoint x="1005" y="335" />
+        <di:waypoint x="1055" y="335" />
+        <di:waypoint x="1055" y="165" />
+        <di:waypoint x="1105" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A3R" bpmnElement="F_A3R">
+        <di:waypoint x="1130" y="190" />
+        <di:waypoint x="1130" y="403" />
+        <di:waypoint x="722" y="403" />
+        <di:waypoint x="722" y="375" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A35" bpmnElement="F_A35">
+        <di:waypoint x="1155" y="165" />
+        <di:waypoint x="1217" y="165" />
+        <di:waypoint x="1217" y="505" />
+        <di:waypoint x="1280" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A36" bpmnElement="F_A36">
+        <di:waypoint x="1425" y="505" />
+        <di:waypoint x="1532" y="505" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

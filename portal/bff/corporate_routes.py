@@ -1,4 +1,5 @@
-"""Portal endpoints for corporate business workflows."""
+"""Portal endpoints for corporate BPMN business workflows & Google Drive sync."""
+import json
 import os
 import urllib.error
 from pathlib import Path
@@ -26,6 +27,9 @@ class CaseInput(BaseModel):
     signer_name: str = ""
     client_signer: str = ""
     client_signer_role: str = ""
+    scope_summary: str = ""
+    deliverables: str = ""
+    contact_email: str = ""
 
 
 class OrderInput(BaseModel):
@@ -47,6 +51,9 @@ class LinksInput(BaseModel):
     signer_name: str | None = None
     client_signer: str | None = None
     client_signer_role: str | None = None
+    scope_summary: str | None = None
+    deliverables: str | None = None
+    contact_email: str | None = None
 
 
 class SlackInput(TextInput):
@@ -64,8 +71,17 @@ class RecordInput(BaseModel):
     data: dict
 
 
+class DriveConfigInput(BaseModel):
+    root_folder_id: str = Field(default="", max_length=300)
+    client_id: str = Field(default="", max_length=300)
+    client_secret: str = Field(default="", max_length=300)
+    refresh_token: str = Field(default="", max_length=1000)
+    service_account_json: str = Field(default="", max_length=12000)
+    access_token: str = Field(default="", max_length=2500)
+
+
 def make_corporate_router(require_permission, jira_factory=None):
-    router = APIRouter(prefix="/admin-api/corporate", tags=["Operación corporativa"])
+    router = APIRouter(prefix="/admin-api/corporate", tags=["Operación corporativa & Google Drive BPMN"])
     read = Depends(require_permission("legal:read"))
     write = Depends(require_permission("crm:write"))
     review = Depends(require_permission("legal:read"))
@@ -74,9 +90,9 @@ def make_corporate_router(require_permission, jira_factory=None):
         default = Path(__file__).resolve().parents[2] / ".corporate-data" / "operations.sqlite"
         return CorporateOperations(os.getenv("HUB_CORPORATE_DB") or default)
 
-    def run(fn, *args):
+    def run(fn, *args, **kwargs):
         try:
-            return fn(*args)
+            return fn(*args, **kwargs)
         except KeyError as exc:
             raise HTTPException(404, str(exc)) from exc
         except ValueError as exc:
@@ -84,24 +100,76 @@ def make_corporate_router(require_permission, jira_factory=None):
 
     @router.get("/catalog")
     def catalog(_=read):
-        return {"categories": DOCUMENTS, "phases": PHASE_REQUIREMENTS,
-                "document_types": list(DOCUMENT_FIELDS), "fields": DOCUMENT_FIELDS, "groups": DOCUMENT_GROUPS}
+        bpmn_path = Path(__file__).resolve().parents[2] / "Base" / "docs" / "08-processes" / "bpmn" / "bpmn_catalog.json"
+        bpmn_items = []
+        if bpmn_path.exists():
+            try:
+                bpmn_items = json.loads(bpmn_path.read_text(encoding="utf-8"))
+            except Exception:
+                bpmn_items = []
+        return {
+            "categories": DOCUMENTS,
+            "phases": PHASE_REQUIREMENTS,
+            "document_types": list(DOCUMENT_FIELDS),
+            "fields": DOCUMENT_FIELDS,
+            "groups": DOCUMENT_GROUPS,
+            "bpmn_processes": bpmn_items,
+            "drive": store().drive.get_status(),
+        }
+
+    @router.get("/drive/status")
+    def drive_status(_=read):
+        return store().drive.get_status()
+
+    @router.put("/drive/config")
+    def update_drive_config(payload: DriveConfigInput, user=review):
+        if user.role not in {"ADMIN", "DIR", "HR-FIN", "FINANZAS"}:
+            raise HTTPException(403, "Solo Dirección (ADMIN/DIR) o Finanzas/Legal (HR-FIN) pueden configurar Google Drive.")
+        return store().drive.save_config(
+            root_folder_id=payload.root_folder_id,
+            client_id=payload.client_id,
+            client_secret=payload.client_secret,
+            refresh_token=payload.refresh_token,
+            service_account_json=payload.service_account_json,
+            access_token=payload.access_token,
+        )
 
     @router.get("/cases")
     def cases(_=read):
         return {"items": store().list_cases()}
 
     @router.post("/cases", status_code=201)
-    def create_case(payload: CaseInput, _=write):
-        return run(store().create_case, payload.model_dump())
+    def create_case(payload: CaseInput, user=write):
+        author = getattr(user, "email", "sistema-bpmn")
+        return run(store().create_case, payload.model_dump(), author=author)
 
     @router.get("/cases/{ident}")
     def case(ident: str, _=read):
         return run(store().get_case, ident)
 
     @router.put("/cases/{ident}/links")
-    def links(ident: str, payload: LinksInput, _=write):
-        return run(store().update_links, ident, payload.model_dump(exclude_none=True))
+    def links(ident: str, payload: LinksInput, user=write):
+        author = getattr(user, "email", "sistema-bpmn")
+        return run(store().update_links, ident, payload.model_dump(exclude_none=True), author=author)
+
+    @router.post("/cases/{ident}/auto-generate")
+    def auto_generate_phase(ident: str, user=write):
+        author = getattr(user, "email", "sistema-bpmn")
+        generated = run(store().auto_generate_phase_documents, ident, author=author, refresh_existing_drafts=True)
+        return {"generated": generated, "case": run(store().get_case, ident)}
+
+    @router.post("/cases/{ident}/drive-sync")
+    def sync_case_drive(ident: str, _=write):
+        return run(store().sync_all_to_drive, ident)
+
+    @router.get("/cases/{ident}/drive-zip")
+    def download_case_drive_zip(ident: str, _=read):
+        fname, raw = run(store().export_drive_zip, ident)
+        return Response(
+            content=raw,
+            media_type="application/zip",
+            headers={"Content-Disposition": "attachment; filename*=UTF-8''" + quote(fname, safe="")},
+        )
 
     @router.post("/cases/{ident}/documents", status_code=201)
     async def attach(ident: str, kind: str = Form(...), file: UploadFile = File(...),
@@ -126,9 +194,16 @@ def make_corporate_router(require_permission, jira_factory=None):
     def draft(ident: str, payload: DraftInput, user=write):
         return {"id": run(store().generate_draft, ident, payload.kind, user.email, payload.values, payload.sprint)}
 
+    @router.post("/cases/{ident}/sprints/next-docs")
+    def generate_next_sprint_docs(ident: str, user=write):
+        author = getattr(user, "email", "sistema-bpmn")
+        num = run(store().start_next_sprint_docs, ident, author=author)
+        return {"sprint": num, "status": "generado"}
+
     @router.post("/cases/{ident}/sprints/{number}/complete")
-    def complete_sprint(ident: str, number: int, _=write):
-        run(store().complete_sprint, ident, number)
+    def complete_sprint(ident: str, number: int, user=write):
+        author = getattr(user, "email", "sistema-bpmn")
+        run(store().complete_sprint, ident, number, author=author)
         return {"status": "completado"}
 
     @router.post("/cases/{ident}/documents/{doc_id}/approve")
@@ -139,11 +214,12 @@ def make_corporate_router(require_permission, jira_factory=None):
         return {"status": "aprobado"}
 
     @router.post("/cases/{ident}/advance")
-    def advance(ident: str, _=write):
-        return run(store().advance, ident)
+    def advance(ident: str, user=write):
+        author = getattr(user, "email", "sistema-bpmn")
+        return run(store().advance, ident, author=author)
 
     @router.post("/cases/{ident}/engineering")
-    def engineering(ident: str, _=Depends(require_permission("jira:write"))):
+    def engineering(ident: str, user=Depends(require_permission("jira:write"))):
         if jira_factory is None:
             raise HTTPException(503, "Jira no está configurado.")
         db = store()
@@ -163,32 +239,37 @@ def make_corporate_router(require_permission, jira_factory=None):
             )
         except urllib.error.URLError as exc:
             raise HTTPException(502, "No fue posible crear la remisión en Jira.") from exc
-        run(db.link_jira, ident, issue)
+        author = getattr(user, "email", "sistema-bpmn")
+        run(db.link_jira, ident, issue, author=author)
         return issue
 
     @router.post("/cases/{ident}/orders")
-    def order(ident: str, payload: OrderInput, _=write):
-        return run(store().billing_order, ident, payload.milestone, payload.progress, payload.accepted)
+    def order(ident: str, payload: OrderInput, user=write):
+        author = getattr(user, "email", "sistema-bpmn")
+        return run(store().billing_order, ident, payload.milestone, payload.progress, payload.accepted, author=author)
 
     @router.post("/cases/{ident}/orders/{milestone}/invoice")
     def invoice_reference(ident: str, milestone: int, payload: TextInput, user=review):
         if user.role not in {"ADMIN", "DIR", "HR-FIN", "FINANZAS"}:
             raise HTTPException(403, "Se requiere un responsable financiero.")
-        run(store().record_invoice_reference, ident, milestone, payload.text)
+        run(store().record_invoice_reference, ident, milestone, payload.text, author=user.email)
         return {"status": "factura_vinculada"}
 
     @router.post("/cases/{ident}/tickets")
-    def ticket(ident: str, payload: TextInput, _=write):
-        return {"id": run(store().create_ticket, ident, payload.text)}
+    def ticket(ident: str, payload: TextInput, user=write):
+        author = getattr(user, "email", "sistema-bpmn")
+        return {"id": run(store().create_ticket, ident, payload.text, author=author)}
 
     @router.post("/cases/{ident}/tickets/{ticket_id}/resolve")
-    def resolve(ident: str, ticket_id: str, payload: TextInput, _=write):
-        run(store().resolve_ticket, ident, ticket_id, payload.text)
+    def resolve(ident: str, ticket_id: str, payload: TextInput, user=write):
+        author = getattr(user, "email", "sistema-bpmn")
+        run(store().resolve_ticket, ident, ticket_id, payload.text, author=author)
         return {"status": "revision_comercial"}
 
     @router.post("/cases/{ident}/tickets/{ticket_id}/close")
-    def close(ident: str, ticket_id: str, _=write):
-        run(store().close_ticket, ident, ticket_id)
+    def close(ident: str, ticket_id: str, user=write):
+        author = getattr(user, "email", "sistema-bpmn")
+        run(store().close_ticket, ident, ticket_id, author=author)
         return {"status": "cerrado"}
 
     @router.post("/cases/{ident}/slack")

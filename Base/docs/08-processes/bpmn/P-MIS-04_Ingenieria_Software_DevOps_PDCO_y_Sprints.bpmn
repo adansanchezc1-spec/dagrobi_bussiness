@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_P_MIS_04"
+                  targetNamespace="https://statsolbi.com/bpmn/p-mis-04">
+
+  <bpmn:collaboration id="Collab_P_MIS_04">
+    <bpmn:participant id="Participant_P_MIS_04" name="P-MIS-04 · Ingeniería de Software (S6) bajo Marco PDCO, SOLID, Sprints Scrum y DevOps (StatsFirmCo: StatsolBI &amp; DagroBI)" processRef="Process_P_MIS_04" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_P_MIS_04" name="Ingeniería de Software (S6) bajo Marco PDCO, SOLID, Sprints Scrum y DevOps" isExecutable="true">
+    <bpmn:documentation>Planificar y construir soluciones de software bajo estándares SWEBOK v4, IEEE 830, arquitectura limpia/hexagonal, SOLID y control auditable por Sprint en Google Drive. | Estándares: SWEBOK v4 · IEEE 830 / ISO 29148 · SOLID · ISO/IEC 25010 · PEP 8 | SLA/KPI: Cobertura unitaria &gt;= 80% · 100% sprints con Plan + Control aprobados en Drive</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_P_MIS_04">
+      <bpmn:lane id="Lane_M4_Lead" name="Gerencia Técnica · Arquitectura y Planeación (PLAN)">
+        <bpmn:flowNodeRef>Start_M4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_M4_Charter</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gate_M4_More</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_M4_Dev" name="Operador Técnico / CI / DO · Desarrollo y DevOps (DEV &amp; CONTROL)">
+        <bpmn:flowNodeRef>Task_M4_Code</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_M4_Deploy</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_M4</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_M4_Drive" name="Portal BFF + Google Drive (Charter y Evidencia por Sprint)">
+        <bpmn:flowNodeRef>Task_M4_SprintPlan</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_M4" name="Ticket Jira DAG Recibido">
+      <bpmn:outgoing>F_M41</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_M4_Charter" name="Aprobar Project Charter (sin cobros), SRS y Plan de Desarrollo">
+      <bpmn:incoming>F_M41</bpmn:incoming>
+      <bpmn:outgoing>F_M42</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_1_Task_M4_Charter">
+        <bpmn:targetRef>DataObjRef_1_Task_M4_Charter</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_M4_SprintPlan" name="Autogenerar Planificación de Sprint N en Drive">
+      <bpmn:incoming>F_M42</bpmn:incoming>
+      <bpmn:incoming>F_M4Loop</bpmn:incoming>
+      <bpmn:outgoing>F_M43</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_2_Task_M4_SprintPlan">
+        <bpmn:targetRef>DataObjRef_2_Task_M4_SprintPlan</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_M4_Code" name="Implementar Código Clean/SOLID, Pruebas &gt;80% y Control Sprint">
+      <bpmn:incoming>F_M43</bpmn:incoming>
+      <bpmn:outgoing>F_M44</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_3_Task_M4_Code">
+        <bpmn:targetRef>DataObjRef_3_Task_M4_Code</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gate_M4_More" name="¿Faltan Sprints del Plan?">
+      <bpmn:incoming>F_M44</bpmn:incoming>
+      <bpmn:outgoing>F_M4Loop</bpmn:outgoing>
+      <bpmn:outgoing>F_M45</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_M4_Deploy" name="Desplegar en Staging / Cloud Run y Pasar a Calidad">
+      <bpmn:incoming>F_M45</bpmn:incoming>
+      <bpmn:outgoing>F_M46</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_M4" name="Release Listo para Pruebas de Entrega">
+      <bpmn:incoming>F_M46</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DataObj_1_Task_M4_Charter" />
+    <bpmn:dataObjectReference id="DataObjRef_1_Task_M4_Charter" name="project_charter.docx -&gt; Drive/04_Planeacion_y_Charter" dataObjectRef="DataObj_1_Task_M4_Charter" />
+    <bpmn:dataObject id="DataObj_2_Task_M4_SprintPlan" />
+    <bpmn:dataObjectReference id="DataObjRef_2_Task_M4_SprintPlan" name="plan_sprint.docx -&gt; Drive/05_Desarrollo_y_Sprints" dataObjectRef="DataObj_2_Task_M4_SprintPlan" />
+    <bpmn:dataObject id="DataObj_3_Task_M4_Code" />
+    <bpmn:dataObjectReference id="DataObjRef_3_Task_M4_Code" name="control_desarrollo.docx -&gt; Drive/05_Desarrollo_y_Sprints" dataObjectRef="DataObj_3_Task_M4_Code" />
+
+    <bpmn:sequenceFlow id="F_M41" sourceRef="Start_M4" targetRef="Task_M4_Charter" />
+    <bpmn:sequenceFlow id="F_M42" sourceRef="Task_M4_Charter" targetRef="Task_M4_SprintPlan" />
+    <bpmn:sequenceFlow id="F_M43" sourceRef="Task_M4_SprintPlan" targetRef="Task_M4_Code" />
+    <bpmn:sequenceFlow id="F_M44" sourceRef="Task_M4_Code" targetRef="Gate_M4_More" />
+    <bpmn:sequenceFlow id="F_M4Loop" name="Siguiente Sprint" sourceRef="Gate_M4_More" targetRef="Task_M4_SprintPlan" />
+    <bpmn:sequenceFlow id="F_M45" name="Completo" sourceRef="Gate_M4_More" targetRef="Task_M4_Deploy" />
+    <bpmn:sequenceFlow id="F_M46" sourceRef="Task_M4_Deploy" targetRef="End_M4" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P_MIS_04">
+    <bpmndi:BPMNPlane id="BPMNPlane_P_MIS_04" bpmnElement="Collab_P_MIS_04">
+      <bpmndi:BPMNShape id="Shape_Participant_P_MIS_04" bpmnElement="Participant_P_MIS_04" isHorizontal="true">
+        <dc:Bounds x="140" y="80" width="1765" height="510" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M4_Lead" bpmnElement="Lane_M4_Lead" isHorizontal="true">
+        <dc:Bounds x="170" y="80" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M4_Dev" bpmnElement="Lane_M4_Dev" isHorizontal="true">
+        <dc:Bounds x="170" y="250" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M4_Drive" bpmnElement="Lane_M4_Drive" isHorizontal="true">
+        <dc:Bounds x="170" y="420" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_M4" bpmnElement="Start_M4">
+        <dc:Bounds x="272" y="147" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M4_Charter" bpmnElement="Task_M4_Charter">
+        <dc:Bounds x="440" y="125" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M4_SprintPlan" bpmnElement="Task_M4_SprintPlan">
+        <dc:Bounds x="650" y="465" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M4_Code" bpmnElement="Task_M4_Code">
+        <dc:Bounds x="860" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gate_M4_More" bpmnElement="Gate_M4_More" isMarkerVisible="true">
+        <dc:Bounds x="1105" y="140" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M4_Deploy" bpmnElement="Task_M4_Deploy">
+        <dc:Bounds x="1280" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_M4" bpmnElement="End_M4">
+        <dc:Bounds x="1532" y="317" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_1_Task_M4_Charter" bpmnElement="DataObjRef_1_Task_M4_Charter">
+        <dc:Bounds x="565" y="87" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_2_Task_M4_SprintPlan" bpmnElement="DataObjRef_2_Task_M4_SprintPlan">
+        <dc:Bounds x="775" y="427" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_3_Task_M4_Code" bpmnElement="DataObjRef_3_Task_M4_Code">
+        <dc:Bounds x="985" y="257" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_F_M41" bpmnElement="F_M41">
+        <di:waypoint x="308" y="165" />
+        <di:waypoint x="440" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M42" bpmnElement="F_M42">
+        <di:waypoint x="585" y="165" />
+        <di:waypoint x="617" y="165" />
+        <di:waypoint x="617" y="505" />
+        <di:waypoint x="650" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M43" bpmnElement="F_M43">
+        <di:waypoint x="795" y="505" />
+        <di:waypoint x="827" y="505" />
+        <di:waypoint x="827" y="335" />
+        <di:waypoint x="860" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M44" bpmnElement="F_M44">
+        <di:waypoint x="1005" y="335" />
+        <di:waypoint x="1055" y="335" />
+        <di:waypoint x="1055" y="165" />
+        <di:waypoint x="1105" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M4Loop" bpmnElement="F_M4Loop">
+        <di:waypoint x="1130" y="190" />
+        <di:waypoint x="1130" y="573" />
+        <di:waypoint x="722" y="573" />
+        <di:waypoint x="722" y="545" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M45" bpmnElement="F_M45">
+        <di:waypoint x="1155" y="165" />
+        <di:waypoint x="1217" y="165" />
+        <di:waypoint x="1217" y="335" />
+        <di:waypoint x="1280" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M46" bpmnElement="F_M46">
+        <di:waypoint x="1425" y="335" />
+        <di:waypoint x="1532" y="335" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

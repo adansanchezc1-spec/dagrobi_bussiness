@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_P_MIS_02"
+                  targetNamespace="https://statsolbi.com/bpmn/p-mis-02">
+
+  <bpmn:collaboration id="Collab_P_MIS_02">
+    <bpmn:participant id="Participant_P_MIS_02" name="P-MIS-02 · Entrega de Ficha Estética de Marca y Remisión Comercial del Cliente (StatsFirmCo: StatsolBI &amp; DagroBI)" processRef="Process_P_MIS_02" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_P_MIS_02" name="Entrega de Ficha Estética de Marca y Remisión Comercial del Cliente" isExecutable="true">
+    <bpmn:documentation>Alinear identidad visual de la unidad contratada (StatsolBI, DagroBI o conjunta) y documentar la remisión formal de Comercial hacia Gerencia Técnica. | Estándares: ISO 9001 Cap. 8.2.3 · Sistema de Marca StatsolBI &amp; DagroBI | SLA/KPI: Ficha estética y remisión aprobadas en &lt; 24h desde calificación</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_P_MIS_02">
+      <bpmn:lane id="Lane_M2_Mkt" name="Mercadeo Transversal · Identidad y Kit Visual">
+        <bpmn:flowNodeRef>Task_M2_Brand</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_M2_DA" name="DA · Comercial">
+        <bpmn:flowNodeRef>Start_M2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_M2_Remit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_M2</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_M2_Drive" name="Portal BFF + Google Drive (02_Remision_y_Marca)">
+        <bpmn:flowNodeRef>Task_M2_AutoGen</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_M2" name="Fase Remisión Iniciada">
+      <bpmn:outgoing>F_M21</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_M2_AutoGen" name="Autogenerar Borradores Ficha Estética y Remisión en Drive">
+      <bpmn:incoming>F_M21</bpmn:incoming>
+      <bpmn:outgoing>F_M22</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_1_Task_M2_AutoGen">
+        <bpmn:targetRef>DataObjRef_1_Task_M2_AutoGen</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_M2_Brand" name="Validar Logos de Unidad, Tipografía Montserrat y Paleta">
+      <bpmn:incoming>F_M22</bpmn:incoming>
+      <bpmn:outgoing>F_M23</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_M2_Remit" name="Revisar y Aprobar Remisión de Cliente hacia Ingeniería">
+      <bpmn:incoming>F_M23</bpmn:incoming>
+      <bpmn:outgoing>F_M24</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_3_Task_M2_Remit">
+        <bpmn:targetRef>DataObjRef_3_Task_M2_Remit</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_M2" name="Remisión Lista para Contratación">
+      <bpmn:incoming>F_M24</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DataObj_1_Task_M2_AutoGen" />
+    <bpmn:dataObjectReference id="DataObjRef_1_Task_M2_AutoGen" name="ficha_estetica.docx -&gt; Drive/02_Remision_y_Marca" dataObjectRef="DataObj_1_Task_M2_AutoGen" />
+    <bpmn:dataObject id="DataObj_3_Task_M2_Remit" />
+    <bpmn:dataObjectReference id="DataObjRef_3_Task_M2_Remit" name="remision_cliente.docx -&gt; Drive/02_Remision_y_Marca" dataObjectRef="DataObj_3_Task_M2_Remit" />
+
+    <bpmn:sequenceFlow id="F_M21" sourceRef="Start_M2" targetRef="Task_M2_AutoGen" />
+    <bpmn:sequenceFlow id="F_M22" sourceRef="Task_M2_AutoGen" targetRef="Task_M2_Brand" />
+    <bpmn:sequenceFlow id="F_M23" sourceRef="Task_M2_Brand" targetRef="Task_M2_Remit" />
+    <bpmn:sequenceFlow id="F_M24" sourceRef="Task_M2_Remit" targetRef="End_M2" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P_MIS_02">
+    <bpmndi:BPMNPlane id="BPMNPlane_P_MIS_02" bpmnElement="Collab_P_MIS_02">
+      <bpmndi:BPMNShape id="Shape_Participant_P_MIS_02" bpmnElement="Participant_P_MIS_02" isHorizontal="true">
+        <dc:Bounds x="140" y="80" width="1335" height="510" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M2_Mkt" bpmnElement="Lane_M2_Mkt" isHorizontal="true">
+        <dc:Bounds x="170" y="80" width="1305" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M2_DA" bpmnElement="Lane_M2_DA" isHorizontal="true">
+        <dc:Bounds x="170" y="250" width="1305" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M2_Drive" bpmnElement="Lane_M2_Drive" isHorizontal="true">
+        <dc:Bounds x="170" y="420" width="1305" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_M2" bpmnElement="Start_M2">
+        <dc:Bounds x="272" y="317" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M2_AutoGen" bpmnElement="Task_M2_AutoGen">
+        <dc:Bounds x="440" y="465" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M2_Brand" bpmnElement="Task_M2_Brand">
+        <dc:Bounds x="650" y="125" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M2_Remit" bpmnElement="Task_M2_Remit">
+        <dc:Bounds x="860" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_M2" bpmnElement="End_M2">
+        <dc:Bounds x="1112" y="317" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_1_Task_M2_AutoGen" bpmnElement="DataObjRef_1_Task_M2_AutoGen">
+        <dc:Bounds x="565" y="427" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_3_Task_M2_Remit" bpmnElement="DataObjRef_3_Task_M2_Remit">
+        <dc:Bounds x="985" y="257" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_F_M21" bpmnElement="F_M21">
+        <di:waypoint x="308" y="335" />
+        <di:waypoint x="374" y="335" />
+        <di:waypoint x="374" y="505" />
+        <di:waypoint x="440" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M22" bpmnElement="F_M22">
+        <di:waypoint x="585" y="505" />
+        <di:waypoint x="617" y="505" />
+        <di:waypoint x="617" y="165" />
+        <di:waypoint x="650" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M23" bpmnElement="F_M23">
+        <di:waypoint x="795" y="165" />
+        <di:waypoint x="827" y="165" />
+        <di:waypoint x="827" y="335" />
+        <di:waypoint x="860" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M24" bpmnElement="F_M24">
+        <di:waypoint x="1005" y="335" />
+        <di:waypoint x="1112" y="335" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_P_EST_01"
+                  targetNamespace="https://statsolbi.com/bpmn/p-est-01">
+
+  <bpmn:collaboration id="Collab_P_EST_01">
+    <bpmn:participant id="Participant_P_EST_01" name="P-EST-01 · Planeación Estratégica, Metas por Unidad y Presupuesto Anual FinOps (StatsFirmCo: StatsolBI &amp; DagroBI)" processRef="Process_P_EST_01" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_P_EST_01" name="Planeación Estratégica, Metas por Unidad y Presupuesto Anual FinOps" isExecutable="true">
+    <bpmn:documentation>Definir metas trimestrales/anuales separadas para StatsolBI y DagroBI, validar P&amp;G y aprobar presupuesto cloud y de talento. | Estándares: ISO 9001:2015 Cap. 6 · ISO 9004:2018 · FinOps Framework | SLA/KPI: Revisión mensual 1er lunes · Margen operativo &gt;= meta aprobada</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_P_EST_01">
+      <bpmn:lane id="Lane_EST1_DIR" name="DIR · Dirección General">
+        <bpmn:flowNodeRef>Start_EST1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EST1_Metas</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gate_EST1_Viable</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EST1_Approve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_EST1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_EST1_FIN" name="HR-FIN · Finanzas y Contabilidad PUC">
+        <bpmn:flowNodeRef>Task_EST1_PG</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_EST1_OPS" name="DA / PF / DO · Comercial y FinOps">
+        <bpmn:flowNodeRef>Task_EST1_Pipe</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_EST1" name="Ciclo Trimestral / Anual">
+      <bpmn:outgoing>F_E11</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_EST1_Metas" name="Definir Metas StatsolBI vs DagroBI">
+      <bpmn:incoming>F_E11</bpmn:incoming>
+      <bpmn:outgoing>F_E12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_EST1_PG" name="Consolidar P&amp;G, Flujo de Caja y Umbral Tributario">
+      <bpmn:incoming>F_E12</bpmn:incoming>
+      <bpmn:outgoing>F_E13</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_2_Task_EST1_PG">
+        <bpmn:targetRef>DataObjRef_2_Task_EST1_PG</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_EST1_Pipe" name="Estimar Pipeline CRM y Costos Cloud/Capacidad">
+      <bpmn:incoming>F_E13</bpmn:incoming>
+      <bpmn:incoming>F_E1R</bpmn:incoming>
+      <bpmn:outgoing>F_E14</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gate_EST1_Viable" name="¿Margen y Caja Viables?">
+      <bpmn:incoming>F_E14</bpmn:incoming>
+      <bpmn:outgoing>F_E1R</bpmn:outgoing>
+      <bpmn:outgoing>F_E15</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_EST1_Approve" name="Aprobar Presupuesto y Acta de Compromisos">
+      <bpmn:incoming>F_E15</bpmn:incoming>
+      <bpmn:outgoing>F_E16</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_5_Task_EST1_Approve">
+        <bpmn:targetRef>DataObjRef_5_Task_EST1_Approve</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_EST1" name="Presupuesto Vigente en Drive">
+      <bpmn:incoming>F_E16</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DataObj_2_Task_EST1_PG" />
+    <bpmn:dataObjectReference id="DataObjRef_2_Task_EST1_PG" name="pg.docx -&gt; Drive/07_Financiero_y_Facturacion" dataObjectRef="DataObj_2_Task_EST1_PG" />
+    <bpmn:dataObject id="DataObj_5_Task_EST1_Approve" />
+    <bpmn:dataObjectReference id="DataObjRef_5_Task_EST1_Approve" name="acta_compromisos.docx -&gt; Drive/07_Financiero_y_Facturacion" dataObjectRef="DataObj_5_Task_EST1_Approve" />
+
+    <bpmn:sequenceFlow id="F_E11" sourceRef="Start_EST1" targetRef="Task_EST1_Metas" />
+    <bpmn:sequenceFlow id="F_E12" sourceRef="Task_EST1_Metas" targetRef="Task_EST1_PG" />
+    <bpmn:sequenceFlow id="F_E13" sourceRef="Task_EST1_PG" targetRef="Task_EST1_Pipe" />
+    <bpmn:sequenceFlow id="F_E14" sourceRef="Task_EST1_Pipe" targetRef="Gate_EST1_Viable" />
+    <bpmn:sequenceFlow id="F_E1R" name="Ajustar" sourceRef="Gate_EST1_Viable" targetRef="Task_EST1_Pipe" />
+    <bpmn:sequenceFlow id="F_E15" name="Sí" sourceRef="Gate_EST1_Viable" targetRef="Task_EST1_Approve" />
+    <bpmn:sequenceFlow id="F_E16" sourceRef="Task_EST1_Approve" targetRef="End_EST1" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P_EST_01">
+    <bpmndi:BPMNPlane id="BPMNPlane_P_EST_01" bpmnElement="Collab_P_EST_01">
+      <bpmndi:BPMNShape id="Shape_Participant_P_EST_01" bpmnElement="Participant_P_EST_01" isHorizontal="true">
+        <dc:Bounds x="140" y="80" width="1765" height="510" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_EST1_DIR" bpmnElement="Lane_EST1_DIR" isHorizontal="true">
+        <dc:Bounds x="170" y="80" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_EST1_FIN" bpmnElement="Lane_EST1_FIN" isHorizontal="true">
+        <dc:Bounds x="170" y="250" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_EST1_OPS" bpmnElement="Lane_EST1_OPS" isHorizontal="true">
+        <dc:Bounds x="170" y="420" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_EST1" bpmnElement="Start_EST1">
+        <dc:Bounds x="272" y="147" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_EST1_Metas" bpmnElement="Task_EST1_Metas">
+        <dc:Bounds x="440" y="125" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_EST1_PG" bpmnElement="Task_EST1_PG">
+        <dc:Bounds x="650" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_EST1_Pipe" bpmnElement="Task_EST1_Pipe">
+        <dc:Bounds x="860" y="465" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gate_EST1_Viable" bpmnElement="Gate_EST1_Viable" isMarkerVisible="true">
+        <dc:Bounds x="1105" y="140" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_EST1_Approve" bpmnElement="Task_EST1_Approve">
+        <dc:Bounds x="1280" y="125" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_EST1" bpmnElement="End_EST1">
+        <dc:Bounds x="1532" y="147" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_2_Task_EST1_PG" bpmnElement="DataObjRef_2_Task_EST1_PG">
+        <dc:Bounds x="775" y="257" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_5_Task_EST1_Approve" bpmnElement="DataObjRef_5_Task_EST1_Approve">
+        <dc:Bounds x="1405" y="87" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_F_E11" bpmnElement="F_E11">
+        <di:waypoint x="308" y="165" />
+        <di:waypoint x="440" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_E12" bpmnElement="F_E12">
+        <di:waypoint x="585" y="165" />
+        <di:waypoint x="617" y="165" />
+        <di:waypoint x="617" y="335" />
+        <di:waypoint x="650" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_E13" bpmnElement="F_E13">
+        <di:waypoint x="795" y="335" />
+        <di:waypoint x="827" y="335" />
+        <di:waypoint x="827" y="505" />
+        <di:waypoint x="860" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_E14" bpmnElement="F_E14">
+        <di:waypoint x="1005" y="505" />
+        <di:waypoint x="1055" y="505" />
+        <di:waypoint x="1055" y="165" />
+        <di:waypoint x="1105" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_E1R" bpmnElement="F_E1R">
+        <di:waypoint x="1130" y="190" />
+        <di:waypoint x="1130" y="573" />
+        <di:waypoint x="932" y="573" />
+        <di:waypoint x="932" y="545" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_E15" bpmnElement="F_E15">
+        <di:waypoint x="1155" y="165" />
+        <di:waypoint x="1280" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_E16" bpmnElement="F_E16">
+        <di:waypoint x="1425" y="165" />
+        <di:waypoint x="1532" y="165" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -195,6 +195,108 @@ class CorporateOperationsTests(unittest.TestCase):
             self.assertEqual(approved.json()["result"]["client"], "Advanced Gear OFS S.A.S.")
             self.assertEqual(len(CorporateOperations(corp_db).list_cases()), 1)
 
+    def test_bpmn_auto_generates_documents_across_lifecycle_and_syncs_google_drive(self):
+        import xml.etree.ElementTree as ET
+        import zipfile
+        from portal.bff.adapters.google_drive_adapter import GoogleDriveExpedienteAdapter
+
+        # 1. Validate all 14 OMG BPMN 2.0 XML files and BPMNDiagram geometry
+        bpmn_dir = Path(__file__).resolve().parents[1] / "Base" / "docs" / "08-processes" / "bpmn"
+        bpmn_files = sorted(bpmn_dir.glob("P-*.bpmn"))
+        self.assertEqual(len(bpmn_files), 14)
+        ns = {
+            "bpmn": "http://www.omg.org/spec/BPMN/20100524/MODEL",
+            "bpmndi": "http://www.omg.org/spec/BPMN/20100524/DI",
+        }
+        for bf in bpmn_files:
+            root = ET.parse(bf).getroot()
+            self.assertIsNotNone(root.find("bpmn:process", ns), f"Missing process in {bf.name}")
+            self.assertIsNotNone(root.find("bpmndi:BPMNDiagram", ns), f"Missing BPMNDiagram in {bf.name}")
+
+        # 2. Configure mocked Google Drive API v3 on adapter and verify automatic folder + document generation
+        drive = GoogleDriveExpedienteAdapter(Path(self.temp.name) / "drive_data")
+        drive.save_config(root_folder_id="https://drive.google.com/drive/folders/1RootFolderStatsFirmCo2026", access_token="ya29.fake_token")
+        uploaded_files = []
+
+        with patch.object(
+            drive,
+            "_ensure_drive_folder",
+            side_effect=lambda tok, parent, name: {"id": f"fld_{name[:12]}", "url": f"https://drive.google.com/drive/folders/fld_{name[:12]}"},
+        ), patch.object(
+            drive,
+            "_upload_or_update_drive_file",
+            side_effect=lambda tok, parent, fname, raw, mime="": (
+                uploaded_files.append((parent, fname, len(raw)))
+                or {"id": f"file_{len(uploaded_files)}", "url": f"https://drive.google.com/file/d/file_{len(uploaded_files)}/view"}
+            ),
+        ):
+            ops = CorporateOperations(Path(self.temp.name) / "auto_bpmn.sqlite", drive_adapter=drive)
+            created = ops.create_case({
+                "client": "Agroindustrias del Norte S.A.S.",
+                "third_party": "TER-901222333",
+                "units": "STATSOLBI & DAGROBI",
+                "service_type": "software",
+                "contract_value": "8000000",
+                "crm_reference": "CRM-4",
+                "issuer_name": "StatsolBI",
+                "issuer_nit": "1019606600-1",
+                "signer_name": "Adan Sanchez",
+                "client_signer": "Maria Fernanda Ruiz",
+                "scope_summary": "Sistema ERP y tableros BI integrados",
+                "deliverables": "API FastAPI, Frontend Web y Tablero BI",
+            })
+            cid = created["id"]
+            self.assertTrue(created["drive_synced"])
+            self.assertIn("drive.google.com/drive/folders/", created["drive_folder_url"])
+
+            # Opening case auto-generated registro_cliente in 01_Captacion_CRM with Drive URL!
+            kinds_phase0 = {d["kind"]: d for d in created["documents"]}
+            self.assertIn("registro_cliente", kinds_phase0)
+            self.assertEqual(kinds_phase0["registro_cliente"]["subfolder"], "01_Captacion_CRM")
+            self.assertTrue(kinds_phase0["registro_cliente"]["drive_url"].startswith("https://drive.google.com/file/"))
+
+            # Walk through all 7 BPMN phases approving ONLY the auto-generated documents (zero manual uploads!)
+            while True:
+                curr = ops.get_case(cid)
+                for doc in curr["documents"]:
+                    if doc["status"] == "borrador":
+                        ops.approve(cid, doc["id"], "revisor@statsolbi.com")
+                if curr["phase"] == "desarrollo":
+                    ops.complete_sprint(cid, 1)
+                if curr["phase"] == "operacion":
+                    break
+                ops.advance(cid)
+
+            # Execute billing milestone + invoice link + support ticket lifecycle -> auto-generates financial & support docs
+            ops.billing_order(cid, 1, 25, False)
+            ops.record_invoice_reference(cid, 1, "FE-2026-0105")
+            tkt = ops.create_ticket(cid, "Ajustar filtro de fechas en tablero")
+            ops.resolve_ticket(cid, tkt, "Filtro corregido y desplegado en Cloud Run")
+            ops.close_ticket(cid, tkt)
+
+            final_case = ops.get_case(cid)
+            self.assertEqual(final_case["phase"], "operacion")
+            final_kinds = {d["kind"] for d in final_case["documents"]}
+            for expected_kind in (
+                "registro_cliente", "ficha_estetica", "remision_cliente",
+                "contrato_servicio", "orden_servicio", "tratamiento_datos",
+                "project_charter", "requerimientos", "plan_desarrollo",
+                "plan_sprint", "control_desarrollo", "pruebas",
+                "ficha_calidad", "acta_aceptacion", "sla",
+                "prestacion_servicios", "registro_factura", "registro_soporte", "soporte",
+            ):
+                self.assertIn(expected_kind, final_kinds)
+            self.assertGreaterEqual(len(uploaded_files), 19)
+
+            # Verify Drive ZIP export packages the 9 BPMN subfolders + index JSON
+            zip_name, zip_bytes = ops.export_drive_zip(cid)
+            self.assertTrue(zip_name.endswith("_Drive_BPMN.zip"))
+            with zipfile.ZipFile(io.BytesIO(zip_bytes), "r") as zf:
+                znames = zf.namelist()
+                self.assertTrue(any("00_INDICE_EXPEDIENTE_BPMN.json" in n for n in znames))
+                self.assertTrue(any("/04_Planeacion_y_Charter/" in n and n.endswith(".docx") for n in znames))
+                self.assertTrue(any("/07_Financiero_y_Facturacion/" in n and n.endswith(".docx") for n in znames))
+
 
 if __name__ == "__main__":
     unittest.main()

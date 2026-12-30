@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_P_MIS_03"
+                  targetNamespace="https://statsolbi.com/bpmn/p-mis-03">
+
+  <bpmn:collaboration id="Collab_P_MIS_03">
+    <bpmn:participant id="Participant_P_MIS_03" name="P-MIS-03 · Formalización Contractual B2B, Orden de Servicio (SOW), Habeas Data y Remisión Jira (StatsFirmCo: StatsolBI &amp; DagroBI)" processRef="Process_P_MIS_03" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_P_MIS_03" name="Formalización Contractual B2B, Orden de Servicio (SOW), Habeas Data y Remisión Jira" isExecutable="true">
+    <bpmn:documentation>Emitir y aprobar el Contrato por Servicio vinculado a Terceros, la Orden de Servicio y Tratamiento de Datos Ley 1581, habilitando la remisión automática a Jira Ingeniería. | Estándares: Código de Comercio · Ley 1581/2012 · Decisión 486 CAN · Ley 527/1999 | SLA/KPI: 100% proyectos con Contrato + Orden + Terceros aprobados antes de iniciar desarrollo</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_P_MIS_03">
+      <bpmn:lane id="Lane_M3_DA" name="DA · Comercial">
+        <bpmn:flowNodeRef>Start_M3</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_M3_Legal" name="HR-FIN / Legal · Revisión Jurídica y Terceros">
+        <bpmn:flowNodeRef>Task_M3_Rev</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gate_M3_Ok</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_M3_System" name="Portal BFF + Google Drive + Jira Cloud">
+        <bpmn:flowNodeRef>Task_M3_Gen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_M3_Jira</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_M3</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_M3" name="Entrada a Fase Contratación">
+      <bpmn:outgoing>F_M31</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_M3_Gen" name="Autogenerar Contrato, SOW y Habeas Data con Datos del Cliente">
+      <bpmn:incoming>F_M31</bpmn:incoming>
+      <bpmn:outgoing>F_M32</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_1_Task_M3_Gen">
+        <bpmn:targetRef>DataObjRef_1_Task_M3_Gen</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_M3_Rev" name="Validar Emisor, NIT, Terceros y Condiciones Económicas">
+      <bpmn:incoming>F_M32</bpmn:incoming>
+      <bpmn:incoming>F_M3R</bpmn:incoming>
+      <bpmn:outgoing>F_M33</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_2_Task_M3_Rev">
+        <bpmn:targetRef>DataObjRef_2_Task_M3_Rev</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gate_M3_Ok" name="¿Contrato y SOW Aprobados?">
+      <bpmn:incoming>F_M33</bpmn:incoming>
+      <bpmn:outgoing>F_M3R</bpmn:outgoing>
+      <bpmn:outgoing>F_M34</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_M3_Jira" name="Crear Ticket Técnico en Jira DAG y Sincronizar Carpeta Drive">
+      <bpmn:incoming>F_M34</bpmn:incoming>
+      <bpmn:outgoing>F_M35</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_4_Task_M3_Jira">
+        <bpmn:targetRef>DataObjRef_4_Task_M3_Jira</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_M3" name="Proyecto Formalizado y Remitido a Ingeniería">
+      <bpmn:incoming>F_M35</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DataObj_1_Task_M3_Gen" />
+    <bpmn:dataObjectReference id="DataObjRef_1_Task_M3_Gen" name="contrato_servicio.docx -&gt; Drive/03_Contratacion_y_Habeas_Data" dataObjectRef="DataObj_1_Task_M3_Gen" />
+    <bpmn:dataObject id="DataObj_2_Task_M3_Rev" />
+    <bpmn:dataObjectReference id="DataObjRef_2_Task_M3_Rev" name="tratamiento_datos.docx -&gt; Drive/03_Contratacion_y_Habeas_Data" dataObjectRef="DataObj_2_Task_M3_Rev" />
+    <bpmn:dataObject id="DataObj_4_Task_M3_Jira" />
+    <bpmn:dataObjectReference id="DataObjRef_4_Task_M3_Jira" name="orden_servicio.docx -&gt; Drive/03_Contratacion_y_Habeas_Data" dataObjectRef="DataObj_4_Task_M3_Jira" />
+
+    <bpmn:sequenceFlow id="F_M31" sourceRef="Start_M3" targetRef="Task_M3_Gen" />
+    <bpmn:sequenceFlow id="F_M32" sourceRef="Task_M3_Gen" targetRef="Task_M3_Rev" />
+    <bpmn:sequenceFlow id="F_M33" sourceRef="Task_M3_Rev" targetRef="Gate_M3_Ok" />
+    <bpmn:sequenceFlow id="F_M3R" name="Ajustar" sourceRef="Gate_M3_Ok" targetRef="Task_M3_Rev" />
+    <bpmn:sequenceFlow id="F_M34" name="Sí" sourceRef="Gate_M3_Ok" targetRef="Task_M3_Jira" />
+    <bpmn:sequenceFlow id="F_M35" sourceRef="Task_M3_Jira" targetRef="End_M3" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P_MIS_03">
+    <bpmndi:BPMNPlane id="BPMNPlane_P_MIS_03" bpmnElement="Collab_P_MIS_03">
+      <bpmndi:BPMNShape id="Shape_Participant_P_MIS_03" bpmnElement="Participant_P_MIS_03" isHorizontal="true">
+        <dc:Bounds x="140" y="80" width="1550" height="510" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M3_DA" bpmnElement="Lane_M3_DA" isHorizontal="true">
+        <dc:Bounds x="170" y="80" width="1520" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M3_Legal" bpmnElement="Lane_M3_Legal" isHorizontal="true">
+        <dc:Bounds x="170" y="250" width="1520" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M3_System" bpmnElement="Lane_M3_System" isHorizontal="true">
+        <dc:Bounds x="170" y="420" width="1520" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_M3" bpmnElement="Start_M3">
+        <dc:Bounds x="272" y="147" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M3_Gen" bpmnElement="Task_M3_Gen">
+        <dc:Bounds x="440" y="465" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M3_Rev" bpmnElement="Task_M3_Rev">
+        <dc:Bounds x="650" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gate_M3_Ok" bpmnElement="Gate_M3_Ok" isMarkerVisible="true">
+        <dc:Bounds x="895" y="310" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M3_Jira" bpmnElement="Task_M3_Jira">
+        <dc:Bounds x="1070" y="465" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_M3" bpmnElement="End_M3">
+        <dc:Bounds x="1322" y="487" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_1_Task_M3_Gen" bpmnElement="DataObjRef_1_Task_M3_Gen">
+        <dc:Bounds x="565" y="427" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_2_Task_M3_Rev" bpmnElement="DataObjRef_2_Task_M3_Rev">
+        <dc:Bounds x="775" y="257" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_4_Task_M3_Jira" bpmnElement="DataObjRef_4_Task_M3_Jira">
+        <dc:Bounds x="1195" y="427" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_F_M31" bpmnElement="F_M31">
+        <di:waypoint x="308" y="165" />
+        <di:waypoint x="374" y="165" />
+        <di:waypoint x="374" y="505" />
+        <di:waypoint x="440" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M32" bpmnElement="F_M32">
+        <di:waypoint x="585" y="505" />
+        <di:waypoint x="617" y="505" />
+        <di:waypoint x="617" y="335" />
+        <di:waypoint x="650" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M33" bpmnElement="F_M33">
+        <di:waypoint x="795" y="335" />
+        <di:waypoint x="895" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M3R" bpmnElement="F_M3R">
+        <di:waypoint x="920" y="360" />
+        <di:waypoint x="920" y="403" />
+        <di:waypoint x="722" y="403" />
+        <di:waypoint x="722" y="375" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M34" bpmnElement="F_M34">
+        <di:waypoint x="945" y="335" />
+        <di:waypoint x="1007" y="335" />
+        <di:waypoint x="1007" y="505" />
+        <di:waypoint x="1070" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M35" bpmnElement="F_M35">
+        <di:waypoint x="1215" y="505" />
+        <di:waypoint x="1322" y="505" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

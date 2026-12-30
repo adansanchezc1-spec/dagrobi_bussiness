@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_P_APO_02"
+                  targetNamespace="https://statsolbi.com/bpmn/p-apo-02">
+
+  <bpmn:collaboration id="Collab_P_APO_02">
+    <bpmn:participant id="Participant_P_APO_02" name="P-APO-02 · Compras, Proveedores, Gastos Cloud/Operativos y Tesorería con Segregación (SoD) (StatsFirmCo: StatsolBI &amp; DagroBI)" processRef="Process_P_APO_02" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_P_APO_02" name="Compras, Proveedores, Gastos Cloud/Operativos y Tesorería con Segregación (SoD)" isExecutable="true">
+    <bpmn:documentation>Controlar compras, suscripciones cloud y pagos a terceros aplicando Segregación de Funciones (aprobación DIR obligatoria &gt; $1.000.000 COP) y contabilización PUC. | Estándares: PUC Decreto 2650 · Estatuto Tributario (Documento Soporte) · SARLAFT | SLA/KPI: 100% gastos &gt; $1M con aprobación DIR · Registro contable &lt; 5 días</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_P_APO_02">
+      <bpmn:lane id="Lane_A2_Req" name="Área Solicitante / PF · FinOps">
+        <bpmn:flowNodeRef>Start_A2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A2_Sol</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_A2_DIR" name="DIR · Control de Segregación de Funciones (SoD)">
+        <bpmn:flowNodeRef>Gate_A2_SoD</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A2_DirApp</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_A2_FIN" name="HR-FIN · Tesorería y Registro PUC">
+        <bpmn:flowNodeRef>Task_A2_Pay</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_A2</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_A2" name="Solicitud de Compra o Costo Cloud">
+      <bpmn:outgoing>F_A21</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_A2_Sol" name="Radicar Cotización, RUT Proveedor y Justificación FinOps">
+      <bpmn:incoming>F_A21</bpmn:incoming>
+      <bpmn:outgoing>F_A22</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gate_A2_SoD" name="¿Monto &gt; $1.000.000 COP?">
+      <bpmn:incoming>F_A22</bpmn:incoming>
+      <bpmn:outgoing>F_A2Yes</bpmn:outgoing>
+      <bpmn:outgoing>F_A2No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_A2_DirApp" name="Revisar Presupuesto y Emitir Aprobación Expresa DIR">
+      <bpmn:incoming>F_A2Yes</bpmn:incoming>
+      <bpmn:outgoing>F_A23</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_A2_Pay" name="Validar Seguridad Social / RUT, Pagar y Contabilizar Egreso PUC">
+      <bpmn:incoming>F_A2No</bpmn:incoming>
+      <bpmn:incoming>F_A23</bpmn:incoming>
+      <bpmn:outgoing>F_A24</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_4_Task_A2_Pay">
+        <bpmn:targetRef>DataObjRef_4_Task_A2_Pay</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_A2" name="Egreso Conciliado y Archivado">
+      <bpmn:incoming>F_A24</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DataObj_4_Task_A2_Pay" />
+    <bpmn:dataObjectReference id="DataObjRef_4_Task_A2_Pay" name="acta_mantenimiento.docx -&gt; Drive/07_Financiero_y_Facturacion" dataObjectRef="DataObj_4_Task_A2_Pay" />
+
+    <bpmn:sequenceFlow id="F_A21" sourceRef="Start_A2" targetRef="Task_A2_Sol" />
+    <bpmn:sequenceFlow id="F_A22" sourceRef="Task_A2_Sol" targetRef="Gate_A2_SoD" />
+    <bpmn:sequenceFlow id="F_A2Yes" name="Sí" sourceRef="Gate_A2_SoD" targetRef="Task_A2_DirApp" />
+    <bpmn:sequenceFlow id="F_A2No" name="No" sourceRef="Gate_A2_SoD" targetRef="Task_A2_Pay" />
+    <bpmn:sequenceFlow id="F_A23" sourceRef="Task_A2_DirApp" targetRef="Task_A2_Pay" />
+    <bpmn:sequenceFlow id="F_A24" sourceRef="Task_A2_Pay" targetRef="End_A2" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P_APO_02">
+    <bpmndi:BPMNPlane id="BPMNPlane_P_APO_02" bpmnElement="Collab_P_APO_02">
+      <bpmndi:BPMNShape id="Shape_Participant_P_APO_02" bpmnElement="Participant_P_APO_02" isHorizontal="true">
+        <dc:Bounds x="140" y="80" width="1550" height="510" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_A2_Req" bpmnElement="Lane_A2_Req" isHorizontal="true">
+        <dc:Bounds x="170" y="80" width="1520" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_A2_DIR" bpmnElement="Lane_A2_DIR" isHorizontal="true">
+        <dc:Bounds x="170" y="250" width="1520" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_A2_FIN" bpmnElement="Lane_A2_FIN" isHorizontal="true">
+        <dc:Bounds x="170" y="420" width="1520" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_A2" bpmnElement="Start_A2">
+        <dc:Bounds x="272" y="147" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_A2_Sol" bpmnElement="Task_A2_Sol">
+        <dc:Bounds x="440" y="125" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gate_A2_SoD" bpmnElement="Gate_A2_SoD" isMarkerVisible="true">
+        <dc:Bounds x="685" y="310" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_A2_DirApp" bpmnElement="Task_A2_DirApp">
+        <dc:Bounds x="860" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_A2_Pay" bpmnElement="Task_A2_Pay">
+        <dc:Bounds x="1070" y="465" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_A2" bpmnElement="End_A2">
+        <dc:Bounds x="1322" y="487" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_4_Task_A2_Pay" bpmnElement="DataObjRef_4_Task_A2_Pay">
+        <dc:Bounds x="1195" y="427" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_F_A21" bpmnElement="F_A21">
+        <di:waypoint x="308" y="165" />
+        <di:waypoint x="440" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A22" bpmnElement="F_A22">
+        <di:waypoint x="585" y="165" />
+        <di:waypoint x="635" y="165" />
+        <di:waypoint x="635" y="335" />
+        <di:waypoint x="685" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A2Yes" bpmnElement="F_A2Yes">
+        <di:waypoint x="735" y="335" />
+        <di:waypoint x="860" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A2No" bpmnElement="F_A2No">
+        <di:waypoint x="735" y="335" />
+        <di:waypoint x="902" y="335" />
+        <di:waypoint x="902" y="505" />
+        <di:waypoint x="1070" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A23" bpmnElement="F_A23">
+        <di:waypoint x="1005" y="335" />
+        <di:waypoint x="1037" y="335" />
+        <di:waypoint x="1037" y="505" />
+        <di:waypoint x="1070" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A24" bpmnElement="F_A24">
+        <di:waypoint x="1215" y="505" />
+        <di:waypoint x="1322" y="505" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

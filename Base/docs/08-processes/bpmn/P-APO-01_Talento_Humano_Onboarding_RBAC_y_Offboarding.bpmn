@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_P_APO_01"
+                  targetNamespace="https://statsolbi.com/bpmn/p-apo-01">
+
+  <bpmn:collaboration id="Collab_P_APO_01">
+    <bpmn:participant id="Participant_P_APO_01" name="P-APO-01 · Gestión de Talento Humano, Contratación, RBAC Mínimo Privilegio, Evaluación y Retiro (StatsFirmCo: StatsolBI &amp; DagroBI)" processRef="Process_P_APO_01" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_P_APO_01" name="Gestión de Talento Humano, Contratación, RBAC Mínimo Privilegio, Evaluación y Retiro" isExecutable="true">
+    <bpmn:documentation>Formalizar contratos, manual de funciones, cesión de PI, acta de inicio, accesos RBAC en el Portal Corporativo y evaluaciones periódicas o retiro seguro en &lt;4h. | Estándares: Ley 23/1982 Art. 20 · Ley 1450/2011 Art. 28 · ISO/IEC 27001 A.9 · Ley 1581/2012 | SLA/KPI: 100% colaboradores con Contrato + Manual + RBAC · Revocación retiro &lt; 4h</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_P_APO_01">
+      <bpmn:lane id="Lane_A1_HR" name="HR-FIN · Talento Humano y Legal">
+        <bpmn:flowNodeRef>Start_A1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gate_A1_Type</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A1_Hire</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_A1_DO" name="DO / ADMIN · Seguridad y Control de Acceso RBAC">
+        <bpmn:flowNodeRef>Task_A1_RBAC</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A1_Revoke</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_A1_DIR" name="DIR · Aprobación y Evaluación de Desempeño">
+        <bpmn:flowNodeRef>Task_A1_Eval</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_A1</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_A1" name="Requerimiento de Incorporación o Retiro">
+      <bpmn:outgoing>F_A11</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Gate_A1_Type" name="¿Incorporación o Retiro?">
+      <bpmn:incoming>F_A11</bpmn:incoming>
+      <bpmn:outgoing>F_A1Alta</bpmn:outgoing>
+      <bpmn:outgoing>F_A1Baja</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_A1_Hire" name="Suscribir Contrato, Cesión PI, NDA y Manual de Funciones">
+      <bpmn:incoming>F_A1Alta</bpmn:incoming>
+      <bpmn:outgoing>F_A12</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_2_Task_A1_Hire">
+        <bpmn:targetRef>DataObjRef_2_Task_A1_Hire</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_A1_RBAC" name="Crear Usuario PBKDF2 con Rol BPMN Mínimo Privilegio y Acta Inicio">
+      <bpmn:incoming>F_A12</bpmn:incoming>
+      <bpmn:outgoing>F_A13</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_3_Task_A1_RBAC">
+        <bpmn:targetRef>DataObjRef_3_Task_A1_RBAC</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_A1_Eval" name="Registrar Asignación y Evaluación de Desempeño">
+      <bpmn:incoming>F_A13</bpmn:incoming>
+      <bpmn:outgoing>F_A14</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_4_Task_A1_Eval">
+        <bpmn:targetRef>DataObjRef_4_Task_A1_Eval</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_A1_Revoke" name="Desactivar Usuario RBAC, Rotar Tokens (&lt;4h) y Paz y Salvo">
+      <bpmn:incoming>F_A1Baja</bpmn:incoming>
+      <bpmn:outgoing>F_A15</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_A1" name="Expediente RRHH Actualizado en Drive Privado">
+      <bpmn:incoming>F_A14</bpmn:incoming>
+      <bpmn:incoming>F_A15</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DataObj_2_Task_A1_Hire" />
+    <bpmn:dataObjectReference id="DataObjRef_2_Task_A1_Hire" name="contrato_personal.docx -&gt; Drive/RRHH_Intern_Hub" dataObjectRef="DataObj_2_Task_A1_Hire" />
+    <bpmn:dataObject id="DataObj_3_Task_A1_RBAC" />
+    <bpmn:dataObjectReference id="DataObjRef_3_Task_A1_RBAC" name="acta_inicio.docx -&gt; Drive/RRHH_Intern_Hub" dataObjectRef="DataObj_3_Task_A1_RBAC" />
+    <bpmn:dataObject id="DataObj_4_Task_A1_Eval" />
+    <bpmn:dataObjectReference id="DataObjRef_4_Task_A1_Eval" name="evaluacion.docx -&gt; Drive/RRHH_Intern_Hub" dataObjectRef="DataObj_4_Task_A1_Eval" />
+
+    <bpmn:sequenceFlow id="F_A11" sourceRef="Start_A1" targetRef="Gate_A1_Type" />
+    <bpmn:sequenceFlow id="F_A1Alta" name="Alta" sourceRef="Gate_A1_Type" targetRef="Task_A1_Hire" />
+    <bpmn:sequenceFlow id="F_A12" sourceRef="Task_A1_Hire" targetRef="Task_A1_RBAC" />
+    <bpmn:sequenceFlow id="F_A13" sourceRef="Task_A1_RBAC" targetRef="Task_A1_Eval" />
+    <bpmn:sequenceFlow id="F_A14" sourceRef="Task_A1_Eval" targetRef="End_A1" />
+    <bpmn:sequenceFlow id="F_A1Baja" name="Retiro" sourceRef="Gate_A1_Type" targetRef="Task_A1_Revoke" />
+    <bpmn:sequenceFlow id="F_A15" sourceRef="Task_A1_Revoke" targetRef="End_A1" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P_APO_01">
+    <bpmndi:BPMNPlane id="BPMNPlane_P_APO_01" bpmnElement="Collab_P_APO_01">
+      <bpmndi:BPMNShape id="Shape_Participant_P_APO_01" bpmnElement="Participant_P_APO_01" isHorizontal="true">
+        <dc:Bounds x="140" y="80" width="1550" height="510" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_A1_HR" bpmnElement="Lane_A1_HR" isHorizontal="true">
+        <dc:Bounds x="170" y="80" width="1520" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_A1_DO" bpmnElement="Lane_A1_DO" isHorizontal="true">
+        <dc:Bounds x="170" y="250" width="1520" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_A1_DIR" bpmnElement="Lane_A1_DIR" isHorizontal="true">
+        <dc:Bounds x="170" y="420" width="1520" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_A1" bpmnElement="Start_A1">
+        <dc:Bounds x="272" y="147" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gate_A1_Type" bpmnElement="Gate_A1_Type" isMarkerVisible="true">
+        <dc:Bounds x="475" y="140" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_A1_Hire" bpmnElement="Task_A1_Hire">
+        <dc:Bounds x="650" y="125" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_A1_RBAC" bpmnElement="Task_A1_RBAC">
+        <dc:Bounds x="860" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_A1_Eval" bpmnElement="Task_A1_Eval">
+        <dc:Bounds x="1070" y="465" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_A1_Revoke" bpmnElement="Task_A1_Revoke">
+        <dc:Bounds x="860" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_A1" bpmnElement="End_A1">
+        <dc:Bounds x="1322" y="487" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_2_Task_A1_Hire" bpmnElement="DataObjRef_2_Task_A1_Hire">
+        <dc:Bounds x="775" y="87" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_3_Task_A1_RBAC" bpmnElement="DataObjRef_3_Task_A1_RBAC">
+        <dc:Bounds x="985" y="257" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_4_Task_A1_Eval" bpmnElement="DataObjRef_4_Task_A1_Eval">
+        <dc:Bounds x="1195" y="427" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_F_A11" bpmnElement="F_A11">
+        <di:waypoint x="308" y="165" />
+        <di:waypoint x="475" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A1Alta" bpmnElement="F_A1Alta">
+        <di:waypoint x="525" y="165" />
+        <di:waypoint x="650" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A12" bpmnElement="F_A12">
+        <di:waypoint x="795" y="165" />
+        <di:waypoint x="827" y="165" />
+        <di:waypoint x="827" y="335" />
+        <di:waypoint x="860" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A13" bpmnElement="F_A13">
+        <di:waypoint x="1005" y="335" />
+        <di:waypoint x="1037" y="335" />
+        <di:waypoint x="1037" y="505" />
+        <di:waypoint x="1070" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A14" bpmnElement="F_A14">
+        <di:waypoint x="1215" y="505" />
+        <di:waypoint x="1322" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A1Baja" bpmnElement="F_A1Baja">
+        <di:waypoint x="525" y="165" />
+        <di:waypoint x="692" y="165" />
+        <di:waypoint x="692" y="335" />
+        <di:waypoint x="860" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A15" bpmnElement="F_A15">
+        <di:waypoint x="1005" y="335" />
+        <di:waypoint x="1163" y="335" />
+        <di:waypoint x="1163" y="505" />
+        <di:waypoint x="1322" y="505" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1292,23 +1292,162 @@ async function boot() {
   });
 }
 
-// ==================== HUB v3.1 MODULES (DASHBOARD, LINEAR, MAIL/ALERTS, 10 BPMN, PANCHA AI) ====================
+// ==================== HUB v4.4 MODULES (14 OMG BPMN 2.0 SUITE + GOOGLE DRIVE AUTO-DOCS) ====================
 const BPMN_CATALOG_V3 = {
+  CORE: [
+    {
+      code: "P-CORE-00",
+      title: "Ciclo Maestro del Expediente Corporativo y Sincronización Automática Google Drive",
+      owner: "DIR · DA · PF · CI · DO · HR-FIN",
+      drive: "Árbol Raíz + 9 Subcarpetas BPMN",
+      autoDocs: "registro_cliente, ficha_estetica, contrato_servicio, project_charter, plan_sprint, acta_aceptacion, registro_factura",
+      bpmn: "/Base/docs/08-processes/bpmn/P-CORE-00_Ciclo_Integral_Expediente_y_Google_Drive.bpmn",
+      doc: "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+      steps: [
+        "1. Iniciar Expediente Cliente + Terceros [📄 registro_cliente]",
+        "2. Crear 9 Subcarpetas en Google Drive [📄 tratamiento_datos]",
+        "3. Aprobar Marca, Contrato y SOW [📄 contrato_servicio]",
+        "4. Remitir Jira + Charter y SRS [📄 project_charter]",
+        "5. Sprints Plan + Control en Drive [📄 plan_sprint]",
+        "6. QA, Acta Aceptación y Hitos 25/25/50 [📄 acta_aceptacion]"
+      ]
+    }
+  ],
   ESTRATEGICO: [
-    { code: "P-EST-01", title: "Planeación Estratégica y Presupuesto", owner: "DIR · HR-FIN · PF", doc: "/Base/docs/08-processes/01-procesos-estrategicos.md", steps: ["1. Metas DagroBI vs StatsolBI", "2. Presupuesto FinOps & Cloud", "3. Aprobación Dirección (DIR)", "4. Control mensual P&G y Caja"] },
-    { code: "P-EST-02", title: "Gobierno de Riesgos, Legal y Cumplimiento", owner: "DIR · HR-FIN · DS", doc: "/Base/docs/08-processes/01-procesos-estrategicos.md", steps: ["1. Revisión vigencias 10-legal", "2. Auditoría 7 Normas ISO", "3. Verificación 2FA & Backups", "4. Plan correctivo en Jira DAG"] }
+    {
+      code: "P-EST-01",
+      title: "Planeación Estratégica, Metas por Unidad y Presupuesto FinOps",
+      owner: "DIR · HR-FIN · DA · PF",
+      drive: "07_Financiero_y_Facturacion",
+      autoDocs: "pg, acta_compromisos",
+      bpmn: "/Base/docs/08-processes/bpmn/P-EST-01_Planeacion_Estrategica_y_Presupuesto.bpmn",
+      doc: "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+      steps: ["1. Metas StatsolBI vs DagroBI", "2. Consolidar P&G y Caja [📄 pg]", "3. Estimar Pipeline y Cloud", "4. Aprobar Presupuesto DIR [📄 acta_compromisos]"]
+    },
+    {
+      code: "P-EST-02",
+      title: "Gobierno de Riesgos, Vigencias Legales y Cumplimiento Multi-Norma ISO",
+      owner: "DIR · HR-FIN · DS · DO",
+      drive: "09_RRHH_Intern_Hub",
+      autoDocs: "trazabilidad, acta_problemas",
+      bpmn: "/Base/docs/08-processes/bpmn/P-EST-02_Gobierno_Riesgos_Legal_y_Cumplimiento_ISO.bpmn",
+      doc: "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+      steps: ["1. Verificar Vigencias RUT/DIAN/RNBD", "2. Auditar RBAC, Secretos e IA [📄 trazabilidad]", "3. Plan Correctivo Hallazgos [📄 acta_problemas]", "4. Cierre Comité DIR"]
+    }
   ],
   MISIONAL: [
-    { code: "P-MIS-01", title: "Captación, Calificación y Propuesta (CRM)", owner: "DA · DIR", doc: "/Base/docs/08-processes/02-procesos-misionales.md", steps: ["1. Issue crm:lead en GitHub", "2. Calificación BANT (<4h)", "3. Propuesta S1–S6 (-12%..-35%)", "4. Handoff stage:won → Jira CRM"] },
-    { code: "P-MIS-02", title: "Entrega Consultoría S1–S5 (PDCO)", owner: "PF · DS · CI · BI", doc: "/Base/docs/08-processes/02-procesos-misionales.md", steps: ["1. Diagnóstico AS-IS & Contrato Datos", "2. Modelado BPMN/ML/BI", "3. Auditoría Independiente DS", "4. Acta de Aceptación Cliente"] },
-    { code: "P-MIS-03", title: "Entrega Ingeniería de Software S6", owner: "CI · DO · BI", doc: "/Base/docs/08-processes/02-procesos-misionales.md", steps: ["1. SRS IEEE 830 & IHC (Jira DAG)", "2. Arquitectura SOLID / Clean", "3. Código + Tests >80% + PR Review", "4. Despliegue Cloud Run + HTTP 200"] },
-    { code: "P-MIS-04", title: "Facturación, Abonos, Verificación Wompi y PUC", owner: "HR-FIN · DA", doc: "/Base/docs/08-processes/02-procesos-misionales.md", steps: ["1. Botones Servicios → Código CONT", "2. Pre-Factura + QR/Link Wompi", "3. Abonos Parciales → Verificar 100%", "4. Emitir Factura Oficial + Asiento PUC"] }
+    {
+      code: "P-MIS-01",
+      title: "Captación Comercial, Calificación BANT y Apertura de Expediente en Drive",
+      owner: "DA · DIR",
+      drive: "01_Captacion_CRM",
+      autoDocs: "registro_cliente, acta_reunion",
+      bpmn: "/Base/docs/08-processes/bpmn/P-MIS-01_Captacion_Calificacion_BANT_y_Apertura_Expediente.bpmn",
+      doc: "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+      steps: ["1. Registrar Lead en CRM / Jira Ventas", "2. Reunión y Calificación BANT [📄 acta_reunion]", "3. Gate ¿Califica?", "4. Crear Expediente + Drive [📄 registro_cliente]"]
+    },
+    {
+      code: "P-MIS-02",
+      title: "Identidad Visual, Ficha Estética de Marca y Remisión Técnica",
+      owner: "Mercadeo · DA · Gerencia Técnica",
+      drive: "02_Remision_y_Marca",
+      autoDocs: "ficha_estetica, remision_cliente",
+      bpmn: "/Base/docs/08-processes/bpmn/P-MIS-02_Identidad_Ficha_Estetica_y_Remision_Tecnica.bpmn",
+      doc: "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+      steps: ["1. Autogenerar Docs Fase Remisión [📄 ficha_estetica]", "2. Validar Logos de Unidad y Montserrat", "3. Aprobar Remisión a Ingeniería [📄 remision_cliente]"]
+    },
+    {
+      code: "P-MIS-03",
+      title: "Formalización Contractual B2B, Orden de Servicio (SOW), Habeas Data y Jira",
+      owner: "DA · HR-FIN · DIR",
+      drive: "03_Contratacion_y_Habeas_Data",
+      autoDocs: "contrato_servicio, orden_servicio, tratamiento_datos",
+      bpmn: "/Base/docs/08-processes/bpmn/P-MIS-03_Formalizacion_Contractual_SOW_NDA_y_Habeas_Data.bpmn",
+      doc: "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+      steps: ["1. Autogenerar Contrato + SOW + 1581 [📄 contrato_servicio]", "2. Validar Emisor, NIT y Terceros [📄 tratamiento_datos]", "3. Remitir a Jira DAG [📄 orden_servicio]"]
+    },
+    {
+      code: "P-MIS-04",
+      title: "Ingeniería de Software (S6) bajo Marco PDCO, SOLID, Sprints Scrum y DevOps",
+      owner: "Gerencia Técnica · CI · DO · BI",
+      drive: "04_Planeacion_y_Charter / 05_Desarrollo_y_Sprints",
+      autoDocs: "project_charter, requerimientos, plan_desarrollo, plan_sprint, control_desarrollo",
+      bpmn: "/Base/docs/08-processes/bpmn/P-MIS-04_Ingenieria_Software_DevOps_PDCO_y_Sprints.bpmn",
+      doc: "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+      steps: ["1. Aprobar Charter, SRS y Plan [📄 project_charter]", "2. Autogenerar Plan Sprint N [📄 plan_sprint]", "3. Código SOLID + Tests >80% [📄 control_desarrollo]", "4. CI/CD Staging & Cloud Run"]
+    },
+    {
+      code: "P-MIS-05",
+      title: "Ciencia de Datos, DataOps, Curaduría DAMA-DMBOK 2, BI y Consultoría (S1–S5)",
+      owner: "DS · CI · BI · PF · DO",
+      drive: "04_Planeacion_y_Charter / 05_Desarrollo_y_Sprints",
+      autoDocs: "acta_proceso, requerimientos, plan_servicio, control_servicio",
+      bpmn: "/Base/docs/08-processes/bpmn/P-MIS-05_Ciencia_Datos_DataOps_DAMA_y_BI.bpmn",
+      doc: "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+      steps: ["1. Acta de Proceso y Linaje DAMA [📄 acta_proceso]", "2. Pipelines ETL, ML/Simplex o BI [📄 plan_servicio]", "3. Auditoría Calidad ISO 25012 [📄 control_servicio]", "4. Sincronizar Drive"]
+    },
+    {
+      code: "P-MIS-06",
+      title: "Aseguramiento de Calidad (QA), Pruebas UAT, Acta de Aceptación y SLA",
+      owner: "Gerencia Técnica · DA · Cliente",
+      drive: "06_Calidad_y_Entrega",
+      autoDocs: "pruebas, ficha_calidad, acta_aceptacion, sla",
+      bpmn: "/Base/docs/08-processes/bpmn/P-MIS-06_Aseguramiento_Calidad_UAT_y_Aceptacion_Cliente.bpmn",
+      doc: "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+      steps: ["1. Autogenerar Protocolo QA [📄 pruebas]", "2. Aprobar Ficha Calidad ISO 25010 [📄 ficha_calidad]", "3. Sesión UAT con Cliente", "4. Aprobar Acta Aceptación [📄 acta_aceptacion]"]
+    },
+    {
+      code: "P-MIS-07",
+      title: "Órdenes por Hitos (25% / 25% / 50%), Validación Tributaria, Wompi y PUC",
+      owner: "DA · HR-FIN · DIR",
+      drive: "07_Financiero_y_Facturacion",
+      autoDocs: "prestacion_servicios, registro_factura",
+      bpmn: "/Base/docs/08-processes/bpmn/P-MIS-07_Facturacion_Hitos_25_25_50_Wompi_y_PUC.bpmn",
+      doc: "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+      steps: ["1. Crear Orden Hito 25/25/50 [📄 prestacion_servicios]", "2. Validar Impuestos en Suite Contable", "3. Recaudo Wompi Exacto SHA-256", "4. Vincular Factura DIAN [📄 registro_factura]"]
+    }
   ],
   APOYO: [
-    { code: "P-APO-01", title: "Contratación, Onboarding y Accesos", owner: "HR-FIN · DO", doc: "/Base/docs/08-processes/03-procesos-de-apoyo.md", steps: ["1. Contrato + NDA en Drive Legal", "2. Alta usuario RBAC BPMN", "3. Asignación Rol & Área", "4. Revocación <4h en salida"] },
-    { code: "P-APO-02", title: "Compras, Gastos y Tesorería (SoD)", owner: "HR-FIN · DIR", doc: "/Base/docs/08-processes/03-procesos-de-apoyo.md", steps: ["1. Solicitud gasto / costo app", "2. Aprobación DIR si >$1M COP", "3. Registro Egreso EG-XXXX PUC", "4. Conciliación bancaria"] },
-    { code: "P-APO-03", title: "Soporte Postventa, Incidentes y Despliegues", owner: "DO · CI", doc: "/Base/docs/08-processes/03-procesos-de-apoyo.md", steps: ["1. Ticket crm:support → Jira CRM", "2. Diagnóstico SLA P1–P4", "3. Parche + Pruebas + Deploy", "4. Cierre con evidencia"] },
-    { code: "P-APO-04", title: "Protección de Datos y PQRs ARCO (Ley 1581)", owner: "DS · HR-FIN", doc: "/Base/docs/08-processes/03-procesos-de-apoyo.md", steps: ["1. Recepción PQR ARCO", "2. Validación identidad titular", "3. Atención en 10–15 días hábiles", "4. Evidencia sin PII en Git"] }
+    {
+      code: "P-APO-01",
+      title: "Talento Humano, Contratación, Cesión PI, RBAC Mínimo Privilegio y Retiro",
+      owner: "HR-FIN · DO · DIR",
+      drive: "09_RRHH_Intern_Hub",
+      autoDocs: "contrato_personal, manual_funciones, acta_inicio, evaluacion",
+      bpmn: "/Base/docs/08-processes/bpmn/P-APO-01_Talento_Humano_Onboarding_RBAC_y_Offboarding.bpmn",
+      doc: "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+      steps: ["1. Contrato, Cesión PI y Manual [📄 contrato_personal]", "2. Usuario RBAC + Acta Inicio [📄 acta_inicio]", "3. Evaluación Desempeño [📄 evaluacion]", "4. Revocación <4h en Retiro"]
+    },
+    {
+      code: "P-APO-02",
+      title: "Compras, Proveedores, Gastos Cloud/Operativos y Tesorería con Control SoD",
+      owner: "HR-FIN · DIR · PF",
+      drive: "07_Financiero_y_Facturacion",
+      autoDocs: "acta_mantenimiento",
+      bpmn: "/Base/docs/08-processes/bpmn/P-APO-02_Compras_Proveedores_Gastos_y_Tesoreria_SoD.bpmn",
+      doc: "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+      steps: ["1. Solicitud + RUT Proveedor", "2. Gate ¿Monto > $1M? -> Aprobación DIR", "3. Pago y Asiento Egreso PUC [📄 acta_mantenimiento]"]
+    },
+    {
+      code: "P-APO-03",
+      title: "Soporte Postventa SLA (P1–P4), Resolución Técnica y Gobernanza de Productos",
+      owner: "DO · CI · DA · Gerencia Técnica",
+      drive: "08_Operacion_y_Soporte",
+      autoDocs: "registro_soporte, soporte, producto",
+      bpmn: "/Base/docs/08-processes/bpmn/P-APO-03_Soporte_Postventa_SLA_y_Gobernanza_Productos.bpmn",
+      doc: "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+      steps: ["1. Ticket Soporte Cliente [📄 registro_soporte]", "2. Ficha Resolución Ingeniería [📄 soporte]", "3. Calidad Producto/Pancha [📄 producto]", "4. Confirmación Comercial Cliente"]
+    },
+    {
+      code: "P-APO-04",
+      title: "Protección de Datos Personales, Atención Derechos ARCO e Incidentes (Ley 1581)",
+      owner: "DS · HR-FIN · DO",
+      drive: "03_Contratacion_y_Habeas_Data",
+      autoDocs: "tratamiento_datos, trazabilidad",
+      bpmn: "/Base/docs/08-processes/bpmn/P-APO-04_Proteccion_Datos_Habeas_Data_y_ARCO_Ley1581.bpmn",
+      doc: "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+      steps: ["1. Validar Identidad Titular ARCO", "2. Consultar/Rectificar/Suprimir Cloud [📄 tratamiento_datos]", "3. Respuesta <=10/15 días hábiles", "4. Evidencia sin PII [📄 trazabilidad]"]
+    }
   ]
 };
 
@@ -1325,7 +1464,7 @@ function renderProcessesV3() {
             <h3 style="margin:0;">Organigrama Empresarial Interactivo — 8 Roles Oficiales BPMN</h3>
             <div class="small muted">Haz clic en cualquier cargo para inspeccionar sus procesos BPMN y abrir su ficha.</div>
           </div>
-          <a class="btn btn-outline btn-sm" href="/Base/docs/08-processes/bpmn/dagrobi-statsolbi-core-lifecycle.bpmn" target="_blank" rel="noopener">Descargar BPMN 2.0 XML ↗</a>
+          <a class="btn btn-outline btn-sm" href="/Base/docs/08-processes/bpmn/P-CORE-00_Ciclo_Integral_Expediente_y_Google_Drive.bpmn" download>⬇ Descargar BPMN Maestro XML</a>
         </div>
         <div class="grid-2" style="grid-template-columns:2fr 1fr;">
           <div class="bpmn-stage">
@@ -1384,9 +1523,13 @@ function renderProcessesV3() {
           <div>
             <span class="badge badge-dagrobi">${esc(p.code)}</span>
             <strong style="margin-left:0.4rem;font-size:1rem;">${esc(p.title)}</strong>
-            <div class="small muted" style="margin-top:0.2rem;">Roles BPMN responsables: <strong>${esc(p.owner)}</strong></div>
+            <div class="small muted" style="margin-top:0.2rem;">Roles BPMN: <strong>${esc(p.owner)}</strong> · Carpeta Google Drive: <code>${esc(p.drive || "Expediente")}</code></div>
+            ${p.autoDocs ? `<div class="small muted" style="margin-top:0.15rem;">Documentos <code>.docx</code> autogenerados: <code>${esc(p.autoDocs)}</code></div>` : ""}
           </div>
-          <a class="btn btn-outline btn-sm" href="${esc(p.doc)}" target="_blank" rel="noopener">Abrir Ficha MD ↗</a>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+            ${p.bpmn ? `<a class="btn btn-primary btn-sm" href="${esc(p.bpmn)}" download>⬇ .BPMN 2.0 XML</a>` : ""}
+            <a class="btn btn-outline btn-sm" href="${esc(p.doc)}" target="_blank" rel="noopener">Ficha Maestra MD ↗</a>
+          </div>
         </div>
         <div class="bpmn-stage">
           <div class="bpmn-flow-row" style="transform:scale(${bpmnZoomScale})">

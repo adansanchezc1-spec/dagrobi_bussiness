@@ -1,6 +1,6 @@
 {
   "project": "StatsolBI & DagroBI — Hub Corporativo Unificado",
-  "version": "4.3.0",
+  "version": "4.4.0",
   "pdco_phase": "OPERATIONS",
   "active_skill": "03-development",
   "sdlc_stage": "implementation",
@@ -63,6 +63,10 @@
     "portal/assets/statsolbi-symbol.png",
     "Base/social_networks/brand_assets/statsolbi-symbol.png",
     "Base/docs/10-legal/editable_templates/",
+    "Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+    "Base/docs/08-processes/bpmn/bpmn_catalog.json",
+    "portal/bff/adapters/google_drive_adapter.py",
+    "scripts/generate_enterprise_bpmn_suite.py",
     "Base/docs/10-legal/editable_templates/carta-proyecto.json",
     "Base/docs/10-legal/manifest_legal_sha256.json",
     "scripts/build_standard_editable_templates.py",

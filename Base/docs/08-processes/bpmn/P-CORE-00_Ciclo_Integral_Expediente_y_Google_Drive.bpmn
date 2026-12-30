@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_P_CORE_00"
+                  targetNamespace="https://statsolbi.com/bpmn/p-core-00">
+
+  <bpmn:collaboration id="Collab_P_CORE_00">
+    <bpmn:participant id="Participant_P_CORE_00" name="P-CORE-00 · Ciclo Maestro del Expediente Corporativo y Sincronización Automática Google Drive (StatsFirmCo: StatsolBI &amp; DagroBI)" processRef="Process_P_CORE_00" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_P_CORE_00" name="Ciclo Maestro del Expediente Corporativo y Sincronización Automática Google Drive" isExecutable="true">
+    <bpmn:documentation>Orquestar de punta a punta la apertura del expediente de cliente en el Portal Interno, la creación automática de subcarpetas en Google Drive y la emisión progresiva de documentos Word (.docx) conforme avanzan las tareas y fases. | Estándares: OMG BPMN 2.0 · ISO 9001:2015 · SWEBOK v4 · ISO/IEC 27001 · Ley 1581/2012 | SLA/KPI: 100% expedientes con carpeta Google Drive y documentos por fase trazados</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_P_CORE_00">
+      <bpmn:lane id="Lane_Core_Comercial" name="DA · Comercial &amp; Mercadeo (Captación, Remisión y Cierre)">
+        <bpmn:flowNodeRef>Start_Core</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Core_Open</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Core_Contract</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Core_Accept</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Core_Ingenieria" name="PF / CI / DO / DS / BI · Gerencia Técnica (PDCO, Sprints y QA)">
+        <bpmn:flowNodeRef>Task_Core_Charter</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Core_Sprints</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gate_Core_QA</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Core_DriveBff" name="Portal BFF + Motor Documental + Google Drive API v3">
+        <bpmn:flowNodeRef>Task_Core_DriveInit</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Core_Finanzas" name="HR-FIN / DIR · Validación Tributaria, Hitos 25/25/50 y Facturación">
+        <bpmn:flowNodeRef>Task_Core_Bill</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Core</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_Core" name="Lead / Cliente Inicia Proceso">
+      <bpmn:outgoing>F_C1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Core_Open" name="Iniciar Expediente en Portal (Cliente + Terceros)">
+      <bpmn:incoming>F_C1</bpmn:incoming>
+      <bpmn:outgoing>F_C2</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_1_Task_Core_Open">
+        <bpmn:targetRef>DataObjRef_1_Task_Core_Open</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_Core_DriveInit" name="Crear Árbol de 8 Subcarpetas y Docs Iniciales en Google Drive">
+      <bpmn:incoming>F_C2</bpmn:incoming>
+      <bpmn:outgoing>F_C3</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_2_Task_Core_DriveInit">
+        <bpmn:targetRef>DataObjRef_2_Task_Core_DriveInit</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_Core_Contract" name="Aprobar Ficha Estética, Contrato y Orden de Servicio">
+      <bpmn:incoming>F_C3</bpmn:incoming>
+      <bpmn:outgoing>F_C4</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_3_Task_Core_Contract">
+        <bpmn:targetRef>DataObjRef_3_Task_Core_Contract</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Core_Charter" name="Remitir a Jira + Aprobar Charter, SRS y Plan PDCO">
+      <bpmn:incoming>F_C4</bpmn:incoming>
+      <bpmn:outgoing>F_C5</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_4_Task_Core_Charter">
+        <bpmn:targetRef>DataObjRef_4_Task_Core_Charter</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Core_Sprints" name="Ejecutar Sprints (Plan + Control) y Sincronizar Drive">
+      <bpmn:incoming>F_C5</bpmn:incoming>
+      <bpmn:incoming>F_C_Rework</bpmn:incoming>
+      <bpmn:outgoing>F_C6</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_5_Task_Core_Sprints">
+        <bpmn:targetRef>DataObjRef_5_Task_Core_Sprints</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gate_Core_QA" name="¿Pruebas y Calidad Aprobadas?">
+      <bpmn:incoming>F_C6</bpmn:incoming>
+      <bpmn:outgoing>F_C_Rework</bpmn:outgoing>
+      <bpmn:outgoing>F_C7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_Core_Accept" name="Registrar Acta de Aceptación y Activar SLA">
+      <bpmn:incoming>F_C7</bpmn:incoming>
+      <bpmn:outgoing>F_C8</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_7_Task_Core_Accept">
+        <bpmn:targetRef>DataObjRef_7_Task_Core_Accept</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Core_Bill" name="Emitir Órdenes 25/25/50, Factura DIAN y Sincronizar Drive">
+      <bpmn:incoming>F_C8</bpmn:incoming>
+      <bpmn:outgoing>F_C9</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_8_Task_Core_Bill">
+        <bpmn:targetRef>DataObjRef_8_Task_Core_Bill</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_Core" name="Expediente en Operación y Custodia Drive">
+      <bpmn:incoming>F_C9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DataObj_1_Task_Core_Open" />
+    <bpmn:dataObjectReference id="DataObjRef_1_Task_Core_Open" name="registro_cliente.docx -&gt; Drive/01_Captacion_CRM" dataObjectRef="DataObj_1_Task_Core_Open" />
+    <bpmn:dataObject id="DataObj_2_Task_Core_DriveInit" />
+    <bpmn:dataObjectReference id="DataObjRef_2_Task_Core_DriveInit" name="tratamiento_datos.docx -&gt; Drive/03_Contratacion_y_Habeas_Data" dataObjectRef="DataObj_2_Task_Core_DriveInit" />
+    <bpmn:dataObject id="DataObj_3_Task_Core_Contract" />
+    <bpmn:dataObjectReference id="DataObjRef_3_Task_Core_Contract" name="contrato_servicio.docx -&gt; Drive/03_Contratacion_y_Habeas_Data" dataObjectRef="DataObj_3_Task_Core_Contract" />
+    <bpmn:dataObject id="DataObj_4_Task_Core_Charter" />
+    <bpmn:dataObjectReference id="DataObjRef_4_Task_Core_Charter" name="project_charter.docx -&gt; Drive/04_Planeacion_y_Charter" dataObjectRef="DataObj_4_Task_Core_Charter" />
+    <bpmn:dataObject id="DataObj_5_Task_Core_Sprints" />
+    <bpmn:dataObjectReference id="DataObjRef_5_Task_Core_Sprints" name="plan_sprint.docx -&gt; Drive/05_Desarrollo_y_Sprints" dataObjectRef="DataObj_5_Task_Core_Sprints" />
+    <bpmn:dataObject id="DataObj_7_Task_Core_Accept" />
+    <bpmn:dataObjectReference id="DataObjRef_7_Task_Core_Accept" name="acta_aceptacion.docx -&gt; Drive/06_Calidad_y_Entrega" dataObjectRef="DataObj_7_Task_Core_Accept" />
+    <bpmn:dataObject id="DataObj_8_Task_Core_Bill" />
+    <bpmn:dataObjectReference id="DataObjRef_8_Task_Core_Bill" name="registro_factura.docx -&gt; Drive/07_Financiero_y_Facturacion" dataObjectRef="DataObj_8_Task_Core_Bill" />
+
+    <bpmn:sequenceFlow id="F_C1" sourceRef="Start_Core" targetRef="Task_Core_Open" />
+    <bpmn:sequenceFlow id="F_C2" sourceRef="Task_Core_Open" targetRef="Task_Core_DriveInit" />
+    <bpmn:sequenceFlow id="F_C3" sourceRef="Task_Core_DriveInit" targetRef="Task_Core_Contract" />
+    <bpmn:sequenceFlow id="F_C4" sourceRef="Task_Core_Contract" targetRef="Task_Core_Charter" />
+    <bpmn:sequenceFlow id="F_C5" sourceRef="Task_Core_Charter" targetRef="Task_Core_Sprints" />
+    <bpmn:sequenceFlow id="F_C6" sourceRef="Task_Core_Sprints" targetRef="Gate_Core_QA" />
+    <bpmn:sequenceFlow id="F_C_Rework" name="No" sourceRef="Gate_Core_QA" targetRef="Task_Core_Sprints" />
+    <bpmn:sequenceFlow id="F_C7" name="Sí" sourceRef="Gate_Core_QA" targetRef="Task_Core_Accept" />
+    <bpmn:sequenceFlow id="F_C8" sourceRef="Task_Core_Accept" targetRef="Task_Core_Bill" />
+    <bpmn:sequenceFlow id="F_C9" sourceRef="Task_Core_Bill" targetRef="End_Core" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P_CORE_00">
+    <bpmndi:BPMNPlane id="BPMNPlane_P_CORE_00" bpmnElement="Collab_P_CORE_00">
+      <bpmndi:BPMNShape id="Shape_Participant_P_CORE_00" bpmnElement="Participant_P_CORE_00" isHorizontal="true">
+        <dc:Bounds x="140" y="80" width="2410" height="680" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Core_Comercial" bpmnElement="Lane_Core_Comercial" isHorizontal="true">
+        <dc:Bounds x="170" y="80" width="2380" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Core_Ingenieria" bpmnElement="Lane_Core_Ingenieria" isHorizontal="true">
+        <dc:Bounds x="170" y="250" width="2380" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Core_DriveBff" bpmnElement="Lane_Core_DriveBff" isHorizontal="true">
+        <dc:Bounds x="170" y="420" width="2380" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Core_Finanzas" bpmnElement="Lane_Core_Finanzas" isHorizontal="true">
+        <dc:Bounds x="170" y="590" width="2380" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_Core" bpmnElement="Start_Core">
+        <dc:Bounds x="272" y="147" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Core_Open" bpmnElement="Task_Core_Open">
+        <dc:Bounds x="440" y="125" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Core_DriveInit" bpmnElement="Task_Core_DriveInit">
+        <dc:Bounds x="650" y="465" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Core_Contract" bpmnElement="Task_Core_Contract">
+        <dc:Bounds x="860" y="125" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Core_Charter" bpmnElement="Task_Core_Charter">
+        <dc:Bounds x="1070" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Core_Sprints" bpmnElement="Task_Core_Sprints">
+        <dc:Bounds x="1280" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gate_Core_QA" bpmnElement="Gate_Core_QA" isMarkerVisible="true">
+        <dc:Bounds x="1525" y="310" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Core_Accept" bpmnElement="Task_Core_Accept">
+        <dc:Bounds x="1700" y="125" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Core_Bill" bpmnElement="Task_Core_Bill">
+        <dc:Bounds x="1910" y="635" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Core" bpmnElement="End_Core">
+        <dc:Bounds x="2162" y="657" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_1_Task_Core_Open" bpmnElement="DataObjRef_1_Task_Core_Open">
+        <dc:Bounds x="565" y="87" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_2_Task_Core_DriveInit" bpmnElement="DataObjRef_2_Task_Core_DriveInit">
+        <dc:Bounds x="775" y="427" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_3_Task_Core_Contract" bpmnElement="DataObjRef_3_Task_Core_Contract">
+        <dc:Bounds x="985" y="87" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_4_Task_Core_Charter" bpmnElement="DataObjRef_4_Task_Core_Charter">
+        <dc:Bounds x="1195" y="257" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_5_Task_Core_Sprints" bpmnElement="DataObjRef_5_Task_Core_Sprints">
+        <dc:Bounds x="1405" y="257" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_7_Task_Core_Accept" bpmnElement="DataObjRef_7_Task_Core_Accept">
+        <dc:Bounds x="1825" y="87" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_8_Task_Core_Bill" bpmnElement="DataObjRef_8_Task_Core_Bill">
+        <dc:Bounds x="2035" y="597" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_F_C1" bpmnElement="F_C1">
+        <di:waypoint x="308" y="165" />
+        <di:waypoint x="440" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_C2" bpmnElement="F_C2">
+        <di:waypoint x="585" y="165" />
+        <di:waypoint x="617" y="165" />
+        <di:waypoint x="617" y="505" />
+        <di:waypoint x="650" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_C3" bpmnElement="F_C3">
+        <di:waypoint x="795" y="505" />
+        <di:waypoint x="827" y="505" />
+        <di:waypoint x="827" y="165" />
+        <di:waypoint x="860" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_C4" bpmnElement="F_C4">
+        <di:waypoint x="1005" y="165" />
+        <di:waypoint x="1037" y="165" />
+        <di:waypoint x="1037" y="335" />
+        <di:waypoint x="1070" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_C5" bpmnElement="F_C5">
+        <di:waypoint x="1215" y="335" />
+        <di:waypoint x="1280" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_C6" bpmnElement="F_C6">
+        <di:waypoint x="1425" y="335" />
+        <di:waypoint x="1525" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_C_Rework" bpmnElement="F_C_Rework">
+        <di:waypoint x="1550" y="360" />
+        <di:waypoint x="1550" y="403" />
+        <di:waypoint x="1352" y="403" />
+        <di:waypoint x="1352" y="375" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_C7" bpmnElement="F_C7">
+        <di:waypoint x="1575" y="335" />
+        <di:waypoint x="1637" y="335" />
+        <di:waypoint x="1637" y="165" />
+        <di:waypoint x="1700" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_C8" bpmnElement="F_C8">
+        <di:waypoint x="1845" y="165" />
+        <di:waypoint x="1877" y="165" />
+        <di:waypoint x="1877" y="675" />
+        <di:waypoint x="1910" y="675" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_C9" bpmnElement="F_C9">
+        <di:waypoint x="2055" y="675" />
+        <di:waypoint x="2162" y="675" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

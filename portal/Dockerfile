@@ -18,6 +18,7 @@ COPY scripts/legal_docx_engine.py ./scripts/legal_docx_engine.py
 COPY scripts/corporate_document_catalog.py scripts/corporate_pdf.py ./scripts/
 COPY HR_FIN/accounting-suite/public ./HR_FIN/accounting-suite/public
 COPY Base/visor-diagramas-mermaid.html ./Base/visor-diagramas-mermaid.html
+COPY Base/docs/08-processes ./Base/docs/08-processes
 COPY Base/docs/10-legal ./Base/docs/10-legal
 COPY Base/social_networks/brand_assets/statsolbi-symbol.png ./Base/social_networks/brand_assets/statsolbi-symbol.png
 COPY Base/social_networks/brand_assets/wompi-qr-pago.png ./Base/social_networks/brand_assets/wompi-qr-pago.png

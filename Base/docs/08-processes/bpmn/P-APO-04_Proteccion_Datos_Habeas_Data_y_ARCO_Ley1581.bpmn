@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_P_APO_04"
+                  targetNamespace="https://statsolbi.com/bpmn/p-apo-04">
+
+  <bpmn:collaboration id="Collab_P_APO_04">
+    <bpmn:participant id="Participant_P_APO_04" name="P-APO-04 · Protección de Datos Personales, Atención Derechos ARCO e Incidentes (Ley 1581 de 2012) (StatsFirmCo: StatsolBI &amp; DagroBI)" processRef="Process_P_APO_04" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_P_APO_04" name="Protección de Datos Personales, Atención Derechos ARCO e Incidentes (Ley 1581 de 2012)" isExecutable="true">
+    <bpmn:documentation>Garantizar la atención oportuna de consultas (&lt;=10 días hábiles) y reclamos/supresiones ARCO (&lt;=15 días hábiles), así como respuesta a incidentes &lt;=48h ante RNBD/SIC. | Estándares: Constitución Art. 15 · Ley 1581 de 2012 · Decreto 1377 de 2013 · ISO/IEC 27001 | SLA/KPI: Consultas &lt;= 10 días hábiles · Reclamos &lt;= 15 días hábiles · Brechas &lt;= 48h</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_P_APO_04">
+      <bpmn:lane id="Lane_A4_FIN" name="HR-FIN · Oficial de Privacidad y Recepción ARCO">
+        <bpmn:flowNodeRef>Start_A4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A4_Val</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gate_A4_Kind</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_A4_Resp</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_A4_DS" name="DS / DO · Localización, Rectificación o Supresión Cifrada">
+        <bpmn:flowNodeRef>Task_A4_Exec</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_A4_Drive" name="Portal BFF + Custodia Privada Drive Legal">
+        <bpmn:flowNodeRef>Task_A4_Log</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_A4</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_A4" name="Solicitud ARCO o Evento de Seguridad">
+      <bpmn:outgoing>F_A41</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_A4_Val" name="Verificar Identidad del Titular y Clasificar Trámite Legal">
+      <bpmn:incoming>F_A41</bpmn:incoming>
+      <bpmn:outgoing>F_A42</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gate_A4_Kind" name="¿Consulta, Reclamo o Incidente?">
+      <bpmn:incoming>F_A42</bpmn:incoming>
+      <bpmn:outgoing>F_A43</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_A4_Exec" name="Consultar, Rectificar o Suprimir Datos en Sistemas Cloud">
+      <bpmn:incoming>F_A43</bpmn:incoming>
+      <bpmn:outgoing>F_A44</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_3_Task_A4_Exec">
+        <bpmn:targetRef>DataObjRef_3_Task_A4_Exec</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_A4_Resp" name="Emitir Respuesta Formal al Titular / Reporte SIC en Plazo Legal">
+      <bpmn:incoming>F_A44</bpmn:incoming>
+      <bpmn:outgoing>F_A45</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_A4_Log" name="Registrar Constancia sin PII en Auditoría y Drive Legal">
+      <bpmn:incoming>F_A45</bpmn:incoming>
+      <bpmn:outgoing>F_A46</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_5_Task_A4_Log">
+        <bpmn:targetRef>DataObjRef_5_Task_A4_Log</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_A4" name="Cumplimiento Ley 1581 Cerrado">
+      <bpmn:incoming>F_A46</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DataObj_3_Task_A4_Exec" />
+    <bpmn:dataObjectReference id="DataObjRef_3_Task_A4_Exec" name="tratamiento_datos.docx -&gt; Drive/03_Contratacion_y_Habeas_Data" dataObjectRef="DataObj_3_Task_A4_Exec" />
+    <bpmn:dataObject id="DataObj_5_Task_A4_Log" />
+    <bpmn:dataObjectReference id="DataObjRef_5_Task_A4_Log" name="trazabilidad.docx -&gt; Drive/03_Contratacion_y_Habeas_Data" dataObjectRef="DataObj_5_Task_A4_Log" />
+
+    <bpmn:sequenceFlow id="F_A41" sourceRef="Start_A4" targetRef="Task_A4_Val" />
+    <bpmn:sequenceFlow id="F_A42" sourceRef="Task_A4_Val" targetRef="Gate_A4_Kind" />
+    <bpmn:sequenceFlow id="F_A43" name="Trámite Validado" sourceRef="Gate_A4_Kind" targetRef="Task_A4_Exec" />
+    <bpmn:sequenceFlow id="F_A44" sourceRef="Task_A4_Exec" targetRef="Task_A4_Resp" />
+    <bpmn:sequenceFlow id="F_A45" sourceRef="Task_A4_Resp" targetRef="Task_A4_Log" />
+    <bpmn:sequenceFlow id="F_A46" sourceRef="Task_A4_Log" targetRef="End_A4" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P_APO_04">
+    <bpmndi:BPMNPlane id="BPMNPlane_P_APO_04" bpmnElement="Collab_P_APO_04">
+      <bpmndi:BPMNShape id="Shape_Participant_P_APO_04" bpmnElement="Participant_P_APO_04" isHorizontal="true">
+        <dc:Bounds x="140" y="80" width="1765" height="510" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_A4_FIN" bpmnElement="Lane_A4_FIN" isHorizontal="true">
+        <dc:Bounds x="170" y="80" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_A4_DS" bpmnElement="Lane_A4_DS" isHorizontal="true">
+        <dc:Bounds x="170" y="250" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_A4_Drive" bpmnElement="Lane_A4_Drive" isHorizontal="true">
+        <dc:Bounds x="170" y="420" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_A4" bpmnElement="Start_A4">
+        <dc:Bounds x="272" y="147" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_A4_Val" bpmnElement="Task_A4_Val">
+        <dc:Bounds x="440" y="125" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gate_A4_Kind" bpmnElement="Gate_A4_Kind" isMarkerVisible="true">
+        <dc:Bounds x="685" y="140" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_A4_Exec" bpmnElement="Task_A4_Exec">
+        <dc:Bounds x="860" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_A4_Resp" bpmnElement="Task_A4_Resp">
+        <dc:Bounds x="1070" y="125" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_A4_Log" bpmnElement="Task_A4_Log">
+        <dc:Bounds x="1280" y="465" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_A4" bpmnElement="End_A4">
+        <dc:Bounds x="1532" y="487" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_3_Task_A4_Exec" bpmnElement="DataObjRef_3_Task_A4_Exec">
+        <dc:Bounds x="985" y="257" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_5_Task_A4_Log" bpmnElement="DataObjRef_5_Task_A4_Log">
+        <dc:Bounds x="1405" y="427" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_F_A41" bpmnElement="F_A41">
+        <di:waypoint x="308" y="165" />
+        <di:waypoint x="440" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A42" bpmnElement="F_A42">
+        <di:waypoint x="585" y="165" />
+        <di:waypoint x="685" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A43" bpmnElement="F_A43">
+        <di:waypoint x="735" y="165" />
+        <di:waypoint x="797" y="165" />
+        <di:waypoint x="797" y="335" />
+        <di:waypoint x="860" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A44" bpmnElement="F_A44">
+        <di:waypoint x="1005" y="335" />
+        <di:waypoint x="1037" y="335" />
+        <di:waypoint x="1037" y="165" />
+        <di:waypoint x="1070" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A45" bpmnElement="F_A45">
+        <di:waypoint x="1215" y="165" />
+        <di:waypoint x="1247" y="165" />
+        <di:waypoint x="1247" y="505" />
+        <di:waypoint x="1280" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_A46" bpmnElement="F_A46">
+        <di:waypoint x="1425" y="505" />
+        <di:waypoint x="1532" y="505" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

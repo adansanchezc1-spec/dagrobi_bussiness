@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_P_EST_02"
+                  targetNamespace="https://statsolbi.com/bpmn/p-est-02">
+
+  <bpmn:collaboration id="Collab_P_EST_02">
+    <bpmn:participant id="Participant_P_EST_02" name="P-EST-02 · Gobierno de Riesgos, Vigencias Legales y Cumplimiento Multi-Norma ISO (StatsFirmCo: StatsolBI &amp; DagroBI)" processRef="Process_P_EST_02" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_P_EST_02" name="Gobierno de Riesgos, Vigencias Legales y Cumplimiento Multi-Norma ISO" isExecutable="true">
+    <bpmn:documentation>Auditar mensualmente vigencias societarias/DIAN, accesos RBAC, segregación de funciones (SoD) y trazabilidad ISO 9001/27001/42001. | Estándares: ISO 9001 · ISO/IEC 27001 · ISO/IEC 42001 · ISO 14001 · Ley 1581/2012 | SLA/KPI: 0 documentos legales vencidos · Remediación hallazgos P1 &lt; 24h</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_P_EST_02">
+      <bpmn:lane id="Lane_EST2_FIN" name="HR-FIN / Legal · Custodia y Vigencias">
+        <bpmn:flowNodeRef>Start_EST2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EST2_Vig</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_EST2_TECH" name="DO / DS · Seguridad Cloud, RBAC y Datos">
+        <bpmn:flowNodeRef>Task_EST2_Sec</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EST2_Rem</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_EST2_DIR" name="DIR · Comité de Riesgos y Aprobación">
+        <bpmn:flowNodeRef>Gate_EST2_Find</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EST2_Close</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_EST2</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_EST2" name="Auditoría Mensual / Alerta IA">
+      <bpmn:outgoing>F_E21</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_EST2_Vig" name="Verificar Vigencias RUT, Cámara, Contratos y RNBD">
+      <bpmn:incoming>F_E21</bpmn:incoming>
+      <bpmn:outgoing>F_E22</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_EST2_Sec" name="Auditar Accesos RBAC, Secret Manager, Backups e IA HITL">
+      <bpmn:incoming>F_E22</bpmn:incoming>
+      <bpmn:outgoing>F_E23</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_2_Task_EST2_Sec">
+        <bpmn:targetRef>DataObjRef_2_Task_EST2_Sec</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gate_EST2_Find" name="¿Hallazgo Crítico?">
+      <bpmn:incoming>F_E23</bpmn:incoming>
+      <bpmn:outgoing>F_E24</bpmn:outgoing>
+      <bpmn:outgoing>F_E25</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_EST2_Rem" name="Emitir Acta de Problemas y Ticket Correctivo Jira DAG">
+      <bpmn:incoming>F_E24</bpmn:incoming>
+      <bpmn:outgoing>F_E26</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_4_Task_EST2_Rem">
+        <bpmn:targetRef>DataObjRef_4_Task_EST2_Rem</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_EST2_Close" name="Aprobar Cierre de Auditoría Mensual">
+      <bpmn:incoming>F_E25</bpmn:incoming>
+      <bpmn:incoming>F_E26</bpmn:incoming>
+      <bpmn:outgoing>F_E27</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_EST2" name="Conformidad Certificada">
+      <bpmn:incoming>F_E27</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DataObj_2_Task_EST2_Sec" />
+    <bpmn:dataObjectReference id="DataObjRef_2_Task_EST2_Sec" name="trazabilidad.docx -&gt; Drive/RRHH_Intern_Hub" dataObjectRef="DataObj_2_Task_EST2_Sec" />
+    <bpmn:dataObject id="DataObj_4_Task_EST2_Rem" />
+    <bpmn:dataObjectReference id="DataObjRef_4_Task_EST2_Rem" name="acta_problemas.docx -&gt; Drive/RRHH_Intern_Hub" dataObjectRef="DataObj_4_Task_EST2_Rem" />
+
+    <bpmn:sequenceFlow id="F_E21" sourceRef="Start_EST2" targetRef="Task_EST2_Vig" />
+    <bpmn:sequenceFlow id="F_E22" sourceRef="Task_EST2_Vig" targetRef="Task_EST2_Sec" />
+    <bpmn:sequenceFlow id="F_E23" sourceRef="Task_EST2_Sec" targetRef="Gate_EST2_Find" />
+    <bpmn:sequenceFlow id="F_E24" name="Sí" sourceRef="Gate_EST2_Find" targetRef="Task_EST2_Rem" />
+    <bpmn:sequenceFlow id="F_E25" name="No" sourceRef="Gate_EST2_Find" targetRef="Task_EST2_Close" />
+    <bpmn:sequenceFlow id="F_E26" sourceRef="Task_EST2_Rem" targetRef="Task_EST2_Close" />
+    <bpmn:sequenceFlow id="F_E27" sourceRef="Task_EST2_Close" targetRef="End_EST2" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P_EST_02">
+    <bpmndi:BPMNPlane id="BPMNPlane_P_EST_02" bpmnElement="Collab_P_EST_02">
+      <bpmndi:BPMNShape id="Shape_Participant_P_EST_02" bpmnElement="Participant_P_EST_02" isHorizontal="true">
+        <dc:Bounds x="140" y="80" width="1765" height="510" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_EST2_FIN" bpmnElement="Lane_EST2_FIN" isHorizontal="true">
+        <dc:Bounds x="170" y="80" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_EST2_TECH" bpmnElement="Lane_EST2_TECH" isHorizontal="true">
+        <dc:Bounds x="170" y="250" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_EST2_DIR" bpmnElement="Lane_EST2_DIR" isHorizontal="true">
+        <dc:Bounds x="170" y="420" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_EST2" bpmnElement="Start_EST2">
+        <dc:Bounds x="272" y="147" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_EST2_Vig" bpmnElement="Task_EST2_Vig">
+        <dc:Bounds x="440" y="125" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_EST2_Sec" bpmnElement="Task_EST2_Sec">
+        <dc:Bounds x="650" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gate_EST2_Find" bpmnElement="Gate_EST2_Find" isMarkerVisible="true">
+        <dc:Bounds x="895" y="480" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_EST2_Rem" bpmnElement="Task_EST2_Rem">
+        <dc:Bounds x="1070" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_EST2_Close" bpmnElement="Task_EST2_Close">
+        <dc:Bounds x="1280" y="465" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_EST2" bpmnElement="End_EST2">
+        <dc:Bounds x="1532" y="487" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_2_Task_EST2_Sec" bpmnElement="DataObjRef_2_Task_EST2_Sec">
+        <dc:Bounds x="775" y="257" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_4_Task_EST2_Rem" bpmnElement="DataObjRef_4_Task_EST2_Rem">
+        <dc:Bounds x="1195" y="257" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_F_E21" bpmnElement="F_E21">
+        <di:waypoint x="308" y="165" />
+        <di:waypoint x="440" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_E22" bpmnElement="F_E22">
+        <di:waypoint x="585" y="165" />
+        <di:waypoint x="617" y="165" />
+        <di:waypoint x="617" y="335" />
+        <di:waypoint x="650" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_E23" bpmnElement="F_E23">
+        <di:waypoint x="795" y="335" />
+        <di:waypoint x="845" y="335" />
+        <di:waypoint x="845" y="505" />
+        <di:waypoint x="895" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_E24" bpmnElement="F_E24">
+        <di:waypoint x="945" y="505" />
+        <di:waypoint x="1007" y="505" />
+        <di:waypoint x="1007" y="335" />
+        <di:waypoint x="1070" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_E25" bpmnElement="F_E25">
+        <di:waypoint x="945" y="505" />
+        <di:waypoint x="1280" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_E26" bpmnElement="F_E26">
+        <di:waypoint x="1215" y="335" />
+        <di:waypoint x="1247" y="335" />
+        <di:waypoint x="1247" y="505" />
+        <di:waypoint x="1280" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_E27" bpmnElement="F_E27">
+        <di:waypoint x="1425" y="505" />
+        <di:waypoint x="1532" y="505" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

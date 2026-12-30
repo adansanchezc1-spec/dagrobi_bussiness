@@ -1,0 +1,359 @@
+[
+  {
+    "code": "P-CORE-00",
+    "category": "CORE",
+    "title": "Ciclo Maestro del Expediente Corporativo y Sincronización Automática Google Drive",
+    "objective": "Orquestar de punta a punta la apertura del expediente de cliente en el Portal Interno, la creación automática de subcarpetas en Google Drive y la emisión progresiva de documentos Word (.docx) conforme avanzan las tareas y fases.",
+    "owner": "DIR · DA · PF · CI · DO · HR-FIN",
+    "standards": "OMG BPMN 2.0 · ISO 9001:2015 · SWEBOK v4 · ISO/IEC 27001 · Ley 1581/2012",
+    "sla_kpi": "100% expedientes con carpeta Google Drive y documentos por fase trazados",
+    "portal_trigger": "Crear expediente / Avanzar fase / Remitir Jira / Completar sprint / Crear hito / Resolver soporte",
+    "drive_folder": "00_Raiz_Expediente_Cliente",
+    "auto_documents": [
+      "registro_cliente",
+      "ficha_estetica",
+      "remision_cliente",
+      "contrato_servicio",
+      "orden_servicio",
+      "project_charter",
+      "requerimientos",
+      "plan_desarrollo",
+      "plan_sprint",
+      "control_desarrollo",
+      "pruebas",
+      "ficha_calidad",
+      "acta_aceptacion",
+      "sla",
+      "registro_factura",
+      "soporte"
+    ],
+    "bpmn_url": "/Base/docs/08-processes/bpmn/P-CORE-00_Ciclo_Integral_Expediente_y_Google_Drive.bpmn",
+    "doc": "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+    "steps": [
+      "2. Iniciar Expediente en Portal (Cliente + Terceros) [📄 registro_cliente]",
+      "3. Crear Árbol de 8 Subcarpetas y Docs Iniciales en Google Drive [📄 tratamiento_datos]",
+      "4. Aprobar Ficha Estética, Contrato y Orden de Servicio [📄 contrato_servicio]",
+      "5. Remitir a Jira + Aprobar Charter, SRS y Plan PDCO [📄 project_charter]",
+      "6. Ejecutar Sprints (Plan + Control) y Sincronizar Drive [📄 plan_sprint]",
+      "7. ¿Pruebas y Calidad Aprobadas?",
+      "8. Registrar Acta de Aceptación y Activar SLA [📄 acta_aceptacion]",
+      "9. Emitir Órdenes 25/25/50, Factura DIAN y Sincronizar Drive [📄 registro_factura]"
+    ]
+  },
+  {
+    "code": "P-EST-01",
+    "category": "ESTRATEGICO",
+    "title": "Planeación Estratégica, Metas por Unidad y Presupuesto Anual FinOps",
+    "objective": "Definir metas trimestrales/anuales separadas para StatsolBI y DagroBI, validar P&G y aprobar presupuesto cloud y de talento.",
+    "owner": "DIR · HR-FIN · DA · PF",
+    "standards": "ISO 9001:2015 Cap. 6 · ISO 9004:2018 · FinOps Framework",
+    "sla_kpi": "Revisión mensual 1er lunes · Margen operativo >= meta aprobada",
+    "portal_trigger": "Registro P&G y Acta de Compromisos Estratégicos",
+    "drive_folder": "07_Financiero_y_Facturacion",
+    "auto_documents": [
+      "pg",
+      "acta_compromisos"
+    ],
+    "bpmn_url": "/Base/docs/08-processes/bpmn/P-EST-01_Planeacion_Estrategica_y_Presupuesto.bpmn",
+    "doc": "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+    "steps": [
+      "2. Definir Metas StatsolBI vs DagroBI",
+      "3. Consolidar P&G, Flujo de Caja y Umbral Tributario [📄 pg]",
+      "4. Estimar Pipeline CRM y Costos Cloud/Capacidad",
+      "5. ¿Margen y Caja Viables?",
+      "6. Aprobar Presupuesto y Acta de Compromisos [📄 acta_compromisos]"
+    ]
+  },
+  {
+    "code": "P-EST-02",
+    "category": "ESTRATEGICO",
+    "title": "Gobierno de Riesgos, Vigencias Legales y Cumplimiento Multi-Norma ISO",
+    "objective": "Auditar mensualmente vigencias societarias/DIAN, accesos RBAC, segregación de funciones (SoD) y trazabilidad ISO 9001/27001/42001.",
+    "owner": "DIR · HR-FIN · DS · DO",
+    "standards": "ISO 9001 · ISO/IEC 27001 · ISO/IEC 42001 · ISO 14001 · Ley 1581/2012",
+    "sla_kpi": "0 documentos legales vencidos · Remediación hallazgos P1 < 24h",
+    "portal_trigger": "Alertas Proactivas IA y Trazabilidad en Portal",
+    "drive_folder": "RRHH_Intern_Hub",
+    "auto_documents": [
+      "trazabilidad",
+      "acta_problemas"
+    ],
+    "bpmn_url": "/Base/docs/08-processes/bpmn/P-EST-02_Gobierno_Riesgos_Legal_y_Cumplimiento_ISO.bpmn",
+    "doc": "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+    "steps": [
+      "2. Verificar Vigencias RUT, Cámara, Contratos y RNBD",
+      "3. Auditar Accesos RBAC, Secret Manager, Backups e IA HITL [📄 trazabilidad]",
+      "4. ¿Hallazgo Crítico?",
+      "5. Emitir Acta de Problemas y Ticket Correctivo Jira DAG [📄 acta_problemas]",
+      "6. Aprobar Cierre de Auditoría Mensual"
+    ]
+  },
+  {
+    "code": "P-MIS-01",
+    "category": "MISIONAL",
+    "title": "Captación Comercial, Calificación BANT y Apertura Automática de Expediente en Drive",
+    "objective": "Registrar todo lead B2B en CRM/Jira Ventas, calificar BANT en <4h y abrir el expediente corporativo conectado a Google Drive con su Ficha de Registro de Cliente.",
+    "owner": "DA · DIR",
+    "standards": "ISO 9001 Cap. 8.2 · Código de Comercio Art. 845 · Ley 1581/2012",
+    "sla_kpi": "Primer contacto < 4h hábiles · 100% clientes con Terceros y carpeta Drive",
+    "portal_trigger": "Botón 'Iniciar Expediente + Drive' en CRM / Jira Ventas / Operación Corporativa",
+    "drive_folder": "01_Captacion_CRM",
+    "auto_documents": [
+      "registro_cliente",
+      "acta_reunion"
+    ],
+    "bpmn_url": "/Base/docs/08-processes/bpmn/P-MIS-01_Captacion_Calificacion_BANT_y_Apertura_Expediente.bpmn",
+    "doc": "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+    "steps": [
+      "2. Registrar Lead en CRM / Jira Ventas (Unidad y Servicio)",
+      "3. Ejecutar Reunión Diagnóstica y Calificación BANT [📄 acta_reunion]",
+      "4. ¿Califica BANT?",
+      "6. Crear Expediente + Carpeta Google Drive + Registro Cliente [📄 registro_cliente]"
+    ]
+  },
+  {
+    "code": "P-MIS-02",
+    "category": "MISIONAL",
+    "title": "Entrega de Ficha Estética de Marca y Remisión Comercial del Cliente",
+    "objective": "Alinear identidad visual de la unidad contratada (StatsolBI, DagroBI o conjunta) y documentar la remisión formal de Comercial hacia Gerencia Técnica.",
+    "owner": "Mercadeo Transversal · DA · Gerencia Técnica",
+    "standards": "ISO 9001 Cap. 8.2.3 · Sistema de Marca StatsolBI & DagroBI",
+    "sla_kpi": "Ficha estética y remisión aprobadas en < 24h desde calificación",
+    "portal_trigger": "Avanzar a fase 'remision' en Expedientes Corporativos",
+    "drive_folder": "02_Remision_y_Marca",
+    "auto_documents": [
+      "ficha_estetica",
+      "remision_cliente"
+    ],
+    "bpmn_url": "/Base/docs/08-processes/bpmn/P-MIS-02_Identidad_Ficha_Estetica_y_Remision_Tecnica.bpmn",
+    "doc": "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+    "steps": [
+      "2. Autogenerar Borradores Ficha Estética y Remisión en Drive [📄 ficha_estetica]",
+      "3. Validar Logos de Unidad, Tipografía Montserrat y Paleta",
+      "4. Revisar y Aprobar Remisión de Cliente hacia Ingeniería [📄 remision_cliente]"
+    ]
+  },
+  {
+    "code": "P-MIS-03",
+    "category": "MISIONAL",
+    "title": "Formalización Contractual B2B, Orden de Servicio (SOW), Habeas Data y Remisión Jira",
+    "objective": "Emitir y aprobar el Contrato por Servicio vinculado a Terceros, la Orden de Servicio y Tratamiento de Datos Ley 1581, habilitando la remisión automática a Jira Ingeniería.",
+    "owner": "DA · HR-FIN · DIR",
+    "standards": "Código de Comercio · Ley 1581/2012 · Decisión 486 CAN · Ley 527/1999",
+    "sla_kpi": "100% proyectos con Contrato + Orden + Terceros aprobados antes de iniciar desarrollo",
+    "portal_trigger": "Fase 'contratacion' + Botón 'Remitir a Ingeniería en Jira'",
+    "drive_folder": "03_Contratacion_y_Habeas_Data",
+    "auto_documents": [
+      "contrato_servicio",
+      "orden_servicio",
+      "tratamiento_datos"
+    ],
+    "bpmn_url": "/Base/docs/08-processes/bpmn/P-MIS-03_Formalizacion_Contractual_SOW_NDA_y_Habeas_Data.bpmn",
+    "doc": "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+    "steps": [
+      "2. Autogenerar Contrato, SOW y Habeas Data con Datos del Cliente [📄 contrato_servicio]",
+      "3. Validar Emisor, NIT, Terceros y Condiciones Económicas [📄 tratamiento_datos]",
+      "4. ¿Contrato y SOW Aprobados?",
+      "5. Crear Ticket Técnico en Jira DAG y Sincronizar Carpeta Drive [📄 orden_servicio]"
+    ]
+  },
+  {
+    "code": "P-MIS-04",
+    "category": "MISIONAL",
+    "title": "Ingeniería de Software (S6) bajo Marco PDCO, SOLID, Sprints Scrum y DevOps",
+    "objective": "Planificar y construir soluciones de software bajo estándares SWEBOK v4, IEEE 830, arquitectura limpia/hexagonal, SOLID y control auditable por Sprint en Google Drive.",
+    "owner": "Gerencia Técnica · CI · DO · BI",
+    "standards": "SWEBOK v4 · IEEE 830 / ISO 29148 · SOLID · ISO/IEC 25010 · PEP 8",
+    "sla_kpi": "Cobertura unitaria >= 80% · 100% sprints con Plan + Control aprobados en Drive",
+    "portal_trigger": "Fases 'planeacion' y 'desarrollo' + Botón 'Completar siguiente sprint'",
+    "drive_folder": "04_Planeacion_y_Charter / 05_Desarrollo_y_Sprints",
+    "auto_documents": [
+      "project_charter",
+      "requerimientos",
+      "plan_desarrollo",
+      "plan_sprint",
+      "control_desarrollo"
+    ],
+    "bpmn_url": "/Base/docs/08-processes/bpmn/P-MIS-04_Ingenieria_Software_DevOps_PDCO_y_Sprints.bpmn",
+    "doc": "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+    "steps": [
+      "2. Aprobar Project Charter (sin cobros), SRS y Plan de Desarrollo [📄 project_charter]",
+      "3. Autogenerar Planificación de Sprint N en Drive [📄 plan_sprint]",
+      "4. Implementar Código Clean/SOLID, Pruebas >80% y Control Sprint [📄 control_desarrollo]",
+      "5. ¿Faltan Sprints del Plan?",
+      "6. Desplegar en Staging / Cloud Run y Pasar a Calidad"
+    ]
+  },
+  {
+    "code": "P-MIS-05",
+    "category": "MISIONAL",
+    "title": "Entrega de Ciencia de Datos, DataOps, Analítica BI y Consultoría Empresarial (S1–S5)",
+    "objective": "Ejecutar proyectos de datos (DataOps, DAMA-DMBOK 2, ML/Simplex, tableros BI) y consultoría empresarial BPMN/FinOps sin datos ficticios y con linaje auditable.",
+    "owner": "DS · CI · BI · PF · DO",
+    "standards": "DAMA-DMBOK 2 · ISO/IEC 25012 · CRISP-DM · BPMN 2.0 · WCAG 2.2 AA",
+    "sla_kpi": "0 datos sintéticos no declarados · 100% fuentes con linaje validado por DS",
+    "portal_trigger": "Expedientes tipo 'datos' o 'empresarial' en fases 'planeacion' y 'desarrollo'",
+    "drive_folder": "04_Planeacion_y_Charter / 05_Desarrollo_y_Sprints",
+    "auto_documents": [
+      "acta_proceso",
+      "requerimientos",
+      "plan_servicio",
+      "control_servicio"
+    ],
+    "bpmn_url": "/Base/docs/08-processes/bpmn/P-MIS-05_Ciencia_Datos_DataOps_DAMA_y_BI.bpmn",
+    "doc": "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+    "steps": [
+      "2. Levantar Acta de Proceso, Linaje DAMA y Plan de Servicio [📄 acta_proceso]",
+      "3. Construir Pipeline ETL, Modelo ML/Simplex o Tablero BI [📄 plan_servicio]",
+      "4. Auditar Calidad de Datos ISO 25012 y Control del Servicio [📄 control_servicio]",
+      "5. ¿Cumple Calidad DAMA?",
+      "6. Sincronizar Evidencias y Entregables en Google Drive"
+    ]
+  },
+  {
+    "code": "P-MIS-06",
+    "category": "MISIONAL",
+    "title": "Aseguramiento de Calidad (QA), Pruebas UAT, Acta de Aceptación y Paso a Operación",
+    "objective": "Verificar pruebas técnicas y de usuario (UAT), aprobar la Ficha de Calidad y formalizar el Acta de Aceptación con el cliente para habilitar el Hito 3 (50%) y operación SLA.",
+    "owner": "Gerencia Técnica · DA · Cliente",
+    "standards": "ISO/IEC 25010 · ISO 9001 Cap. 8.6 · Ley 527/1999",
+    "sla_kpi": "0 defectos críticos P1 en entrega · Ventana revisión UAT <= 5 días hábiles",
+    "portal_trigger": "Avanzar a fase 'entrega' -> aprobar Pruebas, Calidad y Acta -> fase 'operacion'",
+    "drive_folder": "06_Calidad_y_Entrega",
+    "auto_documents": [
+      "pruebas",
+      "ficha_calidad",
+      "acta_aceptacion",
+      "sla"
+    ],
+    "bpmn_url": "/Base/docs/08-processes/bpmn/P-MIS-06_Aseguramiento_Calidad_UAT_y_Aceptacion_Cliente.bpmn",
+    "doc": "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+    "steps": [
+      "2. Autogenerar Protocolo de Pruebas, Ficha Calidad y Acta en Drive [📄 pruebas]",
+      "3. Ejecutar Pruebas y Aprobar Ficha de Calidad del Servicio [📄 ficha_calidad]",
+      "4. Realizar Sesión de Transferencia y Validación UAT con Cliente",
+      "5. ¿Cliente Acepta Entrega?",
+      "6. Aprobar Acta de Aceptación y Activar SLA en Operación [📄 acta_aceptacion]"
+    ]
+  },
+  {
+    "code": "P-MIS-07",
+    "category": "MISIONAL",
+    "title": "Órdenes de Cobro por Hitos (25% / 25% / 50%), Validación Tributaria, Wompi y PUC",
+    "objective": "Controlar la creación de órdenes de facturación según avance verificado (25% al 25%, 25% al 50%, 50% tras aceptación), validar impuestos en Suite Contable, recaudar por Wompi y archivar soporte en Drive.",
+    "owner": "DA · HR-FIN · DIR",
+    "standards": "Estatuto Tributario Colombia · PUC Decreto 2650 · NIIF PyMEs · Wompi SHA-256",
+    "sla_kpi": "100% órdenes conciliadas con factura DIAN y asiento PUC cuadrado",
+    "portal_trigger": "Crear Orden de Hito + Vincular Factura Emitida en Expediente",
+    "drive_folder": "07_Financiero_y_Facturacion",
+    "auto_documents": [
+      "prestacion_servicios",
+      "registro_factura"
+    ],
+    "bpmn_url": "/Base/docs/08-processes/bpmn/P-MIS-07_Facturacion_Hitos_25_25_50_Wompi_y_PUC.bpmn",
+    "doc": "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+    "steps": [
+      "2. Registrar Orden de Hito en Expediente (Vinculada a Terceros) [📄 prestacion_servicios]",
+      "3. Validar Tratamiento Tributario y Emitir Factura en Suite Contable",
+      "4. Enviar Link Wompi Monto Exacto SHA-256 y Verificar Recaudo",
+      "5. Vincular Ref. Factura al Expediente y Guardar Soporte en Drive [📄 registro_factura]"
+    ]
+  },
+  {
+    "code": "P-APO-01",
+    "category": "APOYO",
+    "title": "Gestión de Talento Humano, Contratación, RBAC Mínimo Privilegio, Evaluación y Retiro",
+    "objective": "Formalizar contratos, manual de funciones, cesión de PI, acta de inicio, accesos RBAC en el Portal Corporativo y evaluaciones periódicas o retiro seguro en <4h.",
+    "owner": "HR-FIN · DO · DIR",
+    "standards": "Ley 23/1982 Art. 20 · Ley 1450/2011 Art. 28 · ISO/IEC 27001 A.9 · Ley 1581/2012",
+    "sla_kpi": "100% colaboradores con Contrato + Manual + RBAC · Revocación retiro < 4h",
+    "portal_trigger": "Formulario 'Personal y productos' y 'Usuarios y Roles BPMN'",
+    "drive_folder": "RRHH_Intern_Hub",
+    "auto_documents": [
+      "contrato_personal",
+      "manual_funciones",
+      "acta_inicio",
+      "evaluacion"
+    ],
+    "bpmn_url": "/Base/docs/08-processes/bpmn/P-APO-01_Talento_Humano_Onboarding_RBAC_y_Offboarding.bpmn",
+    "doc": "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+    "steps": [
+      "2. ¿Incorporación o Retiro?",
+      "3. Suscribir Contrato, Cesión PI, NDA y Manual de Funciones [📄 contrato_personal]",
+      "4. Crear Usuario PBKDF2 con Rol BPMN Mínimo Privilegio y Acta Inicio [📄 acta_inicio]",
+      "5. Registrar Asignación y Evaluación de Desempeño [📄 evaluacion]",
+      "6. Desactivar Usuario RBAC, Rotar Tokens (<4h) y Paz y Salvo"
+    ]
+  },
+  {
+    "code": "P-APO-02",
+    "category": "APOYO",
+    "title": "Compras, Proveedores, Gastos Cloud/Operativos y Tesorería con Segregación (SoD)",
+    "objective": "Controlar compras, suscripciones cloud y pagos a terceros aplicando Segregación de Funciones (aprobación DIR obligatoria > $1.000.000 COP) y contabilización PUC.",
+    "owner": "HR-FIN · DIR · PF",
+    "standards": "PUC Decreto 2650 · Estatuto Tributario (Documento Soporte) · SARLAFT",
+    "sla_kpi": "100% gastos > $1M con aprobación DIR · Registro contable < 5 días",
+    "portal_trigger": "Módulo Egresos y Costos de Mantenimiento en Suite Contable",
+    "drive_folder": "07_Financiero_y_Facturacion",
+    "auto_documents": [
+      "acta_mantenimiento"
+    ],
+    "bpmn_url": "/Base/docs/08-processes/bpmn/P-APO-02_Compras_Proveedores_Gastos_y_Tesoreria_SoD.bpmn",
+    "doc": "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+    "steps": [
+      "2. Radicar Cotización, RUT Proveedor y Justificación FinOps",
+      "3. ¿Monto > $1.000.000 COP?",
+      "4. Revisar Presupuesto y Emitir Aprobación Expresa DIR",
+      "5. Validar Seguridad Social / RUT, Pagar y Contabilizar Egreso PUC [📄 acta_mantenimiento]"
+    ]
+  },
+  {
+    "code": "P-APO-03",
+    "category": "APOYO",
+    "title": "Soporte Postventa SLA (P1–P4), Resolución Técnica, Confirmación Comercial y Productos",
+    "objective": "Atender solicitudes e incidentes post-entrega bajo SLA, documentar la Ficha de Resolución Técnica por Ingeniería y exigir confirmación Comercial con el cliente antes del cierre.",
+    "owner": "Operador Técnico (DO/CI) · DA · Gerencia Técnica",
+    "standards": "ISO/IEC 20000-1 · ISO/IEC 25010 · ISO 9001 Cap. 8.5.5",
+    "sla_kpi": "Respuesta P1 <= 2h, P2 <= 4h · 100% cierres confirmados con el cliente",
+    "portal_trigger": "Crear solicitud -> Registrar resolución -> Cerrar tras confirmación en Expediente",
+    "drive_folder": "08_Operacion_y_Soporte",
+    "auto_documents": [
+      "registro_soporte",
+      "soporte",
+      "producto"
+    ],
+    "bpmn_url": "/Base/docs/08-processes/bpmn/P-APO-03_Soporte_Postventa_SLA_y_Gobernanza_Productos.bpmn",
+    "doc": "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+    "steps": [
+      "2. Registrar Ticket de Soporte en Expediente / Slack Connect [📄 registro_soporte]",
+      "3. Diagnosticar, Desplegar Solución y Registrar Ficha Resolución [📄 soporte]",
+      "4. Actualizar Inventario y Calidad de Producto (incl. Pancha) [📄 producto]",
+      "5. ¿Cliente Confirma Solución?",
+      "6. Cerrar Ticket y Archivar Ficha de Resolución en Google Drive"
+    ]
+  },
+  {
+    "code": "P-APO-04",
+    "category": "APOYO",
+    "title": "Protección de Datos Personales, Atención Derechos ARCO e Incidentes (Ley 1581 de 2012)",
+    "objective": "Garantizar la atención oportuna de consultas (<=10 días hábiles) y reclamos/supresiones ARCO (<=15 días hábiles), así como respuesta a incidentes <=48h ante RNBD/SIC.",
+    "owner": "DS · HR-FIN · DO",
+    "standards": "Constitución Art. 15 · Ley 1581 de 2012 · Decreto 1377 de 2013 · ISO/IEC 27001",
+    "sla_kpi": "Consultas <= 10 días hábiles · Reclamos <= 15 días hábiles · Brechas <= 48h",
+    "portal_trigger": "Canal ARCO contacto@dagrobi.com y Acuerdo Tratamiento Datos en Expediente",
+    "drive_folder": "03_Contratacion_y_Habeas_Data",
+    "auto_documents": [
+      "tratamiento_datos",
+      "trazabilidad"
+    ],
+    "bpmn_url": "/Base/docs/08-processes/bpmn/P-APO-04_Proteccion_Datos_Habeas_Data_y_ARCO_Ley1581.bpmn",
+    "doc": "/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md",
+    "steps": [
+      "2. Verificar Identidad del Titular y Clasificar Trámite Legal",
+      "3. ¿Consulta, Reclamo o Incidente?",
+      "4. Consultar, Rectificar o Suprimir Datos en Sistemas Cloud [📄 tratamiento_datos]",
+      "5. Emitir Respuesta Formal al Titular / Reporte SIC en Plazo Legal",
+      "6. Registrar Constancia sin PII en Auditoría y Drive Legal [📄 trazabilidad]"
+    ]
+  }
+]

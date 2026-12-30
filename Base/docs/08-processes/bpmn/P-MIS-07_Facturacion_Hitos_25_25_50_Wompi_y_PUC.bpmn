@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_P_MIS_07"
+                  targetNamespace="https://statsolbi.com/bpmn/p-mis-07">
+
+  <bpmn:collaboration id="Collab_P_MIS_07">
+    <bpmn:participant id="Participant_P_MIS_07" name="P-MIS-07 · Órdenes de Cobro por Hitos (25% / 25% / 50%), Validación Tributaria, Wompi y PUC (StatsFirmCo: StatsolBI &amp; DagroBI)" processRef="Process_P_MIS_07" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_P_MIS_07" name="Órdenes de Cobro por Hitos (25% / 25% / 50%), Validación Tributaria, Wompi y PUC" isExecutable="true">
+    <bpmn:documentation>Controlar la creación de órdenes de facturación según avance verificado (25% al 25%, 25% al 50%, 50% tras aceptación), validar impuestos en Suite Contable, recaudar por Wompi y archivar soporte en Drive. | Estándares: Estatuto Tributario Colombia · PUC Decreto 2650 · NIIF PyMEs · Wompi SHA-256 | SLA/KPI: 100% órdenes conciliadas con factura DIAN y asiento PUC cuadrado</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_P_MIS_07">
+      <bpmn:lane id="Lane_M7_DA" name="DA / Gerencia Técnica · Verificación de Avance del Hito">
+        <bpmn:flowNodeRef>Start_M7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_M7_Order</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_M7_FIN" name="HR-FIN · Suite Contable, Impuestos, DIAN y Wompi">
+        <bpmn:flowNodeRef>Task_M7_Tax</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_M7_Wompi</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_M7_Drive" name="Portal BFF + Google Drive (07_Financiero_y_Facturacion)">
+        <bpmn:flowNodeRef>Task_M7_Link</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_M7</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_M7" name="Hito 25% / 50% / Aceptación Cumplido">
+      <bpmn:outgoing>F_M71</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_M7_Order" name="Registrar Orden de Hito en Expediente (Vinculada a Terceros)">
+      <bpmn:incoming>F_M71</bpmn:incoming>
+      <bpmn:outgoing>F_M72</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_1_Task_M7_Order">
+        <bpmn:targetRef>DataObjRef_1_Task_M7_Order</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_M7_Tax" name="Validar Tratamiento Tributario y Emitir Factura en Suite Contable">
+      <bpmn:incoming>F_M72</bpmn:incoming>
+      <bpmn:outgoing>F_M73</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_M7_Wompi" name="Enviar Link Wompi Monto Exacto SHA-256 y Verificar Recaudo">
+      <bpmn:incoming>F_M73</bpmn:incoming>
+      <bpmn:outgoing>F_M74</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_M7_Link" name="Vincular Ref. Factura al Expediente y Guardar Soporte en Drive">
+      <bpmn:incoming>F_M74</bpmn:incoming>
+      <bpmn:outgoing>F_M75</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_4_Task_M7_Link">
+        <bpmn:targetRef>DataObjRef_4_Task_M7_Link</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_M7" name="Hito Facturado, Recaudado y Contabilizado">
+      <bpmn:incoming>F_M75</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DataObj_1_Task_M7_Order" />
+    <bpmn:dataObjectReference id="DataObjRef_1_Task_M7_Order" name="prestacion_servicios.docx -&gt; Drive/07_Financiero_y_Facturacion" dataObjectRef="DataObj_1_Task_M7_Order" />
+    <bpmn:dataObject id="DataObj_4_Task_M7_Link" />
+    <bpmn:dataObjectReference id="DataObjRef_4_Task_M7_Link" name="registro_factura.docx -&gt; Drive/07_Financiero_y_Facturacion" dataObjectRef="DataObj_4_Task_M7_Link" />
+
+    <bpmn:sequenceFlow id="F_M71" sourceRef="Start_M7" targetRef="Task_M7_Order" />
+    <bpmn:sequenceFlow id="F_M72" sourceRef="Task_M7_Order" targetRef="Task_M7_Tax" />
+    <bpmn:sequenceFlow id="F_M73" sourceRef="Task_M7_Tax" targetRef="Task_M7_Wompi" />
+    <bpmn:sequenceFlow id="F_M74" sourceRef="Task_M7_Wompi" targetRef="Task_M7_Link" />
+    <bpmn:sequenceFlow id="F_M75" sourceRef="Task_M7_Link" targetRef="End_M7" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P_MIS_07">
+    <bpmndi:BPMNPlane id="BPMNPlane_P_MIS_07" bpmnElement="Collab_P_MIS_07">
+      <bpmndi:BPMNShape id="Shape_Participant_P_MIS_07" bpmnElement="Participant_P_MIS_07" isHorizontal="true">
+        <dc:Bounds x="140" y="80" width="1550" height="510" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M7_DA" bpmnElement="Lane_M7_DA" isHorizontal="true">
+        <dc:Bounds x="170" y="80" width="1520" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M7_FIN" bpmnElement="Lane_M7_FIN" isHorizontal="true">
+        <dc:Bounds x="170" y="250" width="1520" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M7_Drive" bpmnElement="Lane_M7_Drive" isHorizontal="true">
+        <dc:Bounds x="170" y="420" width="1520" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_M7" bpmnElement="Start_M7">
+        <dc:Bounds x="272" y="147" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M7_Order" bpmnElement="Task_M7_Order">
+        <dc:Bounds x="440" y="125" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M7_Tax" bpmnElement="Task_M7_Tax">
+        <dc:Bounds x="650" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M7_Wompi" bpmnElement="Task_M7_Wompi">
+        <dc:Bounds x="860" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M7_Link" bpmnElement="Task_M7_Link">
+        <dc:Bounds x="1070" y="465" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_M7" bpmnElement="End_M7">
+        <dc:Bounds x="1322" y="487" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_1_Task_M7_Order" bpmnElement="DataObjRef_1_Task_M7_Order">
+        <dc:Bounds x="565" y="87" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_4_Task_M7_Link" bpmnElement="DataObjRef_4_Task_M7_Link">
+        <dc:Bounds x="1195" y="427" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_F_M71" bpmnElement="F_M71">
+        <di:waypoint x="308" y="165" />
+        <di:waypoint x="440" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M72" bpmnElement="F_M72">
+        <di:waypoint x="585" y="165" />
+        <di:waypoint x="617" y="165" />
+        <di:waypoint x="617" y="335" />
+        <di:waypoint x="650" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M73" bpmnElement="F_M73">
+        <di:waypoint x="795" y="335" />
+        <di:waypoint x="860" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M74" bpmnElement="F_M74">
+        <di:waypoint x="1005" y="335" />
+        <di:waypoint x="1037" y="335" />
+        <di:waypoint x="1037" y="505" />
+        <di:waypoint x="1070" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M75" bpmnElement="F_M75">
+        <di:waypoint x="1215" y="505" />
+        <di:waypoint x="1322" y="505" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

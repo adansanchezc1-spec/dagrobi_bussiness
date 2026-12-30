@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_P_MIS_06"
+                  targetNamespace="https://statsolbi.com/bpmn/p-mis-06">
+
+  <bpmn:collaboration id="Collab_P_MIS_06">
+    <bpmn:participant id="Participant_P_MIS_06" name="P-MIS-06 · Aseguramiento de Calidad (QA), Pruebas UAT, Acta de Aceptación y Paso a Operación (StatsFirmCo: StatsolBI &amp; DagroBI)" processRef="Process_P_MIS_06" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_P_MIS_06" name="Aseguramiento de Calidad (QA), Pruebas UAT, Acta de Aceptación y Paso a Operación" isExecutable="true">
+    <bpmn:documentation>Verificar pruebas técnicas y de usuario (UAT), aprobar la Ficha de Calidad y formalizar el Acta de Aceptación con el cliente para habilitar el Hito 3 (50%) y operación SLA. | Estándares: ISO/IEC 25010 · ISO 9001 Cap. 8.6 · Ley 527/1999 | SLA/KPI: 0 defectos críticos P1 en entrega · Ventana revisión UAT &lt;= 5 días hábiles</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_P_MIS_06">
+      <bpmn:lane id="Lane_M6_QA" name="Gerencia Técnica · QA y Validación ISO 25010">
+        <bpmn:flowNodeRef>Start_M6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_M6_QA</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_M6_DA" name="DA · Comercial y Coordinación UAT con Cliente">
+        <bpmn:flowNodeRef>Task_M6_UAT</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gate_M6_Acc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_M6_Sign</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_M6</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_M6_Drive" name="Portal BFF + Google Drive (06_Calidad_y_Entrega)">
+        <bpmn:flowNodeRef>Task_M6_Gen</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_M6" name="Entrada a Fase Entrega">
+      <bpmn:outgoing>F_M61</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_M6_Gen" name="Autogenerar Protocolo de Pruebas, Ficha Calidad y Acta en Drive">
+      <bpmn:incoming>F_M61</bpmn:incoming>
+      <bpmn:outgoing>F_M62</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_1_Task_M6_Gen">
+        <bpmn:targetRef>DataObjRef_1_Task_M6_Gen</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_M6_QA" name="Ejecutar Pruebas y Aprobar Ficha de Calidad del Servicio">
+      <bpmn:incoming>F_M62</bpmn:incoming>
+      <bpmn:incoming>F_M6R</bpmn:incoming>
+      <bpmn:outgoing>F_M63</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_2_Task_M6_QA">
+        <bpmn:targetRef>DataObjRef_2_Task_M6_QA</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_M6_UAT" name="Realizar Sesión de Transferencia y Validación UAT con Cliente">
+      <bpmn:incoming>F_M63</bpmn:incoming>
+      <bpmn:outgoing>F_M64</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gate_M6_Acc" name="¿Cliente Acepta Entrega?">
+      <bpmn:incoming>F_M64</bpmn:incoming>
+      <bpmn:outgoing>F_M6R</bpmn:outgoing>
+      <bpmn:outgoing>F_M65</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_M6_Sign" name="Aprobar Acta de Aceptación y Activar SLA en Operación">
+      <bpmn:incoming>F_M65</bpmn:incoming>
+      <bpmn:outgoing>F_M66</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_5_Task_M6_Sign">
+        <bpmn:targetRef>DataObjRef_5_Task_M6_Sign</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_M6" name="Proyecto Aceptado y Transferido a Operación">
+      <bpmn:incoming>F_M66</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DataObj_1_Task_M6_Gen" />
+    <bpmn:dataObjectReference id="DataObjRef_1_Task_M6_Gen" name="pruebas.docx -&gt; Drive/06_Calidad_y_Entrega" dataObjectRef="DataObj_1_Task_M6_Gen" />
+    <bpmn:dataObject id="DataObj_2_Task_M6_QA" />
+    <bpmn:dataObjectReference id="DataObjRef_2_Task_M6_QA" name="ficha_calidad.docx -&gt; Drive/06_Calidad_y_Entrega" dataObjectRef="DataObj_2_Task_M6_QA" />
+    <bpmn:dataObject id="DataObj_5_Task_M6_Sign" />
+    <bpmn:dataObjectReference id="DataObjRef_5_Task_M6_Sign" name="acta_aceptacion.docx -&gt; Drive/06_Calidad_y_Entrega" dataObjectRef="DataObj_5_Task_M6_Sign" />
+
+    <bpmn:sequenceFlow id="F_M61" sourceRef="Start_M6" targetRef="Task_M6_Gen" />
+    <bpmn:sequenceFlow id="F_M62" sourceRef="Task_M6_Gen" targetRef="Task_M6_QA" />
+    <bpmn:sequenceFlow id="F_M63" sourceRef="Task_M6_QA" targetRef="Task_M6_UAT" />
+    <bpmn:sequenceFlow id="F_M64" sourceRef="Task_M6_UAT" targetRef="Gate_M6_Acc" />
+    <bpmn:sequenceFlow id="F_M6R" name="Observaciones" sourceRef="Gate_M6_Acc" targetRef="Task_M6_QA" />
+    <bpmn:sequenceFlow id="F_M65" name="Aceptado" sourceRef="Gate_M6_Acc" targetRef="Task_M6_Sign" />
+    <bpmn:sequenceFlow id="F_M66" sourceRef="Task_M6_Sign" targetRef="End_M6" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P_MIS_06">
+    <bpmndi:BPMNPlane id="BPMNPlane_P_MIS_06" bpmnElement="Collab_P_MIS_06">
+      <bpmndi:BPMNShape id="Shape_Participant_P_MIS_06" bpmnElement="Participant_P_MIS_06" isHorizontal="true">
+        <dc:Bounds x="140" y="80" width="1765" height="510" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M6_QA" bpmnElement="Lane_M6_QA" isHorizontal="true">
+        <dc:Bounds x="170" y="80" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M6_DA" bpmnElement="Lane_M6_DA" isHorizontal="true">
+        <dc:Bounds x="170" y="250" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M6_Drive" bpmnElement="Lane_M6_Drive" isHorizontal="true">
+        <dc:Bounds x="170" y="420" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_M6" bpmnElement="Start_M6">
+        <dc:Bounds x="272" y="147" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M6_Gen" bpmnElement="Task_M6_Gen">
+        <dc:Bounds x="440" y="465" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M6_QA" bpmnElement="Task_M6_QA">
+        <dc:Bounds x="650" y="125" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M6_UAT" bpmnElement="Task_M6_UAT">
+        <dc:Bounds x="860" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gate_M6_Acc" bpmnElement="Gate_M6_Acc" isMarkerVisible="true">
+        <dc:Bounds x="1105" y="310" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M6_Sign" bpmnElement="Task_M6_Sign">
+        <dc:Bounds x="1280" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_M6" bpmnElement="End_M6">
+        <dc:Bounds x="1532" y="317" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_1_Task_M6_Gen" bpmnElement="DataObjRef_1_Task_M6_Gen">
+        <dc:Bounds x="565" y="427" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_2_Task_M6_QA" bpmnElement="DataObjRef_2_Task_M6_QA">
+        <dc:Bounds x="775" y="87" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_5_Task_M6_Sign" bpmnElement="DataObjRef_5_Task_M6_Sign">
+        <dc:Bounds x="1405" y="257" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_F_M61" bpmnElement="F_M61">
+        <di:waypoint x="308" y="165" />
+        <di:waypoint x="374" y="165" />
+        <di:waypoint x="374" y="505" />
+        <di:waypoint x="440" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M62" bpmnElement="F_M62">
+        <di:waypoint x="585" y="505" />
+        <di:waypoint x="617" y="505" />
+        <di:waypoint x="617" y="165" />
+        <di:waypoint x="650" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M63" bpmnElement="F_M63">
+        <di:waypoint x="795" y="165" />
+        <di:waypoint x="827" y="165" />
+        <di:waypoint x="827" y="335" />
+        <di:waypoint x="860" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M64" bpmnElement="F_M64">
+        <di:waypoint x="1005" y="335" />
+        <di:waypoint x="1105" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M6R" bpmnElement="F_M6R">
+        <di:waypoint x="1130" y="360" />
+        <di:waypoint x="1130" y="388" />
+        <di:waypoint x="722" y="388" />
+        <di:waypoint x="722" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M65" bpmnElement="F_M65">
+        <di:waypoint x="1155" y="335" />
+        <di:waypoint x="1280" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M66" bpmnElement="F_M66">
+        <di:waypoint x="1425" y="335" />
+        <di:waypoint x="1532" y="335" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

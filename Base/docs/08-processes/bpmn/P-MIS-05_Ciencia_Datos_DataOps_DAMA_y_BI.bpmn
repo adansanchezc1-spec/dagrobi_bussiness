@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_P_MIS_05"
+                  targetNamespace="https://statsolbi.com/bpmn/p-mis-05">
+
+  <bpmn:collaboration id="Collab_P_MIS_05">
+    <bpmn:participant id="Participant_P_MIS_05" name="P-MIS-05 · Entrega de Ciencia de Datos, DataOps, Analítica BI y Consultoría Empresarial (S1–S5) (StatsFirmCo: StatsolBI &amp; DagroBI)" processRef="Process_P_MIS_05" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_P_MIS_05" name="Entrega de Ciencia de Datos, DataOps, Analítica BI y Consultoría Empresarial (S1–S5)" isExecutable="true">
+    <bpmn:documentation>Ejecutar proyectos de datos (DataOps, DAMA-DMBOK 2, ML/Simplex, tableros BI) y consultoría empresarial BPMN/FinOps sin datos ficticios y con linaje auditable. | Estándares: DAMA-DMBOK 2 · ISO/IEC 25012 · CRISP-DM · BPMN 2.0 · WCAG 2.2 AA | SLA/KPI: 0 datos sintéticos no declarados · 100% fuentes con linaje validado por DS</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_P_MIS_05">
+      <bpmn:lane id="Lane_M5_DS" name="DS / PF · Gobierno de Datos DAMA y Procesos">
+        <bpmn:flowNodeRef>Start_M5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_M5_Plan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_M5_Audit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gate_M5_QG</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_M5_CI" name="CI / BI / DO · Pipelines Medallion, Modelos ML y Tableros">
+        <bpmn:flowNodeRef>Task_M5_Build</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_M5_Drive" name="Portal BFF + Google Drive">
+        <bpmn:flowNodeRef>Task_M5_Sync</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_M5</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_M5" name="Orden de Datos / Consultoría Aprobada">
+      <bpmn:outgoing>F_M51</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_M5_Plan" name="Levantar Acta de Proceso, Linaje DAMA y Plan de Servicio">
+      <bpmn:incoming>F_M51</bpmn:incoming>
+      <bpmn:outgoing>F_M52</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_1_Task_M5_Plan">
+        <bpmn:targetRef>DataObjRef_1_Task_M5_Plan</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_M5_Build" name="Construir Pipeline ETL, Modelo ML/Simplex o Tablero BI">
+      <bpmn:incoming>F_M52</bpmn:incoming>
+      <bpmn:incoming>F_M5R</bpmn:incoming>
+      <bpmn:outgoing>F_M53</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_2_Task_M5_Build">
+        <bpmn:targetRef>DataObjRef_2_Task_M5_Build</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_M5_Audit" name="Auditar Calidad de Datos ISO 25012 y Control del Servicio">
+      <bpmn:incoming>F_M53</bpmn:incoming>
+      <bpmn:outgoing>F_M54</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_3_Task_M5_Audit">
+        <bpmn:targetRef>DataObjRef_3_Task_M5_Audit</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gate_M5_QG" name="¿Cumple Calidad DAMA?">
+      <bpmn:incoming>F_M54</bpmn:incoming>
+      <bpmn:outgoing>F_M5R</bpmn:outgoing>
+      <bpmn:outgoing>F_M55</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_M5_Sync" name="Sincronizar Evidencias y Entregables en Google Drive">
+      <bpmn:incoming>F_M55</bpmn:incoming>
+      <bpmn:outgoing>F_M56</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_M5" name="Solución Analítica Lista para Aceptación">
+      <bpmn:incoming>F_M56</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DataObj_1_Task_M5_Plan" />
+    <bpmn:dataObjectReference id="DataObjRef_1_Task_M5_Plan" name="acta_proceso.docx -&gt; Drive/04_Planeacion_y_Charter" dataObjectRef="DataObj_1_Task_M5_Plan" />
+    <bpmn:dataObject id="DataObj_2_Task_M5_Build" />
+    <bpmn:dataObjectReference id="DataObjRef_2_Task_M5_Build" name="plan_servicio.docx -&gt; Drive/05_Desarrollo_y_Sprints" dataObjectRef="DataObj_2_Task_M5_Build" />
+    <bpmn:dataObject id="DataObj_3_Task_M5_Audit" />
+    <bpmn:dataObjectReference id="DataObjRef_3_Task_M5_Audit" name="control_servicio.docx -&gt; Drive/05_Desarrollo_y_Sprints" dataObjectRef="DataObj_3_Task_M5_Audit" />
+
+    <bpmn:sequenceFlow id="F_M51" sourceRef="Start_M5" targetRef="Task_M5_Plan" />
+    <bpmn:sequenceFlow id="F_M52" sourceRef="Task_M5_Plan" targetRef="Task_M5_Build" />
+    <bpmn:sequenceFlow id="F_M53" sourceRef="Task_M5_Build" targetRef="Task_M5_Audit" />
+    <bpmn:sequenceFlow id="F_M54" sourceRef="Task_M5_Audit" targetRef="Gate_M5_QG" />
+    <bpmn:sequenceFlow id="F_M5R" name="Corregir" sourceRef="Gate_M5_QG" targetRef="Task_M5_Build" />
+    <bpmn:sequenceFlow id="F_M55" name="Sí" sourceRef="Gate_M5_QG" targetRef="Task_M5_Sync" />
+    <bpmn:sequenceFlow id="F_M56" sourceRef="Task_M5_Sync" targetRef="End_M5" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P_MIS_05">
+    <bpmndi:BPMNPlane id="BPMNPlane_P_MIS_05" bpmnElement="Collab_P_MIS_05">
+      <bpmndi:BPMNShape id="Shape_Participant_P_MIS_05" bpmnElement="Participant_P_MIS_05" isHorizontal="true">
+        <dc:Bounds x="140" y="80" width="1765" height="510" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M5_DS" bpmnElement="Lane_M5_DS" isHorizontal="true">
+        <dc:Bounds x="170" y="80" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M5_CI" bpmnElement="Lane_M5_CI" isHorizontal="true">
+        <dc:Bounds x="170" y="250" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M5_Drive" bpmnElement="Lane_M5_Drive" isHorizontal="true">
+        <dc:Bounds x="170" y="420" width="1735" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_M5" bpmnElement="Start_M5">
+        <dc:Bounds x="272" y="147" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M5_Plan" bpmnElement="Task_M5_Plan">
+        <dc:Bounds x="440" y="125" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M5_Build" bpmnElement="Task_M5_Build">
+        <dc:Bounds x="650" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M5_Audit" bpmnElement="Task_M5_Audit">
+        <dc:Bounds x="860" y="125" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gate_M5_QG" bpmnElement="Gate_M5_QG" isMarkerVisible="true">
+        <dc:Bounds x="1105" y="140" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M5_Sync" bpmnElement="Task_M5_Sync">
+        <dc:Bounds x="1280" y="465" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_M5" bpmnElement="End_M5">
+        <dc:Bounds x="1532" y="487" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_1_Task_M5_Plan" bpmnElement="DataObjRef_1_Task_M5_Plan">
+        <dc:Bounds x="565" y="87" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_2_Task_M5_Build" bpmnElement="DataObjRef_2_Task_M5_Build">
+        <dc:Bounds x="775" y="257" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_3_Task_M5_Audit" bpmnElement="DataObjRef_3_Task_M5_Audit">
+        <dc:Bounds x="985" y="87" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_F_M51" bpmnElement="F_M51">
+        <di:waypoint x="308" y="165" />
+        <di:waypoint x="440" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M52" bpmnElement="F_M52">
+        <di:waypoint x="585" y="165" />
+        <di:waypoint x="617" y="165" />
+        <di:waypoint x="617" y="335" />
+        <di:waypoint x="650" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M53" bpmnElement="F_M53">
+        <di:waypoint x="795" y="335" />
+        <di:waypoint x="827" y="335" />
+        <di:waypoint x="827" y="165" />
+        <di:waypoint x="860" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M54" bpmnElement="F_M54">
+        <di:waypoint x="1005" y="165" />
+        <di:waypoint x="1105" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M5R" bpmnElement="F_M5R">
+        <di:waypoint x="1130" y="190" />
+        <di:waypoint x="1130" y="403" />
+        <di:waypoint x="722" y="403" />
+        <di:waypoint x="722" y="375" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M55" bpmnElement="F_M55">
+        <di:waypoint x="1155" y="165" />
+        <di:waypoint x="1217" y="165" />
+        <di:waypoint x="1217" y="505" />
+        <di:waypoint x="1280" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M56" bpmnElement="F_M56">
+        <di:waypoint x="1425" y="505" />
+        <di:waypoint x="1532" y="505" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

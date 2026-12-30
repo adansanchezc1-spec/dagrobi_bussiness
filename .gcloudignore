@@ -27,5 +27,6 @@ Base/human_resources/
 Base/prices/
 Base/strategy/
 Base/docs/*
+!Base/docs/08-processes/
 !Base/docs/10-legal/
 Base/.agents/

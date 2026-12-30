@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_P_MIS_01"
+                  targetNamespace="https://statsolbi.com/bpmn/p-mis-01">
+
+  <bpmn:collaboration id="Collab_P_MIS_01">
+    <bpmn:participant id="Participant_P_MIS_01" name="P-MIS-01 · Captación Comercial, Calificación BANT y Apertura Automática de Expediente en Drive (StatsFirmCo: StatsolBI &amp; DagroBI)" processRef="Process_P_MIS_01" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_P_MIS_01" name="Captación Comercial, Calificación BANT y Apertura Automática de Expediente en Drive" isExecutable="true">
+    <bpmn:documentation>Registrar todo lead B2B en CRM/Jira Ventas, calificar BANT en &lt;4h y abrir el expediente corporativo conectado a Google Drive con su Ficha de Registro de Cliente. | Estándares: ISO 9001 Cap. 8.2 · Código de Comercio Art. 845 · Ley 1581/2012 | SLA/KPI: Primer contacto &lt; 4h hábiles · 100% clientes con Terceros y carpeta Drive</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_P_MIS_01">
+      <bpmn:lane id="Lane_M1_Cliente" name="Cliente / Prospecto B2B">
+        <bpmn:flowNodeRef>Start_M1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_M1_DA" name="DA · Dirección Comercial (CRM &amp; Jira Ventas)">
+        <bpmn:flowNodeRef>Task_M1_Lead</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_M1_Bant</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gate_M1_Qual</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_M1_Lost</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_M1_System" name="Portal BFF + Pancha AI + Google Drive">
+        <bpmn:flowNodeRef>Task_M1_OpenCase</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_M1_Ready</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_M1" name="Solicitud Comercial Recibida">
+      <bpmn:outgoing>F_M11</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_M1_Lead" name="Registrar Lead en CRM / Jira Ventas (Unidad y Servicio)">
+      <bpmn:incoming>F_M11</bpmn:incoming>
+      <bpmn:outgoing>F_M12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_M1_Bant" name="Ejecutar Reunión Diagnóstica y Calificación BANT">
+      <bpmn:incoming>F_M12</bpmn:incoming>
+      <bpmn:outgoing>F_M13</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_2_Task_M1_Bant">
+        <bpmn:targetRef>DataObjRef_2_Task_M1_Bant</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gate_M1_Qual" name="¿Califica BANT?">
+      <bpmn:incoming>F_M13</bpmn:incoming>
+      <bpmn:outgoing>F_M1No</bpmn:outgoing>
+      <bpmn:outgoing>F_M1Yes</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_M1_Lost" name="Lead Descartado (stage:lost)">
+      <bpmn:incoming>F_M1No</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_M1_OpenCase" name="Crear Expediente + Carpeta Google Drive + Registro Cliente">
+      <bpmn:incoming>F_M1Yes</bpmn:incoming>
+      <bpmn:outgoing>F_M14</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutAssoc_5_Task_M1_OpenCase">
+        <bpmn:targetRef>DataObjRef_5_Task_M1_OpenCase</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_M1_Ready" name="Expediente Activo en Fase Captación">
+      <bpmn:incoming>F_M14</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObject id="DataObj_2_Task_M1_Bant" />
+    <bpmn:dataObjectReference id="DataObjRef_2_Task_M1_Bant" name="acta_reunion.docx -&gt; Drive/01_Captacion_CRM" dataObjectRef="DataObj_2_Task_M1_Bant" />
+    <bpmn:dataObject id="DataObj_5_Task_M1_OpenCase" />
+    <bpmn:dataObjectReference id="DataObjRef_5_Task_M1_OpenCase" name="registro_cliente.docx -&gt; Drive/01_Captacion_CRM" dataObjectRef="DataObj_5_Task_M1_OpenCase" />
+
+    <bpmn:sequenceFlow id="F_M11" sourceRef="Start_M1" targetRef="Task_M1_Lead" />
+    <bpmn:sequenceFlow id="F_M12" sourceRef="Task_M1_Lead" targetRef="Task_M1_Bant" />
+    <bpmn:sequenceFlow id="F_M13" sourceRef="Task_M1_Bant" targetRef="Gate_M1_Qual" />
+    <bpmn:sequenceFlow id="F_M1No" name="No" sourceRef="Gate_M1_Qual" targetRef="End_M1_Lost" />
+    <bpmn:sequenceFlow id="F_M1Yes" name="Sí" sourceRef="Gate_M1_Qual" targetRef="Task_M1_OpenCase" />
+    <bpmn:sequenceFlow id="F_M14" sourceRef="Task_M1_OpenCase" targetRef="End_M1_Ready" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_P_MIS_01">
+    <bpmndi:BPMNPlane id="BPMNPlane_P_MIS_01" bpmnElement="Collab_P_MIS_01">
+      <bpmndi:BPMNShape id="Shape_Participant_P_MIS_01" bpmnElement="Participant_P_MIS_01" isHorizontal="true">
+        <dc:Bounds x="140" y="80" width="1550" height="510" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M1_Cliente" bpmnElement="Lane_M1_Cliente" isHorizontal="true">
+        <dc:Bounds x="170" y="80" width="1520" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M1_DA" bpmnElement="Lane_M1_DA" isHorizontal="true">
+        <dc:Bounds x="170" y="250" width="1520" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_M1_System" bpmnElement="Lane_M1_System" isHorizontal="true">
+        <dc:Bounds x="170" y="420" width="1520" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_M1" bpmnElement="Start_M1">
+        <dc:Bounds x="272" y="147" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M1_Lead" bpmnElement="Task_M1_Lead">
+        <dc:Bounds x="440" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M1_Bant" bpmnElement="Task_M1_Bant">
+        <dc:Bounds x="650" y="295" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gate_M1_Qual" bpmnElement="Gate_M1_Qual" isMarkerVisible="true">
+        <dc:Bounds x="895" y="310" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_M1_Lost" bpmnElement="End_M1_Lost">
+        <dc:Bounds x="1112" y="317" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_M1_OpenCase" bpmnElement="Task_M1_OpenCase">
+        <dc:Bounds x="1070" y="465" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_M1_Ready" bpmnElement="End_M1_Ready">
+        <dc:Bounds x="1322" y="487" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_2_Task_M1_Bant" bpmnElement="DataObjRef_2_Task_M1_Bant">
+        <dc:Bounds x="775" y="257" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjRef_5_Task_M1_OpenCase" bpmnElement="DataObjRef_5_Task_M1_OpenCase">
+        <dc:Bounds x="1195" y="427" width="36" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_F_M11" bpmnElement="F_M11">
+        <di:waypoint x="308" y="165" />
+        <di:waypoint x="374" y="165" />
+        <di:waypoint x="374" y="335" />
+        <di:waypoint x="440" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M12" bpmnElement="F_M12">
+        <di:waypoint x="585" y="335" />
+        <di:waypoint x="650" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M13" bpmnElement="F_M13">
+        <di:waypoint x="795" y="335" />
+        <di:waypoint x="895" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M1No" bpmnElement="F_M1No">
+        <di:waypoint x="945" y="335" />
+        <di:waypoint x="1112" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M1Yes" bpmnElement="F_M1Yes">
+        <di:waypoint x="945" y="335" />
+        <di:waypoint x="1007" y="335" />
+        <di:waypoint x="1007" y="505" />
+        <di:waypoint x="1070" y="505" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F_M14" bpmnElement="F_M14">
+        <di:waypoint x="1215" y="505" />
+        <di:waypoint x="1322" y="505" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

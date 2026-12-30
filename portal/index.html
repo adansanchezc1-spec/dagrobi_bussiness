@@ -147,9 +147,9 @@
         <button class="nav-link-btn" data-view="processes" data-module="diagrams">
           <span class="nav-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.5 7.5 15.5 16.5"/><circle cx="18" cy="6" r="3"/><path d="M9 6h6"/></svg>
-            10 BPMN &amp; Organigrama
+            14 BPMN 2.0 &amp; Organigrama
           </span>
-          <span class="nav-pill-count">10</span>
+          <span class="nav-pill-count nav-pill-live">14</span>
         </button>
         <button class="nav-link-btn" data-view="documents" data-module="legal">
           <span class="nav-left">
@@ -634,19 +634,23 @@
           <div id="role-detail-panel"></div>
         </section>
 
-        <!-- VIEW: PROCESSES (10 BPMN SEPARADOS + ORGANIGRAMA INTERACTIVO) -->
+        <!-- VIEW: PROCESSES (14 BPMN 2.0 EJECUTABLES + ORGANIGRAMA INTERACTIVO) -->
         <section id="view-processes" class="view hidden">
           <div class="page-header">
             <div>
-              <div class="page-eyebrow">Operación Diaria · ISO 9001 &amp; BPMN 2.0</div>
-              <h1>Visor Interactivo: 10 Procesos BPMN &amp; Organigrama Empresarial</h1>
-              <p>Explora cada uno de los 10 procesos fundamentales con controles de zoom y el organigrama interactivo por rol.</p>
+              <div class="page-eyebrow">Ingeniería de Procesos &amp; Software · OMG BPMN 2.0.2 · BPMBOK v4 · SWEBOK v4</div>
+              <h1>Suite Oficial: 14 Procesos BPMN 2.0 XML, Expedientes Automáticos y Organigrama</h1>
+              <p>Todos los procesos empresariales modelados en estándar OMG BPMN 2.0 ejecutable (<code>.bpmn</code> para Camunda / Bizagi / bpmn.io), conectados a la autogeneración documental en Google Drive.</p>
             </div>
-            <div class="segmented" id="process-type-tabs">
-              <button class="seg-btn active" data-ptype="ESTRATEGICO">Estratégicos (2)</button>
-              <button class="seg-btn" data-ptype="MISIONAL">Misionales (4)</button>
-              <button class="seg-btn" data-ptype="APOYO">De apoyo (4)</button>
-              <button class="seg-btn" data-ptype="ORGANIGRAMA">Organigrama (8 Roles)</button>
+            <div style="display:flex;flex-direction:column;gap:0.5rem;align-items:flex-end;">
+              <a class="btn btn-outline btn-sm" href="/Base/docs/08-processes/bpmn/00_CATALOGO_MAESTRO_BPMN_2_0.md" target="_blank" rel="noopener">📘 Catálogo Maestro BPMN 2.0 ↗</a>
+              <div class="segmented" id="process-type-tabs">
+                <button class="seg-btn" data-ptype="CORE">Maestro Drive (1)</button>
+                <button class="seg-btn active" data-ptype="ESTRATEGICO">Estratégicos (2)</button>
+                <button class="seg-btn" data-ptype="MISIONAL">Misionales (7)</button>
+                <button class="seg-btn" data-ptype="APOYO">De apoyo (4)</button>
+                <button class="seg-btn" data-ptype="ORGANIGRAMA">Organigrama (8 Roles)</button>
+              </div>
             </div>
           </div>
           <div id="processes-container"></div>
@@ -682,11 +686,53 @@
 
         <!-- VIEW: DOCUMENT EDITOR (LEGAL & COMMERCIAL DOCX BUILDER) -->
         <section id="view-corporate" class="view hidden">
-          <div class="page-header"><div><div class="page-eyebrow">StatsFirmCo · Operación transversal</div>
-            <h1>Expedientes y operación corporativa</h1>
-            <p>Documentación, fases, soporte y órdenes por cliente y unidad.</p></div></div>
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">StatsFirmCo · Ingeniería de Procesos BPMN 2.0 &amp; Google Drive API v3</div>
+              <h1>Expedientes Automáticos, Fases BPMN y Google Drive</h1>
+              <p>Al iniciar proceso con un cliente y ejecutar tareas en el portal (avanzar fases, remitir a Jira, completar sprints, crear hitos o resolver soporte), el sistema genera automáticamente los documentos Word (<code>.docx</code>) con su información y los organiza en 9 subcarpetas en Google Drive.</p>
+            </div>
+          </div>
           <div id="corporate-workspace">
             <p id="corp-notice" role="status"></p>
+            <section class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.65rem;">
+                <div>
+                  <h2 style="margin:0 0 0.2rem;">☁️ Conexión a Google Drive Corporativo (Árbol Automático de Expedientes)</h2>
+                  <div id="corp-drive-status-line" class="small muted">Verificando estado del conector Google Drive…</div>
+                </div>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                  <a id="corp-drive-open-root" class="btn btn-outline btn-sm hidden" href="#" target="_blank" rel="noopener">📂 Abrir Carpeta Raíz Drive ↗</a>
+                  <button type="button" id="corp-drive-toggle-cfg" class="btn btn-outline btn-sm">⚙️ Configurar Google Drive</button>
+                </div>
+              </div>
+              <form id="corp-drive-config-form" class="hidden" style="margin-top:0.85rem;padding-top:0.85rem;border-top:1px solid #d4e1f0;">
+                <div class="small muted" id="corp-drive-sa-hint" style="margin-bottom:0.65rem;"></div>
+                <div class="corp-form">
+                  <label>Link o ID de Carpeta Raíz en Google Drive *
+                    <input id="corp-drive-folder" type="text" placeholder="https://drive.google.com/drive/folders/1AbCdEf... o ID" />
+                  </label>
+                  <label>Token OAuth Temporal (opcional)
+                    <input id="corp-drive-access-token" type="password" placeholder="ya29.a0..." />
+                  </label>
+                  <label>OAuth Client ID (opcional)
+                    <input id="corp-drive-client-id" type="text" placeholder="xxx.apps.googleusercontent.com" />
+                  </label>
+                  <label>OAuth Client Secret (opcional)
+                    <input id="corp-drive-client-secret" type="password" placeholder="GOCSPX-..." />
+                  </label>
+                  <label>OAuth Refresh Token (opcional)
+                    <input id="corp-drive-refresh-token" type="password" placeholder="1//04..." />
+                  </label>
+                </div>
+                <label class="small" style="display:block;margin-top:0.6rem;">JSON de Service Account de Google Cloud (opcional si no usas la cuenta por defecto de Cloud Run)
+                  <textarea id="corp-drive-sa-json" rows="2" placeholder='{"type":"service_account","project_id":"..."}'></textarea>
+                </label>
+                <div class="corp-row">
+                  <button type="submit" class="btn btn-primary btn-sm">Guardar y Conectar Google Drive</button>
+                </div>
+              </form>
+            </section>
             <section class="card">
               <h2>Organigrama y responsabilidades</h2>
               <ul>
@@ -728,7 +774,10 @@
                 <label>Firmante autorizado <input name="signer_name"></label>
                 <label>Firmante del cliente <input name="client_signer"></label>
                 <label>Cargo del firmante cliente <input name="client_signer_role"></label>
-                <button class="btn btn-primary">Crear expediente</button>
+                <label>Correo contacto cliente <input name="contact_email" type="email" placeholder="cliente@empresa.co"></label>
+                <label>Alcance / Necesidad del cliente <input name="scope_summary" placeholder="Resumen para autogenerar documentos"></label>
+                <label>Entregables principales <input name="deliverables" placeholder="Software, modelo, tableros, manuales…"></label>
+                <button class="btn btn-primary">Iniciar Proceso BPMN + Expediente Drive</button>
               </form>
             </section>
             <section class="card"><h2>Expedientes</h2>
